@@ -44,7 +44,7 @@ import { RoleSpeechService } from './RoleSpeechService';
 import { RoleAiService } from './RoleAiService';
 import { TextReadingSettingsService } from './TextReadingSettingsService';
 
-/** 有界预取下一章开头片段；身份、文本均匹配才交给当前播放队列。 */
+/** 提前识别下一整章，按播放顺序准备音频并在换章时接续。 */
 class NextChapterSpeech {
   key: string = '';
   raw: string = '';
@@ -78,12 +78,14 @@ export class TextToSpeechService {
     this.syncPlayerCard();
   }
   private static instance: TextToSpeechService | null = null;
+  private static readonly LOCAL_PREFETCH_DURATION_MS: number = 15000;
   readonly state: TextToSpeechState = new TextToSpeechState();
   private context: common.UIAbilityContext | null = null;
   private store: preferences.Preferences | null = null;
   private initPromise: Promise<void> | null = null;
   private engine: textToSpeech.TextToSpeechEngine | null = null;
   private httpPlayer: HttpTtsPlayer | null = null;
+  private playbackPaused: boolean = false;
   private httpPlaybackChain: Promise<void> = Promise.resolve();
   private httpPrefetchTimer: number = -1;
   private unavailableVoices: Map<string, number> = new Map();
@@ -353,7 +355,7 @@ export class TextToSpeechService {
       }
     }
     const resume = this.state.playing || this.state.loading;
-    this.pause();
+    this.pause(false, false);
     this.state.customTtsId = '';
     this.rebuildSpeechSegments();
     this.state.person = voice.person;
@@ -402,7 +404,7 @@ export class TextToSpeechService {
     this.unavailableVoices.delete(id);
     if (id && !this.state.customTtsConfigs.some((item: CustomTtsConfig): boolean => item.id === id && item.enabled)) return;
     const resume = this.state.playing || this.state.loading;
-    this.pause();
+    this.pause(false, false);
     this.releaseEngine();
     this.state.customTtsId = id;
     this.roles.setVoices(this.roleVoiceCandidates(), id);
@@ -513,7 +515,7 @@ export class TextToSpeechService {
 
   async refreshShengqiaoVoices(imported: boolean = false): Promise<void> {
     PlaybackCoordinator.stopPreview?.();
-    this.pause();
+    this.pause(false, false);
     if (imported) for (const id of Array.from(this.pluginHidden)) {
       if (id.startsWith('shengqiao:')) this.pluginHidden.delete(id);
     }
@@ -536,7 +538,7 @@ export class TextToSpeechService {
 
   async refreshMatchaVoices(importedIds: string[] = []): Promise<void> {
     PlaybackCoordinator.stopPreview?.();
-    this.pause();
+    this.pause(false, false);
     for (const id of importedIds) this.pluginHidden.delete(`matcha:${id}`);
     this.mergeInstalledVoices();
     await this.saveCustomTtsCatalog(this.state.customTtsConfigs);
@@ -615,8 +617,9 @@ export class TextToSpeechService {
     const config = this.state.customTtsConfigs.find((item: CustomTtsConfig): boolean => item.id === this.state.customTtsId);
     if (!this.roles.enabled && config && !CustomTtsConfigParser.usesSpeed(config) && this.httpOutput.canSetPlaybackSpeed(next)) {
       try { this.httpOutput.setPlaybackSpeed(next); }
-      catch (_error) { this.pause(); this.state.error = this.message($r('app.string.tts_custom_play_error')); this.notify(); return; }
+      catch (_error) { this.pause(false, false); this.state.error = this.message($r('app.string.tts_custom_play_error')); this.notify(); return; }
       this.state.speed = next;
+      if (config.provider === MATCHA_PROVIDER && this.state.playing) this.prefetchHttp(config, this.generation, true);
       this.saveSettings();
       this.syncSession();
       this.notify();
@@ -624,7 +627,7 @@ export class TextToSpeechService {
       return;
     }
     const resume = this.state.playing || this.state.loading;
-    this.pause();
+    this.pause(false, false);
     this.state.speed = next;
     this.saveSettings();
     if (resume) this.resume(false);
@@ -648,7 +651,7 @@ export class TextToSpeechService {
     try { await store.flush(); }
     catch (error) { store.putSync('synthesis', JSON.stringify(previous)); throw new Error(String(error)); }
     const resume = this.state.playing || this.state.loading;
-    this.pause();
+    this.pause(false, false);
     this.state.synthesis = next;
     if (this.chapterContent.length > 0) this.rebuildSpeechSegments();
     this.notify();
@@ -683,9 +686,9 @@ export class TextToSpeechService {
     const context = this.context;
     if (context === null || book.contentType !== 'text' || book.chapters.length === 0) return;
     const nextSpeech = !restore && offset === 0 ? this.matchNextChapterSpeech(book, chapterIndex) : null;
-    // 手动点击已预取的下一章与自然跨章一样复用；普通暂停仍取消预取。
+    // 手动切入已准备的下一章时，继续使用该章的音频队列。
     if (nextSpeech !== null) this.nextChapterSpeech = null;
-    this.pause();
+    this.pause(false, false);
     this.nextChapterSpeech = nextSpeech;
     this.audibleRequestId = '';
     this.audibleBookId = '';
@@ -755,7 +758,7 @@ export class TextToSpeechService {
     if (this.focusPaused && this.context !== null) BackgroundTaskService.stopSpeech(this.context);
     this.focusPaused = false;
     this.generation++;
-    this.clearHttpPrefetch();
+    this.cancelSpeechPlayback();
     if (chapterIndex !== this.state.chapterIndex) {
       this.setChapterContent('');
       this.textDocument = null;
@@ -785,10 +788,11 @@ export class TextToSpeechService {
     const context = this.context;
     if (this.state.playing || this.state.loading || this.book === null || context === null) return;
     const resumeBook = this.book;
+    const resumeAudio = this.playbackPaused;
     const resumeTicket = ++this.generation;
-    if (checkCloud) await LibrarySyncActivity.prepareResume(resumeBook.id);
+    if (checkCloud && !resumeAudio) await LibrarySyncActivity.prepareResume(resumeBook.id);
     if (resumeTicket !== this.generation || this.book !== resumeBook || this.state.playing || this.state.loading) return;
-    if (!fromFocus && LibrarySyncActivity.remoteText.has(resumeBook.id)) {
+    if (!resumeAudio && !fromFocus && LibrarySyncActivity.remoteText.has(resumeBook.id)) {
       const remote = await TextReadingProgressService.get(context, resumeBook.id);
       if (resumeTicket !== this.generation || this.book !== resumeBook) return;
       if (remote !== null) {
@@ -805,10 +809,11 @@ export class TextToSpeechService {
     const ticket = ++this.generation;
     PlaybackCoordinator.speechActive = true;
     this.state.active = true;
-    this.state.loading = true;
+    this.state.loading = !resumeAudio;
+    this.state.playing = resumeAudio;
     this.state.error = '';
     try {
-      await this.preparePlayback(ticket);
+      await this.preparePlayback(ticket, resumeAudio);
       if (!this.valid(ticket)) return;
       if (wasFocusPaused) {
         // 在线合成也需要在锁屏时继续运行，不能等重新出声才申请后台资格。
@@ -823,11 +828,33 @@ export class TextToSpeechService {
           return;
         }
       }
+      if (resumeAudio) {
+        const ready = await this.prepareAudioOutput();
+        if (!this.valid(ticket)) return;
+        if (!ready) throw new Error('TTS focus cancelled');
+        const resumeRequest = this.requestId;
+        this.playbackPaused = false;
+        await this.httpOutput.resume();
+        if (!this.valid(ticket)) return;
+        if (resumeRequest.length === 0) { this.speakNext(ticket); return; }
+        if (this.requestId === resumeRequest) {
+          if (this.spokenSince < 0 && this.audibleRequestId === this.requestId) {
+            this.spokenSince = systemDateTime.getUptime(systemDateTime.TimeType.STARTUP);
+          }
+          this.prefetchHttp(null, ticket, true);
+          BackgroundTaskService.startSpeech(context);
+          this.syncSession();
+          this.notify();
+        }
+        return;
+      }
       if (this.segments.length === 0) {
         await this.loadChapter(this.state.chapterIndex, this.currentRawOffset(), ticket);
       } else {
         if (this.state.charOffset > (this.segments[this.segmentIndex]?.start ?? 0)) this.rebuildSpeechSegments();
         this.publishMetadata();
+        await this.prepareChapterSpeech(ticket);
+        if (!this.valid(ticket)) return;
         this.speakNext(ticket);
       }
     } catch (error) {
@@ -835,25 +862,24 @@ export class TextToSpeechService {
     }
   }
 
-  pause(forFocus: boolean = false): void {
+  pause(forFocus: boolean = false, preserveAudio: boolean = true): void {
     this.focusPaused = forFocus;
     if (!forFocus) this.releaseFocus();
     this.state.charOffset = Math.max(this.state.charOffset, this.state.playbackOffset);
     DiagnosticLogService.info('tts.pause', `foreground=${this.foreground}; focus=${forFocus}; offset=${this.state.charOffset}; bg=${BackgroundTaskService.isRunning()}`);
     this.recordSpokenTime();
     this.generation++;
-    this.roles.cancel();
-    this.requestId = '';
-    this.pcm.reset();
-    this.pcmPlaybackId = '';
     this.clearWatchdog();
     this.state.playing = false;
     this.state.loading = false;
-    try { this.engine?.stop(); } catch (_error) { /* 引擎可能已被系统回收 */ }
-    this.httpPlayer?.cancel();
-    this.httpPlayer = null;
-    this.clearHttpPrefetch();
-    this.httpPlaybackChain = this.httpPlaybackChain.catch((): void => {}).then((): Promise<void> => this.httpOutput.release());
+    if (preserveAudio && (this.playbackPaused || (this.httpPlayer !== null && this.requestId.length > 0 &&
+      this.audibleRequestId === this.requestId))) {
+      this.playbackPaused = true;
+      const ticket = this.generation;
+      this.httpOutput.pause().catch((error: Error): void => {
+        if (this.valid(ticket)) this.fail(error);
+      });
+    } else this.cancelSpeechPlayback();
     this.savePosition(true);
     this.syncSession();
     ReadingSessionService.end('tts');
@@ -862,8 +888,21 @@ export class TextToSpeechService {
     this.notify();
   }
 
+  private cancelSpeechPlayback(): void {
+    this.playbackPaused = false;
+    this.roles.cancel();
+    this.requestId = '';
+    this.pcm.reset();
+    this.pcmPlaybackId = '';
+    try { this.engine?.stop(); } catch (_error) { /* 引擎由系统管理。 */ }
+    this.httpPlayer?.cancel();
+    this.httpPlayer = null;
+    this.clearHttpPrefetch();
+    this.httpPlaybackChain = this.httpPlaybackChain.catch((): void => {}).then((): Promise<void> => this.httpOutput.release());
+  }
+
   stop(preserveDesktopLyric: boolean = false): void {
-    this.pause();
+    this.pause(false, false);
     this.setSleep(0);
     this.releaseEngine();
     this.state.active = false;
@@ -898,10 +937,14 @@ export class TextToSpeechService {
     return ticket === this.generation && PlaybackCoordinator.speechActive;
   }
 
-  private async preparePlayback(ticket: number): Promise<void> {
+  private validRequest(id: string): boolean {
+    return id === this.requestId && PlaybackCoordinator.speechActive;
+  }
+
+  private async preparePlayback(ticket: number, preserveAudio: boolean = false): Promise<void> {
     PlaybackCoordinator.stopPreview?.();
     await AudioService.getInstance().suspendForSpeech();
-    await this.httpPlaybackChain.catch((): void => {});
+    if (!preserveAudio) await this.httpPlaybackChain.catch((): void => {});
     if (!this.valid(ticket) || this.context === null) return;
     this.installSessionCallbacks();
     await AVSessionService.getInstance().init(this.context);
@@ -1081,6 +1124,8 @@ export class TextToSpeechService {
         hilog.info(0x0000, 'SpeechFlow', 'next chapter speech reused chapter=%{public}d parts=%{public}d', index, this.httpTasks.size);
       }
       this.clearNextChapterSpeech();
+      await this.prepareChapterSpeech(ticket);
+      if (!this.valid(ticket)) return;
       this.speakNext(ticket);
       this.prefetch(book, index + 1, ticket);
     } catch (error) {
@@ -1121,7 +1166,7 @@ export class TextToSpeechService {
   }
 
   private async speakNext(ticket: number): Promise<void> {
-    if (!this.valid(ticket) || this.book === null) return;
+    if (!this.valid(ticket) || this.book === null || this.playbackPaused) return;
     if (this.sleepDeadline > 0 && systemDateTime.getUptime(systemDateTime.TimeType.STARTUP) >= this.sleepDeadline) {
       this.pause(); this.setSleep(0); return;
     }
@@ -1136,12 +1181,11 @@ export class TextToSpeechService {
       return;
     }
     const segment = this.segments[this.segmentIndex];
-    const chapterTitleSegment = this.isChapterTitleSegment(segment);
-    if (!chapterTitleSegment && this.roles.enabled) this.roles.setVoices(this.roleVoiceCandidates(), this.state.customTtsId);
-    if (!chapterTitleSegment && !this.roles.readyAt(segment.start + segment.leadingWhitespace)) {
+    if (this.roles.enabled) this.roles.setVoices(this.roleVoiceCandidates(), this.state.customTtsId);
+    if (!this.roles.chapterReady()) {
       this.state.loading = true;
       this.notify();
-      await this.roles.ensureAt(segment.start + segment.leadingWhitespace);
+      await this.prepareChapterSpeech(ticket);
       if (!this.valid(ticket) || segment !== this.segments[this.segmentIndex]) return;
     }
     const voiceId = this.segmentVoiceId(segment);
@@ -1175,7 +1219,6 @@ export class TextToSpeechService {
         this.requestId = this.nextSystemId;
         this.playPreparedSystemSpeech(this.requestId, ticket);
       } else this.engine?.speak(segment.text, params);
-      this.prefetchRoles(ticket, chapterTitleSegment ? this.state.charOffset : segment.end);
     } catch (error) {
       this.fail(error instanceof Error ? error : new Error(String(error)));
     }
@@ -1222,7 +1265,7 @@ export class TextToSpeechService {
 
   private playSystemSpeech(id: string, ticket: number, prepared: ArrayBuffer | null = null): void {
     const context = this.context;
-    if (context === null) return;
+    if (context === null || !this.valid(ticket)) return;
     let buffer: ArrayBuffer;
     try { buffer = prepared ?? this.pcm.toWave(); }
     catch (error) { this.fail(new Error(String(error))); return; }
@@ -1231,10 +1274,10 @@ export class TextToSpeechService {
     const player = new HttpTtsPlayer();
     this.httpPlayer = player;
     this.httpPlaybackChain = this.httpPlaybackChain.catch((): void => {}).then(async (): Promise<void> => {
-      if (!this.valid(ticket) || id !== this.requestId) return;
+      if (!this.validRequest(id)) return;
       try {
         await player.speakAudio(context, buffer, Math.max(1, this.state.speed / 2), id, (): void => {
-          if (!this.valid(ticket) || id !== this.requestId) return;
+          if (!this.validRequest(id) || this.playbackPaused) return;
           this.audibleRequestId = id;
           if (this.spokenSince < 0) this.spokenSince = systemDateTime.getUptime(systemDateTime.TimeType.STARTUP);
           this.highlightParagraph();
@@ -1242,7 +1285,7 @@ export class TextToSpeechService {
           this.state.loading = false;
           this.state.playing = true;
           this.clearWatchdog();
-          this.prefetchHttp(null, ticket, true);
+          this.prefetchHttp(null, this.generation, true);
           BackgroundTaskService.startSpeech(context);
           if (Date.now() - this.lastAudioLogAt >= 60000) {
             this.lastAudioLogAt = Date.now();
@@ -1251,17 +1294,17 @@ export class TextToSpeechService {
           this.syncSession();
           this.notify();
         }, this.httpOutput, (position: number, duration: number): void => {
-          if (!this.valid(ticket) || id !== this.requestId || !this.state.playing || this.state.loading) return;
+          if (!this.validRequest(id) || !this.state.playing || this.state.loading) return;
           this.followSpeechProgress(position, duration);
         });
-        if (!this.valid(ticket) || id !== this.requestId) return;
+        if (!this.validRequest(id)) return;
         this.recordSpokenTime();
         this.requestId = '';
         this.clearWatchdog();
         this.advanceSpeechSegment();
-        this.speakNext(ticket);
+        this.speakNext(this.generation);
       } catch (error) {
-        if (this.valid(ticket) && id === this.requestId) this.fail(new Error(String(error)));
+        if (this.validRequest(id)) this.fail(new Error(String(error)));
       } finally {
         if (this.httpPlayer === player) this.httpPlayer = null;
       }
@@ -1409,19 +1452,35 @@ export class TextToSpeechService {
     return this.state.customTtsId;
   }
 
-  private prefetchRoles(ticket: number, offset: number): void {
+  private async prepareChapterSpeech(ticket: number): Promise<void> {
     if (!this.roles.enabled) return;
+    const segments = this.segments;
     this.roles.setVoices(this.roleVoiceCandidates(), this.state.customTtsId);
-    this.roles.prefetch(offset).then((): void => {
-      if (!this.valid(ticket) || !this.requestId) return;
-      this.prefetchHttp(null, ticket, this.state.playing && !this.state.loading);
-      if (!this.segmentVoiceId(this.segments[this.segmentIndex])) this.prefetchSystemPage();
-    }).catch((): void => {});
+    const prepareAudio = (): void => {
+      if (this.valid(ticket) && this.segments === segments) this.prefetchHttp(null, ticket, false, true);
+    };
+    await this.roles.ensureChapter(prepareAudio);
+    if (!this.valid(ticket) || this.segments !== segments) return;
+    prepareAudio();
+    const target = TextToSpeechService.LOCAL_PREFETCH_DURATION_MS * this.state.speed;
+    let duration = 0;
+    for (let index = this.segmentIndex; index < segments.length && duration < target; index++) {
+      const segment = segments[index];
+      const voiceId = this.segmentVoiceId(segment);
+      const voice = this.state.customTtsConfigs.find((item: CustomTtsConfig): boolean => item.id === voiceId && item.enabled);
+      const task = this.httpTasks.get(index);
+      if (voice?.provider !== MATCHA_PROVIDER || task === undefined) break;
+      try { await task.prepare(voice, segment.text, this.state.speed); }
+      catch (_error) { return; }
+      if (!this.valid(ticket) || this.segments !== segments) return;
+      duration += task.durationMs;
+      prepareAudio();
+    }
   }
 
   /** 设置修改后按原文位置重建，旧音色的预取音频不再复用。 */
   async refreshRoleSpeech(resumePlayback: boolean = false, reidentify: boolean = false): Promise<void> {
-    this.pause();
+    this.pause(false, false);
     const ticket = this.generation;
     const book = this.book;
     if (this.context !== null && book !== null && this.chapterContent) {
@@ -1435,7 +1494,7 @@ export class TextToSpeechService {
       if (reidentify) {
         await this.roles.retryChapter();
         if (ticket !== this.generation) return;
-        await this.roles.prefetch(this.state.charOffset);
+        await this.roles.ensureChapter();
         if (ticket !== this.generation) return;
       }
       this.rebuildSpeechSegments();
@@ -1443,10 +1502,62 @@ export class TextToSpeechService {
     if (resumePlayback) await this.resume(false);
   }
 
-  private prefetchHttp(config: CustomTtsConfig | null, ticket: number, playing: boolean = false, headStarted: boolean = false): void {
-    const first = !playing && !headStarted && !this.httpTasks.has(this.segmentIndex);
+  private localSpeechActive(): boolean {
+    const segment = this.segments[this.segmentIndex];
+    const voiceId = this.httpTaskVoices.get(this.segmentIndex) ??
+      (segment === undefined ? this.state.customTtsId : this.segmentVoiceId(segment));
+    return this.state.customTtsConfigs.some((voice: CustomTtsConfig): boolean =>
+      voice.id === voiceId && voice.provider === MATCHA_PROVIDER);
+  }
+
+  private httpPrefetchEnd(first: boolean, playing: boolean, local: boolean): number {
     const end = Math.min(this.segments.length,
       this.segmentIndex + (first ? 1 : this.state.synthesis.concurrency) + (playing ? 1 : 0));
+    if (first || !local) return end;
+    return this.localPrefetchEnd(this.segments, this.httpTasks, this.segmentIndex + 1,
+      TextToSpeechService.LOCAL_PREFETCH_DURATION_MS * this.state.speed);
+  }
+
+  private localPrefetchEnd(segments: SpeechSegment[], tasks: Map<number, HttpTtsPlayer>, start: number, target: number): number {
+    let duration = 0;
+    let preparing = 0;
+    let end = Math.min(segments.length, start);
+    while (end < segments.length && duration < target) {
+      const task = tasks.get(end);
+      if (task?.ready && task.durationMs > 0) duration += task.durationMs;
+      else {
+        if (preparing >= this.state.synthesis.concurrency) break;
+        preparing++;
+      }
+      end++;
+    }
+    return end;
+  }
+
+  private currentChapterSpeechQueued(): boolean {
+    for (let index = this.segmentIndex + 1; index < this.segments.length; index++) {
+      const segment = this.segments[index];
+      if (!this.isChapterTitleSegment(segment) && !this.roles.readyAt(segment.start + segment.leadingWhitespace)) return false;
+      const task = this.httpTasks.get(index);
+      if (task === undefined || (task.complete && !task.ready) ||
+        this.httpTaskVoices.get(index) !== this.segmentVoiceId(segment)) return false;
+    }
+    return true;
+  }
+
+  private currentChapterPreparedDuration(): number {
+    let duration = 0;
+    for (let index = this.segmentIndex + 1; index < this.segments.length; index++) {
+      const task = this.httpTasks.get(index);
+      if (task?.ready) duration += task.durationMs;
+    }
+    return duration;
+  }
+
+  private prefetchHttp(config: CustomTtsConfig | null, ticket: number, playing: boolean = false, headStarted: boolean = false): void {
+    const first = !playing && !headStarted && !this.httpTasks.has(this.segmentIndex);
+    const local = config !== null ? config.provider === MATCHA_PROVIDER : this.localSpeechActive();
+    const end = this.httpPrefetchEnd(first, playing, local);
     if (first) {
       if (this.httpPrefetchTimer !== -1) clearTimeout(this.httpPrefetchTimer);
       this.httpPrefetchTimer = setTimeout((): void => {
@@ -1457,7 +1568,10 @@ export class TextToSpeechService {
     const speed = this.state.speed;
     for (let index = this.segmentIndex; index < end; index++) {
       const segment = this.segments[index];
-      if (!this.isChapterTitleSegment(segment) && !this.roles.readyAt(segment.start + segment.leadingWhitespace)) continue;
+      if (!this.isChapterTitleSegment(segment) && !this.roles.readyAt(segment.start + segment.leadingWhitespace)) {
+        if (local) break;
+        continue;
+      }
       // 配音确认只改变后续片段；预取回调不能取消当前已经消费的音频。
       if (index === this.segmentIndex && this.httpPlayer !== null && this.httpTasks.get(index) === this.httpPlayer) continue;
       const voiceId = this.segmentVoiceId(segment);
@@ -1474,12 +1588,13 @@ export class TextToSpeechService {
       this.httpTaskVoices.set(index, voice.id);
       if (!this.valid(ticket)) return;
       task.prepare(voice, text, speed).then((): void => {
-        if (!this.valid(ticket)) return;
+        if (this.httpTasks.get(index) !== task || this.segments[index] !== segment ||
+          this.playbackPaused || !PlaybackCoordinator.speechActive) return;
         if (first) {
           if (this.httpPrefetchTimer !== -1) clearTimeout(this.httpPrefetchTimer);
           this.httpPrefetchTimer = -1;
         }
-        this.prefetchHttp(config, ticket, this.state.playing && !this.state.loading, true);
+        this.prefetchHttp(config, this.generation, this.state.playing && !this.state.loading, true);
       }).catch((): void => { /* 到该段时由播放路径处理已重试的失败。 */ });
     }
     if (playing) this.prefetchNextChapterSpeech();
@@ -1493,13 +1608,14 @@ export class TextToSpeechService {
   }
 
   private nextChapterSpeechKey(book: Book, index: number): string {
-    // 下一章沿用当前合成配置，并提前完成章首对白的角色分配。
+    // 下一章沿用当前配置，角色识别独立于音频预读范围。
     const chapter = book.chapters[index];
     const config = this.state.customTtsConfigs.find((item: CustomTtsConfig): boolean => item.id === this.state.customTtsId);
-    if (!chapter || !config || !config.enabled) return '';
+    if (!chapter || (config === undefined ? !this.roles.enabled : !config.enabled)) return '';
     return JSON.stringify([book.id, book.sourceUrl, book.bookUrl || book.id,
       chapter.originSourceValue || chapter.source.value, chapter.variables,
-      config, CustomTtsConfigParser.usesSpeed(config) ? this.state.speed : 1, this.state.synthesis, this.roles.enabled]);
+      config ?? null, config !== undefined && CustomTtsConfigParser.usesSpeed(config) ? this.state.speed : 1,
+      this.state.synthesis, this.roles.enabled]);
   }
 
   private matchNextChapterSpeech(book: Book, index: number): NextChapterSpeech | null {
@@ -1537,14 +1653,15 @@ export class TextToSpeechService {
         if (slot.cancelled) return;
         slot.quotes = readingSettings.dialogueQuotePairs;
         const boundaries = this.roles.chapterBoundaries(slot.chapter, document.content, slot.quotes);
-        slot.segments = this.chapterSpeechSegments(document.content, book.chapters[index].title, settings, true, [], boundaries);
-        const head = slot.segments.slice(0, settings.concurrency + 1);
-        await this.roles.prepareAhead(slot.chapter, document.content, slot.quotes,
-          head.reduce((end: number, segment: SpeechSegment): number => Math.max(end, segment.end), 0),
-          (): boolean => !slot.cancelled && this.nextChapterSpeech === slot);
-        if (slot.cancelled) return;
+        slot.segments = this.chapterSpeechSegments(document.content, book.chapters[index].title, settings,
+          this.customBatching(), [], boundaries);
         slot.document = document;
         slot.raw = raw;
+        this.fillNextChapterSpeech(slot);
+        await this.roles.prepareAhead(slot.chapter, document.content, slot.quotes,
+          (): boolean => !slot.cancelled && this.nextChapterSpeech === slot,
+          (): void => this.fillNextChapterSpeech(slot));
+        if (slot.cancelled) return;
         this.fillNextChapterSpeech(slot);
       } catch (_error) { /* 下一章失败不打断当前音频；到章时再按普通路径加载。 */ }
     })();
@@ -1556,17 +1673,24 @@ export class TextToSpeechService {
     const config = this.state.customTtsConfigs.find((item: CustomTtsConfig): boolean =>
       item.id === this.state.customTtsId && item.enabled);
     if (config === undefined) return;
+    const local = config.provider === MATCHA_PROVIDER || this.localSpeechActive();
+    if (local && !this.currentChapterSpeechQueued()) return;
     const settings = this.state.synthesis;
     let pending = this.pendingHttpSynthesis();
-    const limit = Math.min(slot.segments.length, settings.concurrency + 1);
+    const limit = local ? this.localPrefetchEnd(slot.segments, slot.tasks, 0,
+      Math.max(0, TextToSpeechService.LOCAL_PREFETCH_DURATION_MS * this.state.speed - this.currentChapterPreparedDuration())) :
+      Math.min(slot.segments.length, settings.concurrency + 1);
     while (pending < settings.concurrency && slot.started < limit) {
-      const part = slot.started++;
+      const part = slot.started;
       const segment = slot.segments[part];
+      if (!this.isChapterTitleSegment(segment) &&
+        !this.roles.chapterReadyAt(slot.chapter, segment.start + segment.leadingWhitespace)) break;
       const requested = this.isChapterTitleSegment(segment) ? '' :
         this.roles.chapterVoiceAt(slot.chapter, segment.start + segment.leadingWhitespace);
       const voice = this.state.customTtsConfigs.find((item: CustomTtsConfig): boolean =>
         item.id === requested && item.enabled && (this.unavailableVoices.get(item.id) ?? 0) <= Date.now()) ?? config;
       const task = new HttpTtsPlayer(settings.timeoutSeconds, settings.retries);
+      slot.started++;
       slot.tasks.set(part, task);
       slot.voices.set(part, voice.id);
       pending++;
@@ -1586,7 +1710,7 @@ export class TextToSpeechService {
     if (!config || context === null) { this.fail(new Error('TTS config unavailable')); return; }
     const unavailableUntil = this.unavailableVoices.get(config.id) ?? 0;
     if (unavailableUntil > Date.now()) {
-      this.pause();
+      this.pause(false, false);
       this.state.error = this.message($r('app.string.tts_error_voice'));
       this.notify();
       return;
@@ -1602,46 +1726,46 @@ export class TextToSpeechService {
       this.state.chapterIndex, index, String(player.ready));
     // 等待上一任务释放播放器，避免切换配置时两种声音重叠。
     this.httpPlaybackChain = this.httpPlaybackChain.catch((): void => {}).then(async (): Promise<void> => {
-      if (!this.valid(ticket) || id !== this.requestId) return;
+      if (!this.validRequest(id)) return;
       this.httpPlayer = player;
       hilog.info(0x0000, 'SpeechQueue', 'consume chapter=%{public}d part=%{public}d', this.state.chapterIndex, index);
       try {
         await player.speak(context, config, text, this.state.speed, id, (): void => {
-          if (!this.valid(ticket) || id !== this.requestId) return;
+          if (!this.validRequest(id) || this.playbackPaused) return;
           this.audibleRequestId = id;
           if (this.spokenSince < 0) this.spokenSince = systemDateTime.getUptime(systemDateTime.TimeType.STARTUP);
           this.state.loading = false;
           this.state.playing = true;
           this.clearWatchdog();
-          this.prefetchHttp(config, ticket, true);
+          this.prefetchHttp(config, this.generation, true);
           this.highlightParagraph();
           this.logCrossPagePlayback(id);
           BackgroundTaskService.startSpeech(context);
           this.syncSession();
           this.notify();
         }, this.httpOutput, (position: number, duration: number): void => {
-          if (!this.valid(ticket) || id !== this.requestId || !this.state.playing || this.state.loading) return;
+          if (!this.validRequest(id) || !this.state.playing || this.state.loading) return;
           this.followSpeechProgress(position, duration);
         });
-        if (!this.valid(ticket) || id !== this.requestId) return;
+        if (!this.validRequest(id)) return;
         this.recordSpokenTime();
         this.requestId = '';
         this.clearWatchdog();
         this.httpTasks.delete(index);
         this.httpTaskVoices.delete(index);
         this.advanceSpeechSegment();
-        this.speakNext(ticket);
+        this.speakNext(this.generation);
       } catch (error) {
-        if (this.valid(ticket) && id === this.requestId) {
+        if (this.validRequest(id)) {
           if (error instanceof HttpTtsFailure && error.kind === 'voice' && this.roles.enabled &&
             config.id !== this.state.customTtsId && this.audibleRequestId !== id) {
             this.unavailableVoices.set(config.id, Date.now() + 5 * 60 * 1000);
             this.roles.state.error = $r('app.string.role_voice_fallback');
             this.clearHttpPrefetch(); this.requestId = ''; this.clearWatchdog();
-            this.speakNext(ticket);
+            this.speakNext(this.generation);
             return;
           }
-          this.pause();
+          this.pause(false, false);
           if (error instanceof HttpTtsFailure && error.kind === 'voice') {
             this.unavailableVoices.set(config.id, Date.now() + 5 * 60 * 1000);
           }
@@ -1709,7 +1833,7 @@ export class TextToSpeechService {
 
   private fail(error: Error, content: boolean = false): void {
     DiagnosticLogService.info('tts.failed', `${error.message}; foreground=${this.foreground}; offset=${this.state.charOffset}`);
-    this.pause();
+    this.pause(false, false);
     this.releaseEngine();
     this.state.error = this.message(content ? $r('app.string.tts_content_error') : $r('app.string.tts_engine_error'));
     this.report(error);
@@ -1814,7 +1938,7 @@ export class TextToSpeechService {
     if (sentences.length === 0) return;
     const current = SpeechTextSegmenter.indexAt(sentences, this.state.playbackOffset);
     const target = Math.max(0, Math.min(sentences.length - 1, current + delta));
-    this.pause();
+    this.pause(false, false);
     this.state.charOffset = sentences[target].start;
     this.state.playbackOffset = this.state.charOffset;
     this.rebuildSpeechSegments();
@@ -1853,7 +1977,7 @@ export class TextToSpeechService {
         savedTasks.set(part, task); savedVoices.set(part, this.httpTaskVoices.get(part) ?? ''); this.httpTasks.delete(part);
       }
     });
-    this.pause();
+    this.pause(false, false);
     if (this.book) LibrarySyncActivity.remoteText.delete(this.book.id);
     this.state.charOffset = target;
     this.state.playbackOffset = this.state.charOffset;
@@ -1863,10 +1987,16 @@ export class TextToSpeechService {
       const match = this.segments.findIndex((item: SpeechSegment): boolean => old !== undefined &&
         item.start === old.start && item.end === old.end && item.text === old.text &&
         this.segmentVoiceId(item) === savedVoices.get(part));
-      if (playing && match >= this.segmentIndex && match < this.segmentIndex + this.state.synthesis.concurrency + 1) {
+      if (playing && match >= this.segmentIndex) {
         this.httpTasks.set(match, task);
         this.httpTaskVoices.set(match, savedVoices.get(part) ?? '');
       } else task.cancel();
+    });
+    const prefetchEnd = this.httpPrefetchEnd(false, true, this.localSpeechActive());
+    this.httpTasks.forEach((task: HttpTtsPlayer, part: number): void => {
+      if (part >= prefetchEnd) {
+        task.cancel(); this.httpTasks.delete(part); this.httpTaskVoices.delete(part);
+      }
     });
     const segment = this.segments[this.segmentIndex];
     if (!segment) return;

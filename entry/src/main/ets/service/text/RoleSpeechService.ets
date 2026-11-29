@@ -14,7 +14,7 @@ import { RoleVoiceMetadata } from './RoleVoiceMetadata';
 
 export const ROLE_SPEECH_UPDATED: string = 'app.role-speech.updated';
 
-/** 保存每书音色与章节对白，按阅读位置识别并复用已完成的结果。 */
+/** 保存每书音色与章节对白，整章识别并逐批交付已确认的配音。 */
 export class RoleSpeechService {
   private static instance: RoleSpeechService | null = null;
   readonly state: RoleSpeechState = new RoleSpeechState();
@@ -45,16 +45,18 @@ export class RoleSpeechService {
     for (const name of await fileIo.listFile(directory)) {
       if (!name.startsWith('book-') || !name.endsWith('.json')) continue;
       try {
-        const saved: RoleBookSettings = JSON.parse(await fileIo.readText(`${directory}/${name}`));
+        const path = `${directory}/${name}`;
+        const saved: RoleBookSettings = JSON.parse(await fileIo.readText(path));
         if (saved.speakers.length === 0) continue;
         const book = new RoleSpeechBook();
         book.bookId = saved.bookId;
         book.bookTitle = saved.bookTitle || library.find((item: Book): boolean => item.id === saved.bookId)?.title || saved.bookId;
         book.speakerCount = saved.speakers.length;
+        book.updatedAt = (await fileIo.stat(path)).mtime;
         books.push(book);
       } catch (_error) { /* 继续读取已保存的书籍。 */ }
     }
-    return books;
+    return books.sort((left: RoleSpeechBook, right: RoleSpeechBook): number => right.updatedAt - left.updatedAt);
   }
 
   setVoices(configs: CustomTtsConfig[], selected: string): void {
@@ -275,20 +277,29 @@ export class RoleSpeechService {
     return boundaries;
   }
 
-  async prepareAhead(chapter: string, content: string, quotes: string, end: number,
-    active: () => boolean): Promise<void> {
+  async prepareAhead(chapter: string, content: string, quotes: string,
+    active: () => boolean, onReady: () => void): Promise<void> {
     if (!this.enabled) return;
     const analysis = this.chapterAnalysis(chapter, content, quotes);
     for (const task of this.pending.values()) await task;
     for (const window of RoleSpeechPlanner.windows(analysis.dialogues)) {
-      if (!active() || !this.enabled || analysis.dialogues[window.indices[0]].start >= end) return;
+      if (!active() || !this.enabled) return;
       if (window.indices.every((id: number): boolean => this.dialogueReady(analysis.dialogues[id]))) continue;
       const request = RoleSpeechPlanner.request(content, analysis.dialogues, window);
       const result = await RoleAiService.instance.infer(request, this.book.speakers, this.voices, this.aheadClient);
       if (!active() || !this.enabled) return;
       this.applyAnswers(analysis.dialogues, window, request, result);
       await this.save();
+      if (!active() || !this.enabled) return;
+      onReady();
     }
+  }
+
+  chapterReadyAt(chapter: string, offset: number): boolean {
+    if (!this.enabled) return true;
+    const analysis = this.book.chapters.find((item: RoleChapterAnalysis): boolean => item.chapter === chapter);
+    const dialogue = analysis?.dialogues.find((item: RoleDialogue): boolean => item.start <= offset && item.end > offset);
+    return dialogue === undefined || this.dialogueReady(dialogue);
   }
 
   chapterVoiceAt(chapter: string, offset: number): string {
@@ -331,14 +342,24 @@ export class RoleSpeechService {
     return id.length > 0 && !this.voices.some((voice: RoleVoiceOption): boolean => voice.id === id);
   }
 
-  async ensureAt(offset: number): Promise<void> {
-    if (this.readyAt(offset)) return;
+  chapterReady(): boolean {
+    return !this.enabled || this.failed || this.dialogues.every((dialogue: RoleDialogue): boolean => this.dialogueReady(dialogue));
+  }
+
+  async ensureChapter(onReady: (() => void) | null = null): Promise<void> {
+    if (!this.enabled || this.failed) return;
     const ticket = this.epoch;
     for (const task of this.pending.values()) await task;
-    if (ticket !== this.epoch || this.readyAt(offset)) return;
-    const index = this.windows.findIndex((window: RoleAnalysisWindow): boolean => window.indices.some((id: number): boolean =>
-      this.dialogues[id].start <= offset && this.dialogues[id].end > offset));
-    if (index >= 0) await this.analyse(index);
+    if (ticket !== this.epoch || !this.enabled || this.failed) return;
+    onReady?.();
+    for (let index = 0; index < this.windows.length; index++) {
+      if (ticket !== this.epoch || !this.enabled || this.failed) return;
+      const window = this.windows[index];
+      if (window.indices.every((id: number): boolean => this.dialogueReady(this.dialogues[id]))) continue;
+      await this.analyse(index);
+      if (ticket !== this.epoch || !this.enabled || this.failed) return;
+      onReady?.();
+    }
   }
 
   voiceAt(offset: number): string {
@@ -347,14 +368,6 @@ export class RoleSpeechService {
     if (!dialogue) return this.book.narratorVoiceId;
     const speaker = this.book.speakers.find((item: RoleSpeaker): boolean => item.name === dialogue.speaker);
     return speaker !== undefined && speaker.voiceId.length > 0 ? speaker.voiceId : this.book.dialogueVoiceId;
-  }
-
-  prefetch(offset: number): Promise<void> {
-    if (!this.enabled || this.failed || this.pending.size > 0) return Promise.resolve();
-    const index = this.windows.findIndex((window: RoleAnalysisWindow): boolean =>
-      (!window.complete || window.indices.some((id: number): boolean => !this.readyAt(this.dialogues[id].start))) &&
-      this.dialogues[window.indices[window.indices.length - 1]].end > offset);
-    return index < 0 ? Promise.resolve() : this.analyse(index);
   }
 
   private analyse(index: number): Promise<void> {

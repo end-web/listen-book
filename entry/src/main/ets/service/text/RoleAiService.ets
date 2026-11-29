@@ -28,7 +28,7 @@ export class RoleAiService {
     '人物 gender 只填 male、female、pending，按原文证据判断；证据待补充时填 pending。' +
     'genderSource 为 manual 的人物沿用已保存 gender，并以该性别选声。' +
     'ageSource 为 manual 的人物沿用已保存 age，并以该年龄选声。' +
-    '后文出现更明确的性别、年龄证据时补全人物资料；自动绑定与新资料冲突时重新选声，manual 音色绑定由应用保留。' +
+    '后文出现更明确的性别、年龄证据时补全人物资料，已有有效音色持续沿用；用户主动重新配音时依据当前资料选声。' +
     'profile 用 60 字以内概括原文支持的性别、年龄和声线特征。';
 
   async initialize(context: common.Context): Promise<void> {
@@ -114,7 +114,7 @@ export class RoleAiService {
       '人物姓名优先沿用 known 中的 name，新增人物使用原文中出现的明确姓名或称呼；身份待确认时 speaker 填问号。' +
       '位置采用 JavaScript UTF-16 字符串的 start（含）与 end（开区间）。' +
       'voices 中每行为 [id, description, gender, ages, usedCount, preferred]。' + this.voicePrompt +
-      '已有角色的已保存 voiceId 位于 voices 且符合当前性别与年龄时返回原 voiceId；' +
+      '已有角色的已保存 voiceId 位于 voices 时返回原 voiceId，保持整章和跨章声音稳定；' +
       'voiceSource 为 manual 且原绑定为空时沿用默认对白声音，voiceId 填空字符串。' +
       'voiceSource 为 ai 且原绑定为空时，结合本次明确的人物资料重新选声。' +
       '已有角色原绑定的 voiceId 已移出 voices 时，结合原文、人物性别与 profile 重新匹配并返回新 voiceId；' +

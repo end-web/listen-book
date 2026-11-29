@@ -821,7 +821,7 @@ export struct ReaderPage {
     const offset = this.currentRawCharOffset();
     this.reloadingChapter = true;
     try {
-      if (this.speechState.bookId === book.id) TextToSpeechService.getInstance().pause();
+      if (this.speechState.bookId === book.id) TextToSpeechService.getInstance().pause(false, false);
       this.completeOnlineTextTurn(false);
       // 等待同章预读落盘，再删除，防止旧请求覆盖重载结果。
       const pending = this.onlineTextContentRequests.get(index);
@@ -860,7 +860,7 @@ export struct ReaderPage {
     await DataService.upsertCachedBook(book);
     await TextReadingProgressService.save(context, position);
     if (this.leaving || !this.showSourceSwitch) return;
-    if (this.speechState.bookId === this.book?.id) TextToSpeechService.getInstance().pause();
+    if (this.speechState.bookId === this.book?.id) TextToSpeechService.getInstance().pause(false, false);
     this.saveProgress();
     SearchCache.put(book);
     if (oldFavoriteId) await PreferenceService.replaceFavoriteSource(oldFavoriteId, book.id, replace);

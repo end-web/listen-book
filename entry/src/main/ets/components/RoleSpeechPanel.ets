@@ -370,9 +370,9 @@ export struct RoleSpeechPanel {
     const ticket = this.service.pauseForPreview();
     try {
       await this.finishPreview();
-      const offset = await this.service.prepareRoleBook(this.targetId, this.storedRoles);
+      await this.service.prepareRoleBook(this.targetId, this.storedRoles);
       await this.storedRoles.retryChapter();
-      await this.storedRoles.prefetch(offset);
+      await this.storedRoles.ensureChapter();
       this.service.roleVoiceChanged(this.targetId);
     } catch (error) {
       this.toast(JianjianAiService.errorText(error instanceof Error ? error : new Error(String(error))));

@@ -88,9 +88,8 @@ export class RoleSpeechPlanner {
         const current = speaker?.voiceId ?? '';
         const valid = voices.some((voice: RoleVoiceOption): boolean => voice.id === current);
         const manual = speaker?.voiceSource === 'manual';
-        const candidates = RoleVoiceMatcher.candidates(voices, item.gender, item.age);
-        if (speaker !== undefined && ((manual && (!current || valid)) ||
-          (valid && candidates.some((voice: RoleVoiceOption): boolean => voice.id === current)))) {
+        // 已确认且可用的音色按书复用，后续对白沿用相同声音。
+        if (speaker !== undefined && (valid || (manual && !current))) {
           item.voiceId = current;
         } else {
           item.voiceId = RoleVoiceMatcher.choose(match.voiceId || current, voices, item.gender, item.age, assigned, name);

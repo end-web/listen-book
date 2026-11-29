@@ -10,7 +10,7 @@ function startupHeartbeatStroke() {
   .width('120px').height('28px')
   .fill(Color.Transparent)
   .stroke(AppColor.Brand)
-  .strokeWidth('2px')
+  .strokeWidth('2.5px')
   .strokeLineCap(LineCapStyle.Round)
   .strokeLineJoin(LineJoinStyle.Round)
 }

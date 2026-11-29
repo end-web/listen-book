@@ -41,6 +41,27 @@ export class SpeechPcmOutput {
   private speed: number = 1;
   private gain: number = 0;
   private reject: ((error: Error) => void) | null = null;
+  private paused: boolean = false;
+  private playbackControl: Promise<void> = Promise.resolve();
+
+  setPaused(paused: boolean): Promise<void> {
+    this.paused = paused;
+    return this.applyPlaybackState();
+  }
+
+  private applyPlaybackState(): Promise<void> {
+    const renderer = this.renderer;
+    this.playbackControl = this.playbackControl.catch((): void => {}).then(async (): Promise<void> => {
+      if (renderer === null || renderer !== this.renderer) return;
+      if (this.paused) {
+        if (renderer.state === audio.AudioState.STATE_RUNNING) await renderer.pause();
+      } else if (renderer.state === audio.AudioState.STATE_PREPARED ||
+        renderer.state === audio.AudioState.STATE_PAUSED || renderer.state === audio.AudioState.STATE_STOPPED) {
+        await renderer.start();
+      }
+    });
+    return this.playbackControl;
+  }
 
   setSpeed(speed: number): void {
     this.speed = speed;
@@ -68,6 +89,7 @@ export class SpeechPcmOutput {
     renderer.on('audioInterrupt', onInterrupt);
     renderer.on('outputDeviceChangeWithInfo', onDevice);
     renderer.on('writeData', (buffer: ArrayBuffer): audio.AudioDataCallbackResult => {
+      if (this.paused) return audio.AudioDataCallbackResult.INVALID;
       const used = this.stream?.read(buffer) ?? 0;
       if (used === 0) return audio.AudioDataCallbackResult.INVALID;
       this.mediaFrames += used / (channels * 2);
@@ -100,9 +122,10 @@ export class SpeechPcmOutput {
     let started = false;
     let draining = false;
     try {
-      if (renderer.state !== audio.AudioState.STATE_RUNNING) await renderer.start();
+      await this.applyPlaybackState();
       if (stream.cancelled) throw new Error('TTS cancelled');
-      let lastFrame = renderer.getAudioTimestampInfoSync().framePos;
+      let lastFrame = renderer.state === audio.AudioState.STATE_PREPARED ? 0 :
+        renderer.getAudioTimestampInfoSync().framePos;
       let position = 0;
       this.stream = stream;
       await new Promise<void>((resolve, reject): void => {
@@ -112,6 +135,10 @@ export class SpeechPcmOutput {
             if (stream.cancelled) throw new Error('TTS cancelled');
             const status = stream.status();
             if (status.error) throw new Error(status.error);
+            if (this.paused) {
+              timer = setTimeout((): void => { poll(); }, 100);
+              return;
+            }
             const frame = renderer.getAudioTimestampInfoSync().framePos;
             position += frame >= lastFrame ? frame - lastFrame : frame;
             lastFrame = frame;
@@ -122,10 +149,14 @@ export class SpeechPcmOutput {
                 draining = true;
                 renderer.drain().then((): void => {
                   if (stream.cancelled) { reject(new Error('TTS cancelled')); return; }
+                  if (this.paused) { draining = false; return; }
                   if (!started) { started = true; onStart(); }
                   onProgress?.(status.duration, status.duration);
                   resolve();
-                }).catch((error: Error): void => { reject(error); });
+                }).catch((error: Error): void => {
+                  if (this.paused) draining = false;
+                  else reject(error);
+                });
               }
             }
             timer = setTimeout((): void => { poll(); }, 20);
@@ -149,8 +180,9 @@ export class SpeechPcmOutput {
   private async releaseRenderer(): Promise<void> {
     const renderer = this.renderer;
     this.renderer = null;
+    await this.playbackControl.catch((): void => {});
     if (renderer !== null) await renderer.release();
   }
 
-  async release(): Promise<void> { this.cancel(); await this.releaseRenderer(); }
+  async release(): Promise<void> { this.cancel(); this.paused = false; await this.releaseRenderer(); }
 }

@@ -62,6 +62,37 @@ export class HttpTtsFailure extends Error {
 export class HttpTtsAudioOutput {
   private playbackSpeed: number = 1;
   private pcmOutput: SpeechPcmOutput = new SpeechPcmOutput();
+  private paused: boolean = false;
+  private playerReady: boolean = false;
+  private playbackControl: Promise<void> = Promise.resolve();
+
+  async pause(): Promise<void> {
+    this.paused = true;
+    await Promise.all([this.pcmOutput.setPaused(true), this.applyPlayerState()]);
+  }
+
+  async resume(): Promise<void> {
+    this.paused = false;
+    await Promise.all([this.pcmOutput.setPaused(false), this.applyPlayerState()]);
+  }
+
+  startPlayer(): Promise<void> {
+    this.playerReady = true;
+    return this.applyPlayerState();
+  }
+
+  private applyPlayerState(): Promise<void> {
+    const player = this.player;
+    this.playbackControl = this.playbackControl.catch((): void => {}).then(async (): Promise<void> => {
+      if (player === null || player !== this.player) return;
+      if (this.paused) {
+        if (player.state === 'playing') await player.pause();
+      } else if (player.state === 'paused' || (player.state === 'prepared' && this.playerReady)) {
+        await player.play();
+      }
+    });
+    return this.playbackControl;
+  }
 
   canSetPlaybackSpeed(speed: number): boolean { return (speed <= 4) === (this.playbackSpeed <= 4); }
 
@@ -167,6 +198,7 @@ export class HttpTtsAudioOutput {
 
   async acquire(): Promise<media.AVPlayer> {
     await this.pcmOutput.release();
+    this.playerReady = false;
     if (this.player === null) this.player = await media.createAVPlayer();
     return this.player;
   }
@@ -180,6 +212,7 @@ export class HttpTtsAudioOutput {
       player.off('timeUpdate');
     } catch (_error) { reusable = false; }
     if (this.player !== player) return;
+    this.playerReady = false;
     if (reusable) {
       try { if (await this.boundedCleanup(player.reset())) return; }
       catch (_error) { /* 重置失败时丢弃实例，下次重新创建。 */ }
@@ -188,9 +221,12 @@ export class HttpTtsAudioOutput {
   }
 
   async release(): Promise<void> {
+    this.paused = false;
+    this.playerReady = false;
     await this.pcmOutput.release();
     const player = this.player;
     this.player = null;
+    await this.playbackControl.catch((): void => {});
     if (player !== null) {
       try { await this.boundedCleanup(player.release()); } catch (_error) { /* 已失效的实例不再复用。 */ }
     }
@@ -212,6 +248,7 @@ export class HttpTtsPlayer {
   private rejectPlayback: ((error: Error) => void) | null = null;
   private preparation: Promise<void> | null = null;
   private preparedAudio: ArrayBuffer | null = null;
+  private pcmDurationMs: number = 0;
   private shengqiao: ShengqiaoSynthesis | null = null;
   private matcha: MatchaSynthesis | null = null;
   private stream: SpeechAudioStream | null = null;
@@ -229,6 +266,7 @@ export class HttpTtsPlayer {
 
   get ready(): boolean { return (this.preparedAudio !== null || this.streamReady) && !this.cancelled; }
   get complete(): boolean { return this.synthesisComplete; }
+  get durationMs(): number { return this.pcmDurationMs; }
 
   cancel(): void {
     this.trace('cancel:' + this.stage);
@@ -272,6 +310,7 @@ export class HttpTtsPlayer {
           try {
             const result = await this.matcha.synthesize(config.modelId, text);
             this.check();
+            this.pcmDurationMs = result.pcm.byteLength * 1000 / (result.sampleRate * 2);
             if (this.stream !== null) this.acceptAudio(result.pcm, result.sampleRate, 1);
             else this.preparedAudio = shengqiaoWave(new Uint8Array(result.pcm), result.sampleRate);
           } catch (_error) { throw new HttpTtsFailure('matcha_synthesis_failed', false); }
@@ -547,23 +586,26 @@ export class HttpTtsPlayer {
           } catch (_error) { reject(new Error('TTS audio prepare failed')); }
         } else if (state === 'prepared') {
           try {
-            // 批量音频可超过旧的 150 秒固定期限，按真实媒体时长设置有界保护。
             clearTimeout(playbackTimeout);
-            const duration = Number.isFinite(player.duration) && player.duration > 0 ? player.duration / 0.5 : 300000;
-            playbackTimeout = setTimeout((): void => reject(new Error('TTS playback timed out')),
-              Math.max(30000, Math.min(7200000, duration + 30000)));
             output.applyPlaybackSpeed(player);
             output.preparePlayback().then(async (ready: boolean): Promise<void> => {
               this.check();
               if (!ready) throw new Error('TTS focus cancelled');
               output.restoreLoudness();
               this.check();
-              await player.play();
+              await output.startPlayer();
             }).catch((): void => reject(new Error('TTS audio play failed')));
           } catch (_error) { reject(new Error('TTS audio play failed')); }
         } else if (state === 'playing') {
+          clearTimeout(playbackTimeout);
+          const duration = Number.isFinite(player.duration) && player.duration > 0 ?
+            Math.max(0, player.duration - player.currentTime) / 0.5 : 300000;
+          playbackTimeout = setTimeout((): void => reject(new Error('TTS playback timed out')),
+            Math.max(30000, Math.min(7200000, duration + 30000)));
           this.trace('playing');
           onStart();
+        } else if (state === 'paused') {
+          clearTimeout(playbackTimeout);
         } else if (state === 'completed') {
           resolve();
         }

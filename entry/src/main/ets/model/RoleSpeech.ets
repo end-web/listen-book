@@ -30,6 +30,7 @@ export class RoleSpeechBook {
   bookId: string = '';
   bookTitle: string = '';
   speakerCount: number = 0;
+  updatedAt: number = 0;
 }
 
 @ObservedV2
