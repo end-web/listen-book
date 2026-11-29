@@ -56,7 +56,7 @@ class NextChapterSpeech {
   tasks: Map<number, HttpTtsPlayer> = new Map();
   voices: Map<number, string> = new Map<number, string>();
   started: number = 0;
-  preparation: Promise<void> = Promise.resolve();
+  textPreparation: Promise<void> = Promise.resolve();
 
   cancel(): void {
     this.cancelled = true;
@@ -872,6 +872,7 @@ export class TextToSpeechService {
     this.clearWatchdog();
     this.state.playing = false;
     this.state.loading = false;
+    this.state.identifyingRoles = false;
     if (preserveAudio && (this.playbackPaused || (this.httpPlayer !== null && this.requestId.length > 0 &&
       this.audibleRequestId === this.requestId))) {
       this.playbackPaused = true;
@@ -1081,8 +1082,8 @@ export class TextToSpeechService {
     this.textDocument = null;
     this.publishMetadata();
     try {
-      // 复用提前准备的正文、角色分析与分段，音频请求继续沿用。
-      if (nextSpeech !== null) await nextSpeech.preparation;
+      // 等待正文与分段，复用已完成的角色识别和音频任务。
+      if (nextSpeech !== null) await nextSpeech.textPreparation;
       if (!this.valid(ticket)) return;
       const raw = nextSpeech !== null && !nextSpeech.cancelled && nextSpeech.raw ? nextSpeech.raw :
         await this.fetchChapter(book, index);
@@ -1181,11 +1182,16 @@ export class TextToSpeechService {
       return;
     }
     const segment = this.segments[this.segmentIndex];
+    const offset = segment.start + segment.leadingWhitespace;
     if (this.roles.enabled) this.roles.setVoices(this.roleVoiceCandidates(), this.state.customTtsId);
-    if (!this.roles.chapterReady()) {
+    if (!this.isChapterTitleSegment(segment) && !this.roles.readyAt(offset)) {
       this.state.loading = true;
+      this.state.identifyingRoles = true;
       this.notify();
-      await this.prepareChapterSpeech(ticket);
+      try { await this.roles.ensureAt(offset); }
+      finally {
+        if (this.valid(ticket)) this.state.identifyingRoles = false;
+      }
       if (!this.valid(ticket) || segment !== this.segments[this.segmentIndex]) return;
     }
     const voiceId = this.segmentVoiceId(segment);
@@ -1455,12 +1461,21 @@ export class TextToSpeechService {
   private async prepareChapterSpeech(ticket: number): Promise<void> {
     if (!this.roles.enabled) return;
     const segments = this.segments;
+    const current = segments[this.segmentIndex];
+    const offset = current === undefined ? this.state.charOffset : current.start + current.leadingWhitespace;
     this.roles.setVoices(this.roleVoiceCandidates(), this.state.customTtsId);
     const prepareAudio = (): void => {
-      if (this.valid(ticket) && this.segments === segments) this.prefetchHttp(null, ticket, false, true);
+      if (this.valid(ticket) && this.segments === segments) {
+        this.prefetchHttp(null, ticket, this.state.playing && !this.state.loading, true);
+      }
     };
-    await this.roles.ensureChapter(prepareAudio);
+    this.state.identifyingRoles = !this.roles.playbackReady(offset);
+    try { await this.roles.ensurePlayback(offset, prepareAudio); }
+    finally {
+      if (this.valid(ticket) && this.segments === segments) this.state.identifyingRoles = false;
+    }
     if (!this.valid(ticket) || this.segments !== segments) return;
+    this.roles.ensureChapter(prepareAudio, offset).catch((): void => {});
     prepareAudio();
     const target = TextToSpeechService.LOCAL_PREFETCH_DURATION_MS * this.state.speed;
     let duration = 0;
@@ -1633,7 +1648,7 @@ export class TextToSpeechService {
     const book = this.book;
     const context = this.context;
     if (book === null || context === null || this.state.stopAtChapterEnd ||
-      !this.state.playing || this.state.loading) return;
+      !this.state.playing || this.state.loading || !this.roles.chapterReady(this.state.charOffset)) return;
     if (this.nextChapterSpeech !== null) { this.fillNextChapterSpeech(this.nextChapterSpeech); return; }
     const index = this.state.chapterIndex + 1;
     const key = this.nextChapterSpeechKey(book, index);
@@ -1643,7 +1658,7 @@ export class TextToSpeechService {
     slot.chapter = book.chapters[index].originSourceValue || book.chapters[index].source.value;
     this.nextChapterSpeech = slot;
     const settings = SpeechSynthesisSettings.normalize(this.state.synthesis);
-    slot.preparation = (async (): Promise<void> => {
+    slot.textPreparation = (async (): Promise<void> => {
       try {
         const raw = await this.fetchChapter(book, index);
         if (slot.cancelled) return;
@@ -1658,13 +1673,34 @@ export class TextToSpeechService {
         slot.document = document;
         slot.raw = raw;
         this.fillNextChapterSpeech(slot);
-        await this.roles.prepareAhead(slot.chapter, document.content, slot.quotes,
+      } catch (_error) { /* 到章时沿用普通正文加载。 */ }
+    })();
+    if (settings.rolePreloadEnabled && this.roles.enabled) {
+      slot.textPreparation.then(async (): Promise<void> => {
+        if (slot.cancelled || slot.document === null) return;
+        await this.roles.prepareAhead(slot.chapter, slot.document.content, slot.quotes,
           (): boolean => !slot.cancelled && this.nextChapterSpeech === slot,
           (): void => this.fillNextChapterSpeech(slot));
-        if (slot.cancelled) return;
-        this.fillNextChapterSpeech(slot);
-      } catch (_error) { /* 下一章失败不打断当前音频；到章时再按普通路径加载。 */ }
-    })();
+        await this.prepareFurtherChapterRoles(context, book, index, settings.rolePreloadChapters, slot);
+      }).catch((): void => {});
+    }
+  }
+
+  /** 紧邻下一章识别结束后，继续串行识别更远章节。 */
+  private async prepareFurtherChapterRoles(context: common.UIAbilityContext, book: Book, firstNextIndex: number,
+    count: number, slot: NextChapterSpeech): Promise<void> {
+    const end = Math.min(book.chapters.length, firstNextIndex + count);
+    for (let index = firstNextIndex + 1; index < end; index++) {
+      if (slot.cancelled || this.nextChapterSpeech !== slot) return;
+      const raw = await this.fetchChapter(book, index);
+      if (slot.cancelled || this.nextChapterSpeech !== slot) return;
+      const document = await ReaderToolsService.render(context, book.id, raw);
+      if (slot.cancelled || this.nextChapterSpeech !== slot) return;
+      const chapter = book.chapters[index];
+      await this.roles.prepareAhead(chapter.originSourceValue || chapter.source.value, document.content, slot.quotes,
+        (): boolean => !slot.cancelled && this.nextChapterSpeech === slot,
+        (): void => {});
+    }
   }
 
   private fillNextChapterSpeech(slot: NextChapterSpeech): void {

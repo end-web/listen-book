@@ -5,12 +5,11 @@ import { CustomTtsConfig } from '../../model/CustomTtsConfig';
 import { Book } from '../../model/Book';
 import { JianjianAiError, JianjianAiErrorCode } from '../../model/JianjianAi';
 import { RoleAnalysisWindow, RoleBookSettings, RoleChapterAnalysis, RoleDialogue, RoleSpeaker, RoleSpeechState,
-  RoleSpeechSample, RoleSpeechBook, RoleVoiceOption, RoleVoiceRequest, RoleInferenceRequest, RoleModelAnswer } from '../../model/RoleSpeech';
+  RoleSpeechSample, RoleSpeechBook, RoleVoiceOption, RoleInferenceRequest, RoleModelAnswer } from '../../model/RoleSpeech';
 import { DataService } from '../DataService';
 import { JianjianAiService } from '../JianjianAiService';
 import { RoleAiService } from './RoleAiService';
 import { RoleSpeechPlanner } from './RoleSpeechPlanner';
-import { RoleVoiceMetadata } from './RoleVoiceMetadata';
 
 export const ROLE_SPEECH_UPDATED: string = 'app.role-speech.updated';
 
@@ -61,50 +60,6 @@ export class RoleSpeechService {
 
   setVoices(configs: CustomTtsConfig[], selected: string): void {
     this.voices = RoleAiService.voiceOptions(configs, selected);
-  }
-
-  hasInvalidVoices(): boolean {
-    return this.voiceUnavailable(this.book.narratorVoiceId) || this.voiceUnavailable(this.book.dialogueVoiceId) ||
-      this.book.speakers.some((speaker: RoleSpeaker): boolean => this.voiceNeedsMatch(speaker));
-  }
-
-  async refreshInvalidVoices(client: JianjianAiService, active: () => boolean): Promise<void> {
-    const ticket = this.epoch;
-    this.state.analysing = true; this.state.error = '';
-    try {
-      const narratorInvalid = this.voiceUnavailable(this.book.narratorVoiceId);
-      const dialogueInvalid = this.voiceUnavailable(this.book.dialogueVoiceId);
-      if (narratorInvalid || dialogueInvalid) {
-        if (narratorInvalid) this.book.narratorVoiceId = '';
-        if (dialogueInvalid) this.book.dialogueVoiceId = '';
-        await this.save();
-        this.publish();
-      }
-      if (!this.enabled || !RoleAiService.instance.state.configured || this.voices.length === 0) return;
-      for (const speaker of this.book.speakers) {
-        if (ticket !== this.epoch || !active()) return;
-        if (!this.voiceNeedsMatch(speaker)) continue;
-        const request = new RoleVoiceRequest();
-        request.speaker.id = speaker.id; request.speaker.name = speaker.name;
-        request.speaker.profile = speaker.profile; request.speaker.voiceSource = 'ai';
-        request.speaker.gender = RoleVoiceMetadata.gender(speaker.gender);
-        request.speaker.genderSource = speaker.genderSource ?? 'ai';
-        request.speaker.age = RoleVoiceMetadata.age(speaker.age);
-        request.speaker.ageSource = speaker.ageSource ?? 'ai';
-        request.known = this.book.speakers;
-        request.voices = this.voices; request.context = this.voiceContext(speaker.id);
-        const match = await RoleAiService.instance.reassign(request, client);
-        if (ticket !== this.epoch || !active()) return;
-        await this.setVoice(speaker.id, match.voiceId, 'ai', match.profile, match.gender,
-          speaker.genderSource ?? 'ai', match.age, speaker.ageSource ?? 'ai');
-      }
-    } catch (error) {
-      if (active() && ticket === this.epoch) {
-        this.state.error = JianjianAiService.errorText(error instanceof Error ? error : new Error(String(error)));
-      }
-    } finally {
-      if (ticket === this.epoch) this.state.analysing = false;
-    }
   }
 
   boundaries(): number[] {
@@ -254,7 +209,7 @@ export class RoleSpeechService {
     this.state.error = '';
     this.content = content;
     this.dialogues = this.enabled ? this.chapterAnalysis(chapter, content, quotes).dialogues : [];
-    this.windows = RoleSpeechPlanner.windows(this.dialogues);
+    this.windows = RoleSpeechPlanner.windows(this.dialogues, Math.ceil(content.length / 2));
     for (const window of this.windows) {
       window.complete = window.indices.every((id: number): boolean => this.dialogues[id].complete);
     }
@@ -342,20 +297,46 @@ export class RoleSpeechService {
     return id.length > 0 && !this.voices.some((voice: RoleVoiceOption): boolean => voice.id === id);
   }
 
-  chapterReady(): boolean {
-    return !this.enabled || this.failed || this.dialogues.every((dialogue: RoleDialogue): boolean => this.dialogueReady(dialogue));
+  chapterReady(offset: number = 0): boolean {
+    return this.rangeReady(offset, this.content.length);
   }
 
-  async ensureChapter(onReady: (() => void) | null = null): Promise<void> {
+  playbackReady(offset: number): boolean {
+    return this.rangeReady(offset, this.playbackEnd(offset));
+  }
+
+  private playbackEnd(offset: number): number {
+    return Math.min(this.content.length, offset + Math.ceil(this.content.length / 2));
+  }
+
+  private rangeReady(start: number, end: number): boolean {
+    return !this.enabled || this.failed || this.dialogues.every((dialogue: RoleDialogue): boolean =>
+      dialogue.end <= start || dialogue.start >= end || this.dialogueReady(dialogue));
+  }
+
+  async ensurePlayback(offset: number, onReady: (() => void) | null = null): Promise<void> {
+    await this.ensureRange(offset, this.playbackEnd(offset), onReady);
+  }
+
+  async ensureAt(offset: number): Promise<void> {
+    await this.ensureRange(offset, offset + 1, null);
+  }
+
+  async ensureChapter(onReady: (() => void) | null = null, offset: number = 0): Promise<void> {
+    await this.ensureRange(offset, this.content.length, onReady);
+  }
+
+  private async ensureRange(start: number, end: number, onReady: (() => void) | null): Promise<void> {
     if (!this.enabled || this.failed) return;
     const ticket = this.epoch;
-    for (const task of this.pending.values()) await task;
-    if (ticket !== this.epoch || !this.enabled || this.failed) return;
     onReady?.();
     for (let index = 0; index < this.windows.length; index++) {
       if (ticket !== this.epoch || !this.enabled || this.failed) return;
       const window = this.windows[index];
-      if (window.indices.every((id: number): boolean => this.dialogueReady(this.dialogues[id]))) continue;
+      if (this.dialogues[window.indices[0]].start >= end ||
+        this.dialogues[window.indices[window.indices.length - 1]].end <= start) continue;
+      if (window.indices.every((id: number): boolean => this.dialogues[id].end <= start ||
+        this.dialogues[id].start >= end || this.dialogueReady(this.dialogues[id]))) continue;
       await this.analyse(index);
       if (ticket !== this.epoch || !this.enabled || this.failed) return;
       onReady?.();
@@ -375,8 +356,12 @@ export class RoleSpeechService {
     if (existing !== undefined) return existing;
     const ticket = this.epoch;
     const window = this.windows[index];
+    const preceding: Promise<void>[] = Array.from<Promise<void>>(this.pending.values());
     const task = (async (): Promise<void> => {
       try {
+        for (const previous of preceding) await previous;
+        if (ticket !== this.epoch || !this.enabled || this.failed) return;
+        if (window.indices.every((id: number): boolean => this.dialogueReady(this.dialogues[id]))) return;
         this.state.analysing = true;
         const request = RoleSpeechPlanner.request(this.content, this.dialogues, window);
         const result = await RoleAiService.instance.infer(request, this.book.speakers, this.voices);

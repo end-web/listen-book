@@ -133,7 +133,7 @@ export class PreferenceBackupSnapshot {
   audioCoexistenceEnabled: boolean = false;
   defaultPlaybackSpeed: number = 1;
   homeGridColumns: number = 3;
-  preloadChapters: number = 1;
+  preloadChapters: number = 3;
   searchConcurrency: number = 3;
   searchRecommendations: boolean = true;
 }
@@ -1983,11 +1983,11 @@ export class PreferenceService {
 
   static async getPreloadChapters(): Promise<number> {
     const s = await PreferenceService.ensureStore();
-    const count = await s.get(KEY_PRELOAD_CHAPTERS, 1) as number;
+    const count = await s.get(KEY_PRELOAD_CHAPTERS, 3) as number;
     if (Number.isInteger(count) && count >= 0 && count <= 50) {
       return count;
     }
-    return 1;
+    return 3;
   }
 
   static async setPreloadChapters(count: number): Promise<void> {
@@ -2396,7 +2396,7 @@ export class PreferenceService {
       PreferenceService.normalizeDefaultPlaybackSpeed(snapshot.defaultPlaybackSpeed));
     await s.put(KEY_HOME_GRID_COLUMNS, snapshot.homeGridColumns);
     await s.put(KEY_PRELOAD_CHAPTERS, Number.isFinite(snapshot.preloadChapters) ?
-      Math.max(0, Math.min(50, Math.round(snapshot.preloadChapters))) : 1);
+      Math.max(0, Math.min(50, Math.round(snapshot.preloadChapters))) : 3);
     await s.put('search_recommendations', snapshot.searchRecommendations !== false);
     await s.put(KEY_SEARCH_CONCURRENCY, typeof snapshot.searchConcurrency === 'number' &&
       Number.isInteger(snapshot.searchConcurrency) && snapshot.searchConcurrency >= 1 &&

@@ -19,7 +19,7 @@
 
 每个包包含单音色 Matcha 声学模型、Vocos 声码器、词典、词表和文本规整规则。合成复用项目的 sherpa-onnx 1.13.3，输出 22.05 kHz PCM，由现有播放器处理倍速和进度。后台 Worker 依次处理朗读与预读片段，按最近使用顺序保留三个音色模型；旁白与人物切换时优先复用，加载第四个音色时释放最早使用的 Worker。停止朗读或变更模型时，既有释放入口统一关闭已缓存的 Worker。“情感”沿用包内音色名称，模型公开输入为文本、长度、噪声尺度和语速尺度，音色效果以实际试听为准。
 
-本地音色预读以约 15 秒实际播放时长为目标，2.6 倍速对应约 39 秒原速音频。预读仅累计已生成 PCM 的真实时长，在途任务数沿用合成配置，后台合成继续顺序执行。多角色模式开播前连续识别当前整章，每批对白确认后立即推进音频合成；整章识别与首批约 15 秒音频准备完成后开播。播放期间完整识别下一章，已有角色复用有效音色，新人物提前选声。当前章余下片段已按序入队后，下一章音频接在队尾，章尾与章首共享播放时长目标。进度跳转沿用按正文位置和音色复用音频的流程，保留范围跟随已生成音频时长确定。
+本地音色预读以约 15 秒实际播放时长为目标，2.6 倍速对应约 39 秒原速音频。预读仅累计已生成 PCM 的真实时长，在途任务数沿用合成配置，后台合成继续顺序执行。多角色模式起播先识别当前播放位置前方约半章，每批对白确认后立即推进音频合成；起播范围识别与首批约 15 秒音频准备完成后播放。后台优先补齐当前章剩余对白，随后按合成配置逐章串行预识别后续章节，默认提前 3 章，可设置 1–10 章；关闭后只识别当前章。已有角色复用有效音色，新人物提前选声，更远章节只准备正文和角色结果，换章后继续补齐范围。当前章余下片段已按序入队后，下一章音频接在队尾，章尾与章首共享播放时长目标。进度跳转沿用按正文位置和音色复用音频的流程，保留范围跟随已生成音频时长确定。
 
 实现依据：在线 [ArkTS 检索技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/SKILL.md)、[类声明指南](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/docs/ArkTS-Language-Guide/02-Basic-Syntax/classes.md)、[ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)、[编译修复技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)，以及项目已安装的 `sherpa_onnx` Matcha 接口。
 

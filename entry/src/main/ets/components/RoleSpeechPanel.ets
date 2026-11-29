@@ -63,6 +63,7 @@ export struct RoleSpeechPanel {
   @Local ready: boolean = false;
   @Local failed: boolean = false;
   @Local saving: boolean = false;
+  @Local pendingMessage: ResourceStr = $r('app.string.role_voice_saving');
   @Local editing: boolean = false;
   @Local selectedRole: string = '';
   @Local selectedName: ResourceStr = '';
@@ -180,30 +181,7 @@ export struct RoleSpeechPanel {
       }
       if (!this.alive) return;
       this.refreshSpeakers(); this.refreshVoices(); this.ready = true;
-      if (this.targetId && this.active && !this.editing && !this.saving) await this.refreshInvalidVoices();
     } catch (_error) { if (this.alive) this.failed = true; }
-  }
-
-  private async refreshInvalidVoices(): Promise<void> {
-    const roles = this.storedRoles;
-    roles.setVoices(this.service.roleVoiceCandidates(), this.speech.customTtsId);
-    if (!roles.hasInvalidVoices()) return;
-    this.saving = true;
-    const client = new JianjianAiService();
-    this.matchingClient = client;
-    const current = this.speech.bookId === this.targetId && this.liveRoles.bookId === this.targetId;
-    const ticket = current ? this.service.pauseForPreview() : -1;
-    try {
-      await roles.refreshInvalidVoices(client, (): boolean => this.alive && this.active && this.matchingClient === client);
-      this.service.roleVoiceChanged(roles.state.bookId);
-    } finally {
-      if (this.matchingClient === client) this.matchingClient = null;
-      if (current && this.service.canResumePreview(ticket)) {
-        try { await this.service.refreshRoleSpeech(true); }
-        catch (_error) { this.toast($r('app.string.role_save_error')); }
-      }
-      this.saving = false;
-    }
   }
 
   @Monitor('liveRoles.speakers', 'liveRoles.bookId', 'savedRoles.speakers', 'targetId')
@@ -366,18 +344,21 @@ export struct RoleSpeechPanel {
 
   private async retryChapter(): Promise<void> {
     if (this.saving || !this.canRetryChapter()) return;
+    this.pendingMessage = $r('app.string.role_chapter_preparing');
     this.saving = true;
     const ticket = this.service.pauseForPreview();
     try {
       await this.finishPreview();
       await this.service.prepareRoleBook(this.targetId, this.storedRoles);
       await this.storedRoles.retryChapter();
+      this.pendingMessage = $r('app.string.role_analysing');
       await this.storedRoles.ensureChapter();
       this.service.roleVoiceChanged(this.targetId);
     } catch (error) {
       this.toast(JianjianAiService.errorText(error instanceof Error ? error : new Error(String(error))));
     } finally {
       this.saving = false;
+      this.pendingMessage = $r('app.string.role_voice_saving');
       try { await this.service.resumeAfterPreview(ticket); }
       catch (_error) { this.toast($r('app.string.role_save_error')); }
     }
@@ -390,6 +371,7 @@ export struct RoleSpeechPanel {
     try {
       let samples: RoleSpeechSample[] = [new RoleSpeechSample(this.sampleText, this.selectedVoice)];
       if (!this.editing) {
+        this.pendingMessage = $r('app.string.role_preview_preparing');
         this.saving = true;
         const offset = await this.service.prepareRoleBook(this.targetId, this.storedRoles);
         samples = this.storedRoles.preview(offset);
@@ -403,7 +385,7 @@ export struct RoleSpeechPanel {
       await this.preview.playSequence(context, this.speech, samples, true);
     }
     catch (_error) { this.toast($r('app.string.tts_preview_error')); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.pendingMessage = $r('app.string.role_voice_saving'); }
     if (this.previewState.error) this.toast($r('app.string.tts_preview_error'));
   }
 
@@ -549,7 +531,8 @@ export struct RoleSpeechPanel {
             if (this.roles().analysing || this.saving) {
               Row({ space: AppSpace.Xs }) {
                 InfinityLoadingIndicator({ indicatorSize: 20 })
-                Text($r('app.string.role_analysing')).fontSize(AppFont.Caption).fontColor(this.secondary())
+                Text(this.roles().analysing ? $r('app.string.role_analysing') : this.pendingMessage)
+                  .fontSize(AppFont.Caption).fontColor(this.secondary())
               }
             }
             if (this.roles().error) {
@@ -630,7 +613,7 @@ export struct RoleSpeechPanel {
         .contentEndOffset(this.bottomInset + 44 + AppSpace.Sm * 2)
       Row({ space: AppSpace.Sm }) {
         this.previewButton()
-        Button($r('app.string.role_voice_apply')).layoutWeight(1).height(44)
+        Button(this.saving ? $r('app.string.role_voice_saving') : $r('app.string.role_voice_apply')).layoutWeight(1).height(44)
           .fontSize(AppFont.Body).fontColor(AppColor.OnBrand).backgroundColor(AppColor.Brand).enabled(!this.saving && !this.matchingVoice)
           .onClick((): void => { this.saveVoice(); }).id('role-voice-apply')
       }.width('100%').backgroundColor(Color.Transparent).margin({ bottom: this.bottomInset + AppSpace.Sm })

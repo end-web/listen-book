@@ -2060,7 +2060,8 @@ export struct PlayerPage {
     }.width('100%').alignItems(VerticalAlign.Center)
       .margin({ top: AppSpace.Xxs, bottom: AppSpace.Xxs }).id('player-text-header')
     if (this.isSpeechBook() && this.playbackLoading()) {
-      Text(this.speechState.contentLength > 0 ? $r('app.string.tts_loading_audio') : $r('app.string.tts_loading_text'))
+      Text(this.speechMatchesBook() && this.speechState.identifyingRoles ? $r('app.string.tts_identifying_roles') :
+        this.speechState.contentLength > 0 ? $r('app.string.tts_loading_audio') : $r('app.string.tts_loading_text'))
         .fontSize(AppFont.Caption).fontColor('#FFFFFF').width('100%').margin({ bottom: AppSpace.Xs })
     }
     if (this.isSpeechBook() && this.speechMatchesBook() && this.speechState.error) {

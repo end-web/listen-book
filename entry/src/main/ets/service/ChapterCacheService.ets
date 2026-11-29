@@ -22,7 +22,7 @@ const TAG = 'ChapterCache';
 export const EVT_CHAPTER_DURATION_UPDATED = 'app.chapter.duration.updated';
 export const EVT_CHAPTER_CACHE_UPDATED = 'app.chapter.cache.updated';
 
-let PRE_DOWNLOAD_FORWARD = 1;
+let PRE_DOWNLOAD_FORWARD = 3;
 let PRE_DOWNLOAD_BACKWARD = 0;
 const MAX_CONCURRENT = 1; // 按播放距离串行解析并下载，给当前播放保留带宽。
 const MAX_URL_CACHE_SIZE = 50;
@@ -161,7 +161,7 @@ export class ChapterCacheService {
 
   setPreloadCount(forward: number, backward: number = 0): void {
     this.suspendPreload();
-    PRE_DOWNLOAD_FORWARD = Number.isFinite(forward) ? Math.max(0, Math.min(50, Math.round(forward))) : 1;
+    PRE_DOWNLOAD_FORWARD = Number.isFinite(forward) ? Math.max(0, Math.min(50, Math.round(forward))) : 3;
     PRE_DOWNLOAD_BACKWARD = Number.isFinite(backward) ? Math.max(0, Math.min(50, Math.round(backward))) : 0;
     this.queue.clear();
     if (!this.isPreloadEnabled()) {

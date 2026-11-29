@@ -16,12 +16,13 @@ export class RoleSpeechPlanner {
     });
   }
 
-  static windows(dialogues: RoleDialogue[]): RoleAnalysisWindow[] {
+  static windows(dialogues: RoleDialogue[], splitAt: number = -1): RoleAnalysisWindow[] {
     const result: RoleAnalysisWindow[] = [];
     for (let index = 0; index < dialogues.length; index++) {
       let window = result.length > 0 ? result[result.length - 1] : null;
       if (window === null || window.indices.length >= 12 ||
-        dialogues[index].end - dialogues[window.indices[0]].start > 6000) {
+        dialogues[index].end - dialogues[window.indices[0]].start > 6000 ||
+        (dialogues[window.indices[0]].start < splitAt && dialogues[index].start >= splitAt)) {
         window = new RoleAnalysisWindow(); result.push(window);
       }
       window.indices.push(index);

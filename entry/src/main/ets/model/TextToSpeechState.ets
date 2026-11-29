@@ -21,6 +21,7 @@ export class TextToSpeechState {
   @Trace sentence: string = '';
   @Trace playing: boolean = false;
   @Trace loading: boolean = false;
+  @Trace identifyingRoles: boolean = false;
   @Trace error: string = '';
   @Trace speed: number = 1;
   @Trace person: number = 13;

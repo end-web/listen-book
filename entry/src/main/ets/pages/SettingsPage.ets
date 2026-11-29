@@ -56,12 +56,13 @@ const TAB_OPTIONS: TabOption[] = [
 
 interface PreloadOption {
   count: number;
-  label: string;
+  label: ResourceStr;
 }
 
 const PRELOAD_OPTIONS: PreloadOption[] = [
   { count: 0, label: '不预加载' },
   { count: 1, label: '1章' },
+  { count: 3, label: $r('app.string.settings_preload_three_chapters') },
   { count: 5, label: '5章' },
   { count: 10, label: '10章' },
   { count: -1, label: '' }
@@ -93,8 +94,8 @@ export struct SettingsPage {
   @Local isSavingDefaultPlaybackSpeed: boolean = false;
   @Local audioPlaybackMode: AudioPlaybackMode = AudioPlaybackMode.AutoResume;
   @Local isSavingAudioPlaybackMode: boolean = false;
-  @Local preloadCount: number = 1;
-  @Local preloadDraft: string = '1';
+  @Local preloadCount: number = 3;
+  @Local preloadDraft: string = '3';
   @Local preloadCustom: boolean = false;
   @Local membership: MembershipState = MembershipState.current;
   @Local membershipService: MembershipService = MembershipService.instance;
@@ -305,7 +306,7 @@ export struct SettingsPage {
 
   private choosePreload(index: number): void {
     if (!this.isLoaded || this.isSavingPreload || index < 0 || index >= PRELOAD_OPTIONS.length) return;
-    this.preloadCustom = index === 4;
+    this.preloadCustom = PRELOAD_OPTIONS[index].count < 0;
     if (!this.preloadCustom) this.preloadDraft = PRELOAD_OPTIONS[index].count.toString();
   }
 
@@ -966,7 +967,7 @@ export struct SettingsPage {
             ImmersiveOptionTabs({
               labels: PRELOAD_OPTIONS.map((opt: PreloadOption): ResourceStr => opt.count < 0 ? $r('app.string.settings_preload_custom_tab') : opt.label),
               fillWidth: true,
-              selected: this.preloadCustom ? 4 : PRELOAD_OPTIONS.findIndex((opt: PreloadOption): boolean => opt.count === Number(this.preloadDraft)),
+              selected: this.preloadCustom ? PRELOAD_OPTIONS.length - 1 : PRELOAD_OPTIONS.findIndex((opt: PreloadOption): boolean => opt.count === Number(this.preloadDraft)),
               onSelect: (index: number): void => { this.choosePreload(index); }
             }).layoutWeight(1.5)
             TextInput({ text: this.preloadDraft, placeholder: $r('app.string.settings_preload_input_hint') })

@@ -4749,6 +4749,10 @@
       "value": "预缓存章节数"
     },
     {
+      "name": "settings_preload_three_chapters",
+      "value": "3章"
+    },
+    {
       "name": "settings_preload_range",
       "value": "请输入 0–50 章，0 为关闭预缓存"
     },
@@ -7949,6 +7953,10 @@
       "value": "正在准备语音，可点击中间按钮取消"
     },
     {
+      "name": "tts_identifying_roles",
+      "value": "AI 正在识别角色，识别时间较长，请稍候…"
+    },
+    {
       "name": "tts_loading_text",
       "value": "正在读取章节正文，可点击中间按钮取消"
     },
@@ -8305,6 +8313,18 @@
       "value": "连续朗读"
     },
     {
+      "name": "tts_role_preload_title",
+      "value": "AI 多章预识别"
+    },
+    {
+      "name": "tts_role_preload_chapters",
+      "value": "提前识别章数"
+    },
+    {
+      "name": "tts_role_preload_hint",
+      "value": "用于 AI 多角色朗读，默认开启并提前识别 3 章，可调整为 1–10 章。播放时按章节顺序识别后续人物与对白，已有角色复用音色，新人物提前配音，换章后继续补齐。关闭后只识别当前章。章数越多，提前发送至已配置 AI 服务的正文越多。音频继续按现有方式准备，本地音色以约 15 秒可播时长为目标。"
+    },
+    {
       "name": "tts_synthesis_length_group",
       "value": "合成长度"
     },
@@ -8587,6 +8607,18 @@
     {
       "name": "role_analysing",
       "value": "AI 正在识别人物对白…"
+    },
+    {
+      "name": "role_chapter_preparing",
+      "value": "正在准备章节…"
+    },
+    {
+      "name": "role_preview_preparing",
+      "value": "正在准备试听…"
+    },
+    {
+      "name": "role_voice_saving",
+      "value": "正在保存配音…"
     },
     {
       "name": "role_retry_chapter",

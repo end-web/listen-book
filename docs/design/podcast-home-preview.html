@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>简听 · 播客</title>
+  <style>
+    :root {
+      --page: #f3f4f5;
+      --ink: #222326;
+      --muted: #939398;
+      --accent: #f52c59;
+      font-family: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: #e6e8eb;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button { padding: 0; border: 0; color: inherit; font: inherit; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    button, a { touch-action: manipulation; }
+    h1, h2, h3, p { margin: 0; }
+    svg { display: block; }
+    .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .app { --tile: 88px; width: min(100%, 420px); min-height: 100vh; margin: 28px auto; overflow: hidden; background: var(--page); border: 1px solid rgba(255,255,255,.8); border-radius: 28px; box-shadow: 0 16px 70px #222b3612; }
+    .status-bar { display: flex; align-items: center; justify-content: space-between; height: 38px; padding: 9px 23px 0; font-size: 13px; font-weight: 650; }
+    .status-icons { display: flex; align-items: center; gap: 6px; }
+    .status-icons svg { height: 13px; width: auto; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 20px 21px; }
+    h1 { font-size: 32px; line-height: 1.25; letter-spacing: -1.4px; font-weight: 800; }
+    .intro { margin-top: 6px; font-size: 11px; letter-spacing: 1.4px; color: #82838a; }
+    .header-mark { display: flex; align-items: center; gap: 3px; height: 32px; margin-right: 3px; color: var(--accent); }
+    .header-mark i { width: 4px; height: 11px; background: currentColor; border-radius: 4px; transform: rotate(13deg); }
+    .header-mark i:nth-child(2), .header-mark i:nth-child(4) { height: 21px; }
+    .header-mark i:nth-child(3) { height: 30px; }
+    .horizontal-scroll { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+    .horizontal-scroll::-webkit-scrollbar { display: none; }
+    .cover-scroll { padding: 0 18px; }
+    .cover-wall { display: grid; width: max-content; grid-template-columns: repeat(8, var(--tile)); grid-template-rows: repeat(3, var(--tile)); gap: 6px; padding-right: 18px; }
+    .tile { position: relative; overflow: hidden; display: block; width: 100%; height: 100%; border-radius: 5px; text-align: left; isolation: isolate; transition: filter .2s, transform .2s; }
+    .tile:active { transform: scale(.975); }
+    .tile .art { width: 100%; height: 100%; }
+    .tile-wild { grid-area: 1 / 1 / 3 / 3; }
+    .tile-mind { grid-area: 1 / 3 / 2 / 4; }
+    .tile-daily { grid-area: 1 / 4 / 2 / 5; }
+    .tile-moon { grid-area: 2 / 3 / 4 / 5; }
+    .tile-city { grid-area: 3 / 1 / 4 / 3; }
+    .tile-weekend { grid-area: 1 / 5 / 3 / 7; }
+    .tile-coffee { grid-area: 1 / 7 / 2 / 8; }
+    .tile-sea { grid-area: 1 / 8 / 2 / 9; }
+    .tile-slow { grid-area: 2 / 7 / 4 / 9; }
+    .tile-wind { grid-area: 3 / 5 / 4 / 7; }
+    .tile-feedback { position: absolute; right: 9px; bottom: 9px; display: grid; place-items: center; width: 30px; height: 30px; background: #ffffffeb; color: var(--accent); border-radius: 50%; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; }
+    .tile-feedback .icon { width: 15px; height: 15px; }
+    .tile.is-playing .tile-feedback { opacity: 1; transform: translateY(0); }
+    .discovery-caption { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px 4px; }
+    .discovery-caption p { color: #9a9ba0; font-size: 10px; letter-spacing: .8px; }
+    .wall-controls { display: flex; gap: 10px; align-items: center; }
+    .dots { display: flex; gap: 4px; }
+    .dot { width: 4px; height: 4px; border-radius: 4px; background: #d5d6d9; transition: width .2s, background .2s; }
+    .dot.active { width: 12px; background: #53565b; }
+    .wall-next { display: grid; place-items: center; width: 25px; height: 24px; color: #909096; }
+    .wall-next .icon { width: 15px; height: 15px; }
+    .section { margin-top: 23px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; margin-bottom: 14px; }
+    .section-heading h2 { font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.7px; }
+    .section-action { display: grid; place-items: center; width: 28px; height: 28px; color: #8d8f95; }
+    .section-action .icon { width: 19px; height: 19px; }
+    .ranking-rail { display: flex; gap: 10px; padding: 0 18px 2px; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; }
+    .ranking-card { flex: 0 0 304px; padding: 16px 14px 8px; background: #fff; border-radius: 19px; scroll-snap-align: start; }
+    .ranking-card:last-child { margin-right: 18px; }
+    .ranking-card.fresh { --accent: #16a36b; }
+    .ranking-card.editors { --accent: #5862bf; }
+    .ranking-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 10px; }
+    .ranking-eyebrow { margin-bottom: 4px; color: var(--accent); font: 800 10px/1.2 Arial, sans-serif; letter-spacing: .3px; }
+    .ranking-head h3 { font-size: 25px; letter-spacing: -1.3px; line-height: 1.25; font-weight: 800; }
+    .play-circle { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 50%; background: var(--accent); color: white; flex-shrink: 0; transition: transform .15s; }
+    .play-circle:active { transform: scale(.92); }
+    .play-circle .icon { width: 17px; height: 17px; }
+    .play-circle .play-icon { margin-left: 2px; }
+    .pause-icon { display: none; }
+    .is-playing .play-icon { display: none; }
+    .is-playing .pause-icon { display: block; }
+    .rank-item { width: 100%; display: flex; align-items: center; gap: 11px; text-align: left; }
+    .rank-number { width: 14px; text-align: center; font: 800 18px/1 Arial, sans-serif; flex-shrink: 0; }
+    .rank-cover { flex-shrink: 0; width: 46px; height: 46px; border-radius: 5px; overflow: hidden; }
+    .rank-copy { display: flex; flex: 1; flex-direction: column; justify-content: center; align-self: stretch; min-width: 0; min-height: 65px; border-bottom: 1px solid #eeeeef; }
+    .rank-item:last-child .rank-copy { border-bottom: 0; }
+    .rank-title { font-size: 16px; font-weight: 650; line-height: 1.5; letter-spacing: -.4px; }
+    .rank-subtitle { margin-top: 2px; color: #939398; font-size: 11px; line-height: 1.4; }
+    .rank-item.is-playing .rank-title { color: var(--accent); }
+    .episodes-section { margin-top: 25px; }
+    .heading-with-play { display: flex; align-items: center; gap: 9px; }
+    .heading-with-play .play-circle { width: 24px; height: 24px; }
+    .heading-with-play .icon { width: 12px; height: 12px; }
+    .episode-rail { display: flex; gap: 16px; padding: 0 18px; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; }
+    .episode-column { flex: 0 0 350px; scroll-snap-align: start; }
+    .episode-column:last-child { margin-right: 18px; }
+    .episode { display: flex; align-items: center; gap: 12px; min-height: 84px; }
+    .episode-cover { position: relative; width: 55px; height: 55px; border-radius: 7px; overflow: hidden; flex-shrink: 0; }
+    .episode-cover .art { width: 100%; height: 100%; }
+    .episode-cover .playing-cover { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 3px; background: #16182455; color: white; }
+    .episode-cover.is-playing .playing-cover { display: flex; }
+    .playing-cover i { width: 3px; height: 12px; background: currentColor; border-radius: 2px; }
+    .playing-cover i:nth-child(2) { height: 23px; }
+    .playing-cover i:nth-child(3) { height: 17px; }
+    .episode-main { display: flex; align-items: center; align-self: stretch; flex: 1; gap: 6px; min-width: 0; border-bottom: 1px solid #dfdfe2; }
+    .episode:last-child .episode-main { border-bottom: 0; }
+    .episode-copy { flex: 1; min-width: 0; text-align: left; }
+    .episode-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 650; letter-spacing: -.3px; line-height: 1.6; }
+    .episode-meta { margin-top: 3px; font-size: 11px; color: #919197; }
+    .episode-meta span { padding: 0 5px; color: #b3b3b8; }
+    .episode-copy.is-playing .episode-title { color: var(--accent); }
+    .favorite { display: grid; place-items: center; width: 36px; height: 44px; flex-shrink: 0; color: #909297; }
+    .favorite .icon { width: 21px; height: 21px; transition: transform .18s, fill .18s, color .18s; }
+    .favorite[aria-pressed="true"] { color: var(--accent); }
+    .favorite[aria-pressed="true"] .icon { fill: var(--accent); transform: scale(1.06); }
+    .page-footer { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 36px 20px calc(28px + env(safe-area-inset-bottom)); color: #b3b4ba; font-size: 10px; letter-spacing: 2px; }
+    .page-footer .icon { width: 14px; height: 14px; }
+    .toast { position: fixed; bottom: 26px; left: 50%; transform: translate(-50%, 8px); width: max-content; max-width: calc(100% - 48px); padding: 11px 18px; border-radius: 24px; color: white; background: #292a30ed; font-size: 12px; box-shadow: 0 5px 20px #00000012; pointer-events: none; opacity: 0; transition: opacity .2s, transform .2s; z-index: 5; }
+    .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 440px) {
+      :root { background: var(--page); }
+      .app { --tile: 82px; margin: 0 auto; border: 0; border-radius: 0; box-shadow: none; }
+      .status-bar { padding-top: 7px; height: 32px; }
+      .page-header { padding-top: 16px; padding-bottom: 20px; }
+      .ranking-card { flex-basis: 292px; }
+      .episode-column { flex-basis: calc(100vw - 68px); }
+    }
+    @media (min-width: 411px) and (max-width: 440px) { .app { --tile: 88px; } }
+    @media (max-width: 374px) {
+      .app { --tile: 73px; }
+      .ranking-card { flex-basis: 270px; }
+      .episode-column { flex-basis: calc(100vw - 52px); }
+      .episode { gap: 10px; }
+      .episode-title { font-size: 14px; }
+      .episode-cover { width: 50px; height: 50px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="icon-play" viewBox="0 0 24 24"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l10 6.2a1 1 0 0 1 0 1.8l-10 6.2c-.7.4-1.6-.1-1.6-.9Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke-width="3.5"/></symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></symbol>
+      <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.6 4.7c-2.2-2.1-5.6-1.5-8.6 1.6C9 3.2 5.6 2.6 3.4 4.7c-4 3.9.3 9.3 8.6 15 8.3-5.7 12.6-11.1 8.6-15Z"/></symbol>
+      <symbol id="icon-headphones" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 13H3v7h4v-7Zm16 0h1v7h-4v-7Z"/></symbol>
+
+      <symbol id="cover-wild" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#db5a37"/>
+        <path d="M0 337 94 285 160 318 247 236 400 291v109H0Z" fill="#303d39"/>
+        <path d="m0 371 134-48 107 44 159-48v81H0Z" fill="#202e2a"/>
+        <circle cx="324" cy="77" r="38" fill="#f7d698"/>
+        <path d="M286 77h76M324 39v76" stroke="#db5a37" stroke-width="1.5"/>
+        <g fill="#fff3d6" font-family="Georgia, 'SimSun', serif">
+          <text x="27" y="45" font-size="11" letter-spacing="4">FIELD NOTES · PODCAST</text>
+          <text x="21" y="145" font-size="87" font-weight="700" letter-spacing="-8">旷野</text>
+          <text x="21" y="239" font-size="87" font-weight="700" letter-spacing="-8">来信</text>
+          <text x="30" y="276" font-size="13" letter-spacing="4">把日子，过成原野。</text>
+          <text x="29" y="371" font-size="10" letter-spacing="2.5">LET LIFE HAPPEN.</text>
+          <text x="347" y="371" font-size="15">↗</text>
+        </g>
+        <path d="M272 241c-31 24 4 46-14 67s-71 29-65 59" fill="none" stroke="#f4cd91" stroke-width="2"/>
+        <path d="m269 224-3 17m-5-7 10-2" stroke="#fff3d6" stroke-width="4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="cover-mind" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#a6a6e3"/>
+        <g fill="none" stroke="#414888" stroke-width="1.5" opacity=".7">
+          <ellipse cx="234" cy="235" rx="156" ry="83" transform="rotate(-35 234 235)"/>
+          <ellipse cx="234" cy="235" rx="131" ry="67" transform="rotate(-35 234 235)"/>
+          <ellipse cx="234" cy="235" rx="104" ry="52" transform="rotate(-35 234 235)"/>
+        </g>
+        <circle cx="241" cy="226" r="48" fill="#eee6a9"/>
+        <circle cx="349" cy="146" r="12" fill="#3d4184"/>
+        <g fill="#27295b" font-family="'Microsoft YaHei', sans-serif" font-weight="800">
+          <text x="25" y="83" font-size="59" letter-spacing="-4">脑内漫游</text>
+          <text x="28" y="121" font-size="12" letter-spacing="5">MIND WANDERING</text>
+          <text x="28" y="372" font-size="15" letter-spacing="2">好奇心的自由航行</text>
+        </g>
+      </symbol>
+      <symbol id="cover-daily" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#f3dfa0"/>
+        <g fill="#da533b"><rect x="37" y="34" width="70" height="70" rx="35"/><rect x="110" y="34" width="70" height="70"/><rect x="184" y="34" width="70" height="70" rx="35"/><path d="M261 104V34h70Z"/></g>
+        <g font-family="'Microsoft YaHei', sans-serif" fill="#36392c" font-weight="800">
+          <text x="29" y="201" font-size="78" letter-spacing="-7">日常</text>
+          <text x="151" y="290" font-size="78" letter-spacing="-7">切片</text>
+          <text x="34" y="352" font-size="12" letter-spacing="4">A SLICE OF LIFE</text>
+        </g>
+        <path d="m47 247 14 15 14-15 14 15 14-15" stroke="#da533b" stroke-width="6" fill="none"/>
+      </symbol>
+      <symbol id="cover-moon" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#263860"/>
+        <g fill="none" stroke="#7590b2" opacity=".55"><circle cx="300" cy="231" r="115"/><circle cx="300" cy="231" r="154"/><circle cx="300" cy="231" r="194"/></g>
+        <circle cx="302" cy="235" r="55" fill="#ecdbac"/>
+        <circle cx="328" cy="214" r="52" fill="#263860"/>
+        <g fill="#e9e5d4" font-family="'SimSun', serif">
+          <text x="28" y="43" font-size="10" letter-spacing="5" font-family="Georgia, serif">MOON POST OFFICE</text>
+          <text x="27" y="126" font-size="73" letter-spacing="-6">月亮</text>
+          <text x="27" y="207" font-size="73" letter-spacing="-6">邮局</text>
+          <text x="31" y="350" font-size="13" letter-spacing="3">寄给每个晚睡的你</text>
+          <text x="31" y="375" font-size="9" letter-spacing="3" font-family="Georgia, serif">LETTERS AFTER MIDNIGHT</text>
+        </g>
+        <g fill="#e9dcae"><circle cx="341" cy="72" r="2"/><circle cx="238" cy="74" r="2"/><circle cx="178" cy="278" r="2.5"/><circle cx="72" cy="260" r="2"/><path d="m214 239 3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM348 316l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></g>
+      </symbol>
+      <symbol id="cover-city" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+        <rect width="800" height="400" fill="#28645a"/>
+        <g fill="#c6d6ad"><rect x="524" y="89" width="44" height="236"/><rect x="580" y="149" width="57" height="176"/><rect x="651" y="52" width="44" height="273"/><rect x="709" y="128" width="52" height="197"/></g>
+        <g stroke="#28645a" stroke-width="7"><path d="M525 121h45m-45 31h45m-45 31h45m-45 31h45m-45 31h45m-45 31h45M652 88h44m-44 32h44m-44 32h44m-44 32h44m-44 32h44m-44 32h44m-44 32h44M581 181h56m-56 32h56m-56 32h56m-56 32h56M710 160h50m-50 32h50m-50 32h50m-50 32h50m-50 32h50"/></g>
+        <g fill="#e8ecd2" font-family="'Microsoft YaHei', sans-serif"><text x="41" y="78" font-size="17" letter-spacing="6">WALK &amp; TALK</text><text x="35" y="209" font-size="96" font-weight="800" letter-spacing="-8">城市漫游</text><text x="42" y="282" font-size="23" letter-spacing="8">沿着声音，走走停停。</text></g>
+        <path d="M42 338h714" stroke="#bbcea3" stroke-width="2"/>
+      </symbol>
+      <symbol id="cover-weekend" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#cbd7af"/>
+        <circle cx="308" cy="231" r="52" fill="#f4b646"/>
+        <path d="M0 303Q82 226 188 283t212-15v132H0Z" fill="#769173"/><path d="M0 360q135-111 266-30t134-12v82H0Z" fill="#365a44"/>
+        <path d="m161 291 54 44-30 20 43 45" fill="none" stroke="#e8dcb9" stroke-width="12"/>
+        <g fill="#294c3d" font-family="'Microsoft YaHei', sans-serif"><text x="29" y="43" font-size="11" letter-spacing="4">OFF THE GRID</text><text x="25" y="127" font-size="69" font-weight="800" letter-spacing="-6">周末出逃</text><text x="31" y="169" font-size="15" letter-spacing="3">去山野，去呼吸。</text></g>
+        <text x="29" y="372" fill="#edf0d8" font-size="10" letter-spacing="3" font-family="Georgia, serif">MEET YOU OUTSIDE.</text>
+      </symbol>
+      <symbol id="cover-coffee" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#754c3d"/>
+        <circle cx="206" cy="219" r="109" fill="#b18168"/>
+        <circle cx="203" cy="213" r="74" fill="#e4c5a0"/>
+        <circle cx="203" cy="213" r="59" fill="#493326"/>
+        <path d="M273 198c40-13 45 42 2 35" fill="none" stroke="#e4c5a0" stroke-width="14"/>
+        <path d="M173 199q30-48 58 0-28 55-58 0Z" fill="#cfab83"/>
+        <text x="29" y="78" fill="#f6e1bc" font-size="54" font-family="'SimSun', serif" font-weight="700">咖啡间隙</text>
+        <text x="32" y="371" fill="#f6e1bc" font-size="12" letter-spacing="4" font-family="Georgia, serif">TAKE A LITTLE BREAK</text>
+      </symbol>
+      <symbol id="cover-sea" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#7caebe"/>
+        <g fill="none" stroke="#e2ecdb" stroke-width="3"><path d="M-40 211q80-78 160 0t160 0 160 0M-40 246q80-78 160 0t160 0 160 0M-40 281q80-78 160 0t160 0 160 0M-40 316q80-78 160 0t160 0 160 0M-40 351q80-78 160 0t160 0 160 0"/></g>
+        <text x="28" y="94" fill="#224a60" font-size="67" font-family="'SimSun', serif" font-weight="700">海边电台</text>
+        <text x="33" y="131" fill="#224a60" font-size="12" letter-spacing="5" font-family="Georgia, serif">THE SEA IS CALLING</text>
+      </symbol>
+      <symbol id="cover-slow" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#e3a9ad"/>
+        <circle cx="296" cy="294" r="90" fill="#be5968"/><circle cx="307" cy="278" r="9" fill="#f4cfba"/><circle cx="263" cy="278" r="9" fill="#f4cfba"/><path d="M261 315q28 25 52-3" fill="none" stroke="#f4cfba" stroke-width="5" stroke-linecap="round"/>
+        <g fill="#6d293c" font-family="'Microsoft YaHei', sans-serif" font-weight="800"><text x="27" y="107" font-size="81" letter-spacing="-5">慢慢谈</text><text x="33" y="157" font-size="15" letter-spacing="5">生活值得慢慢聊</text><text x="33" y="372" font-size="11" letter-spacing="3">SLOW CONVERSATIONS</text></g>
+      </symbol>
+      <symbol id="cover-wind" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+        <rect width="800" height="400" fill="#d5d8ec"/>
+        <g fill="none" stroke="#616a9c" stroke-width="3"><path d="M435 104h215q81 0 81 71t-81 71H522M426 141h198q51 0 51 36t-51 36H495M465 283h125q81 0 81 70M435 319h118q49 0 49 44"/></g>
+        <g fill="#333e74" font-family="'Microsoft YaHei', sans-serif"><text x="38" y="82" font-size="17" letter-spacing="5">JUST LISTEN.</text><text x="30" y="225" font-size="112" font-weight="800" letter-spacing="-10">耳边风</text><text x="42" y="307" font-size="24" letter-spacing="8">让思绪，随风走一会儿。</text></g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="app">
+    <div class="status-bar" aria-hidden="true">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg viewBox="0 0 20 14" fill="currentColor"><rect x="0" y="9" width="3" height="5" rx=".7"/><rect x="5" y="6" width="3" height="8" rx=".7"/><rect x="10" y="3" width="3" height="11" rx=".7"/><rect x="15" width="3" height="14" rx=".7"/></svg>
+        <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 3.6a13 13 0 0 1 16 0M4 6.7a8 8 0 0 1 10 0M7 10a3 3 0 0 1 4 0"/><circle cx="9" cy="12.3" r=".7" fill="currentColor" stroke="none"/></svg>
+        <svg viewBox="0 0 28 14"><rect x=".5" y="1" width="23" height="12" rx="3" stroke="currentColor" fill="none" opacity=".55"/><rect x="2.5" y="3" width="19" height="8" rx="1.5" fill="currentColor"/><path d="M25 5v4q3-2 0-4" fill="currentColor" opacity=".6"/></svg>
+      </div>
+    </div>
+    <header class="page-header">
+      <div><h1>播客</h1><p class="intro">为好奇心，留一只耳朵。</p></div>
+      <div class="header-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </header>
+
+    <section aria-label="今日推荐播客">
+      <div class="cover-scroll horizontal-scroll" id="cover-scroll" tabindex="0" aria-label="横向浏览播客封面">
+        <div class="cover-wall" id="cover-wall"></div>
+      </div>
+      <div class="discovery-caption">
+        <p>一些声音，刚好与你同频。</p>
+        <div class="wall-controls">
+          <div class="dots" aria-hidden="true"><i class="dot active"></i><i class="dot"></i><i class="dot"></i></div>
+          <button class="wall-next" id="wall-next" aria-label="浏览更多播客封面"><svg class="icon"><use href="#icon-arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="ranking-title">
+      <div class="section-heading">
+        <h2 id="ranking-title">排行榜</h2>
+        <button class="section-action" data-next="ranking-rail" aria-label="浏览下一张榜单"><svg class="icon"><use href="#icon-chevron"/></svg></button>
+      </div>
+      <div class="ranking-rail horizontal-scroll" id="ranking-rail" tabindex="0" aria-label="播客排行榜"></div>
+    </section>
+
+    <section class="section episodes-section" aria-labelledby="episodes-title">
+      <div class="section-heading">
+        <div class="heading-with-play">
+          <h2 id="episodes-title">最新单集</h2>
+          <button class="play-circle" data-play="episode-0" data-title="去山里，把时间还给自己" aria-label="播放最新单集预览" aria-pressed="false"><svg class="icon play-icon"><use href="#icon-play"/></svg><svg class="icon pause-icon"><use href="#icon-pause"/></svg></button>
+        </div>
+        <button class="section-action" data-next="episode-rail" aria-label="浏览更多单集"><svg class="icon"><use href="#icon-chevron"/></svg></button>
+      </div>
+      <div class="episode-rail horizontal-scroll" id="episode-rail" tabindex="0" aria-label="最新播客单集"></div>
+    </section>
+
+    <footer class="page-footer"><svg class="icon" aria-hidden="true"><use href="#icon-headphones"/></svg><span>简听 · 让声音陪你</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const podcasts = {
+      wild: { name: '旷野来信', art: 'wild', category: '生活 · 自我成长' },
+      mind: { name: '脑内漫游', art: 'mind', category: '人文 · 奇思妙想' },
+      daily: { name: '日常切片', art: 'daily', category: '生活 · 日常观察' },
+      moon: { name: '月亮邮局', art: 'moon', category: '情感 · 深夜陪伴' },
+      city: { name: '城市漫游', art: 'city', category: '城市 · 行走见闻' },
+      weekend: { name: '周末出逃', art: 'weekend', category: '旅行 · 山野生活' },
+      coffee: { name: '咖啡间隙', art: 'coffee', category: '闲聊 · 工作日常' },
+      sea: { name: '海边电台', art: 'sea', category: '音乐 · 海风来信' },
+      slow: { name: '慢慢谈', art: 'slow', category: '访谈 · 认真生活' },
+      wind: { name: '耳边风', art: 'wind', category: '文化 · 自由表达' }
+    };
+    const tileOrder = ['wild', 'mind', 'daily', 'moon', 'city', 'weekend', 'coffee', 'sea', 'slow', 'wind'];
+    const rankings = [
+      { title: '人气播客榜', caption: 'TOP LIST', style: '', ids: ['wild', 'mind', 'moon'] },
+      { title: '新鲜声音榜', caption: 'NEW & NOTEWORTHY', style: 'fresh', ids: ['weekend', 'daily', 'slow'] },
+      { title: '编辑私藏榜', caption: 'EDITOR’S PICKS', style: 'editors', ids: ['coffee', 'sea', 'wind'] }
+    ];
+    const episodes = [
+      { podcast: 'wild', title: '去山里，把时间还给自己', duration: '56 分钟' },
+      { podcast: 'mind', title: '成年人的松弛感，从哪里来', duration: '48 分钟' },
+      { podcast: 'moon', title: '凌晨两点，写给月亮的信', duration: '39 分钟' },
+      { podcast: 'daily', title: '那些微小又具体的幸福', duration: '42 分钟' },
+      { podcast: 'weekend', title: '坐上绿皮火车，去看海吧', duration: '61 分钟' },
+      { podcast: 'slow', title: '好朋友，是生活的充电站', duration: '52 分钟' }
+    ];
+    const art = (id, extraClass = '') => `<svg class="art ${extraClass}" viewBox="0 0 400 400" aria-hidden="true"><use href="#cover-${id}"/></svg>`;
+    const playIcons = '<svg class="icon play-icon" aria-hidden="true"><use href="#icon-play"/></svg><svg class="icon pause-icon" aria-hidden="true"><use href="#icon-pause"/></svg>';
+    document.getElementById('cover-wall').innerHTML = tileOrder.map((id) => {
+      const podcast = podcasts[id];
+      const viewBox = ['city', 'wind'].includes(id) ? '0 0 800 400' : '0 0 400 400';
+      return `<button class="tile tile-${id}" data-play="podcast-${id}" data-title="${podcast.name}" aria-label="播放预览：${podcast.name}" aria-pressed="false"><svg class="art" viewBox="${viewBox}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#cover-${id}"/></svg><span class="tile-feedback"><svg class="icon"><use href="#icon-pause"/></svg></span></button>`;
+    }).join('');
+
+    document.getElementById('ranking-rail').innerHTML = rankings.map((ranking) => `
+      <article class="ranking-card ${ranking.style}" aria-label="${ranking.title}">
+        <div class="ranking-head">
+          <div><p class="ranking-eyebrow">${ranking.caption}</p><h3>${ranking.title}</h3></div>
+          <button class="play-circle" data-play="podcast-${ranking.ids[0]}" data-title="${podcasts[ranking.ids[0]].name}" aria-label="播放预览：${ranking.title}" aria-pressed="false">${playIcons}</button>
+        </div>
+        ${ranking.ids.map((id, index) => `<button class="rank-item" data-play="podcast-${id}" data-title="${podcasts[id].name}" aria-label="播放预览：${podcasts[id].name}" aria-pressed="false"><span class="rank-number">${index + 1}</span>${art(id, 'rank-cover')}<span class="rank-copy"><span class="rank-title">${podcasts[id].name}</span><span class="rank-subtitle">${podcasts[id].category}</span></span></button>`).join('')}
+      </article>`).join('');
+
+    document.getElementById('episode-rail').innerHTML = [0, 3].map((offset) => `
+      <div class="episode-column">${episodes.slice(offset, offset + 3).map((episode, index) => {
+        const id = `episode-${offset + index}`;
+        return `<article class="episode"><button class="episode-cover" data-play="${id}" data-title="${episode.title}" aria-label="播放预览：${episode.title}" aria-pressed="false">${art(episode.podcast)}<span class="playing-cover" aria-hidden="true"><i></i><i></i><i></i></span></button><div class="episode-main"><button class="episode-copy" data-play="${id}" data-title="${episode.title}" aria-label="播放预览：${episode.title}" aria-pressed="false"><p class="episode-title">${episode.title}</p><p class="episode-meta">${podcasts[episode.podcast].name}<span>·</span>${episode.duration}</p></button><button class="favorite" aria-label="收藏：${episode.title}" data-title="${episode.title}" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-heart"/></svg></button></div></article>`;
+      }).join('')}</div>`).join('');
+
+    let activePlay = '';
+    let toastTimer;
+    const toast = document.getElementById('toast');
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('visible'), 1800);
+    }
+    document.querySelectorAll('[data-play]').forEach((button) => {
+      button.addEventListener('click', () => {
+        activePlay = activePlay === button.dataset.play ? '' : button.dataset.play;
+        document.querySelectorAll('[data-play]').forEach((item) => {
+          const playing = item.dataset.play === activePlay;
+          item.classList.toggle('is-playing', playing);
+          item.setAttribute('aria-pressed', String(playing));
+          item.setAttribute('aria-label', `${playing ? '暂停' : '播放'}预览：${item.dataset.title}`);
+        });
+        showToast(activePlay ? `播放状态预览 · ${button.dataset.title}` : '已暂停预览');
+      });
+    });
+    document.querySelectorAll('.favorite').forEach((button) => {
+      button.addEventListener('click', () => {
+        const saved = button.getAttribute('aria-pressed') === 'false';
+        button.setAttribute('aria-pressed', String(saved));
+        button.setAttribute('aria-label', `${saved ? '取消收藏' : '收藏'}：${button.dataset.title}`);
+        showToast(saved ? '已加入收藏' : '已取消收藏');
+      });
+    });
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    function advanceRail(rail, step) {
+      const end = rail.scrollWidth - rail.clientWidth;
+      rail.scrollTo({ left: rail.scrollLeft >= end - 2 ? 0 : rail.scrollLeft + step, behavior: motion });
+    }
+    const coverScroll = document.getElementById('cover-scroll');
+    document.getElementById('wall-next').addEventListener('click', () => advanceRail(coverScroll, coverScroll.clientWidth * .58));
+    coverScroll.addEventListener('scroll', () => {
+      const progress = coverScroll.scrollLeft / (coverScroll.scrollWidth - coverScroll.clientWidth);
+      document.querySelectorAll('.dot').forEach((dot, index) => dot.classList.toggle('active', index === Math.round(progress * 2)));
+    }, { passive: true });
+    document.querySelectorAll('[data-next]').forEach((button) => {
+      const rail = document.getElementById(button.dataset.next);
+      button.addEventListener('click', () => advanceRail(rail, rail.firstElementChild.offsetWidth + parseFloat(getComputedStyle(rail).gap)));
+    });
+  </script>
+</body>
+</html>
