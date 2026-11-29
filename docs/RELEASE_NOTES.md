@@ -22,9 +22,22 @@
 
 - 版本代码：1038001，构建号：1，沿用现有发布签名与 Release SDK 26.0.0.105。
 - 正式版与邀测版共用发布签名 APP，会员购买沿用当前开放配置。
-- 邀测绑定全部现有测试组并开启发布通知，关闭上架自检与自检报告通知，沿用即刻生效及 30 天测试期。
+- 邀测绑定全部现有测试组并开启发布通知，关闭上架自检与自检报告通知，测试开始时间采用提交当日时间，测试期沿用 30 天安排。
 - 正式版沿用全量发布，审核通过后上架。
 - 发布归档目录：`artifacts/releases/1.1.28-1038001/`。
+
+## 构建与发布记录
+
+- 2026-11-29 使用 Release SDK 26.0.0.105 与现有发布签名完成 APP 构建，`product=release`、`buildMode=release`，耗时 137.324 秒。构建保留平台能力、组件 ID 与 HAR 混淆相关警告。
+- 按用户确认撤回正式版 1.1.27 的审核，替换 1.1.28 软件包并重新提交，接口返回 `ret.code=0`。正式版本 ID 为 `2092847865977155328`，软件包 ID 为 `2094390558779825216`，提交后回读状态码为 12。
+- 邀测版本 ID 为 `2094387222647175168`，软件包 ID 为 `2094387979106650112`，提交接口返回 `ret.code=0`，提交后回读状态码为 7。两渠道软件包解析均完成，`successStatus=0`。
+- 全部现有测试组均已绑定：简听外部体验 291 人、内测组 1 人。发布通知为 `needNotify=1`，由 AGC 发布流程发送。
+- 创建与更新邀测均设置 `onshelfSelfDetect=0`，更新同时设置 `onshelfSelfDetectNotice=0`；自检报告查询确认当前版本暂无自检任务。
+- 邀测时间为北京时间 2026-11-29 16:59:51 至 2026-12-29 23:59:59。正式版沿用平台上架时间配置，实际审核、开放与通知送达状态以 AGC 为准。
+- 更新说明、正式签名 APP 与提交回执保存在本版本归档目录。代码与更新日志已通过 SSH 443 端口推送到 `main`。
+- 本次读取在线 `hmos-connect-api-cli-skill` 的 APP 上传与提交流程，使用项目 `build_project` 工具完成构建；临时 CLI 为正式提交接口补齐 `appId` 查询参数。
+- 技能来源：`https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/SKILL.md`。
+- 流程来源：`https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/references/workflows.md`。
 
 ---
 
