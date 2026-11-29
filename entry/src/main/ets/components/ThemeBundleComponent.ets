@@ -1,4 +1,5 @@
 import { InfinityLoadingIndicator } from './InfinityLoadingIndicator';
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { ThemeBackgroundComponent } from './ThemeBackgroundComponent';
 import { ThemeBackgroundScene } from '../model/AppThemeVisual';
 import { ThemeIconComponent } from './ThemeIconComponent';
@@ -165,7 +166,7 @@ export struct ThemeBundleComponent {
           $r('app.string.theme_bundle_preview_label')).fontSize(10)
           .fontColor(this.isCurrent(bundle) ? AppColor.Brand : AppTheme.TextSecondary)
       }.width('100%').padding(6)
-    }.width('100%').borderRadius(AppRadius.Md).backgroundColor(AppTheme.Surface)
+    }.width('100%').borderRadius(AppRadius.Md).backgroundColor(SecondaryPageTheme.surface())
     .border({ width: this.isCurrent(bundle) ? 1.5 : 1,
       color: this.isCurrent(bundle) ? AppColor.Brand : AppTheme.Divider })
     .onClick(() => {
@@ -252,7 +253,7 @@ export struct ThemeBundleComponent {
           Text($r('app.string.theme_bundle_customized')).fontSize(AppFont.Caption)
             .fontColor(AppTheme.TextSecondary)
           Button($r('app.string.theme_bundle_reset_overrides'))
-            .fontSize(AppFont.Body).fontColor(AppColor.Brand).backgroundColor(AppTheme.Surface)
+            .fontSize(AppFont.Body).fontColor(AppColor.Brand).backgroundColor(SecondaryPageTheme.surface())
             .enabled(!this.applying).onClick(() => this.resetOverrides())
         }.width('100%')
       }

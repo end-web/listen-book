@@ -19,10 +19,17 @@ export class RoleSpeaker {
 
 export class RoleBookSettings {
   bookId: string = '';
+  bookTitle: string = '';
   narratorVoiceId: string = '';
   dialogueVoiceId: string = '';
   speakers: RoleSpeaker[] = [];
   chapters: RoleChapterAnalysis[] = [];
+}
+
+export class RoleSpeechBook {
+  bookId: string = '';
+  bookTitle: string = '';
+  speakerCount: number = 0;
 }
 
 @ObservedV2

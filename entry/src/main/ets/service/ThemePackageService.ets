@@ -167,6 +167,7 @@ export class ThemePackageService {
     await ThemePackageService.captureAsset(tokens, 'background.shelf.image', visual.background.shelfImage, manager, directory);
     await ThemePackageService.captureAsset(tokens, 'background.record.image', visual.background.recordImage, manager, directory);
     await ThemePackageService.captureAsset(tokens, 'background.profileCard', visual.background.profileCardImage, manager, directory);
+    await ThemePackageService.captureAsset(tokens, 'background.reader.image', visual.background.readerImage || undefined, manager, directory);
     await ThemePackageService.captureAsset(tokens, 'cover.placeholder', visual.cover.placeholder, manager, directory);
     await ThemePackageService.captureAsset(tokens, 'cover.localPlaceholder', visual.cover.localPlaceholder, manager, directory);
     await ThemePackageService.captureAsset(tokens, 'cover.playerPlaceholder', visual.cover.playerPlaceholder, manager, directory);

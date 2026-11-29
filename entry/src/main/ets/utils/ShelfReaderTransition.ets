@@ -7,6 +7,7 @@ import { OneShotLayoutCallback, OneShotRect, OneShotTransitionCoordinator, OneSh
 export class ShelfReaderOpenState {
   static readonly SURFACE_ID: string = 'shelf-reader-open-surface';
   @Trace active: boolean = false;
+  @Trace waitingForShelfReturn: boolean = false;
   @Trace offsetX: number = 0;
   @Trace offsetY: number = 0;
   @Trace coverWidth: number = 1;
@@ -44,6 +45,7 @@ export class ShelfReaderOpenState {
 
   prepare(ui: UIContext, nodeId: string, cover: string, title: string, author: string,
     localPlaceholder: boolean): void {
+    this.waitingForShelfReturn = true;
     this.sourceNodeId = nodeId;
     this.cover = cover;
     this.title = title;
@@ -136,7 +138,10 @@ export class ShelfReaderOpenState {
         }));
       },
       onTransitionEnd: (success: boolean): void => {
-        if (generation === this.generation) this.reset(isPush || !success);
+        if (generation === this.generation) {
+          this.reset(isPush || !success);
+          if (!isPush) this.waitingForShelfReturn = false;
+        }
       }
     };
     return transition;
@@ -228,7 +233,7 @@ export class ShelfReaderOpenState {
   }
 
   private returnToShelf(ui: UIContext, generation: number): void {
-    // 合拢期间书架可能按最近阅读重排，在真正归位前测量最终位置。
+    // 书架保持打开前的顺序，测量原书位并在归位结束后交接排序刷新。
     const viewport = OneShotRect.measure(ui, ShelfReaderOpenState.SURFACE_ID);
     const target = OneShotRect.measure(ui, this.sourceNodeId);
     if (viewport === undefined || target === undefined ||
@@ -267,6 +272,7 @@ export class ShelfReaderOpenState {
     this.complete();
     this.generation++;
     this.sourceNodeId = '';
+    this.waitingForShelfReturn = false;
   }
 
   private reset(bodyVisible: boolean = true): void {

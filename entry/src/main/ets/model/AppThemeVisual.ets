@@ -89,6 +89,7 @@ export class AppThemeBackground {
   shelfImage: ResourceStr | undefined = undefined;
   recordImage: ResourceStr | undefined = undefined;
   profileCardImage: ResourceStr | undefined = undefined;
+  readerImage: string = '';
 
   resolveImage(scene: ThemeBackgroundScene): ResourceStr | undefined {
     if (scene === ThemeBackgroundScene.Shelf) return this.shelfImage ?? this.image;

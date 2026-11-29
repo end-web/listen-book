@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { ApplicationStateChangeCallback, common } from '@kit.AbilityKit';
 import { promptAction } from '@kit.ArkUI';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
@@ -328,7 +329,7 @@ export struct TechnicalSupportPage {
       }.width('100%')
     }
     .width('100%').padding(20).alignItems(HorizontalAlign.Start)
-    .backgroundColor(AppTheme.Surface)
+    .backgroundColor(SecondaryPageTheme.surface())
     .border({ width: 0.8, color: AppColor.GlassStroke }).borderRadius(26)
   }
 
@@ -381,7 +382,7 @@ export struct TechnicalSupportPage {
       }.width('100%').height('100%').scrollBar(BarState.Off).edgeEffect(EdgeEffect.Spring)
       this.header()
     }
-    .width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    .width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     .onSizeChange((_oldSize: SizeOptions, newSize: SizeOptions): void => {
       const measured: number = Number(newSize.width);

@@ -23,7 +23,7 @@ def main() -> None:
     policy_path = root / 'entry/src/main/ets/utils/ReleasePolicy.ets'
     version_path = root / 'AppScope/app.json5'
     policy = policy_path.read_text(encoding='utf-8')
-    enabled = args.channel == 'release'
+    enabled = args.channel in ('invite', 'release')
     policy = replace_once(policy, r'membershipPurchaseEnabled: boolean = (?:true|false);',
                           f'membershipPurchaseEnabled: boolean = {str(enabled).lower()};')
     version = version_path.read_text(encoding='utf-8')

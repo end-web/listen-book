@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { SourceTestTaskService } from '../service/rulesource/SourceTestTaskService';
 import { BusinessError, emitter } from '@kit.BasicServicesKit';
@@ -1542,7 +1543,7 @@ export struct RuleSourcePage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(AppTheme.SettingsBackground)
+    .backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 
@@ -1637,7 +1638,7 @@ export struct RuleSourcePage {
           top: LengthMetrics.vp(4), bottom: LengthMetrics.vp(4) },
         itemShadow: { radius: 0, color: Color.Transparent },
         buttonBackgroundColor: ColorMetrics.resourceColor(HdsCompat.materialSupported ? Color.Transparent :
-          AppTheme.Surface),
+          SecondaryPageTheme.surface()),
         buttonBackgroundBlurStyle: HdsCompat.materialSupported ? undefined : BlurStyle.COMPONENT_ULTRA_THIN,
         buttonBorderRadius: LengthMetrics.vp(this.contentFilterHeight / 2),
         buttonMinHeight: LengthMetrics.vp(36),
@@ -1651,7 +1652,7 @@ export struct RuleSourcePage {
           if (height > 0 && Math.abs(height - this.contentFilterHeight) > 0.1) this.contentFilterHeight = height;
           if (width > 0 && Math.abs(width - this.contentFilterWidth) > 0.1) this.contentFilterWidth = width;
         })
-    }.width('100%').backgroundColor(AppTheme.Surface)
+    }.width('100%').backgroundColor(SecondaryPageTheme.surface())
       .borderRadius(this.contentFilterHeight / 2)
       .border({ width: 0.5, color: AppTheme.Divider })
       .id('rule-source-type-filter')
@@ -1690,7 +1691,7 @@ export struct RuleSourcePage {
               .fontSize(20).fontColor([AppTheme.TextSecondary])
           }
           .width(36).height(36).padding(0)
-          .backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Pill)
+          .backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Pill)
           .margin({ right: AppSpace.Xs })
           .enabled(!this.isBulkTesting && !this.isImporting && this.busySourceUrl.length === 0)
           .accessibilityText($r('app.string.rule_source_notice_title'))
@@ -1710,7 +1711,7 @@ export struct RuleSourcePage {
             .width(36)
             .height(36)
             .padding(0)
-            .backgroundColor(AppTheme.Surface)
+            .backgroundColor(SecondaryPageTheme.surface())
             .borderRadius(AppRadius.Pill)
             .enabled(!this.isBulkTesting && !this.isImporting && this.busySourceUrl.length === 0)
             .accessibilityText($r('app.string.rule_source_bulk_action'))
@@ -1754,7 +1755,7 @@ export struct RuleSourcePage {
             .textFont({ size: AppFont.Body })
             .placeholderFont({ size: AppFont.Body })
             .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary)
-            .backgroundColor(AppTheme.Surface)
+            .backgroundColor(SecondaryPageTheme.surface())
             .borderRadius(AppRadius.Pill)
             .searchIcon({ size: 18, color: AppTheme.TextTertiary })
             .cancelButton({ style: CancelButtonStyle.INPUT, icon: { size: 16, color: AppTheme.TextSecondary } })
@@ -1782,7 +1783,7 @@ export struct RuleSourcePage {
             .border({ width: 0.5, color: AppTheme.Divider })
             .selectedOptionFontColor(AppColor.Brand).selectedOptionBgColor(AppColor.BrandSoft)
             .fontColor(this.selectedGroup.length > 0 ? AppColor.Brand : AppTheme.TextSecondary)
-            .backgroundColor(this.selectedGroup.length > 0 ? AppColor.BrandSoft : AppTheme.Surface)
+            .backgroundColor(this.selectedGroup.length > 0 ? AppColor.BrandSoft : SecondaryPageTheme.surface())
             .optionFontColor(AppTheme.TextPrimary).menuBackgroundColor(AppTheme.Surface)
             .enabled(!this.isEditMode && !this.isImporting && !this.isBulkTesting)
             .onSelect((index: number) => {
@@ -1807,14 +1808,14 @@ export struct RuleSourcePage {
             .layoutWeight(1).constraintSize({ minWidth: 0 })
             .selectedOptionFontColor(AppColor.Brand).selectedOptionBgColor(AppColor.BrandSoft)
             .fontColor(this.statusFilter > 0 ? AppColor.Brand : AppTheme.TextSecondary)
-            .backgroundColor(this.statusFilter > 0 ? AppColor.BrandSoft : AppTheme.Surface)
+            .backgroundColor(this.statusFilter > 0 ? AppColor.BrandSoft : SecondaryPageTheme.surface())
             .optionFontColor(AppTheme.TextPrimary).menuBackgroundColor(AppTheme.Surface)
             .enabled(!this.isEditMode && !this.isImporting && !this.isBulkTesting)
             .onSelect((index: number) => { this.statusFilter = index; this.applyFilters(); })
           Button({ type: ButtonType.Circle }) {
             SymbolGlyph($r('sys.symbol.more')).fontSize(20).fontColor([AppTheme.TextSecondary])
           }
-          .width(32).height(32).padding(0).backgroundColor(AppTheme.Surface)
+          .width(32).height(32).padding(0).backgroundColor(SecondaryPageTheme.surface())
           .accessibilityText($r('app.string.source_manage_more'))
           .enabled(!this.isBulkTesting && !this.isImporting && this.busySourceUrl.length === 0)
           .bindMenu(this.buildToolsMenu())
@@ -1860,7 +1861,7 @@ export struct RuleSourcePage {
               .height(36)
               .fontSize(AppFont.Caption)
               .fontColor(AppTheme.TextSecondary)
-              .backgroundColor(AppTheme.Surface)
+              .backgroundColor(SecondaryPageTheme.surface())
               .borderRadius(AppRadius.Sm)
               .enabled(this.selectedSourceCount > 0 && this.busySourceUrl.length === 0)
               .onClick(() => this.batchEnableSelected(false))
@@ -1891,7 +1892,7 @@ export struct RuleSourcePage {
       }
     }
     .width('100%')
-    .backgroundColor(AppTheme.SettingsBackground)
+    .backgroundColor(SecondaryPageTheme.background())
   }
 
   @Builder
@@ -2025,7 +2026,7 @@ export struct RuleSourcePage {
       Row({ space: AppSpace.Sm }) {
         TextInput({ text: $$this.groupDraft, placeholder: $r('app.string.source_manage_group_name') })
           .layoutWeight(1).height(44).fontSize(AppFont.Body).caretColor(AppColor.Brand)
-          .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary).backgroundColor(AppTheme.Surface)
+          .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary).backgroundColor(SecondaryPageTheme.surface())
         Button() {
           SymbolGlyph(this.editingGroup.length > 0 ? $r('sys.symbol.checkmark') : $r('sys.symbol.plus'))
             .fontSize(20).fontColor([AppColor.Brand])
@@ -2078,12 +2079,12 @@ export struct RuleSourcePage {
         .width('100%').fontSize(AppFont.Body).fontColor(AppTheme.TextSecondary)
       Select(this.groupOptions(false)).value(this.groupDraft.length > 0 ? this.groupDraft : $r('app.string.source_manage_ungrouped'))
         .width('100%').font({ size: AppFont.Body }).selectedOptionFontColor(AppColor.Brand)
-        .fontColor(AppTheme.TextPrimary).backgroundColor(AppTheme.Surface)
+        .fontColor(AppTheme.TextPrimary).backgroundColor(SecondaryPageTheme.surface())
         .optionFontColor(AppTheme.TextPrimary).menuBackgroundColor(AppTheme.Surface)
         .onSelect((index: number) => { this.groupDraft = index === 0 ? '' : this.sourceGroups[index - 1]; })
       TextInput({ text: $$this.groupDraft, placeholder: $r('app.string.source_manage_group_name') })
         .width('100%').height(48).fontSize(AppFont.Body).caretColor(AppColor.Brand)
-          .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary).backgroundColor(AppTheme.Surface)
+          .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary).backgroundColor(SecondaryPageTheme.surface())
       Button($r('app.string.source_manage_apply'), { type: ButtonType.Normal })
         .height(44).width('100%').fontColor(AppColor.OnBrand).backgroundColor(AppColor.Brand).borderRadius(AppRadius.Sm)
         .enabled(this.selectedSourceCount > 0 && this.busySourceUrl.length === 0).onClick(() => this.assignSelectedGroup())
@@ -2095,7 +2096,7 @@ export struct RuleSourcePage {
   buildOrderPreview() {
     Text(this.dragSourceName).fontSize(AppFont.Body).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
       .fontColor(AppTheme.TextPrimary).padding(AppSpace.Md).width(240)
-      .backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Sm)
+      .backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Sm)
   }
 
   @Builder
@@ -2154,13 +2155,13 @@ export struct RuleSourcePage {
             { value: $r('app.string.source_manage_test_selected') }
           ]).selected(this.testScope).value(this.testScopeLabel()).width('100%')
             .font({ size: AppFont.Body }).enabled(!this.isBulkTesting)
-            .fontColor(AppTheme.TextPrimary).backgroundColor(AppTheme.Surface)
+            .fontColor(AppTheme.TextPrimary).backgroundColor(SecondaryPageTheme.surface())
             .optionFontColor(AppTheme.TextPrimary).menuBackgroundColor(AppTheme.Surface)
             .onSelect((index: number) => { this.testScope = index; })
           if (this.testMode === 'search') {
             TextInput({ text: $$this.testKeyword, placeholder: $r('app.string.source_manage_test_keyword') })
               .height(44).width('100%').fontSize(AppFont.Body).caretColor(AppColor.Brand)
-          .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary).backgroundColor(AppTheme.Surface).enabled(!this.isBulkTesting)
+          .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary).backgroundColor(SecondaryPageTheme.surface()).enabled(!this.isBulkTesting)
           }
           Button(this.isBulkTesting ? $r('app.string.source_manage_test_cancel') : $r('app.string.source_manage_test_start'),
             { type: ButtonType.Normal })
@@ -2225,7 +2226,7 @@ export struct RuleSourcePage {
       Row({ space: AppSpace.Sm }) {
         TextInput({ text: $$this.trustHostDraft, placeholder: $r('app.string.source_manage_tls_host') })
           .height(44).layoutWeight(1).fontSize(AppFont.Body).caretColor(AppColor.Brand)
-          .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary).backgroundColor(AppTheme.Surface)
+          .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary).backgroundColor(SecondaryPageTheme.surface())
         Button() { SymbolGlyph($r('sys.symbol.plus')).fontSize(20).fontColor([AppColor.Brand]) }
           .height(44).width(44).padding(0).backgroundColor(AppColor.BrandSoft)
           .accessibilityText($r('app.string.source_manage_tls_trust'))
@@ -2281,7 +2282,7 @@ export struct RuleSourcePage {
         TextInput({ text: this.importLink, placeholder: $r('app.string.rule_source_import_placeholder') })
           .height(48).width('100%').fontSize(AppFont.Body)
           .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextSecondary)
-          .backgroundColor($r('app.color.source_import_input_background')).borderRadius(AppRadius.Sm)
+          .backgroundColor(SecondaryPageTheme.surface($r('app.color.source_import_input_background'))).borderRadius(AppRadius.Sm)
           .border({ width: 1, color: $r('app.color.source_import_input_border') })
           .caretColor(AppColor.Brand).maxLength(32 * 1024).enabled(!this.isImporting)
           .enterKeyType(EnterKeyType.Done).id('rule-source-link-input')
@@ -2294,7 +2295,7 @@ export struct RuleSourcePage {
         Row({ space: AppSpace.Sm }) {
           Button($r('app.string.common_cancel'), { type: ButtonType.Normal })
             .layoutWeight(1).height(44).fontSize(AppFont.Body).fontColor(AppTheme.TextSecondary)
-            .backgroundColor(AppTheme.SettingsBackground).borderRadius(AppRadius.Sm)
+            .backgroundColor(SecondaryPageTheme.surface(AppTheme.SettingsBackground)).borderRadius(AppRadius.Sm)
             .enabled(!this.isImporting).onClick((): void => { this.closeImportDialog(); })
           Stack() {
             Button()
@@ -2313,7 +2314,7 @@ export struct RuleSourcePage {
             }.justifyContent(FlexAlign.Center).hitTestBehavior(HitTestMode.BLOCK_DESCENDANTS)
               .accessibilityLevel('no-hide-descendants')
           }.layoutWeight(1).height(44).borderRadius(AppRadius.Sm)
-            .backgroundColor(this.canImportSources() ? AppColor.Brand : AppTheme.SettingsBackground)
+            .backgroundColor(this.canImportSources() ? AppColor.Brand : SecondaryPageTheme.surface(AppTheme.SettingsBackground))
         }.width('100%')
       }.width('100%').alignItems(HorizontalAlign.Start).padding(AppSpace.Lg)
     }.width('100%').scrollBar(BarState.Off)
@@ -2360,7 +2361,7 @@ export struct RuleSourcePage {
         }.width('100%').alignItems(HorizontalAlign.Start)
       }
     }.width('100%').alignItems(HorizontalAlign.Start).padding(AppSpace.Md)
-      .backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Sm)
+      .backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Sm)
   }
 
   @Builder
@@ -2579,7 +2580,7 @@ export struct RuleSourcePage {
               .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
               .padding({ left: AppSpace.Xs, right: AppSpace.Xs, top: 2, bottom: 2 })
               .margin({ left: AppSpace.Xs })
-              .backgroundColor($r('app.color.source_control_background')).borderRadius(AppRadius.Pill)
+              .backgroundColor(SecondaryPageTheme.surface($r('app.color.source_control_background'))).borderRadius(AppRadius.Pill)
           }, (groupName: string) => groupName)
         }.width('100%')
 
@@ -2614,7 +2615,7 @@ export struct RuleSourcePage {
               if (item.source.exploreUrl.length > 0) {
                 Button($r('app.string.rule_source_explore'), { type: ButtonType.Normal })
                   .layoutWeight(1).height(40).borderRadius(AppRadius.Sm)
-                  .backgroundColor($r('app.color.source_control_background')).fontColor(AppColor.Brand)
+                  .backgroundColor(SecondaryPageTheme.surface($r('app.color.source_control_background'))).fontColor(AppColor.Brand)
                   .enabled(item.source.enabledExplore && !this.isBulkTesting && !this.isImporting)
                   .onClick(() => this.navStack.pushPathByName('ruleSourceExplore', item.source.bookSourceUrl))
               }
@@ -2622,7 +2623,7 @@ export struct RuleSourcePage {
                 this.canOpenSourceLogin(item.source)) {
                 Button(this.sourceLoginLabel(item.source), { type: ButtonType.Normal })
                   .layoutWeight(1).height(40).borderRadius(AppRadius.Sm)
-                  .backgroundColor($r('app.color.source_control_background')).fontColor(AppColor.Brand)
+                  .backgroundColor(SecondaryPageTheme.surface($r('app.color.source_control_background'))).fontColor(AppColor.Brand)
                   .enabled(!this.isBulkTesting && !this.isImporting && this.busySourceUrl.length === 0)
                   .onClick(() => this.openLoginEntry(item.source))
               }
@@ -2647,7 +2648,7 @@ export struct RuleSourcePage {
             .layoutWeight(1)
             .height(36)
             .constraintSize({ minWidth: 0 })
-            .backgroundColor($r('app.color.source_control_background'))
+            .backgroundColor(SecondaryPageTheme.surface($r('app.color.source_control_background')))
             .borderRadius(AppRadius.Sm)
             .enabled(!item.source.isLocked && !this.isImporting && !this.isBulkTesting && this.busySourceUrl.length === 0)
             .onClick(() => this.editSource(item.source))
@@ -2666,7 +2667,7 @@ export struct RuleSourcePage {
             .layoutWeight(1)
             .height(36)
             .constraintSize({ minWidth: 0 })
-            .backgroundColor($r('app.color.source_control_background'))
+            .backgroundColor(SecondaryPageTheme.surface($r('app.color.source_control_background')))
             .borderRadius(AppRadius.Sm)
             .enabled(!this.isImporting && !this.isBulkTesting && this.busySourceUrl.length === 0)
             .onClick(() => this.debugSource(item.source))
@@ -2685,7 +2686,7 @@ export struct RuleSourcePage {
             .layoutWeight(1)
             .height(36)
             .constraintSize({ minWidth: 0 })
-            .backgroundColor($r('app.color.source_control_background'))
+            .backgroundColor(SecondaryPageTheme.surface($r('app.color.source_control_background')))
             .borderRadius(AppRadius.Sm)
             .enabled(item.source.canExecute() && !this.isImporting && !this.isBulkTesting &&
               this.busySourceUrl.length === 0)
@@ -2706,7 +2707,7 @@ export struct RuleSourcePage {
             .layoutWeight(1)
             .height(36)
             .constraintSize({ minWidth: 0 })
-            .backgroundColor($r('app.color.source_control_background'))
+            .backgroundColor(SecondaryPageTheme.surface($r('app.color.source_control_background')))
             .borderRadius(AppRadius.Sm)
             .enabled(!item.source.isLocked && !this.isImporting && !this.isBulkTesting && this.busySourceUrl.length === 0)
             .accessibilityText($r('app.string.rule_source_delete_action'))
@@ -2720,7 +2721,7 @@ export struct RuleSourcePage {
     }
     .width('100%')
     .padding({ left: AppSpace.Md, right: AppSpace.Md, top: AppSpace.Sm, bottom: AppSpace.Sm })
-    .backgroundColor(AppTheme.Surface)
+    .backgroundColor(SecondaryPageTheme.surface())
     .borderRadius(AppRadius.Lg)
   }
 }

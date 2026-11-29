@@ -1,109 +1,79 @@
-import { JianjianRenderController } from '../service/JianjianRenderController';
+import { webview } from '@kit.ArkWeb';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 
-/** 原生网格人物：各部位独立权重变形，眼睑跟随同一网格，不使用 Web。 */
+/** Rive 负责角色动作，ArkUI 宿主负责点击、拖动与贴边。 */
 @ComponentV2
 export struct JianjianAvatarComponent {
   @Param running: boolean = false;
   @Param reacting: boolean = false;
   @Param reactionIndex: number = -1;
-  @Local leftClosed: boolean = false;
-  @Local rightClosed: boolean = false;
-  @Local ready: boolean = false;
-  private renderer: JianjianRenderController = new JianjianRenderController();
-  private mounted: boolean = false;
-  private blinkTimer: number = -1;
-  private reopenTimer: number = -1;
-  private generation: number = 0;
-
-  aboutToAppear(): void {
-    this.renderer.onReady = (): void => { this.ready = true; };
-  }
-
-  @Monitor('leftClosed', 'rightClosed')
-  onEyesChanged(): void {
-    this.renderer.setEyes(this.leftClosed, this.rightClosed);
-  }
-
-  @Monitor('running', 'reacting', 'reactionIndex')
-  onAnimationChanged(): void {
-    this.restart();
-  }
+  @Param dragging: boolean = false;
+  @Param lookX: number = 48;
+  @Param lookY: number = 56;
+  private controller: webview.WebviewController = new webview.WebviewController();
+  private attached: boolean = false;
+  private readonly origin: string = 'https://jianjian.local.invalid/';
+  private readonly files: string[] = ['index.html', 'companion.js', 'rive.js', 'rive.wasm', 'cat.riv'];
 
   aboutToDisappear(): void {
-    this.mounted = false;
-    this.clearTimers();
-    this.renderer.release();
+    if (this.attached) {
+      this.controller.runJavaScript('window.jianjian.dispose()').catch((): void => {});
+    }
+    this.attached = false;
   }
 
-  private clearTimers(): void {
-    this.generation++;
-    if (this.blinkTimer !== -1) {
-      clearTimeout(this.blinkTimer);
-      this.blinkTimer = -1;
-    }
-    if (this.reopenTimer !== -1) {
-      clearTimeout(this.reopenTimer);
-      this.reopenTimer = -1;
-    }
+  @Monitor('running', 'reacting', 'reactionIndex', 'dragging')
+  private syncAnimation(): void {
+    if (!this.attached) return;
+    this.controller.runJavaScript(
+      `window.jianjian.update(${this.running},${this.reacting},${this.reactionIndex},${this.dragging})`
+    ).catch((error: Error): void => {
+      hilog.warn(0xFF00, 'Jianjian', 'Rive animation update failed: %{public}s', error.message);
+    });
   }
 
-  private restart(): void {
-    this.clearTimers();
-    this.renderer.update(this.mounted && this.running, this.reacting, this.reactionIndex);
-    this.leftClosed = false;
-    this.rightClosed = false;
-    if (!this.mounted || !this.running) return;
-    if (this.reacting && this.reactionIndex === 3) {
-      // 困倦表情与气泡同寿命；气泡结束后恢复自然眨眼。
-      this.leftClosed = true;
-      this.rightClosed = true;
-    } else if (this.reacting && (this.reactionIndex === 0 || this.reactionIndex === 6 ||
-      this.reactionIndex === 8)) {
-      this.blink(this.reactionIndex === 6, 480);
+  @Monitor('lookX', 'lookY')
+  private syncLook(): void {
+    if (!this.attached) return;
+    this.controller.runJavaScript(`window.jianjian.look(${this.lookX},${this.lookY})`)
+      .catch((): void => {});
+  }
+
+  private resource(url: string): WebResourceResponse {
+    const response = new WebResourceResponse();
+    const path = url.startsWith(this.origin) ? url.substring(this.origin.length) : '';
+    if (this.files.includes(path)) {
+      response.setResponseCode(200);
+      response.setReasonMessage('OK');
+      response.setResponseMimeType(path.endsWith('.html') ? 'text/html' :
+        path.endsWith('.js') ? 'text/javascript' : path.endsWith('.wasm') ? 'application/wasm' :
+          'application/octet-stream');
+      response.setResponseData($rawfile('jianjian/' + path));
     } else {
-      this.scheduleBlink();
+      response.setResponseCode(403);
+      response.setReasonMessage('Forbidden');
+      response.setResponseMimeType('text/plain');
+      response.setResponseData('');
     }
-  }
-
-  private scheduleBlink(): void {
-    if (!this.mounted || !this.running) return;
-    const current: number = this.generation;
-    // 眨眼只在边界调度；全身网格动画由独立的原生绘制控制器刷新。
-    this.blinkTimer = setTimeout((): void => {
-      if (current !== this.generation || !this.mounted || !this.running) return;
-      this.blinkTimer = -1;
-      this.blink(false, 150);
-    }, 2600 + Math.random() * 2600);
-  }
-
-  private blink(wink: boolean, duration: number): void {
-    const current: number = this.generation;
-    this.leftClosed = true;
-    this.rightClosed = !wink;
-    this.reopenTimer = setTimeout((): void => {
-      if (current !== this.generation || !this.mounted || !this.running) return;
-      this.reopenTimer = -1;
-      this.leftClosed = false;
-      this.rightClosed = false;
-      this.scheduleBlink();
-    }, duration);
+    response.setResponseEncoding('utf-8');
+    return response;
   }
 
   build() {
-    Stack() {
-      if (!this.ready) {
-        Image($r('app.media.jianjian_native_idle'))
-          .width(96).height(112).objectFit(ImageFit.Contain).draggable(false)
-      }
-      NodeContainer(this.renderer)
-        .width(96).height(112).hitTestBehavior(HitTestMode.None)
-    }
-    .width(96).height(112)
-    .hitTestBehavior(HitTestMode.None)
-    .accessibilityLevel('no')
-    .onAppear((): void => {
-      this.mounted = true;
-      this.restart();
-    })
+    Web({ src: this.origin + 'index.html', controller: this.controller, incognitoMode: true })
+      .width(96).height(112)
+      .backgroundColor(Color.Transparent)
+      .javaScriptAccess(true).fileAccess(false).domStorageAccess(false).databaseAccess(false)
+      // Rive 通过 Blob 解码内嵌贴图，保留图片加载能力。
+      .onlineImageAccess(true).mixedMode(MixedMode.None)
+      .horizontalScrollBarAccess(false).verticalScrollBarAccess(false)
+      .hitTestBehavior(HitTestMode.None).focusable(false).accessibilityLevel('no')
+      .onInterceptRequest((event): WebResourceResponse => this.resource(event?.request.getRequestUrl() ?? ''))
+      .onLoadIntercept((event): boolean => event?.data.getRequestUrl() !== this.origin + 'index.html')
+      .onPageEnd((): void => {
+        this.attached = true;
+        this.syncAnimation();
+        this.syncLook();
+      })
   }
 }

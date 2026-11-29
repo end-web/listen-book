@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { FrostedPageHeader } from './FrostedPageHeader';
 import { AppFont, AppSpace, AppTheme } from '../theme/Theme';
 import { WindowUtils } from '../utils/WindowUtils';
@@ -35,7 +36,7 @@ export struct ShengqiaoPageFrame {
         }.width('100%').padding({ left: AppSpace.Sm, right: AppSpace.Md,
           top: WindowUtils.getStatusBarHeightVp() + AppSpace.Sm, bottom: AppSpace.Sm })
       }
-    }.width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

@@ -35,11 +35,11 @@ export class LightReaderCommentDocument {
       }
       if (typeof value !== 'object') return;
       const record = value as Record<string, Object>;
-      const text = list ? plain(field(record, ['text', 'content', 'commentContent', 'comment_content', 'reviewContent', 'body', 'Content'])).slice(0, 8000) : '';
+      const text = list ? plain(field(record, ['text', 'content', 'commentContent', 'comment_content', 'reviewContent', 'body', 'Content', 'c'])).slice(0, 8000) : '';
       if (text) {
         const userValue = record.user || record.userInfo || record.user_info || record.author || record.UserInfo;
         const user = userValue && typeof userValue === 'object' && !Array.isArray(userValue) ? userValue as Record<string, Object> : {};
-        const author = plain(field(record, ['authorName', 'nickname', 'nickName', 'userName', 'username', 'NickName']) ||
+        const author = plain(field(record, ['authorName', 'nickname', 'nickName', 'userName', 'username', 'NickName', 'n']) ||
           field(user, ['nickname', 'nickName', 'name', 'userName', 'username', 'NickName']) ||
           (typeof record.author === 'string' ? record.author : '')).slice(0, 96);
         const avatar = field(record, ['avatar', 'avatarUrl', 'avatar_url', 'headImg', 'headimgurl']) ||
@@ -51,8 +51,8 @@ export class LightReaderCommentDocument {
         if (!seen.has(id)) {
           seen.add(id);
           items.push({ id, author, text, avatar: /^https?:\/\//i.test(avatar) && avatar.length <= 2048 ? avatar : '',
-            time: LightReaderCommentDocument.formatTime(field(record, ['time', 'createTime', 'createdAt', 'create_time', 'date', 'publishTime']).slice(0, 80)),
-            likes: field(record, ['likes', 'likeCount', 'like_count', 'digg_count', 'agreeCount']).slice(0, 16),
+            time: LightReaderCommentDocument.formatTime(field(record, ['time', 'createTime', 'createdAt', 'create_time', 'date', 'publishTime', 't']).slice(0, 80)),
+            likes: field(record, ['likes', 'likeCount', 'like_count', 'digg_count', 'agreeCount', 'l']).slice(0, 16),
             replyTo: plain(field(record, ['replyTo', 'reply_to_name']) || parent).slice(0, 96) });
         }
         for (const key of ['replies', 'replyList', 'reply_list', 'children']) {

@@ -11,7 +11,8 @@ export class ReaderCommentAnchor {
 }
 
 export class ReaderCommentLayout {
-  static readonly ICON_SIZE: number = 24;
+  static readonly ICON_SIZE: number = 16;
+  static readonly TOUCH_SIZE: number = 24;
 
   static anchors(page: OnlineTextPage, source: string, sourceStart: number,
     comments: ReaderParagraphComment[], density: number): ReaderCommentAnchor[] {

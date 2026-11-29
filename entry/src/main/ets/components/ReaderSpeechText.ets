@@ -307,10 +307,16 @@ struct ReaderTextFragment {
         .hitTestBehavior(HitTestMode.None)
       ForEach(this.commentAnchors, (anchor: ReaderCommentAnchor) => {
         Button({ type: ButtonType.Normal }) {
-          Image($r('app.media.reader_comment')).width(16).height(16).fillColor(this.palette.secondary)
+          Image($r('app.media.reader_comment')).width(ReaderCommentLayout.ICON_SIZE)
+            .height(ReaderCommentLayout.ICON_SIZE).fillColor(this.palette.secondary)
         }
         .width(this.getUIContext().px2vp(anchor.size)).height(this.getUIContext().px2vp(anchor.size))
-        .padding(2).backgroundColor(Color.Transparent).borderRadius(6)
+        .padding(0).backgroundColor(Color.Transparent).borderRadius(6)
+        .responseRegion({
+          x: (this.getUIContext().px2vp(anchor.size) - ReaderCommentLayout.TOUCH_SIZE) / 2,
+          y: (this.getUIContext().px2vp(anchor.size) - ReaderCommentLayout.TOUCH_SIZE) / 2,
+          width: ReaderCommentLayout.TOUCH_SIZE, height: ReaderCommentLayout.TOUCH_SIZE
+        })
         .position({ x: this.getUIContext().px2vp(anchor.x), y: this.getUIContext().px2vp(anchor.y) })
         .accessibilityText(anchor.comment.label || this.getUIContext().getHostContext()?.resourceManager
           .getStringSync($r('app.string.reader_comment_title').id) || '')

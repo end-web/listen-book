@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { TextModifier } from '@kit.ArkUI';
 import { ProfileMenuDestination } from '../components/ProfileMenuDestination';
@@ -393,7 +394,7 @@ export struct RuleSourcePanelPage {
                     }.width('100%')
                   }
                   .width('100%').constraintSize({ minHeight: 48 }).borderRadius(AppRadius.Md)
-                  .padding(AppSpace.Sm).backgroundColor(AppTheme.Surface)
+                  .padding(AppSpace.Sm).backgroundColor(SecondaryPageTheme.surface())
                   .enabled(!this.busy).onClick(() => this.openCategory(entry))
                 } else {
                   Text(entry.title).fontSize(AppFont.Body).fontWeight(FontWeight.Medium)
@@ -420,7 +421,7 @@ export struct RuleSourcePanelPage {
           .padding({ left: AppSpace.Sm, right: AppSpace.Sm, top: AppSpace.Xs })
         }
       }
-      .width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+      .width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .onVisibleAreaChange([0], (visible: boolean) => {
         if (visible && this.refreshOnReturn && !this.busy) {
           this.refreshOnReturn = false;
@@ -441,7 +442,7 @@ export struct RuleSourcePanelPage {
           ForEach(this.settingControls(), (control: LocalRuleControl) => {
             this.ControlField(control)
           }, (control: LocalRuleControl): string => `${control.id}:${this.controlRevision}`)
-        }.width('100%').padding(AppSpace.Sm).borderRadius(AppRadius.Lg).backgroundColor(AppTheme.Surface)
+        }.width('100%').padding(AppSpace.Sm).borderRadius(AppRadius.Lg).backgroundColor(SecondaryPageTheme.surface())
       }
       if (this.loginState.length > 0 || this.accountControls().length > 0) {
         Column({ space: AppSpace.Xs }) {
@@ -470,7 +471,7 @@ export struct RuleSourcePanelPage {
               }, (control: LocalRuleControl): string => `${control.id}:${this.controlRevision}`)
             }.width('100%')
           }
-        }.width('100%').padding(AppSpace.Sm).borderRadius(AppRadius.Lg).backgroundColor(AppTheme.Surface)
+        }.width('100%').padding(AppSpace.Sm).borderRadius(AppRadius.Lg).backgroundColor(SecondaryPageTheme.surface())
       }
       if (this.actionControls().length > 0) {
         Column({ space: AppSpace.Xs }) {
@@ -482,7 +483,7 @@ export struct RuleSourcePanelPage {
               GridCol() { this.ActionButton(control) }
             }, (control: LocalRuleControl): string => `${control.id}:${this.controlRevision}`)
           }.width('100%')
-        }.width('100%').padding(AppSpace.Sm).borderRadius(AppRadius.Lg).backgroundColor(AppTheme.Surface)
+        }.width('100%').padding(AppSpace.Sm).borderRadius(AppRadius.Lg).backgroundColor(SecondaryPageTheme.surface())
       }
       if (this.errorMessage.length > 0 && this.controls.length === 0) {
         Button($r('app.string.common_retry')).fontColor(AppColor.Brand).backgroundColor(AppColor.BrandSoft)
@@ -498,7 +499,7 @@ export struct RuleSourcePanelPage {
         .textAlign(TextAlign.Center).width('100%')
     }
     .width('100%').constraintSize({ minHeight: 36 }).padding(AppSpace.Xs)
-    .borderRadius(AppRadius.Sm).backgroundColor($r('app.color.source_control_background'))
+    .borderRadius(AppRadius.Sm).backgroundColor(SecondaryPageTheme.surface($r('app.color.source_control_background')))
     .enabled(!this.busy).onClick(() => this.runAction(control))
   }
 
@@ -543,7 +544,7 @@ export struct RuleSourcePanelPage {
           .menuAlign(MenuAlignType.END).optionWidth(this.optionMenuWidth(control))
           .width('100%').constraintSize({ minHeight: 36 })
           .padding({ left: AppSpace.Sm, right: AppSpace.Sm, top: 6, bottom: 6 })
-          .borderRadius(AppRadius.Sm).backgroundColor($r('app.color.source_control_background'))
+          .borderRadius(AppRadius.Sm).backgroundColor(SecondaryPageTheme.surface($r('app.color.source_control_background')))
           .enabled(!this.busy)
           .onAppear(() => { this.loadSelectOptions(control); })
           .onClick(() => { this.loadSelectOptions(control); })
@@ -563,7 +564,7 @@ export struct RuleSourcePanelPage {
         TextInput({ text: control.value, placeholder: control.placeholder })
           .width('100%').height(36).fontSize(13).fontColor(AppTheme.TextPrimary)
           .type(control.type === 'password' ? InputType.Password : control.type === 'number' ? InputType.Number : InputType.Normal)
-          .caretColor(AppColor.Brand).backgroundColor($r('app.color.source_control_background'))
+          .caretColor(AppColor.Brand).backgroundColor(SecondaryPageTheme.surface($r('app.color.source_control_background')))
           .borderRadius(AppRadius.Sm).enabled(!this.busy)
           .onChange((value: string) => { this.changeValue(control, value); })
       }

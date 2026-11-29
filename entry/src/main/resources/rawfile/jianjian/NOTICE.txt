@@ -1,0 +1,22 @@
+Jianjian companion: Sleepy Cat - Falling Asleep Loop
+
+Artwork: Sleepy Cat - Falling Asleep Loop, by metamom_mama.
+Source: https://rive.app/marketplace/25457-47508-sleepy-cat-falling-asleep-loop/
+Runtime file: https://public.rive.app/community/runtime-files/25457-47508-sleepy-cat-falling-asleep-loop.riv
+License: Creative Commons Attribution 4.0 International.
+License URL: https://creativecommons.org/licenses/by/4.0/
+Adaptation: cat.riv preserves the original deep-brown palette, cat rig,
+animation timelines and cat_controller state machine. The opaque white
+background fill has transparent alpha for the floating companion; the
+artboard geometry and authored interaction areas remain intact. The local
+Canvas viewport frames the cat, tail and floating sleep marks. Page touches
+and dragging drive is_hovering; taps and drag starts fire tap_wake. The chat
+portrait is rendered from the adapted cat, cropped and resized. Light and
+dark themes share the original palette. Full license text: LICENSE.cat.txt.
+
+Runtime: @rive-app/canvas 2.55.1, by Rive.
+Source: https://github.com/rive-app/rive-wasm
+Package: https://registry.npmjs.org/@rive-app/canvas/-/canvas-2.55.1.tgz
+License: MIT. Full text: LICENSE.rive.txt.
+Bundled files: rive.js and rive.wasm.
+companion.js and index.html are the application's local ArkUI integration.

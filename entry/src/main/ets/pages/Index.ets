@@ -21,6 +21,7 @@ import { SpeechDisplaySettingsPage } from './SpeechDisplaySettingsPage';
 import { DialogueHighlightSettingsPage } from './DialogueHighlightSettingsPage';
 import { SpeechSynthesisSettingsPage } from './SpeechSynthesisSettingsPage';
 import { RoleSpeechSettingsPage } from './RoleSpeechSettingsPage';
+import { RoleSpeechBook } from '../model/RoleSpeech';
 import { PluginManagementPage } from './PluginManagementPage';
 import { ShengqiaoAccountPage } from './ShengqiaoAccountPage';
 import { ShengqiaoDebugPage } from './ShengqiaoDebugPage';
@@ -71,12 +72,13 @@ import { ProfileMenuDestination } from '../components/ProfileMenuDestination';
 import { WindowUtils } from '../utils/WindowUtils';
 import { JianjianCompanionComponent } from '../components/JianjianCompanionComponent';
 import { JianjianAiSettingsPage } from './JianjianAiSettingsPage';
+import { JianjianAiConfigPage } from './JianjianAiConfigPage';
 import { JianjianSettingsPage } from './JianjianSettingsPage';
 import { JianjianPromptSettingsPage } from './JianjianPromptSettingsPage';
 import { JianjianChatPage } from './JianjianChatPage';
 import { JianjianCompanionService } from '../service/JianjianCompanionService';
 import { JianjianCareService } from '../service/JianjianCareService';
-import { JianjianChatRoute } from '../model/JianjianAi';
+import { JianjianChatRoute, JianjianAiConfigRoute } from '../model/JianjianAi';
 import { GeneralSettings } from '../model/GeneralSettings';
 import { EVT_JIANJIAN_COMPANION_CHANGED } from '../service/PreferenceService';
 import { PlatformCompat } from '../utils/PlatformCompat';
@@ -240,7 +242,8 @@ struct Index {
       this.companionActive && this.companionEnabled && !this.companionTemporarilyHidden &&
       GeneralSettings.current.jianjianNightCareEnabled && this.careForegroundSince > 0 &&
       Date.now() - this.careForegroundSince >= 30000 && !this.showStartupSplash &&
-      !['ruleSourceLogin', 'jianjianSettings', 'jianjianAiSettings', 'jianjianPromptSettings'].includes(this.companionRoute);
+      !['ruleSourceLogin', 'jianjianSettings', 'jianjianAiSettings', 'jianjianAiConfig',
+        'jianjianPromptSettings'].includes(this.companionRoute);
   }
 
   private async checkNightCare(): Promise<void> {
@@ -824,6 +827,12 @@ struct Index {
         JianjianAiSettingsPage({ navStack: this.navStack,
           active: this.companionActive && this.companionRoute === 'jianjianAiSettings' })
       }
+    } else if (name === 'jianjianAiConfig') {
+      ProfileMenuDestination({ pageBackground: AppTheme.SettingsBackground }) {
+        JianjianAiConfigPage({ navStack: this.navStack,
+          configId: param instanceof JianjianAiConfigRoute ? param.configId : 0,
+          active: this.companionActive && this.companionRoute === 'jianjianAiConfig' })
+      }
     } else if (name === 'jianjianChat') {
       ProfileMenuDestination({ pageBackground: AppTheme.SettingsBackground }) {
         JianjianChatPage({ navStack: this.navStack,
@@ -857,9 +866,8 @@ struct Index {
         SpeechSynthesisSettingsPage({ navStack: this.navStack })
       }
     } else if (name === 'roleSpeechSettings') {
-      ProfileMenuDestination() {
-        RoleSpeechSettingsPage({ navStack: this.navStack })
-      }
+      RoleSpeechSettingsPage({ navStack: this.navStack,
+        book: param instanceof RoleSpeechBook ? param : new RoleSpeechBook() })
     } else if (name === 'aiModelSettings' || name === 'pluginManagement') {
       ProfileMenuDestination({ pageBackground: AppTheme.SettingsBackground }) {
         PluginManagementPage({ navStack: this.navStack })

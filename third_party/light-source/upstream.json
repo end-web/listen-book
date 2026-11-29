@@ -14,8 +14,8 @@
   "patches": [
     "host-visible-image-scheduling-v1",
     "host-reader-cache-budget-v1",
-    "host-image-protection-v1",
-    "host-reader-cache-boundary-v1",
+    "host-image-protection-v2",
+    "host-reader-cache-boundary-v2",
     "host-incognito-partitioned-cookies-v1",
     "host-generic-source-rules-v3",
     "host-native-library-cache-v1",
@@ -365,6 +365,16 @@
       "upstreamPath": "entry/src/main/ets/core/book/ReaderImageMarker.ts"
     },
     {
+      "path": "core/book/ReaderImageDimensions.ts",
+      "source": "application",
+      "upstreamPath": "entry/src/main/ets/core/book/ReaderImageDimensions.ts"
+    },
+    {
+      "path": "core/book/ReaderCacheCoordinator.ts",
+      "source": "application",
+      "upstreamPath": "entry/src/main/ets/core/book/ReaderCacheCoordinator.ts"
+    },
+    {
       "path": "core/book/ComicImagePipeline.ts",
       "source": "application",
       "upstreamPath": "entry/src/main/ets/core/book/ComicImagePipeline.ts"
@@ -388,11 +398,6 @@
       "path": "core/book/ReaderImageScheduler.ts",
       "source": "application",
       "upstreamPath": "entry/src/main/ets/core/book/ReaderImageScheduler.ts"
-    },
-    {
-      "path": "core/book/ReaderCacheCoordinator.ts",
-      "source": "application",
-      "upstreamPath": "entry/src/main/ets/core/book/ReaderCacheCoordinator.ts"
     },
     {
       "path": "core/book/ReaderImageResults.ts",

@@ -137,6 +137,29 @@
   chunkBytes
   cipher
   keyId
+  # Matcha ZIP metadata and Worker audio messages.
+  engine
+  voices
+  gender
+  lang
+  directory
+  pcm
+  shutdown
+  sampleRate
+  text
+  error
+  # Matcha configuration passed to the installed sherpa runtime.
+  acousticModel
+  vocoder
+  lexicon
+  tokens
+  dictDir
+  noiseScale
+  lengthScale
+  ruleFsts
+  sid
+  speed
+  enableExternalBuffer
 
 # ─── 保留 JSON 序列化/反序列化的属性名 ───
 # 这些属性来自外部 JSON（Legado 书源格式）或本地持久化，

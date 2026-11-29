@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { AppTheme, AppColor, AppFont, AppRadius, AppSpace } from '../theme/Theme';
 import { AppIconOption, AppIconService } from '../service/AppIconService';
@@ -103,7 +104,7 @@ export struct AppIconPage {
       if (this.loadFailed) {
         Button($r('app.string.app_icon_retry'))
           .fontColor(AppColor.Brand)
-          .backgroundColor(AppTheme.Surface)
+          .backgroundColor(SecondaryPageTheme.surface())
           .enabled(!this.loading && !this.switching)
           .onClick(() => this.loadCurrent())
       }
@@ -149,7 +150,7 @@ export struct AppIconPage {
             .width('100%')
             .padding(0)
             .borderRadius(AppRadius.Lg)
-            .backgroundColor(AppTheme.Surface)
+            .backgroundColor(SecondaryPageTheme.surface())
             .enabled(this.service.supported && !this.switching &&
               !this.loading && !this.loadFailed && (!this.service.membershipRequired || !this.membership.busy))
             .accessibilityText(option.label)

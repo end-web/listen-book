@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { AppColor, AppFont, AppRadius, AppSpace, AppTheme } from '../theme/Theme';
 import { WindowUtils } from '../utils/WindowUtils';
@@ -33,7 +34,7 @@ export struct RuleSourceNoticePage {
               $r('app.string.rule_source_notice_responsibility'))
             this.section($r('app.string.rule_source_notice_exit_title'), $r('app.string.rule_source_notice_exit'))
           }.width('100%').alignItems(HorizontalAlign.Start).padding(AppSpace.Lg)
-            .backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Lg)
+            .backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Lg)
         }.width('100%').constraintSize({ maxWidth: 760 })
           .padding({ left: AppSpace.Md, right: AppSpace.Md, top: this.headerHeight + AppSpace.Sm,
             bottom: WindowUtils.getBottomSafeVp() + AppSpace.Lg })
@@ -49,7 +50,7 @@ export struct RuleSourceNoticePage {
         }.width('100%').padding({ left: AppSpace.Sm, right: AppSpace.Md,
           top: WindowUtils.getStatusBarHeightVp() + AppSpace.Sm, bottom: AppSpace.Sm })
       }
-    }.width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

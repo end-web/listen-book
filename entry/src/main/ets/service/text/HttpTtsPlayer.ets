@@ -1,5 +1,8 @@
 import { PlatformCompat } from '../../utils/PlatformCompat';
 import { SHENGQIAO_PROVIDER } from '../../model/ShengqiaoPlugin';
+import { MATCHA_PROVIDER } from '../../model/MatchaTts';
+import { MatchaSynthesis } from './MatchaTtsService';
+import { shengqiaoWave } from './ShengqiaoPcm';
 import { ShengqiaoFailure, ShengqiaoSynthesis } from './ShengqiaoTtsService';
 import { common } from '@kit.AbilityKit';
 import { http } from '@kit.NetworkKit';
@@ -210,6 +213,7 @@ export class HttpTtsPlayer {
   private preparation: Promise<void> | null = null;
   private preparedAudio: ArrayBuffer | null = null;
   private shengqiao: ShengqiaoSynthesis | null = null;
+  private matcha: MatchaSynthesis | null = null;
   private stream: SpeechAudioStream | null = null;
   private streamReady: boolean = false;
   private synthesisComplete: boolean = false;
@@ -232,6 +236,8 @@ export class HttpTtsPlayer {
     this.stream?.cancel();
     this.shengqiao?.cancel();
     this.shengqiao = null;
+    this.matcha?.cancel();
+    this.matcha = null;
     this.request?.destroy();
     this.request = null;
     this.preparedAudio = null;
@@ -260,7 +266,18 @@ export class HttpTtsPlayer {
     for (let attempt = 0; attempt <= this.retries; attempt++) {
       this.check();
       try {
-        if (config.provider === SHENGQIAO_PROVIDER) {
+        if (config.provider === MATCHA_PROVIDER) {
+          this.trace('matcha-synthesis');
+          this.matcha = new MatchaSynthesis();
+          try {
+            const result = await this.matcha.synthesize(config.modelId, text);
+            this.check();
+            if (this.stream !== null) this.acceptAudio(result.pcm, result.sampleRate, 1);
+            else this.preparedAudio = shengqiaoWave(new Uint8Array(result.pcm), result.sampleRate);
+          } catch (_error) { throw new HttpTtsFailure('matcha_synthesis_failed', false); }
+          finally { this.matcha = null; }
+          this.trace('ready');
+        } else if (config.provider === SHENGQIAO_PROVIDER) {
           this.trace('shengqiao-synthesis');
           this.shengqiao = new ShengqiaoSynthesis(this.timeoutSeconds);
           try {

@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from './InfinityLoadingIndicator';
 import { AppColor, AppFont, AppRadius, AppSpace, AppTheme } from '../theme/Theme';
 
@@ -5,6 +6,7 @@ import { AppColor, AppFont, AppRadius, AppSpace, AppTheme } from '../theme/Theme
 export struct ModelManagementRow {
   @Param itemId: string = '';
   @Param label: Resource = $r('app.string.model_pack_manage');
+  @Param grouped: boolean = false;
   @Param blocked: boolean = false;
   @Param removable: boolean = false;
   @Param showSwitch: boolean = false;
@@ -75,6 +77,6 @@ export struct ModelManagementRow {
         .accessibilityText($r('app.string.comic_plugin_remove'))
         .onClick((): void => this.onRemove()).id(`model-management-remove-${this.itemId}`)
     }.width('100%').padding({ left: AppSpace.Sm, right: AppSpace.Sm, top: AppSpace.Sm, bottom: AppSpace.Sm })
-      .borderRadius(AppRadius.Lg).backgroundColor(AppTheme.Surface)
+      .borderRadius(AppRadius.Lg).backgroundColor(this.grouped ? Color.Transparent : SecondaryPageTheme.surface())
   }
 }

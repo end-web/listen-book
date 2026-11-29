@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { ProfileMenuDestination } from '../components/ProfileMenuDestination';
 import { LocalRuleSource } from '../model/LocalRuleSource';
@@ -5,7 +6,7 @@ import { LocalRuleDebugResult, LocalRuleDebugService } from '../service/rulesour
 import { LocalRuleDiagnostics } from '../service/rulesource/LocalRuleDiagnostics';
 import { LocalRuleSourceRepository } from '../service/rulesource/LocalRuleSourceRepository';
 import { LocalRuleBrowserLoginCoordinator } from '../service/rulesource/LocalRuleBrowserLoginCoordinator';
-import { AppColor, AppFont, AppRadius, AppSpace } from '../theme/Theme';
+import { AppTheme, AppColor, AppFont, AppRadius, AppSpace } from '../theme/Theme';
 import { WindowUtils } from '../utils/WindowUtils';
 import { promptAction } from '@kit.ArkUI';
 import { fileIo, picker } from '@kit.CoreFileKit';
@@ -169,7 +170,7 @@ export struct RuleSourceDebugPage {
           Button({ type: ButtonType.Circle }) {
             SymbolGlyph($r('sys.symbol.chevron_left'))
               .fontSize(24)
-              .fontColor([$r('sys.color.font_primary')])
+              .fontColor([AppTheme.TextPrimary])
           }
             .width(44)
             .height(44)
@@ -180,7 +181,7 @@ export struct RuleSourceDebugPage {
           Text('书源调试')
             .fontSize(AppFont.TitleL)
             .fontWeight(FontWeight.Bold)
-            .fontColor($r('sys.color.font_primary'))
+            .fontColor(AppTheme.TextPrimary)
             .layoutWeight(1)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -188,7 +189,7 @@ export struct RuleSourceDebugPage {
 
           Button($r('app.string.rule_source_export_report'), { type: ButtonType.Normal })
             .fontSize(AppFont.Body)
-            .fontColor(this.debugLogs.length > 0 ? AppColor.Brand : $r('sys.color.font_tertiary'))
+            .fontColor(this.debugLogs.length > 0 ? AppColor.Brand : AppTheme.TextTertiary)
             .padding({ left: AppSpace.Sm, right: AppSpace.Sm })
             .height(44)
             .constraintSize({ minWidth: 60 })
@@ -204,14 +205,14 @@ export struct RuleSourceDebugPage {
           left: AppSpace.Xs,
           right: AppSpace.Md
         })
-        .backgroundColor($r('sys.color.background_primary'))
+        .backgroundColor(SecondaryPageTheme.background($r('sys.color.background_primary')))
 
         if (this.isLoading) {
           Column() {
             InfinityLoadingIndicator({ indicatorSize: 40 })
             Text($r('app.string.common_content_loading'))
               .fontSize(AppFont.Caption)
-              .fontColor($r('sys.color.font_secondary'))
+              .fontColor(AppTheme.TextSecondary)
               .margin({ top: AppSpace.Xs })
           }
           .layoutWeight(1)
@@ -280,7 +281,7 @@ export struct RuleSourceDebugPage {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor($r('sys.color.background_secondary'))
+      .backgroundColor(SecondaryPageTheme.background($r('sys.color.background_secondary')))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     }
 
@@ -292,21 +293,21 @@ export struct RuleSourceDebugPage {
       Text(this.source?.bookSourceName || '未知书源')
         .fontSize(AppFont.BodyL)
         .fontWeight(FontWeight.Medium)
-        .fontColor($r('sys.color.font_primary'))
+        .fontColor(AppTheme.TextPrimary)
         .width('100%')
         .maxLines(2)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
 
       Text(this.source?.bookSourceUrl || '')
         .fontSize(AppFont.Caption)
-        .fontColor($r('sys.color.font_secondary'))
+        .fontColor(AppTheme.TextSecondary)
         .width('100%')
         .maxLines(2)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
 
       Text(`类型: ${this.source?.bookSourceType === 1 ? '音频' : this.source?.bookSourceType === 0 ? '文本' : '其他'}`)
         .fontSize(AppFont.Caption)
-        .fontColor($r('sys.color.font_tertiary'))
+        .fontColor(AppTheme.TextTertiary)
         .width('100%')
     }
     .width('100%')
@@ -321,7 +322,7 @@ export struct RuleSourceDebugPage {
     Column({ space: AppSpace.Xs }) {
       Text('调试阶段')
         .fontSize(AppFont.Caption)
-        .fontColor($r('sys.color.font_secondary'))
+        .fontColor(AppTheme.TextSecondary)
         .width('100%')
 
       Row() {
@@ -335,7 +336,7 @@ export struct RuleSourceDebugPage {
       }
       .width('100%')
       .padding(4)
-      .backgroundColor($r('sys.color.comp_background_secondary'))
+      .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary')))
       .borderRadius(AppRadius.Sm)
     }
     .width('100%')
@@ -345,7 +346,7 @@ export struct RuleSourceDebugPage {
   StageButton(label: ResourceStr, stage: string) {
     Text(label)
       .fontSize(AppFont.Caption)
-      .fontColor(this.currentStage === stage ? AppColor.Brand : $r('sys.color.font_secondary'))
+      .fontColor(this.currentStage === stage ? AppColor.Brand : AppTheme.TextSecondary)
       .layoutWeight(1)
       .height(44)
       .maxLines(1)
@@ -371,17 +372,17 @@ export struct RuleSourceDebugPage {
         Column({ space: 4 }) {
           Text('搜索关键词')
             .fontSize(AppFont.Caption)
-            .fontColor($r('sys.color.font_secondary'))
+            .fontColor(AppTheme.TextSecondary)
             .width('100%')
 
           TextInput({ text: this.keyword, placeholder: '请输入搜索关键词' })
             .width('100%')
             .height(48)
             .fontSize(AppFont.Body)
-            .fontColor($r('sys.color.font_primary'))
+            .fontColor(AppTheme.TextPrimary)
             .caretColor(AppColor.Brand)
             .selectedBackgroundColor(AppColor.BrandSoft)
-            .backgroundColor($r('sys.color.comp_background_secondary'))
+            .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary')))
             .borderRadius(AppRadius.Xs)
             .enabled(!this.isRunning && !this.isExporting)
             .onChange((value: string) => { this.keyword = value; })
@@ -393,17 +394,17 @@ export struct RuleSourceDebugPage {
           Text(this.currentStage === 'detail' ? '详情页URL' :
             this.currentStage === 'toc' ? '书籍URL' : '章节URL')
             .fontSize(AppFont.Caption)
-            .fontColor($r('sys.color.font_secondary'))
+            .fontColor(AppTheme.TextSecondary)
             .width('100%')
 
           TextInput({ text: this.testUrl, placeholder: '请输入URL' })
             .width('100%')
             .height(48)
             .fontSize(AppFont.Body)
-            .fontColor($r('sys.color.font_primary'))
+            .fontColor(AppTheme.TextPrimary)
             .caretColor(AppColor.Brand)
             .selectedBackgroundColor(AppColor.BrandSoft)
-            .backgroundColor($r('sys.color.comp_background_secondary'))
+            .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary')))
             .borderRadius(AppRadius.Xs)
             .enabled(!this.isRunning && !this.isExporting)
             .onChange((value: string) => { this.testUrl = value; })
@@ -420,7 +421,7 @@ export struct RuleSourceDebugPage {
         Text('调试日志')
           .fontSize(AppFont.Caption)
           .fontWeight(FontWeight.Medium)
-          .fontColor($r('sys.color.font_primary'))
+          .fontColor(AppTheme.TextPrimary)
           .layoutWeight(1)
 
         Button($r('app.string.rule_source_debug_clear'), { type: ButtonType.Normal })
@@ -443,7 +444,7 @@ export struct RuleSourceDebugPage {
               Row({ space: AppSpace.Xs }) {
                 Text(this.formatTime(log.timestamp))
                   .fontSize(AppFont.Caption)
-                  .fontColor($r('sys.color.font_tertiary'))
+                  .fontColor(AppTheme.TextTertiary)
 
                 Text(`[${log.stage}]`)
                   .fontSize(AppFont.Caption)
@@ -461,7 +462,7 @@ export struct RuleSourceDebugPage {
               if (log.detail) {
                 Text(log.detail)
                   .fontSize(AppFont.Caption)
-                  .fontColor($r('sys.color.font_secondary'))
+                  .fontColor(AppTheme.TextSecondary)
                   .width('100%')
                   .fontFamily('monospace')
                   .lineHeight(20)
@@ -472,7 +473,7 @@ export struct RuleSourceDebugPage {
             .width('100%')
             .padding(AppSpace.Sm)
             .alignItems(HorizontalAlign.Start)
-            .backgroundColor(index % 2 === 0 ? Color.Transparent : $r('sys.color.comp_background_secondary'))
+            .backgroundColor(index % 2 === 0 ? Color.Transparent : SecondaryPageTheme.surface($r('sys.color.comp_background_secondary')))
           }, (log: DebugLog) => `${log.id}`)
         }
         .width('100%')
@@ -486,19 +487,19 @@ export struct RuleSourceDebugPage {
       Text('调试结果')
         .fontSize(AppFont.Caption)
         .fontWeight(FontWeight.Medium)
-        .fontColor($r('sys.color.font_primary'))
+        .fontColor(AppTheme.TextPrimary)
         .width('100%')
 
       Text(this.debugResult?.success ? this.debugResult.data :
         this.debugResult?.error ?? '')
         .fontSize(AppFont.Caption)
-        .fontColor($r('sys.color.font_secondary'))
+        .fontColor(AppTheme.TextSecondary)
         .fontFamily('monospace')
         .width('100%')
         .lineHeight(20)
         .wordBreak(WordBreak.BREAK_ALL)
         .copyOption(CopyOptions.LocalDevice)
-        .backgroundColor($r('sys.color.comp_background_secondary'))
+        .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary')))
         .borderRadius(AppRadius.Xs)
         .padding(AppSpace.Sm)
     }
@@ -519,7 +520,7 @@ export struct RuleSourceDebugPage {
       case 'error':
         return '#D03050';
       default:
-        return $r('sys.color.font_secondary');
+        return AppTheme.TextSecondary;
     }
   }
 }

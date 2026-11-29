@@ -1,5 +1,6 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { NativeSourceDraft, NativeSourceField } from '../service/rulesource/NativeSourceDraft';
-import { AppColor, AppFont, AppSpace, AppRadius } from '../theme/Theme';
+import { AppTheme, AppColor, AppFont, AppSpace, AppRadius } from '../theme/Theme';
 
 @ObservedV2
 class NativeFieldRow {
@@ -71,14 +72,14 @@ struct NativeSourceFieldInput {
     Column({ space: AppSpace.Xs }) {
       Row({ space: AppSpace.Xs }) {
         Text(nativeFieldLabel(this.field)).fontSize(AppFont.Body).layoutWeight(1)
-          .fontColor($r('sys.color.font_primary'))
+          .fontColor(AppTheme.TextPrimary)
         if ((this.field.exists || this.edited) && !this.field.readOnly) {
           Button($r('app.string.native_editor_remove')).fontSize(AppFont.Caption)
             .fontColor(AppColor.Brand).backgroundColor(Color.Transparent).height(40)
             .onClick(() => this.onRemove(this.field))
         }
       }.width('100%')
-      Text(this.field.path).fontSize(AppFont.Caption).fontColor($r('sys.color.font_secondary'))
+      Text(this.field.path).fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
         .width('100%').maxLines(2)
       if (this.field.kind === 'object' || this.field.kind === 'array') {
         Button($r('app.string.native_editor_open')).width('100%').height(44)
@@ -89,12 +90,12 @@ struct NativeSourceFieldInput {
           .selectedColor(AppColor.Brand).enabled(!this.field.readOnly)
           .onChange((value: boolean): void => { this.edited = true; this.onEdit(this.field, String(value)); })
       } else if (this.field.kind === 'null') {
-        Text('null').fontSize(AppFont.Caption).fontColor($r('sys.color.font_secondary'))
+        Text('null').fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
       } else {
         TextArea({ text: this.field.value, placeholder: $r('app.string.native_editor_optional') })
           .height(this.field.key === 'lib' || this.field.value.includes('\n') ? 144 : 72)
-          .width('100%').fontSize(AppFont.Body).fontColor($r('sys.color.font_primary'))
-          .backgroundColor($r('sys.color.comp_background_secondary')).borderRadius(AppRadius.Xs)
+          .width('100%').fontSize(AppFont.Body).fontColor(AppTheme.TextPrimary)
+          .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary'))).borderRadius(AppRadius.Xs)
           .caretColor(AppColor.Brand).selectedBackgroundColor(AppColor.BrandSoft)
           .enabled(!this.field.readOnly)
           .onChange((value: string): void => { this.edited = true; this.onEdit(this.field, value); })
@@ -171,7 +172,7 @@ export struct NativeSourceForm {
             })
         }
         Text(this.path || $r('app.string.native_editor_basic')).fontSize(AppFont.Caption)
-          .fontColor($r('sys.color.font_secondary')).layoutWeight(1).maxLines(2)
+          .fontColor(AppTheme.TextSecondary).layoutWeight(1).maxLines(2)
       }.width('100%').padding({ left: AppSpace.Sm, right: AppSpace.Sm })
       if (this.error) {
         Text(this.error).fontSize(AppFont.Caption).fontColor(AppColor.Brand).padding(AppSpace.Sm)
@@ -189,13 +190,16 @@ export struct NativeSourceForm {
           Column({ space: AppSpace.Sm }) {
             if (this.draft.kind(this.path) !== 'array') {
               TextInput({ text: this.addName, placeholder: $r('app.string.native_editor_key') })
+                .backgroundColor(SecondaryPageTheme.active ? SecondaryPageTheme.surface() : undefined)
+                .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary)
                 .caretColor(AppColor.Brand).onChange((value: string): void => { this.addName = value; })
             }
             Select([
               { value: $r('app.string.native_editor_string') }, { value: $r('app.string.native_editor_object') },
               { value: $r('app.string.native_editor_array') }, { value: $r('app.string.native_editor_boolean') },
               { value: $r('app.string.native_editor_number') }
-            ]).selected(this.addTypeIndex).fontColor($r('sys.color.font_primary'))
+            ]).selected(this.addTypeIndex).fontColor(AppTheme.TextPrimary)
+              .backgroundColor(SecondaryPageTheme.active ? SecondaryPageTheme.surface() : undefined)
               .onSelect((index: number): void => {
                 this.addTypeIndex = index;
                 this.addKind = ['string', 'object', 'array', 'boolean', 'number'][index];

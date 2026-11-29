@@ -80,6 +80,9 @@ export class ComicImageLoader {
 
   private static async run(job: ComicImageJob, background: boolean): Promise<void> {
     try {
+      // Start each admitted image job in its own event-loop turn.
+      await new Promise<void>((resolve: () => void): void => { setTimeout(resolve, 0); });
+      if (job.cancelled()) throw new Error('Comic image cancelled');
       const book: Book = { id: '', title: '', author: '', narrator: '', cover: '', category: '', intro: '',
         totalDuration: 0, chapterCount: 0, rating: 0, tags: [], chapters: [], bookUrl: '', sourceUrl: job.sourceUrl };
       const paths = await BookSourceService.cacheComicImages(book, [job.url], job.request);

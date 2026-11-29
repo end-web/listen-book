@@ -1,4 +1,7 @@
 import { WindowUtils } from '../utils/WindowUtils';
+import { AppBackgroundScene } from '../model/AppBackground';
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
+import { ThemeBackgroundComponent } from './ThemeBackgroundComponent';
 
 /** “我的”菜单共用的整页转场，每个路由独立保存位移状态。 */
 @ComponentV2
@@ -14,7 +17,12 @@ export struct ProfileMenuDestination {
 
   build() {
     NavDestination() {
-      this.content()
+      Stack() {
+        if (SecondaryPageTheme.active) {
+          ThemeBackgroundComponent({ appScene: AppBackgroundScene.Profile })
+        }
+        this.content()
+      }.width('100%').height('100%')
     }
     .hideTitleBar(true)
     .backgroundColor(this.pageBackground)

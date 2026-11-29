@@ -43,14 +43,15 @@ export class ShengqiaoSynthesis {
 
   private check(): void { if (this.cancelled) throw new ShengqiaoFailure('shengqiao_cancelled'); }
 
-  async request(url: string, body: string, headers: Record<string, string>, binary: boolean): Promise<string | ArrayBuffer> {
+  async request(url: string, body: string, headers: Record<string, string>, binary: boolean,
+    protocol?: http.HttpProtocol): Promise<string | ArrayBuffer> {
     this.check();
     const request = http.createHttp();
     this.requests.add(request);
     try {
       const options: http.HttpRequestOptions = { method: http.RequestMethod.POST, extraData: body, header: headers,
         expectDataType: binary ? http.HttpDataType.ARRAY_BUFFER : http.HttpDataType.STRING,
-        usingCache: false, connectTimeout: this.timeoutSeconds * 1000,
+        usingCache: false, usingProtocol: protocol, connectTimeout: this.timeoutSeconds * 1000,
         readTimeout: Math.min(480000, this.timeoutSeconds * 4000), maxLimit: 8 * 1024 * 1024 };
       const response = await request.request(url, options);
       this.check();
@@ -191,14 +192,14 @@ export class ShengqiaoSynthesis {
       `version="1.0" xml:lang="zh-CN"><voice name="${voice.sid}" ` +
       `parameters="enhancePronunciation=true;temperature=0.7">${content}</voice></speak>`;
     const headers: Record<string, string> = { 'Authorization': 'Bearer ' + token.t,
-      'Content-Type': 'application/ssml+xml', 'User-Agent': 'okhttp/4.5.0',
+      'Content-Type': 'application/ssml+xml', 'User-Agent': 'okhttp/4.5.0', 'Connection': 'close',
       'X-Microsoft-OutputFormat': 'audio-48khz-192kbitrate-mono-mp3' };
     const endpoint = `https://${token.r}.tts.speech.microsoft.com/cognitiveservices/v1`;
     if (this.onAudio !== null) {
       await this.streamMp3(endpoint, ssml, headers);
       return new ArrayBuffer(0);
     }
-    const response = await this.request(endpoint, ssml, headers, true);
+    const response = await this.request(endpoint, ssml, headers, true, http.HttpProtocol.HTTP1_1);
     if (!(response instanceof ArrayBuffer) || response.byteLength === 0) throw new ShengqiaoFailure('shengqiao_audio');
     return response;
   }
@@ -264,7 +265,7 @@ export class ShengqiaoSynthesis {
         });
         request.on('dataEnd', (): void => { ended = true; finish(); });
         const options: http.HttpRequestOptions = { method: http.RequestMethod.POST, extraData: body, header: headers,
-          usingCache: false, connectTimeout: this.timeoutSeconds * 1000,
+          usingCache: false, usingProtocol: http.HttpProtocol.HTTP1_1, connectTimeout: this.timeoutSeconds * 1000,
           readTimeout: Math.min(480000, this.timeoutSeconds * 4000) };
         request.requestInStream(url, options).then((code: number): void => {
           status = code;

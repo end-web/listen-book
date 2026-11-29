@@ -1283,6 +1283,17 @@
       "choices": []
     },
     {
+      "key": "background.reader.image",
+      "label": "theme_field_background_reader_image",
+      "section": "backgrounds",
+      "type": "image",
+      "light": "",
+      "dark": "",
+      "min": 0,
+      "max": 100,
+      "choices": []
+    },
+    {
       "key": "background.coverBackdrop",
       "label": "theme_field_background_coverBackdrop",
       "section": "backgrounds",

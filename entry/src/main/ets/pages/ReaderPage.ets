@@ -80,6 +80,8 @@ import {
 import { emitter } from '@kit.BasicServicesKit';
 import { ReaderPalette, ReaderPattern, ReaderImageMode, ReaderThemeId, ReaderCustomTheme, resolvePalette, resolveEffectiveThemeId, hexLuminance } from '../model/ReaderTheme';
 import { resolveReaderAccent } from '../theme/ReaderAccentColor';
+import { AppAppearance } from '../model/AppAppearance';
+import { ThemeBundles } from '../theme/ThemeBundles';
 import { ReaderBackground } from '../components/ReaderBackground';
 import { ReaderContinuousComponent } from '../components/ReaderContinuousComponent';
 import { ReaderPageTurnComponent } from '../components/ReaderPageTurnComponent';
@@ -230,6 +232,28 @@ export struct ReaderPage {
   @Local bgImagePath: string = '';
   @Local backgroundImageMode: ReaderImageMode = ReaderImageMode.Cover;
   @Local overlayAlpha: number = TextReadingSettings.OVERLAY_DEFAULT;
+
+  private hasPersonalBackgroundImage(): boolean {
+    return !this.systemNightOverride && this.backgroundPattern === ReaderPattern.Image && this.bgImagePath.length > 0;
+  }
+
+  @Computed
+  get readingBackgroundImage(): string {
+    if (this.hasPersonalBackgroundImage()) return this.bgImagePath;
+    return ThemeBundles.resolve(AppAppearance.current.themeBundleId, this.palette.isDark).visual.background.readerImage;
+  }
+
+  @Computed
+  get readingBackgroundPattern(): string {
+    if (this.readingBackgroundImage.length > 0) return ReaderPattern.Image;
+    return this.systemNightOverride ? ReaderPattern.None : this.backgroundPattern;
+  }
+
+  @Computed
+  get readingBackgroundMode(): ReaderImageMode {
+    return this.hasPersonalBackgroundImage() && this.isOnlineTextBook() ? this.backgroundImageMode : ReaderImageMode.Cover;
+  }
+
   @Local tapRegions: string = ReaderTapPolicy.DEFAULT;
   @Local tapLeftPercent: number = 33;
   @Local tapRightPercent: number = 33;
@@ -2435,7 +2459,7 @@ export struct ReaderPage {
     return `${JSON.stringify(this.headingLayout)}:${JSON.stringify(this.headerStyle)}:${JSON.stringify(this.footerStyle)}:${this.chapterHeadingVisible}:${this.chapterHeadingSize}:${this.chapterHeadingStyle}:` +
       `${this.currentResourceIndex}:${this.onlineTextPageIndex}:${this.fontSize}:${this.lineHeight}:${this.paragraphSpacing}:${this.letterSpacing}:` +
       `${this.cornerLayout}:${this.showChapterTitle}:${this.showPageNumber}:${this.showChapterNumber}:${this.showBookName}:${this.showReadingStatus}:${this.showPageRules}:` +
-      `${this.textAlignment}:${this.fontFamily}:${this.systemTypographyRevision}:${this.fontWeight}:${this.fontColor}:${this.themeId}:${this.customBackground}:${this.backgroundPattern}:${this.bgImagePath}:${this.backgroundImageMode}:${this.overlayAlpha}:` +
+      `${this.textAlignment}:${this.fontFamily}:${this.systemTypographyRevision}:${this.fontWeight}:${this.fontColor}:${this.themeId}:${this.customBackground}:${this.readingBackgroundPattern}:${this.readingBackgroundImage}:${this.readingBackgroundMode}:${this.overlayAlpha}:` +
       `${this.readerHeaderHeight()}:${this.readerFooterHeight()}:${this.readerTopInsetVp()}:${this.leftSafeVp}:${this.rightSafeVp}:${this.topSafeVp}:${this.readerBottomInsetVp()}:${this.marginLeft}:${this.marginRight}:${this.marginTop}:${this.marginBottom}:${this.palette.background}:${this.palette.primary}`;
   }
 
@@ -2475,7 +2499,7 @@ export struct ReaderPage {
   private canPrewarmOnlineTextPage(): boolean {
     // 异步图片和朗读高亮沿用即时截图，避免把尚未加载的图片或旧高亮带进翻页。
     return this.readerVisible && this.readingForeground && !this.onlineTextLoading && !this.speechState.active &&
-      !this.readerBarVisible && !this.bgImagePath && !this.currentEpubStyle().image &&
+      !this.readerBarVisible && !this.readingBackgroundImage && !this.currentEpubStyle().image &&
       !this.pageHasImage(this.currentOnlineTextPageLayout());
   }
 
@@ -3296,9 +3320,9 @@ export struct ReaderPage {
       // 背景层最底：预设底色或自定义图片与蒙层
       ReaderBackground({
         palette: this.palette,
-        pattern: this.systemNightOverride ? ReaderPattern.None : this.backgroundPattern,
-        bgImagePath: this.bgImagePath,
-        imageMode: this.isOnlineTextBook() ? this.backgroundImageMode : ReaderImageMode.Cover,
+        pattern: this.readingBackgroundPattern,
+        bgImagePath: this.readingBackgroundImage,
+        imageMode: this.readingBackgroundMode,
         overlayAlpha: this.overlayAlpha
       })
         // 每个弹层使用独立宿主；同一节点连续 bindSheet 会覆盖前一个绑定。
@@ -3681,9 +3705,9 @@ export struct ReaderPage {
     Stack() {
       ReaderBackground({
         palette: this.palette,
-        pattern: this.systemNightOverride ? ReaderPattern.None : this.backgroundPattern,
-        bgImagePath: this.bgImagePath,
-        imageMode: this.isOnlineTextBook() ? this.backgroundImageMode : ReaderImageMode.Cover,
+        pattern: this.readingBackgroundPattern,
+        bgImagePath: this.readingBackgroundImage,
+        imageMode: this.readingBackgroundMode,
         overlayAlpha: this.overlayAlpha
       })
       EpubPageBackground({ style: this.currentEpubStyle() })
@@ -4138,9 +4162,9 @@ export struct ReaderPage {
         this.handleParagraphSpacingChange(value, commit);
       },
       themeId: this.themeId,
-      pattern: this.systemNightOverride ? ReaderPattern.None : this.backgroundPattern,
-      bgImagePath: this.bgImagePath,
-      imageMode: this.isOnlineTextBook() ? this.backgroundImageMode : ReaderImageMode.Cover,
+      pattern: this.readingBackgroundPattern,
+      bgImagePath: this.readingBackgroundImage,
+      imageMode: this.readingBackgroundMode,
       overlayAlpha: this.overlayAlpha,
       tapRegions: this.tapRegions,
           tapLeftPercent: this.tapLeftPercent,

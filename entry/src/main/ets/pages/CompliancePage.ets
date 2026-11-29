@@ -1,4 +1,5 @@
-import { AppSpace, AppFont, AppRadius } from '../theme/Theme';
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
+import { AppTheme, AppSpace, AppFont, AppRadius } from '../theme/Theme';
 import { WindowUtils } from '../utils/WindowUtils';
 
 @ComponentV2
@@ -10,11 +11,11 @@ export struct CompliancePage {
       Row() {
         SymbolGlyph($r('sys.symbol.chevron_left'))
           .fontSize(24)
-          .fontColor([$r('sys.color.font_primary')])
+          .fontColor([AppTheme.TextPrimary])
           .onClick(() => this.navStack.pop())
         Text($r('app.string.about_compliance_title'))
           .fontSize(AppFont.Title)
-          .fontColor($r('sys.color.font_primary'))
+          .fontColor(AppTheme.TextPrimary)
           .fontWeight(FontWeight.Bold)
           .margin({ left: AppSpace.Sm })
       }
@@ -29,37 +30,37 @@ export struct CompliancePage {
           Column({ space: AppSpace.Sm }) {
             Text($r('app.string.about_compliance_title'))
               .fontSize(AppFont.BodyL)
-              .fontColor($r('sys.color.font_primary'))
+              .fontColor(AppTheme.TextPrimary)
               .fontWeight(FontWeight.Bold)
               .width('100%')
             Text($r('app.string.about_compliance_body'))
               .fontSize(AppFont.Body)
-              .fontColor($r('sys.color.font_secondary'))
+              .fontColor(AppTheme.TextSecondary)
               .lineHeight(22)
               .width('100%')
           }
           .alignItems(HorizontalAlign.Start)
           .width('100%')
           .padding(AppSpace.Lg)
-          .backgroundColor($r('sys.color.comp_background_primary'))
+          .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_primary')))
           .borderRadius(AppRadius.Lg)
 
           Column({ space: AppSpace.Sm }) {
             Text($r('app.string.about_usage_title'))
               .fontSize(AppFont.BodyL)
-              .fontColor($r('sys.color.font_primary'))
+              .fontColor(AppTheme.TextPrimary)
               .fontWeight(FontWeight.Bold)
               .width('100%')
             Text($r('app.string.about_usage_body'))
               .fontSize(AppFont.Body)
-              .fontColor($r('sys.color.font_secondary'))
+              .fontColor(AppTheme.TextSecondary)
               .lineHeight(22)
               .width('100%')
           }
           .alignItems(HorizontalAlign.Start)
           .width('100%')
           .padding(AppSpace.Lg)
-          .backgroundColor($r('sys.color.comp_background_primary'))
+          .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_primary')))
           .borderRadius(AppRadius.Lg)
         }
         .width('100%')
@@ -74,7 +75,7 @@ export struct CompliancePage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('sys.color.background_primary'))
+    .backgroundColor(SecondaryPageTheme.background($r('sys.color.background_primary')))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

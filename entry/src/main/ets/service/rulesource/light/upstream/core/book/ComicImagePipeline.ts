@@ -1,3 +1,4 @@
+import { ReaderImageDimensions } from './ReaderImageDimensions';
 import fs from '@ohos.file.fs';
 import { util } from '@kit.ArkTS';
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
@@ -228,26 +229,30 @@ export class ComicImagePipeline {
     }
     if (cancelled()) throw new Error(HttpClient.CANCELLED_ERROR);
     const path = `${basePath}${this.imageExtension(bytes, spec.url)}`;
-    const file = fs.openSync(path, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
+    const file = await fs.open(path, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
     try {
       try {
         let written = 0;
         while (written < bytes.byteLength) {
           if (cancelled()) throw new Error(HttpClient.CANCELLED_ERROR);
           const end = Math.min(bytes.byteLength, written + 1024 * 1024);
-          const count = fs.writeSync(file.fd, bytes.buffer.slice(bytes.byteOffset + written, bytes.byteOffset + end));
+          const whole = written === 0 && end === bytes.byteLength && bytes.byteOffset === 0 &&
+            bytes.byteLength === bytes.buffer.byteLength;
+          const count = await fs.write(file.fd, whole ? bytes.buffer :
+            bytes.buffer.slice(bytes.byteOffset + written, bytes.byteOffset + end));
           if (!Number.isInteger(count) || count <= 0 || count > end - written) throw new Error('图片缓存写入失败');
           written += count;
         }
         if (cancelled()) throw new Error(HttpClient.CANCELLED_ERROR);
       } finally {
-        fs.closeSync(file);
+        await fs.close(file);
       }
     } catch (error) {
       // Close first, then remove incomplete output so the next request cannot hit a corrupt cache.
-      try { fs.unlinkSync(path); } catch (_) {}
+      try { await fs.unlink(path); } catch (_) {}
       throw error;
     }
+    ReaderImageDimensions.remember(path, ReaderImageDimensions.read(bytes));
     ReaderCacheBudget.noteComicWrite(path);
     return path;
 

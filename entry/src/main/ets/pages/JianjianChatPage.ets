@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { JianjianAiConfig, JianjianAiMessage, JianjianChatItem, JianjianChatRoute,
@@ -243,8 +244,8 @@ export struct JianjianChatPage {
 
   @Builder
   private companionAvatar() {
-    Image($r('app.media.jianjian_red_happy')).width(36).height(36).objectFit(ImageFit.Contain)
-      .backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Md).padding(2)
+    Image($r('app.media.jianjian_cat')).width(36).height(36).objectFit(ImageFit.Contain)
+      .backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Md).padding(2)
       .accessibilityText($r('app.string.jianjian_name'))
   }
 
@@ -257,7 +258,7 @@ export struct JianjianChatPage {
         Text(!this.configured ? $r('app.string.jianjian_ai_setup_hint') :
           this.route.bookId ? $r('app.string.jianjian_book_greeting') : $r('app.string.jianjian_ai_greeting'))
           .fontSize(AppFont.BodyL).fontColor(AppTheme.TextPrimary).padding(AppSpace.Sm)
-          .backgroundColor(AppTheme.Surface)
+          .backgroundColor(SecondaryPageTheme.surface())
           .borderRadius({ topLeft: AppRadius.Xs, topRight: AppRadius.Lg,
             bottomLeft: AppRadius.Lg, bottomRight: AppRadius.Lg })
       }.constraintSize({ maxWidth: '80%' }).alignItems(HorizontalAlign.Start)
@@ -274,7 +275,7 @@ export struct JianjianChatPage {
         Text(item.role === 'user' ? item.content : JianjianReplyText.display(item.content))
           .fontSize(AppFont.BodyL).fontColor(AppTheme.TextPrimary)
           .copyOption(CopyOptions.LocalDevice).padding(AppSpace.Sm)
-          .backgroundColor(item.role === 'user' ? AppColor.BrandSoft : AppTheme.Surface)
+          .backgroundColor(item.role === 'user' ? AppColor.BrandSoft : SecondaryPageTheme.surface())
           .borderRadius({ topLeft: item.role === 'user' ? AppRadius.Lg : AppRadius.Xs,
             topRight: item.role === 'user' ? AppRadius.Xs : AppRadius.Lg,
             bottomLeft: AppRadius.Lg, bottomRight: AppRadius.Lg })
@@ -351,7 +352,7 @@ export struct JianjianChatPage {
                   Row({ space: AppSpace.Xs }) {
                     InfinityLoadingIndicator({ indicatorSize: 20 })
                     Text($r('app.string.jianjian_ai_replying')).fontSize(AppFont.Body).fontColor(AppTheme.TextSecondary)
-                  }.padding(AppSpace.Sm).backgroundColor(AppTheme.Surface)
+                  }.padding(AppSpace.Sm).backgroundColor(SecondaryPageTheme.surface())
                     .borderRadius({ topLeft: AppRadius.Xs, topRight: AppRadius.Lg,
                       bottomLeft: AppRadius.Lg, bottomRight: AppRadius.Lg })
                 }.constraintSize({ maxWidth: '80%' }).alignItems(HorizontalAlign.Start)
@@ -388,7 +389,7 @@ export struct JianjianChatPage {
             .height(44).constraintSize({ minWidth: 64 }).fontSize(AppFont.BodyL)
             .backgroundColor(AppColor.Brand).fontColor(AppColor.OnBrand).borderRadius(AppRadius.Lg)
             .onClick((): void => { if (this.sending) this.cancel(); else this.send(); }).id('jianjian-chat-send')
-        }.width('100%').padding(AppSpace.Xs).backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Xl)
+        }.width('100%').padding(AppSpace.Xs).backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Xl)
       }.width('100%').height('100%').padding({ left: AppSpace.Md, right: AppSpace.Md,
         top: this.headerHeight + AppSpace.Sm, bottom: WindowUtils.getBottomSafeVp() + AppSpace.Sm })
       FrostedPageHeader({ onHeightChange: (height: number): void => { this.headerHeight = height; } }) {
@@ -411,7 +412,7 @@ export struct JianjianChatPage {
         }.width('100%').padding({ left: AppSpace.Sm, right: AppSpace.Sm,
           top: WindowUtils.getStatusBarHeightVp() + AppSpace.Sm, bottom: AppSpace.Sm })
       }
-    }.width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

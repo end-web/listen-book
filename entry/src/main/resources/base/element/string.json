@@ -6041,10 +6041,6 @@
       "value": "一次购买"
     },
     {
-      "name": "membership_order_opening",
-      "value": "11.1开始订阅"
-    },
-    {
       "name": "membership_lifetime_renewal_notice",
       "value": "已有月度或年度订阅的用户，购买终身会员后请到“管理订阅”关闭原订阅的自动续费，购买终身会员不会自动取消原订阅。"
     },
@@ -8513,6 +8509,30 @@
       "value": "AI 识别人物对白，按角色切换音色"
     },
     {
+      "name": "role_speech_description_title",
+      "value": "多角色朗读说明"
+    },
+    {
+      "name": "role_speech_description",
+      "value": "启用后适用于所有文字书。AI 随朗读识别人物对白，并根据人物性别、听感年龄和声线匹配已启用的音色。\n\n角色识别复用已保存的 AI 配置，当前对白、前后文和选声资料会发送至该 AI 服务；发声沿用现有朗读设置。\n\n人物与音色分配按书保存。点击已识别书籍，可查看和调整该书的旁白、默认对白及人物音色，试听后确认保存。暂未识别的对白使用默认对白音色。"
+    },
+    {
+      "name": "role_saved_books",
+      "value": "已识别书籍"
+    },
+    {
+      "name": "role_saved_books_empty",
+      "value": "暂无已识别的书籍"
+    },
+    {
+      "name": "role_saved_book_count",
+      "value": "%d 位角色"
+    },
+    {
+      "name": "role_saved_book_delete_failed",
+      "value": "角色记录删除失败，请重试。"
+    },
+    {
       "name": "role_model_download_link",
       "value": "复制源权重地址"
     },
@@ -8570,7 +8590,7 @@
     },
     {
       "name": "role_retry_chapter",
-      "value": "重新识别本章"
+      "value": "重新识别"
     },
     {
       "name": "role_cast_title",
@@ -8653,7 +8673,7 @@
     },
     {
       "name": "role_preview_passage",
-      "value": "试听当前片段"
+      "value": "试听"
     },
     {
       "name": "role_preview_empty",
@@ -9257,6 +9277,7 @@
     {"name": "shengqiao_login_failed", "value": "声桥访问令牌获取失败，请在声桥账号页面重新登录"},
     {"name": "shengqiao_enable_required", "value": "请在模型管理中启用声桥"},
     {"name": "shengqiao_audio_error", "value": "音频解析失败，请更换音色或重试"},
+    {"name": "shengqiao_preview_failed", "value": "试听失败：%s"},
     {"name": "shengqiao_http", "value": "合成服务返回 HTTP %d，请检查账号权益和网络后重试"},
     {"name": "shengqiao_operation_failed", "value": "声桥操作失败，请检查插件、账号或网络后重试"},
     {"name": "shengqiao_remove_title", "value": "卸载声桥"},

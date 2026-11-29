@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { ReaderColorPalette } from '../components/ReaderColorPalette';
@@ -109,7 +110,7 @@ export struct SpeechDisplaySettingsPage {
                 }.width('100%')
                 Text($r('app.string.reader_speech_follow_page_hint')).fontSize(AppFont.Caption)
                   .fontColor(AppTheme.TextSecondary).width('100%')
-              }.width('100%').padding(18).borderRadius(18).backgroundColor(AppTheme.Surface)
+              }.width('100%').padding(18).borderRadius(18).backgroundColor(SecondaryPageTheme.surface())
                 .border({ width: 0.5, color: AppTheme.Divider })
               Column({ space: 12 }) {
                 Text($r('app.string.reader_speech_mark')).fontSize(AppFont.BodyL)
@@ -119,11 +120,11 @@ export struct SpeechDisplaySettingsPage {
                     Button(mark === 'color' ? $r('app.string.reader_mark_color') : mark === 'highlight' ?
                       $r('app.string.reader_mark_highlight') : $r('app.string.reader_mark_underline'))
                       .layoutWeight(1).fontSize(14).fontColor(this.mark === mark ? AppColor.Brand : AppTheme.TextPrimary)
-                      .backgroundColor(AppTheme.SettingsBackground).accessibilitySelected(this.mark === mark)
+                      .backgroundColor(SecondaryPageTheme.surface(AppTheme.SettingsBackground)).accessibilitySelected(this.mark === mark)
                       .onClick((): void => { this.save(this.follow, mark, this.color); })
                   }, (mark: string): string => mark)
                 }.width('100%')
-              }.width('100%').padding(18).borderRadius(18).backgroundColor(AppTheme.Surface)
+              }.width('100%').padding(18).borderRadius(18).backgroundColor(SecondaryPageTheme.surface())
                 .border({ width: 0.5, color: AppTheme.Divider })
                 Column({ space: 12 }) {
                   Row({ space: 8 }) {
@@ -146,7 +147,7 @@ export struct SpeechDisplaySettingsPage {
                       this.preview = color;
                       if (commit) this.save(this.follow, this.mark, color, false);
                     } }).id('reader-speech-color')
-                }.width('100%').padding(18).borderRadius(18).backgroundColor(AppTheme.Surface)
+                }.width('100%').padding(18).borderRadius(18).backgroundColor(SecondaryPageTheme.surface())
                   .border({ width: 0.5, color: AppTheme.Divider })
               ReaderSpeechStylePreview({ color: this.preview, foreground: this.previewPalette.primary,
                 paperColor: this.previewPalette.background })
@@ -171,7 +172,7 @@ export struct SpeechDisplaySettingsPage {
             .fontWeight(FontWeight.Bold).fontColor(AppTheme.TextPrimary)
         }.width('100%').padding({ left: 8, right: 16, top: WindowUtils.getStatusBarHeightVp() + 8, bottom: 8 })
       }
-    }.width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

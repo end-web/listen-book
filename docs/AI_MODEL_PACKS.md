@@ -1,6 +1,6 @@
 # 可选 AI 模型包
 
-“我的 → 模型管理”统一展示两个漫画图片插件、漫画着色、AI 字幕、Piper 超文、Piper 小雅和 Kokoro，全部采用顶部纵向单行样式。感叹号展示描述、安装状态和容量，文件夹图标用于导入或替换，垃圾桶图标用于卸载；两个插件保留细开关，模型沿用已有功能入口使用。TTS 下载说明和复制链接入口收进感叹号弹窗，导入进度与取消操作显示在对应行内。着色导入配套 `.jtmodel`，字幕导入 ZIP；Piper 超文、小雅与 Kokoro 继续使用已有导入方式。AI 多角色朗读复用现有 AI 配置，人物音色使用既有目录。漫画图片插件详见 [漫画图片插件](COMIC_IMAGE_PLUGINS.md)。
+“我的 → 模型管理”统一展示漫画图片插件、漫画着色、AI 字幕、情感音色和声桥插件。标题行沿用名称、说明、文件夹导入和卸载入口。情感音色支持八合一总包或原始 ZIP，分组提供统一启停和全部删除，每个模型也可独立安装、启停、替换与卸载；音色管理统一提供排序、试听和人物配音。着色使用 `.jtmodel`，字幕使用配套 ZIP，声桥使用 `.jtplugin`。漫画图片插件详见 [漫画图片插件](COMIC_IMAGE_PLUGINS.md)。
 
 | 资源包 | 文件 | 权重原始大小 |
 | --- | --- | --- |
@@ -8,6 +8,18 @@
 | AI 字幕 | `artifacts/model-packs/v1/Jianting-audio-subtitle-v1.zip` | 422.10 MiB |
 
 漫画包含通用 CPU 与横竖屏 NNRT 模型，字幕包含语音、词表和标点模型；这些权重均不随主包安装。漫画翻译语言包仍沿用原有首次使用时按需下载，运行资源暂保留在主包。普通超分、书源、阅读和播放不依赖可选模型。
+
+## 情感音色
+
+支持 `matcha-zh-vivian-emo.zip`、`matcha-zh-unclefu-emo.zip`、`matcha-zh-m04-emo.zip`、`matcha-zh-m03-emo.zip`、`matcha-zh-m01-emo.zip`、`matcha-zh-f03-emo.zip`、`matcha-zh-f02-emo.zip`、`matcha-zh-f01-emo.zip`。每包约 119 MiB，全部展开约 1111 MiB。界面名称依次为薇薇安情感、福叔情感、温润公子情感、醇厚大叔情感、深夜讲者情感、冷艳御姐情感、软萌少女情感、温柔邻姐情感。包内 `tts.json` 按 UTF-8 / GB18030 读取，显示名称使用中文资源。
+
+在“我的 → 模型管理 → 情感音色”点击文件夹，选择 `情感音色-八合一.zip` 即可一次导入全部 8 个音色，也可多选原始单音色 ZIP。总包交付位置为 `D:\QQ\情感音色-八合一.zip`，包内根目录直接包含八个 `matcha-zh-*-emo` 模型目录。系统解压后逐个写入 `filesDir/matcha_models/<modelId>`，已导入的音色逐个显示在默认展开的分组内。
+
+分组总开关统一启用或禁用全部已安装音色；存在启用音色时总开关点亮。分组垃圾桶确认后删除全部情感音色及模型文件。每项继续支持独立启停、替换与卸载，其他模型继续保留。关闭模型后，该音色在音色管理及人物配音候选中隐藏；开启后恢复展示。导入完成后进入音色管理，选择音色试听，并用于阅读器朗读及多角色配音。
+
+每个包包含单音色 Matcha 声学模型、Vocos 声码器、词典、词表和文本规整规则。合成复用项目的 sherpa-onnx 1.13.3，输出 22.05 kHz PCM，由现有播放器处理倍速和进度。后台 Worker 依次处理朗读与预读片段，同一音色复用模型；切换音色时释放前一个模型的 Worker。“情感”沿用包内音色名称，模型公开输入为文本、长度、噪声尺度和语速尺度，音色效果以实际试听为准。
+
+实现依据：在线 [ArkTS 检索技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/SKILL.md)、[类声明指南](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/docs/ArkTS-Language-Guide/02-Basic-Syntax/classes.md)、[ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)、[编译修复技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)，以及项目已安装的 `sherpa_onnx` Matcha 接口。
 
 ## 漫画加密包
 

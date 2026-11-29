@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { pasteboard } from '@kit.BasicServicesKit';
 import { picker } from '@kit.CoreFileKit';
@@ -144,9 +145,9 @@ export struct LogManagementPage {
             Row({ space: AppSpace.Sm }) {
               Button($r('app.string.log_check')).backgroundColor(AppColor.Brand).fontColor(AppColor.OnBrand)
                 .layoutWeight(1).enabled(!this.busy && this.loggingEnabled).onClick(() => this.check())
-              Button($r('app.string.log_copy')).backgroundColor(AppTheme.Surface)
+              Button($r('app.string.log_copy')).backgroundColor(SecondaryPageTheme.surface())
                 .fontColor(AppTheme.TextPrimary).layoutWeight(1).enabled(this.count > 0).onClick(() => this.copy())
-              Button($r('app.string.log_clear')).backgroundColor(AppTheme.Surface)
+              Button($r('app.string.log_clear')).backgroundColor(SecondaryPageTheme.surface())
                 .fontColor(AppTheme.TextPrimary).layoutWeight(1).enabled(!this.busy).onClick(() => this.clear())
             }.width('100%')
             Button($r('app.string.log_export')).backgroundColor(AppColor.Brand).fontColor(AppColor.OnBrand)
@@ -181,7 +182,7 @@ export struct LogManagementPage {
                   .copyOption(CopyOptions.LocalDevice).wordBreak(WordBreak.BREAK_ALL)
               }
               .width('100%').alignItems(HorizontalAlign.Start).padding(AppSpace.Md)
-              .borderRadius(AppRadius.Md).backgroundColor(AppTheme.Surface)
+              .borderRadius(AppRadius.Md).backgroundColor(SecondaryPageTheme.surface())
             }
           }, (entry: DiagnosticLogEntry): string => entry.id)
         }
@@ -202,7 +203,7 @@ export struct LogManagementPage {
       }
     }
     .width('100%').height('100%')
-    .backgroundColor(AppTheme.SettingsBackground)
+    .backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

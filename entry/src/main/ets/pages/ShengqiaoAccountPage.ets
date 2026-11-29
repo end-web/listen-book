@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { webview } from '@kit.ArkWeb';
 import { ShengqiaoPageFrame } from '../components/ShengqiaoPageFrame';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
@@ -87,12 +88,12 @@ export struct ShengqiaoAccountPage {
             .enabled(this.state.installed && !this.loading && !this.exchanging).onClick((): void => { this.login(); })
           if (this.state.loggedIn) {
             Button($r('app.string.shengqiao_logout')).width('100%').height(44).fontColor(AppColor.Brand)
-              .backgroundColor(AppTheme.Surface).enabled(!this.loading && !this.exchanging)
+              .backgroundColor(SecondaryPageTheme.surface()).enabled(!this.loading && !this.exchanging)
               .onClick((): void => { this.logout(); })
           }
         }
       }.width(`calc(100% - ${AppSpace.Md * 2}vp)`).constraintSize({ maxWidth: 760 })
-        .padding(AppSpace.Md).backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Lg)
+        .padding(AppSpace.Md).backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Lg)
       if (this.showingWeb) {
         Web({ src: '', controller: this.controller, incognitoMode: true })
           .width('100%').layoutWeight(1).javaScriptAccess(true).domStorageAccess(true)

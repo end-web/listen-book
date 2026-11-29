@@ -95,7 +95,6 @@ export struct MembershipSubscriptionPage {
   }
 
   private planAction(productId: string): Resource {
-    if (!ReleasePolicy.membershipPurchaseEnabled) return $r('app.string.membership_order_opening');
     if (this.state.active && this.state.lifetime) return $r('app.string.membership_lifetime_owned');
     if (this.isAnnualUpgrade(productId)) return $r('app.string.membership_upgrade_year');
     if (this.shouldManagePlan(productId)) return $r('app.string.membership_manage');

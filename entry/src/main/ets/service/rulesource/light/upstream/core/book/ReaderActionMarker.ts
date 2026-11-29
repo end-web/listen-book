@@ -47,6 +47,9 @@ export class ReaderActionMarker {
   static readonly MAX_EMOJIS: number = 24;
   static readonly MAX_EMOJI_TOKEN_LENGTH: number = 16;
   static readonly MAX_EMOJI_URL_LENGTH: number = 1024;
+  /** Preserve the original link label when stripping or limiting book-link markers. */
+  static readonly TEXT_LINK_SCHEME: string = 'legado-epub-link:';
+  private static readonly TEXT_LINK_PROBE: string = 'legado-epub-link%3A';
 
   /**
    * 表情代号到图片地址。接受 { 代号: 地址 } 或 [{ token, url }]；只留 http(s) 地址、
@@ -240,6 +243,13 @@ export class ReaderActionMarker {
     }
   }
 
+  /** Extract text from book-link markers selected by their encoded scheme prefix. */
+  static textLinkLabel(marker: string): string {
+    if (!marker || marker.indexOf(ReaderActionMarker.TEXT_LINK_PROBE) < 0) return '';
+    const data = ReaderActionMarker.parse(marker);
+    return data && data.url.startsWith(ReaderActionMarker.TEXT_LINK_SCHEME) ? data.label : '';
+  }
+
   static has(value: string): boolean {
     const text = value || '';
     return text.includes(ReaderActionMarker.PREFIX) || text.includes(ReaderActionMarker.LEGACY_PREFIX) ||
@@ -264,7 +274,9 @@ export class ReaderActionMarker {
       const start = bounds[0];
       const end = bounds[1];
       result += source.substring(cursor, start);
-      if (preserveOffsets) result += ' '.repeat(Math.max(0, end - start));
+      const text = ReaderActionMarker.textLinkLabel(source.substring(start, end));
+      result += text;
+      if (preserveOffsets) result += ' '.repeat(Math.max(0, end - start - text.length));
       cursor = Math.max(start + 1, end);
     }
     return result;
@@ -298,6 +310,8 @@ export class ReaderActionMarker {
         parts.push(marker);
         count++;
         totalLength += marker.length;
+      } else {
+        parts.push(ReaderActionMarker.textLinkLabel(marker));
       }
       cursor = end;
     }

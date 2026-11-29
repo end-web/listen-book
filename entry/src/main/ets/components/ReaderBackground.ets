@@ -6,10 +6,14 @@ import { ReaderPattern, ReaderPalette, ReaderImageMode } from '../model/ReaderTh
 export struct ReaderBackground {
   @Param palette: ReaderPalette = new ReaderPalette();
   @Param pattern: string = ReaderPattern.None;
-  /** 持久化保留沙箱路径，仅显示时转换为 Image 支持的文件 URI。 */
+  /** 个人图片保留沙箱路径，主题图片使用文件 URI，显示时统一为 Image 图片源。 */
   @Param bgImagePath: string = '';
   @Param imageMode: ReaderImageMode = ReaderImageMode.Cover;
   @Param overlayAlpha: number = 0.35;
+
+  private imageUri(): string {
+    return this.bgImagePath.startsWith('file://') ? this.bgImagePath : fileUri.getUriFromPath(this.bgImagePath);
+  }
 
   build() {
     Stack() {
@@ -23,11 +27,11 @@ export struct ReaderBackground {
           Column()
             .width('100%')
             .height('100%')
-            .backgroundImage(fileUri.getUriFromPath(this.bgImagePath), ImageRepeat.XY)
+            .backgroundImage(this.imageUri(), ImageRepeat.XY)
             .backgroundImageSize(ImageSize.Auto)
             .backgroundImagePosition(Alignment.TopStart)
         } else {
-          Image(fileUri.getUriFromPath(this.bgImagePath))
+          Image(this.imageUri())
             .width('100%')
             .height('100%')
             .objectFit(this.imageMode === ReaderImageMode.Contain ? ImageFit.Contain :

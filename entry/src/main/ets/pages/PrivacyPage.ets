@@ -1,4 +1,5 @@
-import { AppSpace, AppFont } from '../theme/Theme';
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
+import { AppTheme, AppSpace, AppFont } from '../theme/Theme';
 import { WindowUtils } from '../utils/WindowUtils';
 
 export const PRIVACY_POLICY_VERSION = '3.5.0';
@@ -59,14 +60,14 @@ export struct PrivacyPage {
             Column({ space: AppSpace.Sm }) {
               Text(sec.title)
                 .fontSize(AppFont.BodyL)
-                .fontColor($r('sys.color.font_primary'))
+                .fontColor(AppTheme.TextPrimary)
                 .fontWeight(FontWeight.Bold)
                 .width('100%')
 
               ForEach(sec.paragraphs, (p: ResourceStr) => {
                 Text(p)
                   .fontSize(AppFont.Body)
-                  .fontColor($r('sys.color.font_secondary'))
+                  .fontColor(AppTheme.TextSecondary)
                   .lineHeight(22)
                   .width('100%')
               })
@@ -85,7 +86,7 @@ export struct PrivacyPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('sys.color.background_primary'))
+    .backgroundColor(SecondaryPageTheme.background($r('sys.color.background_primary')))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 
@@ -94,11 +95,11 @@ export struct PrivacyPage {
     Row() {
       SymbolGlyph($r('sys.symbol.chevron_left'))
         .fontSize(24)
-        .fontColor([$r('sys.color.font_primary')])
+        .fontColor([AppTheme.TextPrimary])
         .onClick(() => this.navStack.pop())
       Text($r('app.string.privacy_title'))
         .fontSize(AppFont.Title)
-        .fontColor($r('sys.color.font_primary'))
+        .fontColor(AppTheme.TextPrimary)
         .fontWeight(FontWeight.Bold)
         .margin({ left: AppSpace.Sm })
     }

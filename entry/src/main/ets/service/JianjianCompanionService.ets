@@ -47,7 +47,7 @@ export class JianjianCompanionService {
   }
 
   static quietRoute(route: string): boolean {
-    return ['reader', 'comicReader', 'player', 'ruleSourceLogin', 'jianjianChat', 'jianjianAiSettings',
+    return ['reader', 'comicReader', 'player', 'ruleSourceLogin', 'jianjianChat', 'jianjianAiSettings', 'jianjianAiConfig',
       'jianjianPromptSettings'].includes(route);
   }
 }

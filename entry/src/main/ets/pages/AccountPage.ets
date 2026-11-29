@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { AccountAvatar } from '../components/AccountAvatar';
@@ -17,7 +18,7 @@ import {
 import {
   CloudBackupError, CloudBackupErrorCode, CloudBackupInfo, CloudBackupPhase, CloudBackupService
 } from '../service/CloudBackupService';
-import { AppColor, AppFont, AppRadius, AppSpace } from '../theme/Theme';
+import { AppTheme, AppColor, AppFont, AppRadius, AppSpace } from '../theme/Theme';
 import { WindowUtils } from '../utils/WindowUtils';
 import { WebDavBackupCard } from '../components/WebDavBackupCard';
 
@@ -191,7 +192,7 @@ export struct AccountPage {
   }
 
   private profileActionColor(): ResourceColor {
-    return this.auth.isLoggedIn ? AppColor.Brand : $r('sys.color.font_tertiary');
+    return this.auth.isLoggedIn ? AppColor.Brand : AppTheme.TextTertiary;
   }
 
   private logout(): void {
@@ -335,7 +336,7 @@ export struct AccountPage {
         title,
         message,
         primaryButton: { value: confirmText, fontColor: AppColor.Brand, action: () => finish(true) },
-        secondaryButton: { value: $r('app.string.hw_auth_cancel'), fontColor: $r('sys.color.font_secondary'),
+        secondaryButton: { value: $r('app.string.hw_auth_cancel'), fontColor: AppTheme.TextSecondary,
           action: () => finish(false) },
         cancel: () => finish(false)
       });
@@ -396,7 +397,7 @@ export struct AccountPage {
         Row({ space: AppSpace.Sm }) {
           SymbolGlyph($r('sys.symbol.chevron_left'))
             .fontSize(24)
-            .fontColor([$r('sys.color.font_primary')])
+            .fontColor([AppTheme.TextPrimary])
             .width(40)
             .height(40)
             .onClick(() => { if (!this.interceptBack()) this.navStack.pop(); })
@@ -404,7 +405,7 @@ export struct AccountPage {
           Text($r('app.string.account_title'))
             .fontSize(AppFont.Title)
             .fontWeight(FontWeight.Bold)
-            .fontColor($r('sys.color.font_primary'))
+            .fontColor(AppTheme.TextPrimary)
         }
         .width('100%')
         .padding({ top: WindowUtils.getStatusBarHeightVp() + AppSpace.Sm,
@@ -425,8 +426,8 @@ export struct AccountPage {
                 .width('100%')
                 .height(52)
                 .fontSize(AppFont.BodyL)
-                .fontColor($r('sys.color.font_secondary'))
-                .backgroundColor($r('sys.color.comp_background_primary'))
+                .fontColor(AppTheme.TextSecondary)
+                .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_primary')))
                 .borderRadius(AppRadius.Lg)
                 .enabled(this.manualAvailable())
                 .onClick(() => this.logout())
@@ -443,7 +444,7 @@ export struct AccountPage {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor($r('sys.color.background_secondary'))
+      .backgroundColor(SecondaryPageTheme.background($r('sys.color.background_secondary')))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     }
   }
@@ -454,11 +455,11 @@ export struct AccountPage {
       Row({ space: AppSpace.Sm }) {
         Row({ space: AppSpace.Sm }) {
           Text($r('app.string.library_sync_title')).fontSize(AppFont.BodyL)
-            .fontWeight(FontWeight.Medium).fontColor($r('sys.color.font_primary')).flexShrink(1)
+            .fontWeight(FontWeight.Medium).fontColor(AppTheme.TextPrimary).flexShrink(1)
           if (MembershipState.featureEnabled) { VipFeatureBadge() }
         }.layoutWeight(1)
         SymbolGlyph(this.librarySyncExpanded ? $r('sys.symbol.chevron_down') : $r('sys.symbol.chevron_right'))
-          .fontSize(20).fontColor([$r('sys.color.font_tertiary')])
+          .fontSize(20).fontColor([AppTheme.TextTertiary])
       }.width('100%').constraintSize({ minHeight: 40 })
         .id('library-sync-expand')
         .onClick(() => { this.librarySyncExpanded = !this.librarySyncExpanded; })
@@ -468,7 +469,7 @@ export struct AccountPage {
       if (this.librarySyncExpanded) {
       Row({ space: AppSpace.Sm }) {
         Text($r('app.string.library_sync_enable')).fontSize(AppFont.Body)
-          .fontColor($r('sys.color.font_primary')).layoutWeight(1)
+          .fontColor(AppTheme.TextPrimary).layoutWeight(1)
         Stack() {
         Toggle({ type: ToggleType.Switch, isOn: this.auth.isLoggedIn &&
           this.librarySync.accountId === this.auth.openID && this.librarySync.enabled })
@@ -489,18 +490,18 @@ export struct AccountPage {
         }
       }.width('100%')
       Text($r('app.string.library_sync_description')).fontSize(AppFont.Caption).lineHeight(20)
-        .fontColor($r('sys.color.font_secondary'))
+        .fontColor(AppTheme.TextSecondary)
       if (this.librarySync.lastSyncedAt > 0 && this.librarySync.accountId === this.auth.openID) {
         Text($r('app.string.library_sync_last', this.formatDate(this.librarySync.lastSyncedAt)))
-          .fontSize(AppFont.Caption).fontColor($r('sys.color.font_tertiary'))
+          .fontSize(AppFont.Caption).fontColor(AppTheme.TextTertiary)
       }
       if (this.librarySync.deferredProgress > 0) {
         Text($r('app.string.library_sync_deferred')).fontSize(AppFont.Caption)
-          .fontColor($r('sys.color.font_secondary'))
+          .fontColor(AppTheme.TextSecondary)
       }
       if (this.librarySync.enabled && this.librarySync.lastReceivedAt > 0 && this.librarySync.accountId === this.auth.openID) {
         Text($r('app.string.library_sync_received', this.formatDate(this.librarySync.lastReceivedAt)))
-          .fontSize(AppFont.Caption).fontColor($r('sys.color.font_tertiary'))
+          .fontSize(AppFont.Caption).fontColor(AppTheme.TextTertiary)
       }
       if (this.auth.isLoggedIn && this.librarySync.enabled && this.librarySync.accountId === this.auth.openID) {
         Button($r('app.string.library_sync_now'), { type: ButtonType.Normal })
@@ -513,7 +514,7 @@ export struct AccountPage {
       }
       }
     }.width('100%').alignItems(HorizontalAlign.Start).padding(AppSpace.Md)
-      .backgroundColor($r('sys.color.comp_background_primary')).borderRadius(AppRadius.Lg)
+      .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_primary'))).borderRadius(AppRadius.Lg)
   }
 
   private librarySyncText(): ResourceStr {
@@ -579,7 +580,7 @@ export struct AccountPage {
           $r('app.string.hw_auth_login_title'))
           .fontSize(AppFont.Title)
           .fontWeight(FontWeight.Medium)
-          .fontColor(this.auth.isLoggedIn ? this.membership.nameColor : $r('sys.color.font_primary'))
+          .fontColor(this.auth.isLoggedIn ? this.membership.nameColor : AppTheme.TextPrimary)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
         if (this.membership.displayActive) {
@@ -587,7 +588,7 @@ export struct AccountPage {
         }
         Text(this.auth.isLoggedIn ? $r('app.string.account_huawei_connected') : $r('app.string.account_local_available'))
           .fontSize(AppFont.Caption)
-          .fontColor($r('sys.color.font_tertiary'))
+          .fontColor(AppTheme.TextTertiary)
       }
       .layoutWeight(1)
       .alignItems(HorizontalAlign.Start)
@@ -596,7 +597,7 @@ export struct AccountPage {
     }
     .width('100%')
     .padding(AppSpace.Md)
-    .backgroundColor($r('sys.color.comp_background_primary'))
+    .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_primary')))
     .borderRadius(AppRadius.Lg)
     .enabled(this.manualAvailable())
     .accessibilityText(this.auth.isLoggedIn ? $r('app.string.account_profile_refresh') :
@@ -626,11 +627,11 @@ export struct AccountPage {
         Text($r('app.string.local_backup_title'))
           .fontSize(AppFont.BodyL)
           .fontWeight(FontWeight.Medium)
-          .fontColor($r('sys.color.font_primary'))
+          .fontColor(AppTheme.TextPrimary)
           .layoutWeight(1)
         SymbolGlyph(this.localBackupExpanded ? $r('sys.symbol.chevron_down') : $r('sys.symbol.chevron_right'))
           .fontSize(20)
-          .fontColor([$r('sys.color.font_tertiary')])
+          .fontColor([AppTheme.TextTertiary])
       }
       .width('100%')
       .constraintSize({ minHeight: 40 })
@@ -638,7 +639,7 @@ export struct AccountPage {
       if (this.localBackupExpanded) {
         Text($r('app.string.local_backup_description'))
           .fontSize(AppFont.Body)
-          .fontColor($r('sys.color.font_secondary'))
+          .fontColor(AppTheme.TextSecondary)
           .lineHeight(21)
         Column() {
           this.backupAction(true, true)
@@ -660,19 +661,19 @@ export struct AccountPage {
           Text(this.localMessage)
             .fontSize(AppFont.Body)
             .lineHeight(21)
-            .fontColor($r('sys.color.font_secondary'))
+            .fontColor(AppTheme.TextSecondary)
             .width('100%')
         }
         Text($r('app.string.local_backup_exclusions'))
           .fontSize(AppFont.Caption)
           .lineHeight(19)
-          .fontColor($r('sys.color.font_tertiary'))
+          .fontColor(AppTheme.TextTertiary)
       }
     }
     .alignItems(HorizontalAlign.Start)
     .width('100%')
     .padding(AppSpace.Md)
-    .backgroundColor($r('sys.color.comp_background_primary'))
+    .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_primary')))
     .borderRadius(AppRadius.Lg)
   }
 
@@ -683,7 +684,7 @@ export struct AccountPage {
         Row({ space: AppSpace.Sm }) {
           Text($r('app.string.auto_backup_title'))
             .fontSize(AppFont.BodyL)
-            .fontColor($r('sys.color.font_primary'))
+            .fontColor(AppTheme.TextPrimary)
             .flexShrink(1)
           if (MembershipState.featureEnabled) {
             VipFeatureBadge()
@@ -715,10 +716,10 @@ export struct AccountPage {
         Row({ space: AppSpace.Sm }) {
           Text($r('app.string.auto_backup_frequency'))
             .fontSize(AppFont.Body)
-            .fontColor($r('sys.color.font_primary'))
+            .fontColor(AppTheme.TextPrimary)
             .layoutWeight(1)
-          Text(this.autoFrequency()).fontSize(AppFont.Body).fontColor($r('sys.color.font_secondary'))
-          SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(20).fontColor([$r('sys.color.font_tertiary')])
+          Text(this.autoFrequency()).fontSize(AppFont.Body).fontColor(AppTheme.TextSecondary)
+          SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(20).fontColor([AppTheme.TextTertiary])
         }
         .width('100%')
         .constraintSize({ minHeight: 44 })
@@ -727,7 +728,7 @@ export struct AccountPage {
         .onClick(() => this.chooseFrequency())
       }
       Text(this.autoStatus()).fontSize(AppFont.Caption).lineHeight(19)
-        .fontColor($r('sys.color.font_secondary'))
+        .fontColor(AppTheme.TextSecondary)
       if (this.membershipService.busy || this.checkingMembership) {
         InfinityLoadingIndicator({ indicatorSize: 18 })
       } else if (!this.membership.hasAccess && !this.membership.confirmedInactive) {
@@ -738,14 +739,14 @@ export struct AccountPage {
         this.automatic.settings.enabled && this.automatic.settings.errorCode !== 0 &&
         !this.automatic.settings.needsDecision) {
         Text($r('app.string.auto_backup_retry')).fontSize(AppFont.Caption)
-          .fontColor($r('sys.color.font_tertiary'))
+          .fontColor(AppTheme.TextTertiary)
         if (this.automatic.settings.systemCode !== 0) {
           Text($r('app.string.cloud_error_code', this.automatic.settings.systemCode)).fontSize(AppFont.Caption)
-            .fontColor($r('sys.color.font_tertiary'))
+            .fontColor(AppTheme.TextTertiary)
         }
       }
       Text($r('app.string.auto_backup_description')).fontSize(AppFont.Caption).lineHeight(19)
-        .fontColor($r('sys.color.font_tertiary'))
+        .fontColor(AppTheme.TextTertiary)
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
@@ -758,11 +759,11 @@ export struct AccountPage {
         Text($r('app.string.cloud_title'))
           .fontSize(AppFont.BodyL)
           .fontWeight(FontWeight.Medium)
-          .fontColor($r('sys.color.font_primary'))
+          .fontColor(AppTheme.TextPrimary)
           .layoutWeight(1)
         SymbolGlyph(this.cloudBackupExpanded ? $r('sys.symbol.chevron_down') : $r('sys.symbol.chevron_right'))
           .fontSize(20)
-          .fontColor([$r('sys.color.font_tertiary')])
+          .fontColor([AppTheme.TextTertiary])
       }
       .width('100%')
       .constraintSize({ minHeight: 40 })
@@ -770,7 +771,7 @@ export struct AccountPage {
       if (this.cloudBackupExpanded) {
         Text($r('app.string.cloud_description'))
           .fontSize(AppFont.Body)
-          .fontColor($r('sys.color.font_secondary'))
+          .fontColor(AppTheme.TextSecondary)
           .lineHeight(21)
         this.automaticBackupSettings()
 
@@ -790,8 +791,8 @@ export struct AccountPage {
             if (this.cloud.phase !== CloudBackupPhase.RESTORING && this.cloud.phase !== CloudBackupPhase.CONFIRMING) {
               Button($r('app.string.hw_auth_cancel'))
                 .fontSize(AppFont.Caption)
-                .fontColor($r('sys.color.font_secondary'))
-                .backgroundColor($r('sys.color.comp_background_tertiary'))
+                .fontColor(AppTheme.TextSecondary)
+                .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_tertiary')))
                 .onClick(() => this.cloud.cancel())
             }
           }
@@ -802,12 +803,12 @@ export struct AccountPage {
           Text(this.message)
             .fontSize(AppFont.Body)
             .lineHeight(21)
-            .fontColor($r('sys.color.font_secondary'))
+            .fontColor(AppTheme.TextSecondary)
             .width('100%')
           if (this.cloudSystemCode !== 0) {
             Text($r('app.string.cloud_error_code', this.cloudSystemCode))
               .fontSize(AppFont.Caption)
-              .fontColor($r('sys.color.font_tertiary'))
+              .fontColor(AppTheme.TextTertiary)
               .width('100%')
           }
         }
@@ -815,19 +816,19 @@ export struct AccountPage {
           ? $r('app.string.cloud_last_backup', this.formatDate(this.lastBackupAt()))
           : $r('app.string.cloud_last_backup_unknown'))
           .fontSize(AppFont.Caption)
-          .fontColor($r('sys.color.font_secondary'))
+          .fontColor(AppTheme.TextSecondary)
           .width('100%')
           .id('cloud-last-backup-time')
         Text($r('app.string.cloud_backup_exclusions'))
           .fontSize(AppFont.Caption)
           .lineHeight(19)
-          .fontColor($r('sys.color.font_tertiary'))
+          .fontColor(AppTheme.TextTertiary)
       }
     }
     .alignItems(HorizontalAlign.Start)
     .width('100%')
     .padding(AppSpace.Md)
-    .backgroundColor($r('sys.color.comp_background_primary'))
+    .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_primary')))
     .borderRadius(AppRadius.Lg)
   }
 
@@ -843,15 +844,15 @@ export struct AccountPage {
         Text(local ? (upload ? $r('app.string.local_backup_export') : $r('app.string.local_backup_restore')) :
           (upload ? $r('app.string.cloud_backup_now') : $r('app.string.cloud_restore')))
           .fontSize(AppFont.BodyL)
-          .fontColor($r('sys.color.font_primary'))
+          .fontColor(AppTheme.TextPrimary)
         Text(local ? (upload ? $r('app.string.local_backup_export_desc') : $r('app.string.local_backup_restore_desc')) :
           (upload ? $r('app.string.cloud_backup_now_desc') : $r('app.string.cloud_restore_desc')))
           .fontSize(AppFont.Caption)
-          .fontColor($r('sys.color.font_tertiary'))
+          .fontColor(AppTheme.TextTertiary)
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
-      SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(24).fontColor([$r('sys.color.font_tertiary')])
+      SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(24).fontColor([AppTheme.TextTertiary])
     }
     .width('100%')
     .constraintSize({ minHeight: 64 })

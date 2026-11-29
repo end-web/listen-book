@@ -277,8 +277,8 @@ generated.push({ name: 'LightAudioSupport.ts', original: files.get('core/book/Au
   origin: locate('core/book/AudioUrlResolver.ts'), generated: true,
   text: "export { AudioUrlResolver as LightAudioSupport } from './core/book/AudioUrlResolver';\n" });
 const manifest = { schemaVersion: 3, sources, license: 'GPL-3.0',
-  patches: ['host-visible-image-scheduling-v1', 'host-reader-cache-budget-v1', 'host-image-protection-v1',
-    'host-reader-cache-boundary-v1', 'host-incognito-partitioned-cookies-v1', 'host-generic-source-rules-v3',
+  patches: ['host-visible-image-scheduling-v1', 'host-reader-cache-budget-v1', 'host-image-protection-v2',
+    'host-reader-cache-boundary-v2', 'host-incognito-partitioned-cookies-v1', 'host-generic-source-rules-v3',
     'host-native-library-cache-v1', 'host-native-expression-isolation-v1', 'host-application-scope-v1',
     'host-native-selector-batch-v1'],
   files: generated.map(entry => ({ path: entry.name,

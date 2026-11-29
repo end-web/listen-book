@@ -1,12 +1,18 @@
 import { common } from '@kit.AbilityKit';
 import { fileIo } from '@kit.CoreFileKit';
+import { emitter } from '@kit.BasicServicesKit';
 import { CustomTtsConfig } from '../../model/CustomTtsConfig';
+import { Book } from '../../model/Book';
 import { JianjianAiError, JianjianAiErrorCode } from '../../model/JianjianAi';
 import { RoleAnalysisWindow, RoleBookSettings, RoleChapterAnalysis, RoleDialogue, RoleSpeaker, RoleSpeechState,
-  RoleSpeechSample, RoleVoiceOption, RoleInferenceRequest, RoleModelAnswer } from '../../model/RoleSpeech';
+  RoleSpeechSample, RoleSpeechBook, RoleVoiceOption, RoleVoiceRequest, RoleInferenceRequest, RoleModelAnswer } from '../../model/RoleSpeech';
+import { DataService } from '../DataService';
 import { JianjianAiService } from '../JianjianAiService';
 import { RoleAiService } from './RoleAiService';
 import { RoleSpeechPlanner } from './RoleSpeechPlanner';
+import { RoleVoiceMetadata } from './RoleVoiceMetadata';
+
+export const ROLE_SPEECH_UPDATED: string = 'app.role-speech.updated';
 
 /** 保存每书音色与章节对白，按阅读位置识别并复用已完成的结果。 */
 export class RoleSpeechService {
@@ -31,8 +37,72 @@ export class RoleSpeechService {
 
   get enabled(): boolean { return RoleAiService.instance.state.enabled; }
 
+  static async listBooks(context: common.Context): Promise<RoleSpeechBook[]> {
+    const directory = `${context.filesDir}/role_speech`;
+    if (!await fileIo.access(directory)) return [];
+    const library = await DataService.getBooks(context);
+    const books: RoleSpeechBook[] = [];
+    for (const name of await fileIo.listFile(directory)) {
+      if (!name.startsWith('book-') || !name.endsWith('.json')) continue;
+      try {
+        const saved: RoleBookSettings = JSON.parse(await fileIo.readText(`${directory}/${name}`));
+        if (saved.speakers.length === 0) continue;
+        const book = new RoleSpeechBook();
+        book.bookId = saved.bookId;
+        book.bookTitle = saved.bookTitle || library.find((item: Book): boolean => item.id === saved.bookId)?.title || saved.bookId;
+        book.speakerCount = saved.speakers.length;
+        books.push(book);
+      } catch (_error) { /* 继续读取已保存的书籍。 */ }
+    }
+    return books;
+  }
+
   setVoices(configs: CustomTtsConfig[], selected: string): void {
     this.voices = RoleAiService.voiceOptions(configs, selected);
+  }
+
+  hasInvalidVoices(): boolean {
+    return this.voiceUnavailable(this.book.narratorVoiceId) || this.voiceUnavailable(this.book.dialogueVoiceId) ||
+      this.book.speakers.some((speaker: RoleSpeaker): boolean => this.voiceNeedsMatch(speaker));
+  }
+
+  async refreshInvalidVoices(client: JianjianAiService, active: () => boolean): Promise<void> {
+    const ticket = this.epoch;
+    this.state.analysing = true; this.state.error = '';
+    try {
+      const narratorInvalid = this.voiceUnavailable(this.book.narratorVoiceId);
+      const dialogueInvalid = this.voiceUnavailable(this.book.dialogueVoiceId);
+      if (narratorInvalid || dialogueInvalid) {
+        if (narratorInvalid) this.book.narratorVoiceId = '';
+        if (dialogueInvalid) this.book.dialogueVoiceId = '';
+        await this.save();
+        this.publish();
+      }
+      if (!this.enabled || !RoleAiService.instance.state.configured || this.voices.length === 0) return;
+      for (const speaker of this.book.speakers) {
+        if (ticket !== this.epoch || !active()) return;
+        if (!this.voiceNeedsMatch(speaker)) continue;
+        const request = new RoleVoiceRequest();
+        request.speaker.id = speaker.id; request.speaker.name = speaker.name;
+        request.speaker.profile = speaker.profile; request.speaker.voiceSource = 'ai';
+        request.speaker.gender = RoleVoiceMetadata.gender(speaker.gender);
+        request.speaker.genderSource = speaker.genderSource ?? 'ai';
+        request.speaker.age = RoleVoiceMetadata.age(speaker.age);
+        request.speaker.ageSource = speaker.ageSource ?? 'ai';
+        request.known = this.book.speakers;
+        request.voices = this.voices; request.context = this.voiceContext(speaker.id);
+        const match = await RoleAiService.instance.reassign(request, client);
+        if (ticket !== this.epoch || !active()) return;
+        await this.setVoice(speaker.id, match.voiceId, 'ai', match.profile, match.gender,
+          speaker.genderSource ?? 'ai', match.age, speaker.ageSource ?? 'ai');
+      }
+    } catch (error) {
+      if (active() && ticket === this.epoch) {
+        this.state.error = JianjianAiService.errorText(error instanceof Error ? error : new Error(String(error)));
+      }
+    } finally {
+      if (ticket === this.epoch) this.state.analysing = false;
+    }
   }
 
   boundaries(): number[] {
@@ -43,11 +113,14 @@ export class RoleSpeechService {
 
   private save(): Promise<void> {
     const path = this.bookPath;
+    const bookId = this.book.bookId;
+    this.book.bookTitle = this.state.bookTitle;
     const content = JSON.stringify(this.book);
     const task = this.saveChain.catch((): void => {}).then(async (): Promise<void> => {
       const file = await fileIo.open(path, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
       try { await fileIo.write(file.fd, content); }
       finally { await fileIo.close(file); }
+      emitter.emit<string>(ROLE_SPEECH_UPDATED, { data: bookId });
     });
     this.saveChain = task;
     return task;
@@ -78,6 +151,17 @@ export class RoleSpeechService {
     this.state.narratorVoiceId = this.book.narratorVoiceId;
     this.state.dialogueVoiceId = this.book.dialogueVoiceId;
     this.state.speakers = this.book.speakers.slice();
+  }
+
+  async deleteBook(): Promise<void> {
+    if (this === RoleSpeechService.instance) this.cancel();
+    await this.saveChain;
+    await fileIo.unlink(this.bookPath);
+    this.book = new RoleBookSettings();
+    this.bookPath = ''; this.content = ''; this.dialogues = []; this.windows = [];
+    this.state.bookId = ''; this.state.bookTitle = ''; this.state.error = '';
+    this.failed = false;
+    this.publish();
   }
 
   async setVoice(roleId: string, voiceId: string, source: string = 'manual', profile: string = '',
@@ -198,7 +282,7 @@ export class RoleSpeechService {
     for (const task of this.pending.values()) await task;
     for (const window of RoleSpeechPlanner.windows(analysis.dialogues)) {
       if (!active() || !this.enabled || analysis.dialogues[window.indices[0]].start >= end) return;
-      if (window.indices.every((id: number): boolean => analysis.dialogues[id].complete)) continue;
+      if (window.indices.every((id: number): boolean => this.dialogueReady(analysis.dialogues[id]))) continue;
       const request = RoleSpeechPlanner.request(content, analysis.dialogues, window);
       const result = await RoleAiService.instance.infer(request, this.book.speakers, this.voices, this.aheadClient);
       if (!active() || !this.enabled) return;
@@ -231,12 +315,20 @@ export class RoleSpeechService {
     if (!this.enabled || this.failed) return true;
     const dialogue = this.dialogueAt(offset);
     if (!dialogue) return true;
+    return this.dialogueReady(dialogue);
+  }
+
+  private dialogueReady(dialogue: RoleDialogue): boolean {
     const speaker = this.book.speakers.find((item: RoleSpeaker): boolean => item.name === dialogue.speaker);
     return dialogue.complete && (speaker === undefined || !this.voiceNeedsMatch(speaker));
   }
 
   private voiceNeedsMatch(speaker: RoleSpeaker): boolean {
-    return speaker.voiceId.length > 0 && !this.voices.some((voice: RoleVoiceOption): boolean => voice.id === speaker.voiceId);
+    return this.voiceUnavailable(speaker.voiceId);
+  }
+
+  private voiceUnavailable(id: string): boolean {
+    return id.length > 0 && !this.voices.some((voice: RoleVoiceOption): boolean => voice.id === id);
   }
 
   async ensureAt(offset: number): Promise<void> {

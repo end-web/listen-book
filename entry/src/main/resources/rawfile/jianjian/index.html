@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'">
+  <title>简简</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+    canvas { position: absolute; display: block; width: 112px; height: 96px; left: -6px; top: 16px; pointer-events: none; }
+  </style>
+  <script src="rive.js" defer></script>
+  <script src="companion.js" defer></script>
+</head>
+<body><canvas id="companion" aria-hidden="true"></canvas></body>
+</html>

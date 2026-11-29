@@ -8,6 +8,9 @@ import { TextReadingProgressService } from './TextReadingProgressService';
 import { LibrarySyncActivity } from '../sync/LibrarySyncModel';
 import { CustomTtsConfig } from '../../model/CustomTtsConfig';
 import { SHENGQIAO_PROVIDER } from '../../model/ShengqiaoPlugin';
+import { MATCHA_PROVIDER } from '../../model/MatchaTts';
+import { MatchaModelService } from './MatchaModelService';
+import { MatchaTtsService } from './MatchaTtsService';
 import { ShengqiaoPluginService } from './ShengqiaoPluginService';
 import { CustomTtsConfigParser } from './CustomTtsConfigParser';
 import { HttpTtsAudioOutput, HttpTtsPlayer, HttpTtsFailure } from './HttpTtsPlayer';
@@ -184,8 +187,8 @@ export class TextToSpeechService {
     this.context = context;
     AVSessionService.getInstance().addDesktopLyricListener(this.syncDesktopLyric);
     PlaybackCoordinator.stopSpeech = (): Promise<void> => { this.stop(true); return this.focusChain; };
-    if (this.store !== null) return Promise.resolve();
     if (this.initPromise !== null) return this.initPromise;
+    if (this.store !== null) return Promise.resolve();
     this.initPromise = this.loadSettings(context).finally((): void => { this.initPromise = null; });
     return this.initPromise;
   }
@@ -212,6 +215,7 @@ export class TextToSpeechService {
     this.state.language = typeof language === 'string' ? language : 'zh-CN';
     this.state.follow = typeof follow === 'boolean' ? follow : true;
     await ShengqiaoPluginService.instance.initialize(context);
+    await MatchaModelService.instance.initialize(context);
     const catalog = this.store.getSync('customTtsCatalog', '[]');
     try {
       this.state.customTtsConfigs = typeof catalog === 'string' && catalog !== '[]' ? CustomTtsConfigParser.parse(catalog, true) : [];
@@ -221,10 +225,10 @@ export class TextToSpeechService {
     try {
       const ids: string[] = JSON.parse(typeof hidden === 'string' ? hidden : '[]');
       if (Array.isArray(ids)) for (const id of ids) {
-        if (typeof id === 'string' && id.startsWith('shengqiao:')) this.pluginHidden.add(id);
+        if (typeof id === 'string' && (id.startsWith('shengqiao:') || id.startsWith('matcha:'))) this.pluginHidden.add(id);
       }
     } catch (_error) { /* 隐藏列表读取完成后继续加载音色。 */ }
-    this.mergeShengqiaoVoices();
+    this.mergeInstalledVoices();
     const selected = this.store.getSync('customTtsId', '');
     this.state.customTtsId = typeof selected === 'string' &&
       this.state.customTtsConfigs.some((item: CustomTtsConfig): boolean => item.id === selected && item.enabled) ? selected : '';
@@ -380,14 +384,18 @@ export class TextToSpeechService {
         catalog.push(config);
       }
     }
-    if (catalog.filter((config: CustomTtsConfig): boolean => config.provider !== SHENGQIAO_PROVIDER).length >
+    if (catalog.filter((config: CustomTtsConfig): boolean =>
+      config.provider !== SHENGQIAO_PROVIDER && config.provider !== MATCHA_PROVIDER).length >
       CustomTtsConfigParser.MAX_CONFIGS) throw new Error('TTS catalog full');
     const previous = JSON.stringify(this.state.customTtsConfigs);
     store.putSync('customTtsCatalog', JSON.stringify(catalog));
     try { await store.flush(); }
     catch (_error) { store.putSync('customTtsCatalog', previous); throw new Error('TTS save failed'); }
     this.state.customTtsConfigs = catalog;
-    await this.selectCustomTts(configs[configs.length - 1].id);
+    for (const config of configs) this.unavailableVoices.delete(config.id);
+    PlaybackCoordinator.stopPreview?.();
+    const selected = configs[configs.length - 1];
+    await this.selectCustomTts(selected.enabled ? selected.id : this.state.customTtsId);
   }
 
   async selectCustomTts(id: string): Promise<void> {
@@ -397,6 +405,7 @@ export class TextToSpeechService {
     this.pause();
     this.releaseEngine();
     this.state.customTtsId = id;
+    this.roles.setVoices(this.roleVoiceCandidates(), id);
     this.rebuildSpeechSegments();
     this.state.error = '';
     this.saveSettings();
@@ -432,7 +441,7 @@ export class TextToSpeechService {
     for (const item of this.state.customTtsConfigs) {
       if (!selected.has(item.id)) { catalog.push(item); continue; }
       if (remove) {
-        if (item.provider === SHENGQIAO_PROVIDER) hidden.add(item.id);
+        if (item.provider === SHENGQIAO_PROVIDER || item.provider === MATCHA_PROVIDER) hidden.add(item.id);
         continue;
       }
       const updated: CustomTtsConfig = {
@@ -445,7 +454,9 @@ export class TextToSpeechService {
       catalog.push(updated);
     }
     await this.saveCustomTtsCatalog(catalog, hidden);
-    if (selected.has(this.state.customTtsId) && (remove || !enabled)) await this.selectCustomTts('');
+    for (const id of ids) this.unavailableVoices.delete(id);
+    PlaybackCoordinator.stopPreview?.();
+    await this.selectCustomTts(selected.has(this.state.customTtsId) && (remove || !enabled) ? '' : this.state.customTtsId);
   }
 
   /** 只调整指定音色占用的位置，筛选外的音色保持原位。 */
@@ -480,12 +491,13 @@ export class TextToSpeechService {
     this.state.customTtsConfigs = catalog;
   }
 
-  private mergeShengqiaoVoices(): void {
+  private mergeInstalledVoices(): void {
     const available = new Map<string, CustomTtsConfig>();
     for (const voice of ShengqiaoPluginService.instance.voices()) available.set(voice.id, voice);
+    for (const voice of MatchaModelService.instance.voices()) available.set(voice.id, voice);
     const catalog: CustomTtsConfig[] = [];
     for (const saved of this.state.customTtsConfigs) {
-      if (saved.provider !== SHENGQIAO_PROVIDER) { catalog.push(saved); continue; }
+      if (saved.provider !== SHENGQIAO_PROVIDER && saved.provider !== MATCHA_PROVIDER) { catalog.push(saved); continue; }
       const voice = available.get(saved.id);
       if (!voice || this.pluginHidden.has(saved.id)) continue;
       voice.enabled = saved.enabled;
@@ -505,17 +517,39 @@ export class TextToSpeechService {
     if (imported) for (const id of Array.from(this.pluginHidden)) {
       if (id.startsWith('shengqiao:')) this.pluginHidden.delete(id);
     }
-    this.mergeShengqiaoVoices();
+    this.mergeInstalledVoices();
     await this.saveCustomTtsCatalog(this.state.customTtsConfigs);
+    for (const id of Array.from(this.unavailableVoices.keys())) {
+      if (id.startsWith('shengqiao:')) this.unavailableVoices.delete(id);
+    }
     if (this.state.customTtsId.startsWith('shengqiao:') && !ShengqiaoPluginService.instance.state.active) {
       this.state.customTtsId = ''; this.saveSettings();
     }
+    this.state.error = '';
     this.roles.setVoices(this.roleVoiceCandidates(), this.state.customTtsId);
     this.rebuildSpeechSegments(); this.notify();
   }
 
   private customBatching(): boolean {
     return this.state.customTtsId.length > 0;
+  }
+
+  async refreshMatchaVoices(importedIds: string[] = []): Promise<void> {
+    PlaybackCoordinator.stopPreview?.();
+    this.pause();
+    for (const id of importedIds) this.pluginHidden.delete(`matcha:${id}`);
+    this.mergeInstalledVoices();
+    await this.saveCustomTtsCatalog(this.state.customTtsConfigs);
+    for (const id of Array.from(this.unavailableVoices.keys())) {
+      if (id.startsWith('matcha:')) this.unavailableVoices.delete(id);
+    }
+    if (this.state.customTtsId.startsWith('matcha:') &&
+      !this.state.customTtsConfigs.some((voice: CustomTtsConfig): boolean => voice.id === this.state.customTtsId && voice.enabled)) {
+      this.state.customTtsId = ''; this.saveSettings();
+    }
+    this.state.error = '';
+    this.roles.setVoices(this.roleVoiceCandidates(), this.state.customTtsId);
+    this.rebuildSpeechSegments(); this.notify();
   }
 
   private downloadVoice(voice: SpeechVoice): Promise<void> {
@@ -975,6 +1009,7 @@ export class TextToSpeechService {
   }
 
   private releaseEngine(): void {
+    MatchaTtsService.instance.release().catch((): void => {});
     const engine = this.engine;
     this.engine = null;
     this.enginePerson = -1;
@@ -1346,6 +1381,26 @@ export class TextToSpeechService {
       item.enabled && (this.unavailableVoices.get(item.id) ?? 0) <= now);
   }
 
+  async prepareRoleBook(bookId: string, roles: RoleSpeechService): Promise<number> {
+    const context = this.context;
+    if (context === null) throw new Error('Reading context unavailable');
+    roles.setVoices(this.roleVoiceCandidates(), this.state.customTtsId);
+    if (this.state.bookId === bookId && roles === this.roles && this.chapterContent) return this.state.playbackOffset;
+    let book = await DataService.getBookById(context, bookId);
+    if (book === undefined) throw new Error('Book unavailable');
+    if (book.chapters.length === 0) book = await BookSourceService.loadTextBook(book);
+    await PreferenceService.applyTocOrder(book);
+    const position = await TextReadingProgressService.get(context, bookId);
+    const titleIndex = book.chapters.findIndex((chapter): boolean => chapter.title === position?.chapterTitle);
+    const index = titleIndex >= 0 ? titleIndex : Math.max(0, Math.min(position?.resourceIndex ?? 0, book.chapters.length - 1));
+    const chapter = book.chapters[index];
+    const document = await ReaderToolsService.render(context, bookId, await this.fetchChapter(book, index));
+    const settings = await TextReadingSettingsService.get(context);
+    await roles.prepare(context, bookId, book.title, chapter.originSourceValue || chapter.source.value,
+      document.content, settings.dialogueQuotePairs);
+    return document.toDisplay(position?.charOffset ?? 0);
+  }
+
   private segmentVoiceId(segment: SpeechSegment): string {
     if (this.isChapterTitleSegment(segment)) return this.state.customTtsId;
     const requested = this.roles.voiceAt(segment.start + segment.leadingWhitespace);
@@ -1365,7 +1420,7 @@ export class TextToSpeechService {
   }
 
   /** 设置修改后按原文位置重建，旧音色的预取音频不再复用。 */
-  async refreshRoleSpeech(resumePlayback: boolean = false): Promise<void> {
+  async refreshRoleSpeech(resumePlayback: boolean = false, reidentify: boolean = false): Promise<void> {
     this.pause();
     const ticket = this.generation;
     const book = this.book;
@@ -1377,6 +1432,12 @@ export class TextToSpeechService {
       await this.roles.prepare(this.context, book.id, book.title, chapter.originSourceValue || chapter.source.value,
         this.chapterContent, settings.dialogueQuotePairs);
       if (ticket !== this.generation) return;
+      if (reidentify) {
+        await this.roles.retryChapter();
+        if (ticket !== this.generation) return;
+        await this.roles.prefetch(this.state.charOffset);
+        if (ticket !== this.generation) return;
+      }
       this.rebuildSpeechSegments();
     }
     if (resumePlayback) await this.resume(false);
@@ -1572,7 +1633,8 @@ export class TextToSpeechService {
         this.speakNext(ticket);
       } catch (error) {
         if (this.valid(ticket) && id === this.requestId) {
-          if (this.roles.enabled && config.id !== this.state.customTtsId && this.audibleRequestId !== id) {
+          if (error instanceof HttpTtsFailure && error.kind === 'voice' && this.roles.enabled &&
+            config.id !== this.state.customTtsId && this.audibleRequestId !== id) {
             this.unavailableVoices.set(config.id, Date.now() + 5 * 60 * 1000);
             this.roles.state.error = $r('app.string.role_voice_fallback');
             this.clearHttpPrefetch(); this.requestId = ''; this.clearWatchdog();
@@ -1593,6 +1655,7 @@ export class TextToSpeechService {
   }
 
   private httpFailureMessage(kind: string): string {
+    if (kind === 'matcha_synthesis_failed') return this.message($r('app.string.matcha_synthesis_failed'));
     if (kind === 'shengqiao_login_required') return this.message($r('app.string.shengqiao_login_required'));
     if (kind === 'shengqiao_login_failed') return this.message($r('app.string.shengqiao_login_failed'));
     if (kind === 'shengqiao_enable_required') return this.message($r('app.string.shengqiao_enable_required'));

@@ -21,26 +21,29 @@ module.exports = function protectComicImages(text) {
     "      if (spec.decodeScript || spec.decodeAlgorithm || decodeRule) throw new Error('图片解码未返回有效图片');\n" +
     '      return spec.url;\n    }');
   replace(`    try {
-      fs.writeSync(file.fd, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+      await fs.write(file.fd, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
     } finally {
-      fs.closeSync(file);
+      await fs.close(file);
     }`, `    try {
       try {
         let written = 0;
         while (written < bytes.byteLength) {
           if (cancelled()) throw new Error(HttpClient.CANCELLED_ERROR);
           const end = Math.min(bytes.byteLength, written + 1024 * 1024);
-          const count = fs.writeSync(file.fd, bytes.buffer.slice(bytes.byteOffset + written, bytes.byteOffset + end));
+          const whole = written === 0 && end === bytes.byteLength && bytes.byteOffset === 0 &&
+            bytes.byteLength === bytes.buffer.byteLength;
+          const count = await fs.write(file.fd, whole ? bytes.buffer :
+            bytes.buffer.slice(bytes.byteOffset + written, bytes.byteOffset + end));
           if (!Number.isInteger(count) || count <= 0 || count > end - written) throw new Error('图片缓存写入失败');
           written += count;
         }
         if (cancelled()) throw new Error(HttpClient.CANCELLED_ERROR);
       } finally {
-        fs.closeSync(file);
+        await fs.close(file);
       }
     } catch (error) {
       // Close first, then remove incomplete output so the next request cannot hit a corrupt cache.
-      try { fs.unlinkSync(path); } catch (_) {}
+      try { await fs.unlink(path); } catch (_) {}
       throw error;
     }`);
   return text;

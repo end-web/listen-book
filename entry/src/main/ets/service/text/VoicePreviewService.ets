@@ -7,6 +7,7 @@ import { AudioFocusService } from '../AudioFocusService';
 import { PlaybackCoordinator } from '../PlaybackCoordinator';
 import { TextToSpeechService } from './TextToSpeechService';
 import { HttpTtsAudioOutput, HttpTtsPlayer } from './HttpTtsPlayer';
+import { MatchaTtsService } from './MatchaTtsService';
 import { SpeechPcmBuffer } from './SpeechPcmBuffer';
 import { RoleSpeechSample } from '../../model/RoleSpeech';
 
@@ -15,6 +16,7 @@ export class VoicePreviewState {
   @Trace active: boolean = false;
   @Trace loading: boolean = false;
   @Trace error: boolean = false;
+  @Trace errorDetail: string = '';
 }
 
 /** 短句试听独占临时输出，不创建书籍会话、记录或续读位置。 */
@@ -55,7 +57,8 @@ export class VoicePreviewService {
       PlaybackCoordinator.stopPreview = null;
       focusRelease = AudioFocusService.getInstance().release('voice-preview');
     }
-    this.releasing = Promise.all([this.releasing, outputRelease, focusRelease]).then((): void => {});
+    const matchaRelease = MatchaTtsService.instance.release().catch((): void => {});
+    this.releasing = Promise.all([this.releasing, outputRelease, focusRelease, matchaRelease]).then((): void => {});
   }
 
   stopAndResume(): Promise<void> {
@@ -99,6 +102,7 @@ export class VoicePreviewService {
     const language = selected.language;
     const speed = selected.speed;
     this.state.error = false;
+    this.state.errorDetail = '';
     this.state.active = true;
     this.state.loading = true;
     PlaybackCoordinator.stopPreview = this.stopHandler;
@@ -107,6 +111,7 @@ export class VoicePreviewService {
     this.timer = setTimeout((): void => {
       if (this.valid(ticket)) {
         this.state.error = true;
+        this.state.errorDetail = 'TTS preview timed out';
         if (restoreSpeech) this.stopAndResume().catch((): void => {});
         else this.stop();
       }
@@ -151,8 +156,11 @@ export class VoicePreviewService {
           }
         } finally { segmentPlayer.cancel(); }
       }
-    } catch (_error) {
-      if (this.valid(ticket)) this.state.error = true;
+    } catch (error) {
+      if (this.valid(ticket)) {
+        this.state.error = true;
+        this.state.errorDetail = error instanceof Error ? error.message : '';
+      }
     } finally {
       if (this.valid(ticket)) {
         if (restoreSpeech) await this.stopAndResume();

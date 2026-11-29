@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { sendableContextManager } from '@kit.AbilityKit';
@@ -36,6 +37,7 @@ export struct SpeechSynthesisSettingsPage {
           Scroll() {
             Column() {
               SpeechSynthesisSettingsPanel({ settings: this.state.synthesis,
+                cardBackground: SecondaryPageTheme.surface(),
                 onSave: (value: SpeechSynthesisSettings): Promise<void> =>
                   TextToSpeechService.getInstance().setSynthesisSettings(value) })
             }.width('100%').constraintSize({ maxWidth: 760 })
@@ -59,7 +61,7 @@ export struct SpeechSynthesisSettingsPage {
             .fontWeight(FontWeight.Bold).fontColor(AppTheme.TextPrimary)
         }.width('100%').padding({ left: 8, right: 16, top: WindowUtils.getStatusBarHeightVp() + 8, bottom: 8 })
       }
-    }.width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

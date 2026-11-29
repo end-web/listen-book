@@ -1,4 +1,4 @@
-/** HTTP 导入音色与已安装插件的音色配置。 */
+/** HTTP 音色、本地模型及已安装插件的共用音色配置。 */
 export class CustomTtsConfig {
   provider: string = 'http';
   modelId: string = '';

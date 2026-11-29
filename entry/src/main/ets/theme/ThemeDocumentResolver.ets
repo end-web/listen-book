@@ -19,6 +19,7 @@ export class ThemeDocumentResolver {
       bundle.visual.background.showCoverBackdrop.toString()) === 'true';
     const card: string = ThemeDocumentResolver.asset(tokens, 'background.profileCard', directory);
     if (card) bundle.visual.background.profileCardImage = card;
+    bundle.visual.background.readerImage = ThemeDocumentResolver.asset(tokens, 'background.reader.image', directory);
     for (const scene of ['common', 'home', 'shelf', 'record', 'profile', 'player']) {
       bundle.visual.pages.set(scene, ThemeDocumentResolver.backdrop(tokens, scene, directory));
     }

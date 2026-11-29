@@ -1,5 +1,13 @@
 # 第三方软件声明
 
+## 简简 Rive 陪伴角色
+
+- 深棕色小猫取自 metamom_mama 的 Sleepy Cat - Falling Asleep Loop，来源：https://rive.app/marketplace/25457-47508-sleepy-cat-falling-asleep-loop/ ，采用 CC BY 4.0。
+- 保留原作深棕毛色、黄绿眼睛、粉色鼻尖与浅色胡须，深浅主题共用此配色。
+- `cat.riv` 保留猫咪骨骼、动画与 `cat_controller`，将白色背景填充透明度调整为零，保留画板几何与交互区域；页面触摸与拖动连接 `is_hovering`，轻点和拖动开始连接 `tap_wake`。Canvas 为猫咪、尾巴和睡眠符号保留完整显示范围，聊天头像由同一猫咪导出、裁切和缩放。
+- 动画运行时采用 Rive 的 `@rive-app/canvas` 2.55.1（MIT），`rive.js` 与 `rive.wasm` 随应用离线打包。
+- 署名、来源、素材许可和运行时许可随 HAP 保存在 `rawfile/jianjian/NOTICE.txt`、`LICENSE.cat.txt` 与 `LICENSE.rive.txt`。
+
 ## Rust 标准库与 HTML 实体数据
 
 - 原生计算库静态链接 Rust 1.100.0 标准库。Rust 采用 MIT / Apache-2.0 双重许可；标准库与编译器运行库的第三方声明及对应许可随 HAP 保存在 `rawfile/third_party/rust/`。

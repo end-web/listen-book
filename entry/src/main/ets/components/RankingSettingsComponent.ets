@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { RankingCategorySetting, RankingPreferences } from '../service/ranking/RankingPreferences';
 import { RankingPlatform } from '../model/Ranking';
 import { AppColor, AppFont, AppRadius, AppSpace, AppTheme } from '../theme/Theme';
@@ -58,7 +59,7 @@ export struct RankingSettingsComponent {
         title: $r('app.string.ranking_settings_title'),
         message: $r('app.string.ranking_settings_desc')
       }).margin({ right: AppSpace.Sm })
-      }.width('100%').backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Lg)
+      }.width('100%').backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Lg)
       if (this.expanded) {
       Column() {
         if (this.failed) {
@@ -78,7 +79,7 @@ export struct RankingSettingsComponent {
               .onChange((value: boolean): void => { if (value !== item.enabled) this.change(item.id, 0, value); })
           }.width('100%').padding({ left: AppSpace.Md, right: AppSpace.Md, top: AppSpace.Xs, bottom: AppSpace.Xs })
         }, (item: RankingCategorySetting): string => `${item.id}:${item.enabled}`)
-      }.width('100%').backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Lg)
+      }.width('100%').backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Lg)
       }
     }.width('100%').alignItems(HorizontalAlign.Start).margin({ bottom: AppSpace.Lg })
   }

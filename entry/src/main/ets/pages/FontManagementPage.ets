@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { common, sendableContextManager } from '@kit.AbilityKit';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
@@ -178,7 +179,7 @@ export struct FontManagementPage {
       }
     }.width('100%').constraintSize({ minHeight: 56 })
       .padding({ left: 12, right: 8, top: 6, bottom: 6 })
-      .backgroundColor(AppTheme.Surface).borderRadius(16).border({ width: 0.5, color: AppTheme.Divider })
+      .backgroundColor(SecondaryPageTheme.surface()).borderRadius(16).border({ width: 0.5, color: AppTheme.Divider })
   }
 
   build() {
@@ -225,14 +226,14 @@ export struct FontManagementPage {
             .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
           if (!this.managing) {
             Button($r('app.string.reader_import_font')).height(32).fontSize(AppFont.Caption)
-              .fontColor(AppColor.Brand).backgroundColor(AppTheme.Surface).padding({ left: 10, right: 10 })
+              .fontColor(AppColor.Brand).backgroundColor(SecondaryPageTheme.surface()).padding({ left: 10, right: 10 })
               .enabled(this.ready && !this.busy).id('font-management-import')
               .onClick((): void => { this.importFonts(); })
           }
           Button(this.managing ? $r('app.string.tts_manage_done') : $r('app.string.tts_batch'))
             .height(32).fontSize(AppFont.Caption).padding({ left: 10, right: 10 })
             .fontColor(this.managing ? AppColor.OnBrand : AppColor.Brand)
-            .backgroundColor(this.managing ? AppColor.Brand : AppTheme.Surface)
+            .backgroundColor(this.managing ? AppColor.Brand : SecondaryPageTheme.surface())
             .enabled(this.ready && !this.busy && (this.managing || this.fonts.length > 0))
             .onClick((): void => { this.managing = !this.managing; this.selectedPaths = []; })
             .id('font-management-batch')
@@ -250,7 +251,7 @@ export struct FontManagementPage {
             onDelete: (): void => { this.confirmBatchDelete(); } })
         }
       }
-    }.width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { sendableContextManager } from '@kit.AbilityKit';
 import { ShengqiaoState } from '../model/ShengqiaoPlugin';
 import { ShengqiaoPluginService } from '../service/text/ShengqiaoPluginService';
@@ -71,7 +72,7 @@ export struct ShengqiaoPluginCard {
 
   build() {
     Column() {
-      ModelManagementRow({ itemId: 'shengqiao', label: $r('app.string.shengqiao_title'),
+      ModelManagementRow({ itemId: 'shengqiao', label: $r('app.string.shengqiao_title'), grouped: true,
         blocked: this.blocked || !this.state.ready || this.state.busy || this.state.testing,
         removable: this.state.installed, showSwitch: true, switchEnabled: this.state.installed,
         active: this.state.active, expandable: true, expanded: this.expanded,
@@ -122,7 +123,7 @@ export struct ShengqiaoPluginCard {
                 .fontColor(AppTheme.TextSecondary).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
             }.layoutWeight(1).alignItems(HorizontalAlign.Start)
             Button($r('app.string.shengqiao_test'), { type: ButtonType.Normal }).height(36)
-              .fontSize(AppFont.Caption).fontColor(AppColor.Brand).backgroundColor(AppTheme.SettingsBackground)
+              .fontSize(AppFont.Caption).fontColor(AppColor.Brand).backgroundColor(SecondaryPageTheme.surface(AppTheme.SettingsBackground))
               .borderRadius(AppRadius.Sm).padding({ left: AppSpace.Md, right: AppSpace.Md })
               .enabled(this.state.active && !this.blocked && !this.state.busy && !this.state.testing)
               .onClick((): void => { this.test(); })
@@ -130,6 +131,6 @@ export struct ShengqiaoPluginCard {
         }.width('100%').alignItems(HorizontalAlign.Start).padding({ left: AppSpace.Md, right: AppSpace.Md, bottom: AppSpace.Sm })
       }
     }.width('100%').alignItems(HorizontalAlign.Start).borderRadius(AppRadius.Lg)
-      .backgroundColor(AppTheme.Surface)
+      .backgroundColor(SecondaryPageTheme.surface())
   }
 }

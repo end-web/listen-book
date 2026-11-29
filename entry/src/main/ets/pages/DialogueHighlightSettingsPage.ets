@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { ReaderColorPalette } from '../components/ReaderColorPalette';
@@ -186,14 +187,18 @@ export struct DialogueHighlightSettingsPage {
       Text($r('app.string.reader_dialogue_custom_pair')).fontSize(AppFont.Body).fontColor(AppTheme.TextPrimary)
       Row({ space: 8 }) {
         TextInput({ text: this.customOpening, placeholder: $r('app.string.reader_dialogue_opening') })
+          .backgroundColor(SecondaryPageTheme.active ? SecondaryPageTheme.surface() : undefined)
+          .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary)
           .layoutWeight(1).maxLength(1).onChange((value: string): void => { this.customOpening = value; })
         TextInput({ text: this.customClosing, placeholder: $r('app.string.reader_dialogue_closing') })
+          .backgroundColor(SecondaryPageTheme.active ? SecondaryPageTheme.surface() : undefined)
+          .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary)
           .layoutWeight(1).maxLength(1).onChange((value: string): void => { this.customClosing = value; })
-        Button($r('app.string.reader_dialogue_add_pair')).fontColor(AppColor.Brand).backgroundColor(AppTheme.SettingsBackground)
+        Button($r('app.string.reader_dialogue_add_pair')).fontColor(AppColor.Brand).backgroundColor(SecondaryPageTheme.surface(AppTheme.SettingsBackground))
           .enabled(!this.saving && this.customOpening.length === 1 && this.customClosing.length === 1)
           .onClick((): void => { this.addCustomPair(); })
       }.width('100%').enabled(!this.saving)
-    }.width('100%').padding(18).borderRadius(18).backgroundColor(AppTheme.Surface)
+    }.width('100%').padding(18).borderRadius(18).backgroundColor(SecondaryPageTheme.surface())
       .border({ width: 0.5, color: AppTheme.Divider }).alignItems(HorizontalAlign.Start)
   }
 
@@ -209,7 +214,7 @@ export struct DialogueHighlightSettingsPage {
       }.width('100%')
       Text($r('app.string.reader_dialogue_highlight_hint')).fontSize(AppFont.Caption)
         .fontColor(AppTheme.TextSecondary).width('100%')
-    }.width('100%').padding(18).borderRadius(18).backgroundColor(AppTheme.Surface)
+    }.width('100%').padding(18).borderRadius(18).backgroundColor(SecondaryPageTheme.surface())
       .border({ width: 0.5, color: AppTheme.Divider }).alignItems(HorizontalAlign.Start)
     this.quoteSettings()
     Column({ space: 12 }) {
@@ -242,7 +247,7 @@ export struct DialogueHighlightSettingsPage {
         }, (pair: string): string => pair)
       }.fontSize(AppFont.BodyL).width('100%').padding(12)
         .backgroundColor(this.previewBackground).borderRadius(12)
-    }.width('100%').padding(18).borderRadius(18).backgroundColor(AppTheme.Surface)
+    }.width('100%').padding(18).borderRadius(18).backgroundColor(SecondaryPageTheme.surface())
       .border({ width: 0.5, color: AppTheme.Divider }).alignItems(HorizontalAlign.Start)
   }
 
@@ -278,7 +283,7 @@ export struct DialogueHighlightSettingsPage {
         }.width('100%').padding({ left: AppSpace.Sm, right: AppSpace.Md,
           top: WindowUtils.getStatusBarHeightVp() + AppSpace.Sm, bottom: AppSpace.Sm })
       }
-    }.width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

@@ -15,6 +15,14 @@ export class JianjianAiSettings {
   }
 }
 
+export class JianjianAiConfigRoute {
+  configId: number;
+
+  constructor(configId: number = 0) {
+    this.configId = configId;
+  }
+}
+
 export const JIANJIAN_PROMPT_MAX_LENGTH: number = 8000;
 
 export class JianjianAiPrompts {

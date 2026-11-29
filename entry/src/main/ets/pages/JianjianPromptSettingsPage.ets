@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { SettingsHintButton } from '../components/SettingsHintButton';
@@ -70,13 +71,13 @@ export struct JianjianPromptSettingsPage {
           Row({ space: AppSpace.Sm }) {
             Button($r('app.string.jianjian_prompt_chat'), { type: ButtonType.Normal })
               .layoutWeight(1).height(44).borderRadius(AppRadius.Md)
-              .backgroundColor(this.bookMode ? AppTheme.Surface : AppColor.Brand)
+              .backgroundColor(this.bookMode ? SecondaryPageTheme.surface() : AppColor.Brand)
               .fontColor(this.bookMode ? AppTheme.TextPrimary : AppColor.OnBrand)
               .enabled(!this.saving).onClick((): void => { this.bookMode = false; })
               .id('jianjian-prompt-chat').accessibilitySelected(!this.bookMode)
             Button($r('app.string.jianjian_prompt_book'), { type: ButtonType.Normal })
               .layoutWeight(1).height(44).borderRadius(AppRadius.Md)
-              .backgroundColor(this.bookMode ? AppColor.Brand : AppTheme.Surface)
+              .backgroundColor(this.bookMode ? AppColor.Brand : SecondaryPageTheme.surface())
               .fontColor(this.bookMode ? AppColor.OnBrand : AppTheme.TextPrimary)
               .enabled(!this.saving).onClick((): void => { this.bookMode = true; })
               .id('jianjian-prompt-book').accessibilitySelected(this.bookMode)
@@ -84,7 +85,7 @@ export struct JianjianPromptSettingsPage {
           TextArea({ text: this.bookMode ? this.bookPrompt : this.chatPrompt,
             placeholder: $r('app.string.jianjian_prompt_placeholder') })
             .width('100%').layoutWeight(1).fontSize(AppFont.BodyL).fontColor(AppTheme.TextPrimary)
-            .backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Lg).padding(16)
+            .backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Lg).padding(16)
             .maxLength(JIANJIAN_PROMPT_MAX_LENGTH).caretColor(AppColor.Brand).enabled(!this.saving)
             .onChange((value: string): void => {
               if (this.bookMode) this.bookPrompt = value;
@@ -131,7 +132,7 @@ export struct JianjianPromptSettingsPage {
         }.width('100%').padding({ left: AppSpace.Sm, right: AppSpace.Md,
           top: WindowUtils.getStatusBarHeightVp() + AppSpace.Sm, bottom: AppSpace.Sm })
       }
-    }.width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

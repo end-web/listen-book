@@ -1,5 +1,11 @@
 {
   "string": [
+    {"name":"theme_editor_reader","value":"阅读"},
+    {"name":"theme_field_background_reader_image","value":"阅读背景图片"},
+    {"name":"theme_editor_reader_hint","value":"图片随阅读配色选择浅色或深色版本，居中铺满并叠加阅读蒙层；个人阅读图片优先，留空沿用现有纸张。预览采用默认纸张与 35% 蒙层，实际效果跟随阅读设置。"},
+    {"name":"theme_editor_preview_reader_chapter","value":"第一章 · 林间微光"},
+    {"name":"theme_editor_preview_reader_body","value":"　　清晨的光落在窗沿，纸页间浮起浅浅的暖意。沿着山间的小路向前，露水映着树梢，风送来草木的清香。\n\n　　翻开随身的书，故事从一行文字慢慢展开。远处的山色与近旁的枝叶相映，每一次停留，都为旅途添上一段温柔的记忆。\n\n　　午后的云影掠过庭院，杯中的茶还留着余温。静静读完这一页，再循着文字，走向下一处风景。"},
+    {"name":"theme_editor_preview_reader_progress","value":"1 / 24"},
     {"name":"theme_editor_buttons","value":"顶部按钮"},
     {"name":"theme_editor_buttons_hint","value":"整按钮图片包含图标与底板，透明区域保留页面背景；留空沿用现有按钮"},
     {"name":"theme_editor_button_page","value":"选择页面后编辑顶部按钮"},

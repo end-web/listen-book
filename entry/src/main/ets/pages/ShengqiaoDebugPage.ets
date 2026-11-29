@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { emitter, pasteboard } from '@kit.BasicServicesKit';
 import { ShengqiaoPageFrame } from '../components/ShengqiaoPageFrame';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
@@ -47,6 +48,10 @@ export struct ShengqiaoDebugPage {
     selection.speed = this.previewSpeed;
     this.state.result = $r('app.string.shengqiao_testing');
     await this.preview.play(context, selection, this.sampleText);
+    if (this.previewState.error) {
+      this.state.result = this.previewState.errorDetail ?
+        $r('app.string.shengqiao_preview_failed', this.previewState.errorDetail) : $r('app.string.tts_preview_error');
+    }
   }
 
   private async copy(): Promise<void> {
@@ -73,7 +78,7 @@ export struct ShengqiaoDebugPage {
         Slider({ value: this.previewSpeed, min: 0.5, max: 2, step: 0.1 }).selectedColor(AppColor.Brand)
           .enabled(!this.previewState.active).onChange((speed: number): void => { this.previewSpeed = speed; })
         TextArea({ text: this.sampleText, placeholder: $r('app.string.shengqiao_sample_hint') }).height(140)
-          .fontColor(AppTheme.TextPrimary).backgroundColor(AppTheme.SettingsBackground)
+          .fontColor(AppTheme.TextPrimary).backgroundColor(SecondaryPageTheme.surface(AppTheme.SettingsBackground))
           .maxLength(300).enabled(!this.previewState.active).onChange((text: string): void => { this.sampleText = text; })
         Row({ space: AppSpace.Sm }) {
           if (this.previewState.loading) { InfinityLoadingIndicator({ indicatorSize: 20 }) }
@@ -82,7 +87,7 @@ export struct ShengqiaoDebugPage {
             .enabled(this.state.active && this.configs.length > 0 && this.sampleText.trim().length > 0)
             .onClick((): void => { if (this.previewState.active) this.preview.stop(); else this.play(); })
         }.width('100%')
-      }.width('100%').padding(AppSpace.Md).borderRadius(AppRadius.Lg).backgroundColor(AppTheme.Surface)
+      }.width('100%').padding(AppSpace.Md).borderRadius(AppRadius.Lg).backgroundColor(SecondaryPageTheme.surface())
       Column({ space: AppSpace.Sm }) {
         Text($r('app.string.shengqiao_debug_result')).fontSize(AppFont.BodyL).fontWeight(FontWeight.Medium).fontColor(AppTheme.TextPrimary)
         Text(this.state.result || $r('app.string.shengqiao_waiting')).fontSize(AppFont.Body).fontColor(AppTheme.TextSecondary)
@@ -90,12 +95,9 @@ export struct ShengqiaoDebugPage {
           .fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
         Text($r('app.string.shengqiao_metrics', this.state.elapsedMs, Math.round(this.state.audioBytes / 1024)))
           .fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
-        if (this.previewState.error) {
-          Text($r('app.string.tts_preview_error')).fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
-        }
         Button($r('app.string.shengqiao_copy_debug')).height(40).fontColor(AppColor.Brand)
-          .backgroundColor(AppTheme.SettingsBackground).onClick((): void => { this.copy(); })
-      }.width('100%').padding(AppSpace.Md).borderRadius(AppRadius.Lg).backgroundColor(AppTheme.Surface)
+          .backgroundColor(SecondaryPageTheme.surface(AppTheme.SettingsBackground)).onClick((): void => { this.copy(); })
+      }.width('100%').padding(AppSpace.Md).borderRadius(AppRadius.Lg).backgroundColor(SecondaryPageTheme.surface())
         .alignItems(HorizontalAlign.Start)
     }
   }

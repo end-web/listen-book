@@ -301,8 +301,9 @@ export struct ReaderCommentSheet {
         if (this.itemCount > 0) { Text(this.itemCount.toString()).fontSize(12).fontColor(AppColor.Brand).margin({ left: 8 }) }
         Blank()
         Button($r('app.string.common_close')).fontSize(14).fontColor(AppColor.Brand)
+          .height(40)
           .backgroundColor(Color.Transparent).onClick((): void => this.onClose())
-      }.width('100%').padding({ left: 20, right: 12, top: 4, bottom: 12 })
+      }.width('100%').height(40).padding({ left: 20, right: 12 })
       Stack() {
         if (this.ready) {
           Web({ src: 'about:blank', controller: this.controller, incognitoMode: true })
@@ -344,7 +345,7 @@ export struct ReaderCommentSheet {
             LazyForEach(this.items, (item: ReaderCommentMessage) => {
               ListItem() { this.commentRow(item) }
             }, (item: ReaderCommentMessage): string => item.id)
-          }.width('100%').height('100%').padding({ top: 10, bottom: 28 }).scrollBar(BarState.Off)
+          }.width('100%').height('100%').contentStartOffset(4).contentEndOffset(28).scrollBar(BarState.Off)
             .id('reader-comment-messages')
         } else {
           Column({ space: 14 }) {

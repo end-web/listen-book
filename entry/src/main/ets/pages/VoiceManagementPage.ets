@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { ManagementBatchBar } from '../components/ManagementBatchBar';
@@ -43,39 +44,45 @@ export struct VoiceManagementPage {
   private service: TextToSpeechService = TextToSpeechService.getInstance();
   private preview: VoicePreviewService = new VoicePreviewService();
   @Local previewState: VoicePreviewState = this.preview.state;
-  private previewVoiceKey: string = '';
+  @Local selectedVoiceId: string = '';
+  @Local selectingVoice: boolean = false;
   private readonly stopPreview = (): void => this.preview.stop();
   private source: ReaderTtsDataSource = new ReaderTtsDataSource();
   private readonly moveHandler: (from: number, to: number) => void =
     (from: number, to: number): void => { this.moveVoice(from, to); };
 
   aboutToAppear(): void {
+    this.selectedVoiceId = '';
+    this.selectingVoice = false;
     emitter.on('app.reader.background', this.stopPreview);
     this.initialize();
   }
 
   aboutToDisappear(): void {
+    this.selectedVoiceId = '';
+    this.selectingVoice = false;
     this.preview.stop();
     emitter.off('app.reader.background', this.stopPreview);
   }
 
-  @Monitor('state.customTtsId', 'state.person', 'state.language')
-  selectedVoiceChanged(): void {
-    if (this.previewVoiceKey !== this.selectedVoiceKey()) this.preview.stop();
-  }
-
-  private selectedVoiceKey(): string {
-    return this.state.customTtsId || `${this.state.language}:${this.state.person}`;
-  }
-
-  private async previewSelectedVoice(): Promise<void> {
-    if (this.previewState.active) { this.preview.stop(); return; }
+  private async selectAndPreview(id: string, voice: SpeechVoice | null = null): Promise<void> {
     const context = this.getUIContext().getHostContext();
     if (!context || !this.ready || this.busy || this.state.downloadingVoice || this.managing) return;
-    this.previewVoiceKey = this.selectedVoiceKey();
+    this.preview.stop();
+    this.selectedVoiceId = id;
+    this.selectingVoice = true;
+    this.service.pause();
     try {
+      if (voice === null) await this.service.selectCustomTts(id);
+      else await this.service.selectVoice(voice);
+      if (this.selectedVoiceId !== id) return;
+      this.selectingVoice = false;
+      if (this.state.error) return;
       await this.preview.play(context, this.state, context.resourceManager.getStringSync($r('app.string.tts_preview_sample').id));
-    } catch (_error) { this.toast($r('app.string.tts_preview_error')); }
+    } catch (_error) {
+      if (this.selectedVoiceId === id) this.selectingVoice = false;
+      this.toast($r('app.string.tts_preview_error'));
+    }
     if (this.previewState.error) this.toast($r('app.string.tts_preview_error'));
   }
 
@@ -160,7 +167,7 @@ export struct VoiceManagementPage {
       Button(this.managing ? $r('app.string.tts_manage_done') : $r('app.string.tts_batch'))
         .height(32).fontSize(AppFont.Caption).padding({ left: 10, right: 10 })
         .fontColor(this.managing ? AppColor.OnBrand : AppColor.Brand)
-        .backgroundColor(this.managing ? AppColor.Brand : AppTheme.Surface)
+        .backgroundColor(this.managing ? AppColor.Brand : SecondaryPageTheme.surface())
         .enabled(this.ready && !this.busy && (this.managing || this.visibleConfigs.length > 0))
         .onClick((): void => { this.preview.stop(); this.managing = !this.managing; this.selectedIds = []; }).id('tts-batch-voices')
     }
@@ -360,17 +367,21 @@ export struct VoiceManagementPage {
               Text($r('app.string.shengqiao_login_required')).fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
             }
           }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-          if (this.state.customTtsId === config.id) {
-            SymbolGlyph($r('sys.symbol.checkmark')).fontSize(18).fontColor([AppColor.Brand])
+          if (this.selectedVoiceId === config.id) {
+            if (this.selectingVoice || this.previewState.loading) {
+              InfinityLoadingIndicator({ indicatorSize: 18 })
+            } else {
+              SymbolGlyph($r('sys.symbol.checkmark')).fontSize(18).fontColor([AppColor.Brand])
+            }
           }
         }.width('100%')
       }.layoutWeight(1).backgroundColor(Color.Transparent).padding(0)
         .enabled(!this.busy && (this.managing || (config.enabled && !this.state.downloadingVoice)))
-        .opacity(config.enabled ? 1 : 0.5).accessibilitySelected(this.state.customTtsId === config.id)
+        .opacity(config.enabled ? 1 : 0.5).accessibilitySelected(this.selectedVoiceId === config.id)
         .onClick((): void => {
           if (this.managing) this.selectItem(config.id, !this.selectedIds.includes(config.id));
-          else this.service.selectCustomTts(config.id);
-        })
+          else this.selectAndPreview(config.id);
+        }).id(`voice-select-${config.id}`)
       if (!this.managing) {
       Button({ type: ButtonType.Circle }) {
         SymbolGlyph($r('sys.symbol.square_and_pencil')).fontSize(18).fontColor([AppTheme.TextSecondary])
@@ -389,7 +400,7 @@ export struct VoiceManagementPage {
         .onClick((): void => { this.updateVoice(config, true, false); })
       }
     }.width('100%').constraintSize({ minHeight: 56 }).padding({ left: 12, right: 8, top: 6, bottom: 6 })
-      .backgroundColor(AppTheme.Surface).borderRadius(16).border({ width: 0.5, color: AppTheme.Divider })
+      .backgroundColor(SecondaryPageTheme.surface()).borderRadius(16).border({ width: 0.5, color: AppTheme.Divider })
   }
 
   @Builder
@@ -399,19 +410,21 @@ export struct VoiceManagementPage {
         Text(voice.label).fontSize(AppFont.BodyL).fontColor(AppTheme.TextPrimary)
           .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
-      if (this.state.downloadingVoice === voice.id) {
+        .onClick((): void => { this.selectAndPreview(voice.id, voice); })
+      if (this.state.downloadingVoice === voice.id ||
+        (this.selectedVoiceId === voice.id && (this.selectingVoice || this.previewState.loading))) {
         InfinityLoadingIndicator({ indicatorSize: 24 })
-      } else if (!this.state.customTtsId && this.state.isVoiceSelected(voice) && voice.installed) {
+      } else if (this.selectedVoiceId === voice.id && voice.installed) {
         SymbolGlyph($r('sys.symbol.checkmark')).fontSize(20).fontColor([AppColor.Brand])
           .accessibilityText($r('app.string.tts_selected'))
       } else {
         Button(voice.installed ? $r('app.string.tts_select') : $r('app.string.tts_download'))
-          .fontColor(AppColor.Brand).backgroundColor(AppTheme.Background)
+          .fontColor(AppColor.Brand).backgroundColor(SecondaryPageTheme.surface(AppTheme.Background))
           .enabled(!this.busy && !this.state.downloadingVoice)
-          .onClick((): void => { this.service.selectVoice(voice); })
+          .onClick((): void => { this.selectAndPreview(voice.id, voice); })
       }
     }.width('100%').constraintSize({ minHeight: 56 }).padding({ left: 12, right: 8, top: 6, bottom: 6 })
-      .backgroundColor(AppTheme.Surface).borderRadius(16).border({ width: 0.5, color: AppTheme.Divider })
+      .backgroundColor(SecondaryPageTheme.surface()).borderRadius(16).border({ width: 0.5, color: AppTheme.Divider })
   }
 
   build() {
@@ -427,18 +440,24 @@ export struct VoiceManagementPage {
                 Column({ space: 8 }) {
                   TextInput({ text: this.query, placeholder: $r('app.string.tts_voice_search') })
                     .height(36).fontSize(AppFont.Body).enabled(!this.busy)
+                    .backgroundColor(SecondaryPageTheme.active ? SecondaryPageTheme.surface() : undefined)
+                    .fontColor(AppTheme.TextPrimary).placeholderColor(AppTheme.TextTertiary)
                     .onChange((value: string): void => { this.query = value; })
                   Row({ space: 8 }) {
                     Text($r('app.string.tts_voice_group')).fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
                     Select(this.filterOptions(true)).value(this.group || $r('app.string.tts_filter_all'))
                       .controlSize(ControlSize.SMALL).font({ size: AppFont.Caption }).layoutWeight(1).enabled(!this.busy)
+                      .backgroundColor(SecondaryPageTheme.active ? SecondaryPageTheme.surface() : undefined)
+                      .fontColor(AppTheme.TextPrimary)
                       .onSelect((index: number): void => { this.group = index > 0 ? this.filterValues(true)[index - 1] : ''; })
                     Text($r('app.string.tts_voice_tier')).fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
                     Select(this.filterOptions(false)).value(this.tier || $r('app.string.tts_filter_all'))
                       .controlSize(ControlSize.SMALL).font({ size: AppFont.Caption }).layoutWeight(1).enabled(!this.busy)
+                      .backgroundColor(SecondaryPageTheme.active ? SecondaryPageTheme.surface() : undefined)
+                      .fontColor(AppTheme.TextPrimary)
                       .onSelect((index: number): void => { this.tier = index > 0 ? this.filterValues(false)[index - 1] : ''; })
                   }.width('100%')
-                }.padding(10).width('100%').backgroundColor(AppTheme.Surface).borderRadius(14)
+                }.padding(10).width('100%').backgroundColor(SecondaryPageTheme.surface()).borderRadius(14)
               }
               if (this.visibleConfigs.length === 0) {
                 ListItem() { Text($r('app.string.tts_voice_empty')).fontSize(AppFont.Body).fontColor(AppTheme.TextSecondary).padding(20) }
@@ -471,7 +490,7 @@ export struct VoiceManagementPage {
             Button({ type: ButtonType.Circle }) {
               if (this.busy) { InfinityLoadingIndicator({ indicatorSize: 28 }) }
               else { SymbolGlyph($r('sys.symbol.plus')).fontSize(28).fontColor([AppColor.Brand]) }
-            }.width(56).height(56).backgroundColor(AppTheme.Surface).shadow(ShadowStyle.OUTER_DEFAULT_SM)
+            }.width(56).height(56).backgroundColor(SecondaryPageTheme.surface()).shadow(ShadowStyle.OUTER_DEFAULT_SM)
               .margin({ right: 24, bottom: WindowUtils.getBottomSafeVp() + 20 }).enabled(!this.busy).id('tts-add-voice')
               .accessibilityText($r('app.string.tts_voice_add'))
               .bindMenu([
@@ -498,11 +517,6 @@ export struct VoiceManagementPage {
             .fontWeight(FontWeight.Bold).fontColor(AppTheme.TextPrimary).layoutWeight(1)
             .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
           this.managementButtons()
-          Button(this.previewState.active ? $r('app.string.tts_preview_stop') : $r('app.string.tts_preview'))
-            .height(36).fontSize(AppFont.Body).padding({ left: 10, right: 10 })
-            .fontColor(AppColor.Brand).backgroundColor(Color.Transparent)
-            .enabled(this.previewState.active || (this.ready && !this.busy && !this.managing && !this.state.downloadingVoice))
-            .onClick((): void => { this.previewSelectedVoice(); }).id('tts-preview-selected-voice')
         }.width('100%').padding({ left: 8, right: 16, top: WindowUtils.getStatusBarHeightVp() + 8, bottom: 8 })
         if (this.managing) {
           ManagementBatchBar({ selectedCount: this.selectedIds.length, totalCount: this.visibleConfigs.length,
@@ -516,7 +530,7 @@ export struct VoiceManagementPage {
             onDelete: (): void => { this.confirmBatchDelete(); } })
         }
       }
-    }.width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
       .bindContentCover($$this.showImport, this.importDialog(), {
         modalTransition: ModalTransition.NONE,

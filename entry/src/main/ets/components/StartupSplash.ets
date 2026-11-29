@@ -1,14 +1,33 @@
 import { AppColor } from '../theme/Theme';
 import { OneShotLayoutCallback } from '../utils/OneShotTransition';
 
-/** 原生单次开屏；不创建 WebView，不等待网络或阻塞首页初始化。 */
+const STARTUP_HEARTBEAT_PATH: string =
+  'M2 14L24 14L29 10L34 14L42 14L47 20L54 3L61 25L67 14L74 14L80 10L86 14L118 14';
+
+@Extend(Path)
+function startupHeartbeatStroke() {
+  .commands(STARTUP_HEARTBEAT_PATH)
+  .width('120px').height('28px')
+  .fill(Color.Transparent)
+  .stroke(AppColor.Brand)
+  .strokeWidth('2px')
+  .strokeLineCap(LineCapStyle.Round)
+  .strokeLineJoin(LineJoinStyle.Round)
+}
+
+@AnimatableExtend(Path)
+function startupHeartbeatDashOffset(offset: number) {
+  .strokeDashOffset(`${offset}px`)
+}
+
+/** 原生单次开屏；首页初始化与网络任务独立进行。 */
 @ComponentV2
 export struct StartupSplash {
   @Event onFinished: () => void = (): void => {};
   @Local glowVisible: boolean = false;
   @Local titleVisible: boolean = false;
   @Local taglineVisible: boolean = false;
-  @Local progressScale: number = 0.02;
+  @Local heartbeatTravel: number = 0;
   @Local splashOpacity: number = 1;
   @Local viewportHeight: number = 667;
   @Local artworkScale: number = 1;
@@ -37,9 +56,9 @@ export struct StartupSplash {
       this.getUIContext().animateTo({ duration: 180, curve: Curve.EaseOut }, (): void => {
         this.glowVisible = true;
       });
-      // 与开屏同步填满，用绘制缩放保持进度平滑增长。
+      // 亮线沿心电图向右流动，短尾迹随开屏节奏完成。
       this.getUIContext().animateTo({ duration: 1050, curve: Curve.Linear }, (): void => {
-        this.progressScale = 1;
+        this.heartbeatTravel = 192;
       });
       this.later(580, (): void => {
         this.getUIContext().animateTo({ duration: 160, curve: Curve.EaseOut }, (): void => {
@@ -95,15 +114,28 @@ export struct StartupSplash {
       }
       .width('100%')
       .position({ x: 0, y: this.viewportHeight * 0.43 + 101 * this.artworkScale })
-      Stack({ alignContent: Alignment.TopStart }) {
-        Row()
-          .width(120).height(3).borderRadius(2)
-          .backgroundColor(AppColor.Brand)
-          .scale({ x: this.progressScale, y: 1, centerX: 0, centerY: '50%' })
+      Shape() {
+        Path()
+          .startupHeartbeatStroke()
+          .opacity(0.14)
+        Path()
+          .startupHeartbeatStroke()
+          .strokeDashArray(['32px', '200px'])
+          .startupHeartbeatDashOffset(32 - this.heartbeatTravel)
+          .opacity(0.24)
+        Path()
+          .startupHeartbeatStroke()
+          .strokeDashArray(['18px', '200px'])
+          .startupHeartbeatDashOffset(18 - this.heartbeatTravel)
+          .opacity(0.5)
+        Path()
+          .startupHeartbeatStroke()
+          .strokeDashArray(['6px', '200px'])
+          .startupHeartbeatDashOffset(6 - this.heartbeatTravel)
       }
-      .width(120).height(3).borderRadius(2).clip(true)
-      .backgroundColor($r('app.color.splash_progress_track'))
-      .position({ x: '50%', y: '84%' }).translate({ x: -60 })
+      .viewPort({ x: '0px', y: '0px', width: '120px', height: '28px' })
+      .width(120).height(28)
+      .position({ x: '50%', y: '84%' }).translate({ x: -60, y: -14 })
       .opacity(this.glowVisible ? 1 : 0)
     }
     .width('100%').height('100%')

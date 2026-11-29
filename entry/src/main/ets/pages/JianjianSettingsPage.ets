@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { SettingsHintButton } from '../components/SettingsHintButton';
@@ -104,14 +105,14 @@ export struct JianjianSettingsPage {
               hint: $r('app.string.jianjian_night_care_desc'), value: this.nightCareEnabled,
               interactive: this.ready && !this.saving, controlId: 'jianjian-night-care-toggle',
               onToggle: (value: boolean): void => { this.saveToggle(false, value); } })
-          }.width('100%').backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Lg)
+          }.width('100%').backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Lg)
           Column() {
             this.routeRow($r('app.string.jianjian_ai_settings'), 'jianjianAiSettings')
             Divider().color(AppTheme.Divider).strokeWidth(0.5).margin({ left: 16, right: 16 })
             this.routeRow($r('app.string.jianjian_prompt_settings'), 'jianjianPromptSettings')
             Divider().color(AppTheme.Divider).strokeWidth(0.5).margin({ left: 16, right: 16 })
             this.routeRow($r('app.string.jianjian_open_chat'), 'jianjianChat')
-          }.width('100%').backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Lg)
+          }.width('100%').backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Lg)
         }.width('100%').constraintSize({ maxWidth: 760 })
           .padding({ left: 16, right: 16, top: this.headerHeight + 12,
             bottom: WindowUtils.getBottomSafeVp() + 24 })
@@ -129,7 +130,7 @@ export struct JianjianSettingsPage {
         }.width('100%').padding({ left: AppSpace.Sm, right: AppSpace.Md,
           top: WindowUtils.getStatusBarHeightVp() + AppSpace.Sm, bottom: AppSpace.Sm })
       }
-    }.width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

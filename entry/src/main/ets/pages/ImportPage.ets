@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { LocalBookImportService, LocalImportFile, LocalBookPreview } from '../service/LocalBookImportService';
 import { LocalBookCover } from '../components/LocalBookCover';
@@ -518,15 +519,15 @@ export struct ImportPage {
       Row({ space: AppSpace.Sm }) {
         Button({ type: ButtonType.Circle }) {
           SymbolGlyph($r('sys.symbol.chevron_left')).fontSize(24)
-            .fontColor([$r('sys.color.font_primary')])
+            .fontColor([AppTheme.TextPrimary])
         }.width(40).height(40).backgroundColor(Color.Transparent)
           .enabled(!this.importing).onClick((): void => { this.navStack.pop(); })
         Text($r('app.string.profile_local_import'))
-          .fontSize(AppFont.Title).fontColor($r('sys.color.font_primary')).fontWeight(FontWeight.Bold)
+          .fontSize(AppFont.Title).fontColor(AppTheme.TextPrimary).fontWeight(FontWeight.Bold)
           .layoutWeight(1)
         Button({ type: ButtonType.Circle }) {
           SymbolGlyph($r('sys.symbol.exclamationmark_circle')).fontSize(22)
-            .fontColor([$r('sys.color.font_secondary')])
+            .fontColor([AppTheme.TextSecondary])
         }.width(40).height(40).backgroundColor(Color.Transparent)
           .accessibilityText(this.showImportHelp ? $r('app.string.import_help_collapse') :
             $r('app.string.import_help_expand'))
@@ -561,7 +562,7 @@ export struct ImportPage {
           this.contentWidth = Number(current.width);
         })
       this.buildActionBar()
-    }.width('100%').height('100%').backgroundColor(AppTheme.Background)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.Background))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 
@@ -571,28 +572,28 @@ export struct ImportPage {
       if (this.showImportHelp) {
         Column({ space: AppSpace.Sm }) {
           Text($r('app.string.import_supported_formats')).fontSize(AppFont.Caption)
-            .fontColor($r('sys.color.font_secondary')).width('100%')
+            .fontColor(AppTheme.TextSecondary).width('100%')
           Text($r('app.string.import_limits_hint')).fontSize(AppFont.Caption)
-            .fontColor($r('sys.color.font_secondary')).width('100%')
+            .fontColor(AppTheme.TextSecondary).width('100%')
         }.width('100%').padding(AppSpace.Md)
-          .backgroundColor($r('sys.color.comp_background_primary')).borderRadius(AppRadius.Lg)
+          .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_primary'))).borderRadius(AppRadius.Lg)
       }
       if (this.pickedFiles.length === 0) {
         Column({ space: AppSpace.Sm }) {
           Text($r('app.string.import_empty_title')).fontSize(AppFont.BodyL)
-            .fontColor($r('sys.color.font_primary')).fontWeight(FontWeight.Medium)
+            .fontColor(AppTheme.TextPrimary).fontWeight(FontWeight.Medium)
           Text($r('app.string.import_empty_hint')).fontSize(AppFont.Body)
-            .fontColor($r('sys.color.font_tertiary'))
+            .fontColor(AppTheme.TextTertiary)
         }.width('100%').alignItems(HorizontalAlign.Start).padding({ top: AppSpace.Lg })
       } else {
         Row({ space: AppSpace.Sm }) {
           Text($r('app.string.import_selected_files', this.pickedFiles.length))
             .fontSize(AppFont.BodyL).fontWeight(FontWeight.Medium)
-            .fontColor($r('sys.color.font_primary')).layoutWeight(1)
+            .fontColor(AppTheme.TextPrimary).layoutWeight(1)
           if (this.parsing) { InfinityLoadingIndicator({ indicatorSize: 20 }) }
           if (this.pickedFiles.length === 1) {
             Button({ type: ButtonType.Circle }) {
-              SymbolGlyph($r('sys.symbol.xmark')).fontSize(16).fontColor([$r('sys.color.font_tertiary')])
+              SymbolGlyph($r('sys.symbol.xmark')).fontSize(16).fontColor([AppTheme.TextTertiary])
             }.width(40).height(40).backgroundColor(Color.Transparent)
               .accessibilityText($r('app.string.import_remove_file')).enabled(!this.importing && !this.parsing)
               .onClick((): void => { this.removeFile(this.pickedFiles[0]); })
@@ -600,7 +601,7 @@ export struct ImportPage {
         }.width('100%').constraintSize({ minHeight: 40 })
         if (this.pickedFiles.length > 1) {
           Text($r('app.string.import_batch_preview_hint')).fontSize(AppFont.Caption)
-            .fontColor($r('sys.color.font_tertiary')).width('100%')
+            .fontColor(AppTheme.TextTertiary).width('100%')
         }
       }
     }.width('100%').alignItems(HorizontalAlign.Start).padding({ bottom: AppSpace.Md })
@@ -620,34 +621,34 @@ export struct ImportPage {
       }.width(72).height(100)
       Column({ space: 6 }) {
         Text(file.preview?.title || file.name).fontSize(AppFont.BodyL).fontWeight(FontWeight.Medium)
-          .fontColor($r('sys.color.font_primary')).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
+          .fontColor(AppTheme.TextPrimary).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
         Text(file.preview?.author || $r('app.string.import_author_unknown')).fontSize(AppFont.Caption)
-          .fontColor($r('sys.color.font_secondary')).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text(file.name + file.ext).fontSize(AppFont.Caption).fontColor($r('sys.color.font_tertiary'))
+          .fontColor(AppTheme.TextSecondary).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text(file.name + file.ext).fontSize(AppFont.Caption).fontColor(AppTheme.TextTertiary)
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
         Row({ space: AppSpace.Sm }) {
           Text(file.ext.substring(1).toUpperCase()).fontSize(10).fontWeight(FontWeight.Medium)
-            .fontColor($r('sys.color.font_primary')).padding({ left: 6, right: 6, top: 3, bottom: 3 })
-            .backgroundColor($r('sys.color.comp_background_tertiary')).borderRadius(4)
+            .fontColor(AppTheme.TextPrimary).padding({ left: 6, right: 6, top: 3, bottom: 3 })
+            .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_tertiary'))).borderRadius(4)
           if (file.previewFailed) {
             Text($r('app.string.import_preview_unavailable')).fontSize(10)
-              .fontColor($r('sys.color.font_tertiary')).maxLines(1).layoutWeight(1)
+              .fontColor(AppTheme.TextTertiary).maxLines(1).layoutWeight(1)
           } else if (file.ext === '.zip') {
             Text($r('app.string.import_archive_preview_hint')).fontSize(10)
-              .fontColor($r('sys.color.font_tertiary')).maxLines(1).layoutWeight(1)
+              .fontColor(AppTheme.TextTertiary).maxLines(1).layoutWeight(1)
           } else if (this.isAudioExt(file.ext)) {
             Text($r('app.string.import_audio_preview_hint')).fontSize(10)
-              .fontColor($r('sys.color.font_tertiary')).maxLines(1).layoutWeight(1)
+              .fontColor(AppTheme.TextTertiary).maxLines(1).layoutWeight(1)
           }
         }
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
       Button({ type: ButtonType.Circle }) {
-        SymbolGlyph($r('sys.symbol.xmark')).fontSize(14).fontColor([$r('sys.color.font_tertiary')])
+        SymbolGlyph($r('sys.symbol.xmark')).fontSize(14).fontColor([AppTheme.TextTertiary])
       }.width(32).height(40).backgroundColor(Color.Transparent).alignSelf(ItemAlign.Start)
         .accessibilityText($r('app.string.import_remove_named_file', file.name))
         .enabled(!this.importing && !this.parsing).onClick((): void => { this.removeFile(file); })
     }.width('100%').padding(AppSpace.Sm)
-      .backgroundColor($r('sys.color.comp_background_primary')).borderRadius(AppRadius.Lg)
+      .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_primary'))).borderRadius(AppRadius.Lg)
   }
 
   @Builder
@@ -662,11 +663,11 @@ export struct ImportPage {
         }
         Row({ space: AppSpace.Sm }) {
           Text($r('app.string.book_group_action')).fontSize(AppFont.Body)
-            .fontColor($r('sys.color.font_primary')).layoutWeight(1)
-          Text(this.shelfGroup || $r('app.string.shelf_group_none')).fontColor($r('sys.color.font_primary'))
-          SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(16).fontColor([$r('sys.color.font_primary')])
+            .fontColor(AppTheme.TextPrimary).layoutWeight(1)
+          Text(this.shelfGroup || $r('app.string.shelf_group_none')).fontColor(AppTheme.TextPrimary)
+          SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(16).fontColor([AppTheme.TextPrimary])
         }.width('100%').padding(AppSpace.Md).borderRadius(AppRadius.Lg)
-          .backgroundColor($r('sys.color.comp_background_secondary'))
+          .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary')))
           .enabled(!this.importing && !this.parsing).onClick((): void => { this.showGroupSheet = true; })
           .bindSheet($$this.showGroupSheet, this.buildGroupSheet(), {
             height: '65%', detents: ['65%', '45%', SheetSize.LARGE],
@@ -681,14 +682,14 @@ export struct ImportPage {
   buildEpubModeSection() {
     Column({ space: AppSpace.Sm }) {
       Text($r('app.string.import_epub_mode')).fontSize(AppFont.Body)
-        .fontColor($r('sys.color.font_tertiary'))
+        .fontColor(AppTheme.TextTertiary)
       ImmersiveOptionTabs({
         labels: [$r('app.string.import_epub_auto'), $r('app.string.import_epub_text'), $r('app.string.import_epub_comic')],
         selected: this.epubMode === 'auto' ? 0 : this.epubMode === 'text' ? 1 : 2,
         onSelect: (index: number): void => { this.epubMode = index === 0 ? 'auto' : index === 1 ? 'text' : 'comic'; }
       }).enabled(!this.importing && !this.parsing)
       Text($r('app.string.import_epub_mode_hint'))
-        .fontSize(AppFont.Caption).fontColor($r('sys.color.font_secondary'))
+        .fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
     }.width('100%').alignItems(HorizontalAlign.Start)
   }
 
@@ -697,7 +698,7 @@ export struct ImportPage {
     Column({ space: AppSpace.Sm }) {
       if (this.pickedFiles.length > 1) {
         Text($r('app.string.import_audio_book_info')).fontSize(AppFont.Body)
-          .fontColor($r('sys.color.font_secondary'))
+          .fontColor(AppTheme.TextSecondary)
       }
       Row({ space: AppSpace.Md }) {
         Column({ space: AppSpace.Sm }) {
@@ -710,27 +711,27 @@ export struct ImportPage {
             }
             CoverDecoration({ radius: AppRadius.Sm })
           }.width(80).height(112).onClick((): void => { this.pickCover(); })
-          Text($r('app.string.import_edit_cover')).fontSize(AppFont.Caption).fontColor($r('sys.color.font_primary'))
+          Text($r('app.string.import_edit_cover')).fontSize(AppFont.Caption).fontColor(AppTheme.TextPrimary)
             .onClick((): void => { this.pickCover(); })
         }
         Column({ space: AppSpace.Sm }) {
           TextInput({ placeholder: $r('app.string.import_title_optional'), text: this.bookTitle!! })
-            .height(44).fontSize(AppFont.Body).fontColor($r('sys.color.font_primary')).padding({ left: AppSpace.Sm, right: AppSpace.Sm })
-            .backgroundColor($r('sys.color.comp_background_secondary')).borderRadius(AppRadius.Md)
+            .height(44).fontSize(AppFont.Body).fontColor(AppTheme.TextPrimary).padding({ left: AppSpace.Sm, right: AppSpace.Sm })
+            .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary'))).borderRadius(AppRadius.Md)
           TextInput({ placeholder: $r('app.string.import_author_optional'), text: this.bookAuthor!! })
-            .height(44).fontSize(AppFont.Body).fontColor($r('sys.color.font_primary')).padding({ left: AppSpace.Sm, right: AppSpace.Sm })
-            .backgroundColor($r('sys.color.comp_background_secondary')).borderRadius(AppRadius.Md)
+            .height(44).fontSize(AppFont.Body).fontColor(AppTheme.TextPrimary).padding({ left: AppSpace.Sm, right: AppSpace.Sm })
+            .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary'))).borderRadius(AppRadius.Md)
           if (this.pickedFiles.length === 1) {
             Text(this.pickedFiles[0].name + this.pickedFiles[0].ext).fontSize(AppFont.Caption)
-              .fontColor($r('sys.color.font_tertiary')).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+              .fontColor(AppTheme.TextTertiary).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
           }
           if (this.coverPath) {
             Text($r('app.string.import_remove_cover')).fontSize(AppFont.Caption)
-              .fontColor($r('sys.color.font_tertiary')).onClick((): void => { this.coverPath = ''; })
+              .fontColor(AppTheme.TextTertiary).onClick((): void => { this.coverPath = ''; })
           }
         }.layoutWeight(1).alignItems(HorizontalAlign.Start)
       }.width('100%').padding(AppSpace.Md)
-        .backgroundColor($r('sys.color.comp_background_primary')).borderRadius(AppRadius.Lg)
+        .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_primary'))).borderRadius(AppRadius.Lg)
         .enabled(!this.importing && !this.parsing)
     }.width('100%').alignItems(HorizontalAlign.Start)
   }
@@ -742,7 +743,7 @@ export struct ImportPage {
         Scroll() {
           Text(this.progressText)
             .fontSize(AppFont.Caption)
-            .fontColor($r('sys.color.font_tertiary'))
+            .fontColor(AppTheme.TextTertiary)
             .width('100%')
         }
         .constraintSize({ maxHeight: this.importing ? 48 : 160 })
@@ -753,7 +754,7 @@ export struct ImportPage {
         Row() {
           Text(this.importing ? $r('app.string.rule_source_importing') : $r('app.string.import_action_start'))
             .fontColor(this.canImport() && !this.importing ?
-              $r('sys.color.comp_background_primary') : $r('sys.color.font_tertiary'))
+              $r('sys.color.comp_background_primary') : AppTheme.TextTertiary)
             .fontSize(AppFont.BodyL)
             .fontWeight(FontWeight.Medium)
         }
@@ -773,7 +774,7 @@ export struct ImportPage {
       .width('100%')
       .height(48)
       .backgroundColor(this.canImport() && !this.importing ?
-        $r('sys.color.font_primary') : $r('sys.color.comp_background_tertiary'))
+        AppTheme.TextPrimary : SecondaryPageTheme.surface($r('sys.color.comp_background_tertiary')))
       .borderRadius(AppRadius.Md)
     }
     .width('100%')
@@ -782,7 +783,7 @@ export struct ImportPage {
       top: AppSpace.Sm,
       bottom: AppSpace.Sm + WindowUtils.getBottomSafeVp()
     })
-    .backgroundColor(AppTheme.Background)
+    .backgroundColor(SecondaryPageTheme.background(AppTheme.Background))
     .border({ width: { top: 0.5 }, color: $r('sys.color.comp_divider') })
   }
 

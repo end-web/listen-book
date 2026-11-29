@@ -1,5 +1,6 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from './InfinityLoadingIndicator';
-import { AppColor, AppFont, AppRadius, AppSpace } from '../theme/Theme';
+import { AppTheme, AppColor, AppFont, AppRadius, AppSpace } from '../theme/Theme';
 import { AppBackupSnapshot } from '../service/AppBackupService';
 import { WebDavBackupService, WebDavSettings, WebDavBackupError, WebDavErrorCode, WebDavPhase } from '../service/WebDavBackupService';
 
@@ -126,8 +127,8 @@ export struct WebDavBackupCard {
       SymbolGlyph(upload ? $r('sys.symbol.arrow_up_circle') : $r('sys.symbol.arrow_down_circle'))
         .fontSize(24).fontColor([AppColor.Brand]).width(28)
       Text(upload ? $r('app.string.webdav_upload') : $r('app.string.webdav_restore'))
-        .fontSize(AppFont.BodyL).fontColor($r('sys.color.font_primary')).layoutWeight(1)
-      SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(20).fontColor([$r('sys.color.font_tertiary')])
+        .fontSize(AppFont.BodyL).fontColor(AppTheme.TextPrimary).layoutWeight(1)
+      SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(20).fontColor([AppTheme.TextTertiary])
     }
     .width('100%').constraintSize({ minHeight: 56 })
     .enabled(this.ready && this.available)
@@ -139,34 +140,34 @@ export struct WebDavBackupCard {
     Column({ space: AppSpace.Sm }) {
       Row({ space: AppSpace.Sm }) {
         Text($r('app.string.webdav_title')).fontSize(AppFont.BodyL).fontWeight(FontWeight.Medium)
-          .fontColor($r('sys.color.font_primary')).layoutWeight(1)
+          .fontColor(AppTheme.TextPrimary).layoutWeight(1)
         SymbolGlyph(this.expanded ? $r('sys.symbol.chevron_down') : $r('sys.symbol.chevron_right'))
-          .fontSize(20).fontColor([$r('sys.color.font_tertiary')])
+          .fontSize(20).fontColor([AppTheme.TextTertiary])
       }
       .width('100%').constraintSize({ minHeight: 40 }).onClick(() => { this.expanded = !this.expanded; })
       if (this.expanded) {
         Text($r('app.string.webdav_description')).fontSize(AppFont.Body).lineHeight(21)
-          .fontColor($r('sys.color.font_secondary'))
+          .fontColor(AppTheme.TextSecondary)
         Column({ space: AppSpace.Sm }) {
-          Text($r('app.string.webdav_address')).fontSize(AppFont.Caption).fontColor($r('sys.color.font_secondary'))
+          Text($r('app.string.webdav_address')).fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
           TextInput({ text: this.address, placeholder: $r('app.string.webdav_address_hint') })
             .type(InputType.URL).maxLength(2048).onChange((value: string): void => { this.address = value; })
-            .backgroundColor($r('sys.color.comp_background_tertiary')).borderRadius(AppRadius.Md)
-          Text($r('app.string.webdav_username')).fontSize(AppFont.Caption).fontColor($r('sys.color.font_secondary'))
+            .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_tertiary'))).borderRadius(AppRadius.Md)
+          Text($r('app.string.webdav_username')).fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
           TextInput({ text: this.username, placeholder: $r('app.string.webdav_username') })
             .maxLength(512).onChange((value: string): void => { this.username = value; })
-            .backgroundColor($r('sys.color.comp_background_tertiary')).borderRadius(AppRadius.Md)
-          Text($r('app.string.webdav_password')).fontSize(AppFont.Caption).fontColor($r('sys.color.font_secondary'))
+            .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_tertiary'))).borderRadius(AppRadius.Md)
+          Text($r('app.string.webdav_password')).fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
           TextInput({ text: this.password, placeholder: $r('app.string.webdav_password') })
             .type(InputType.Password).maxLength(2048).onChange((value: string): void => { this.password = value; })
-            .backgroundColor($r('sys.color.comp_background_tertiary')).borderRadius(AppRadius.Md)
+            .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_tertiary'))).borderRadius(AppRadius.Md)
           Row({ space: AppSpace.Sm }) {
             Button($r('app.string.webdav_save'), { buttonStyle: ButtonStyleMode.TEXTUAL }).fontColor(AppColor.Brand)
               .onClick(() => this.runManual((): Promise<void> => this.action(0)))
             Button($r('app.string.webdav_test'), { buttonStyle: ButtonStyleMode.TEXTUAL }).fontColor(AppColor.Brand)
               .onClick(() => this.runManual((): Promise<void> => this.action(1)))
             Button($r('app.string.webdav_clear'), { buttonStyle: ButtonStyleMode.TEXTUAL })
-              .fontColor($r('sys.color.font_secondary')).onClick(() => this.runManual((): Promise<void> => this.clear()))
+              .fontColor(AppTheme.TextSecondary).onClick(() => this.runManual((): Promise<void> => this.clear()))
           }.width('100%')
         }.width('100%').alignItems(HorizontalAlign.Start).enabled(this.ready && this.available)
         this.transferRow(true)
@@ -183,16 +184,16 @@ export struct WebDavBackupCard {
           }.width('100%')
         }
         if (this.hasMessage) {
-          Text(this.message).fontSize(AppFont.Body).lineHeight(21).fontColor($r('sys.color.font_secondary'))
+          Text(this.message).fontSize(AppFont.Body).lineHeight(21).fontColor(AppTheme.TextSecondary)
         }
         if (!this.ready) {
           Button($r('app.string.common_retry'), { buttonStyle: ButtonStyleMode.TEXTUAL })
             .fontColor(AppColor.Brand).onClick(() => this.load())
         }
         Text($r('app.string.local_backup_exclusions')).fontSize(AppFont.Caption).lineHeight(19)
-          .fontColor($r('sys.color.font_tertiary'))
+          .fontColor(AppTheme.TextTertiary)
       }
     }.width('100%').alignItems(HorizontalAlign.Start).padding(AppSpace.Md)
-    .backgroundColor($r('sys.color.comp_background_primary')).borderRadius(AppRadius.Lg)
+    .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_primary'))).borderRadius(AppRadius.Lg)
   }
 }

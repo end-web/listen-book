@@ -8,6 +8,7 @@ import { ReaderSettingsSectionHeader } from './ReaderSettingCard';
 @ComponentV2
 struct SynthesisNumberSetting {
   @Param label: ResourceStr = '';
+  @Param cardBackground: ResourceColor = AppTheme.Surface;
   @Param value: number = 0;
   @Param min: number = 0;
   @Param max: number = 1;
@@ -24,7 +25,7 @@ struct SynthesisNumberSetting {
         .onChange((next: number): void => this.changed(Math.round(next)))
       Text(`${this.value}`).fontSize(14).fontColor(AppColor.Brand).width(32).textAlign(TextAlign.End)
     }.width('100%').padding({ left: 16, right: 16, top: 8, bottom: 8 })
-      .borderRadius(16).backgroundColor(AppTheme.Surface)
+      .borderRadius(16).backgroundColor(this.cardBackground)
       .border({ width: 0.5, color: AppTheme.Divider })
   }
 }
@@ -32,6 +33,7 @@ struct SynthesisNumberSetting {
 @ComponentV2
 export struct SpeechSynthesisSettingsPanel {
   @Param settings: SpeechSynthesisSettings = new SpeechSynthesisSettings();
+  @Param cardBackground: ResourceColor = AppTheme.Surface;
   @Event onSave: (value: SpeechSynthesisSettings) => Promise<void> = async (): Promise<void> => {};
   @Local quickStart: boolean = false;
   @Local paragraphs: number = 1;
@@ -95,7 +97,7 @@ export struct SpeechSynthesisSettingsPanel {
           Toggle({ type: ToggleType.Switch, isOn: this.quickStart }).selectedColor(AppColor.Brand)
             .onChange((value: boolean): void => { this.quickStart = value; }).id('tts-quick-start')
         }.width('100%')
-      }.width('100%').padding(16).borderRadius(16).backgroundColor(AppTheme.Surface)
+      }.width('100%').padding(16).borderRadius(16).backgroundColor(this.cardBackground)
       Row({ space: 2 }) {
         Text($r('app.string.tts_synthesis_length_group')).fontSize(12).fontWeight(FontWeight.Medium)
           .fontColor(AppTheme.TextSecondary)
@@ -103,28 +105,33 @@ export struct SpeechSynthesisSettingsPanel {
           .id('tts-synthesis-help')
       }.width('100%').padding({ left: 6 })
       SynthesisNumberSetting({ label: $r('app.string.tts_synthesis_paragraphs'), value: this.paragraphs,
+        cardBackground: this.cardBackground,
         min: 1, max: 10, step: 1, changed: (value: number): void => { this.paragraphs = value; } })
       SynthesisNumberSetting({ label: $r('app.string.tts_synthesis_max_chars'), value: this.maxChars,
+        cardBackground: this.cardBackground,
         min: 100, max: 4000, step: 100, changed: (value: number): void => { this.maxChars = value; } })
       ReaderSettingsSectionHeader({ title: $r('app.string.tts_synthesis_network_group') })
       SynthesisNumberSetting({ label: $r('app.string.tts_synthesis_concurrency'), value: this.concurrency,
+        cardBackground: this.cardBackground,
         min: 1, max: 4, step: 1, changed: (value: number): void => { this.concurrency = value; } })
       SynthesisNumberSetting({ label: $r('app.string.tts_synthesis_timeout'), value: this.timeoutSeconds,
+        cardBackground: this.cardBackground,
         min: 5, max: 120, step: 5, changed: (value: number): void => { this.timeoutSeconds = value; } })
       SynthesisNumberSetting({ label: $r('app.string.tts_synthesis_retries'), value: this.retries,
+        cardBackground: this.cardBackground,
         min: 0, max: 3, step: 1, changed: (value: number): void => { this.retries = value; } })
       ReaderSettingsSectionHeader({ title: $r('app.string.tts_synthesis_text_group') })
       Row() {
         Text($r('app.string.tts_synthesis_filter')).fontColor($r('sys.color.font_primary')).layoutWeight(1)
         Toggle({ type: ToggleType.Switch, isOn: this.filterSymbols }).selectedColor(AppColor.Brand)
           .onChange((value: boolean): void => { this.filterSymbols = value; })
-      }.width('100%').padding(16).borderRadius(16).backgroundColor(AppTheme.Surface)
+      }.width('100%').padding(16).borderRadius(16).backgroundColor(this.cardBackground)
         .border({ width: 0.5, color: AppTheme.Divider })
       Column({ space: 12 }) {
       Text($r('app.string.tts_synthesis_rules')).fontSize(14).fontColor($r('sys.color.font_primary')).width('100%')
       TextArea({ text: this.replacements, placeholder: $r('app.string.tts_synthesis_rules_hint') })
         .height(100).maxLength(4096).onChange((value: string): void => { this.replacements = value; })
-      }.width('100%').padding(16).borderRadius(16).backgroundColor(AppTheme.Surface)
+      }.width('100%').padding(16).borderRadius(16).backgroundColor(this.cardBackground)
         .border({ width: 0.5, color: AppTheme.Divider })
       Button($r('app.string.tts_synthesis_apply')).fontColor(AppColor.OnBrand).backgroundColor(AppColor.Brand)
         .onClick((): void => { this.save(); }).id('tts-synthesis-save')

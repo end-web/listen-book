@@ -7,7 +7,7 @@ import './style.css';
 const strings = new Map(resources.string.map(item => [item.name, item.value]));
 const t = key => strings.get(key) ?? key;
 const groups = ['basic', 'colors', 'backgrounds', 'tabs', 'buttons', 'icons', 'covers', 'player'];
-const scenes = ['home', 'shelf', 'record', 'profile', 'player'];
+const scenes = ['home', 'shelf', 'record', 'profile', 'player', 'reader'];
 const fields = new Map(schema.fields.map(field => [field.key, field]));
 let assets = new Map();
 const urls = new Map();
@@ -59,6 +59,7 @@ function set(key, current) {
 }
 
 function fieldVisible(field) {
+  if (field.key === 'background.reader.image') return true;
   const parts = field.key.split('.');
   if (parts[0] !== 'background' || parts.length !== 3 || parts[2] === 'mode') return true;
   const backdropMode = value(`background.${parts[1]}.mode`);
@@ -206,7 +207,7 @@ function renderInspector() {
     }
     if (section === 'backgrounds') {
       const select = node('select');
-      ['common', ...scenes.slice(0, 4)].forEach(item => {
+      ['common', ...scenes.slice(0, 4), 'reader'].forEach(item => {
         const option = node('option', '', t(`theme_editor_${item}`));
         option.value = item; select.append(option);
       });
@@ -216,6 +217,7 @@ function renderInspector() {
         renderInspector(); renderPreview();
       });
       body.append(labeled(t('theme_editor_background_hint'), select));
+      if (backgroundScene === 'reader') body.append(node('p', 'button-hint', t('theme_editor_reader_hint')));
     }
     schema.fields.filter(field => field.section === section && (section !== 'backgrounds' ||
       field.key.startsWith(`background.${backgroundScene}.`) ||
@@ -361,8 +363,8 @@ function renderPreview() {
   ]));
   sceneNav.querySelectorAll('button').forEach(entry => entry.classList.toggle('active', entry.dataset.scene === scene));
   shelfOption.hidden = scene !== 'shelf';
-  barOption.hidden = scene === 'player';
-  miniOption.hidden = scene === 'player';
+  barOption.hidden = scene === 'player' || scene === 'reader';
+  miniOption.hidden = scene === 'player' || scene === 'reader';
   canvas.dataset.scene = scene;
   canvas.replaceChildren(renderPhone('light'), renderPhone('dark'));
   canvas.querySelectorAll('.app-preview').forEach(preview => {

@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { MEDALS, MedalAward, MedalDefinition } from '../model/Medal';
 import { MedalService } from '../service/MedalService';
@@ -110,7 +111,7 @@ export struct AchievementPage {
                 }
                 .width('100%')
                 .padding(AppSpace.Lg)
-                .backgroundColor(AppTheme.Surface)
+                .backgroundColor(SecondaryPageTheme.surface())
                 .borderRadius(AppRadius.Lg)
               }
             }
@@ -145,7 +146,7 @@ export struct AchievementPage {
       }
       .width('100%')
       .height('100%')
-      .backgroundColor(AppTheme.SettingsBackground)
+      .backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     }
   }
@@ -225,7 +226,7 @@ export struct AchievementPage {
     .alignItems(HorizontalAlign.Start)
     .width('100%')
     .padding(AppSpace.Md)
-    .backgroundColor(AppTheme.Surface)
+    .backgroundColor(SecondaryPageTheme.surface())
     .borderRadius(AppRadius.Lg)
   }
 

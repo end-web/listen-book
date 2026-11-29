@@ -1,0 +1,24 @@
+{
+  "string": [
+    { "name": "matcha_title", "value": "情感音色" },
+    { "name": "matcha_model_name", "value": "%s" },
+    { "name": "matcha_voice_vivian", "value": "薇薇安情感" },
+    { "name": "matcha_voice_unclefu", "value": "福叔情感" },
+    { "name": "matcha_voice_m04", "value": "温润公子情感" },
+    { "name": "matcha_voice_m03", "value": "醇厚大叔情感" },
+    { "name": "matcha_voice_m01", "value": "深夜讲者情感" },
+    { "name": "matcha_voice_f03", "value": "冷艳御姐情感" },
+    { "name": "matcha_voice_f02", "value": "软萌少女情感" },
+    { "name": "matcha_voice_f01", "value": "温柔邻姐情感" },
+    { "name": "matcha_description", "value": "选择八合一总包即可一次导入全部 8 个音色，也可选择单个原始模型包。分组开关统一启用或禁用全部音色，分组删除一次移除全部模型；每个音色也可独立启停和删除。开启后显示在音色管理，可用于试听、朗读及多角色配音；关闭后隐藏音色，模型文件继续保留。" },
+    { "name": "matcha_empty", "value": "点击文件夹选择八合一总包，一次导入全部 8 个音色" },
+    { "name": "matcha_installed", "value": "已安装 %d 个音色 · %d 兆" },
+    { "name": "matcha_model_info", "value": "%s\n已安装 %d 兆\n本地合成 · 22.05 千赫兹\n音色效果可在音色管理中试听。" },
+    { "name": "matcha_importing", "value": "正在导入 %d / %d" },
+    { "name": "matcha_import_result", "value": "已导入 %d 个音色，%d 个包导入失败" },
+    { "name": "matcha_remove_hint", "value": "卸载“%s”的本地模型和音色？其他已安装音色继续保留。" },
+    { "name": "matcha_remove_all_hint", "value": "删除全部 %d 个情感音色及其模型文件？之后可通过八合一总包重新导入。" },
+    { "name": "matcha_operation_failed", "value": "本地音色操作失败，请重新选择对应模型压缩包" },
+    { "name": "matcha_synthesis_failed", "value": "本地音色合成失败，请检查模型或重新导入" }
+  ]
+}

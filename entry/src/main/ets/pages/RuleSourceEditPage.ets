@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { ProfileMenuDestination } from '../components/ProfileMenuDestination';
 import { LocalRuleSource, LocalRuleSearchRule, LocalRuleBookInfoRule, LocalRuleTocRule, LocalRuleContentRule } from '../model/LocalRuleSource';
@@ -5,7 +6,7 @@ import { LocalRuleSourceRepository } from '../service/rulesource/LocalRuleSource
 import { LocalRuleSourceCodec } from '../service/rulesource/LocalRuleSourceCodec';
 import { LocalRuleSourceImportParser } from '../service/rulesource/LocalRuleSourceImportParser';
 import { SourceDataService } from '../service/SourceDataService';
-import { AppColor, AppFont, AppRadius, AppSpace } from '../theme/Theme';
+import { AppTheme, AppColor, AppFont, AppRadius, AppSpace } from '../theme/Theme';
 import { WindowUtils } from '../utils/WindowUtils';
 import { promptAction } from '@kit.ArkUI';
 import { fileIo, picker } from '@kit.CoreFileKit';
@@ -26,7 +27,7 @@ function FormFieldBuilder(params: FormFieldParams) {
   Column({ space: 4 }) {
     Text(params.label)
       .fontSize(AppFont.Caption)
-      .fontColor($r('sys.color.font_secondary'))
+      .fontColor(AppTheme.TextSecondary)
       .width('100%')
 
     if (params.multiline || params.value.includes('\n') || new RegExp('(@?js:|<js>)', 'i').test(params.value)) {
@@ -38,8 +39,8 @@ function FormFieldBuilder(params: FormFieldParams) {
         .padding(AppSpace.Sm)
         .caretColor(AppColor.Brand)
         .selectedBackgroundColor(AppColor.BrandSoft)
-        .fontColor($r('sys.color.font_primary'))
-        .backgroundColor($r('sys.color.comp_background_secondary'))
+        .fontColor(AppTheme.TextPrimary)
+        .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary')))
         .borderRadius(AppRadius.Xs)
         .enabled(params.enabled !== false)
         .onChange((value: string) => params.onChange(value))
@@ -51,8 +52,8 @@ function FormFieldBuilder(params: FormFieldParams) {
         .padding({ left: AppSpace.Sm, right: AppSpace.Sm })
         .caretColor(AppColor.Brand)
         .selectedBackgroundColor(AppColor.BrandSoft)
-        .fontColor($r('sys.color.font_primary'))
-        .backgroundColor($r('sys.color.comp_background_secondary'))
+        .fontColor(AppTheme.TextPrimary)
+        .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary')))
         .borderRadius(AppRadius.Xs)
         .enabled(params.enabled !== false)
         .onChange((value: string) => params.onChange(value))
@@ -333,7 +334,7 @@ export struct RuleSourceEditPage {
             Button({ type: ButtonType.Circle }) {
               SymbolGlyph($r('sys.symbol.chevron_left'))
                 .fontSize(24)
-                .fontColor([$r('sys.color.font_primary')])
+                .fontColor([AppTheme.TextPrimary])
             }
               .width(44)
               .height(44)
@@ -345,7 +346,7 @@ export struct RuleSourceEditPage {
             Text(this.isNewSource ? '新建书源' : '编辑书源')
               .fontSize(AppFont.TitleL)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('sys.color.font_primary'))
+              .fontColor(AppTheme.TextPrimary)
               .layoutWeight(1)
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -358,7 +359,7 @@ export struct RuleSourceEditPage {
                 .enabled(!this.isSaving && !this.isExporting).onClick(() => this.exportSource())
               Button($r('app.string.rule_source_save'), { type: ButtonType.Normal })
                 .fontSize(AppFont.Body)
-                .fontColor(this.isSaving ? $r('sys.color.font_tertiary') : AppColor.Brand)
+                .fontColor(this.isSaving ? AppTheme.TextTertiary : AppColor.Brand)
                 .height(44)
                 .constraintSize({ minWidth: 60 })
                 .backgroundColor(Color.Transparent)
@@ -375,14 +376,14 @@ export struct RuleSourceEditPage {
             left: AppSpace.Xs,
             right: AppSpace.Md
           })
-          .backgroundColor($r('sys.color.background_primary'))
+          .backgroundColor(SecondaryPageTheme.background($r('sys.color.background_primary')))
 
           if (this.isLoading) {
             Column() {
               InfinityLoadingIndicator({ indicatorSize: 40 })
               Text($r('app.string.common_content_loading'))
                 .fontSize(AppFont.Caption)
-                .fontColor($r('sys.color.font_secondary'))
+                .fontColor(AppTheme.TextSecondary)
                 .margin({ top: AppSpace.Xs })
             }
             .layoutWeight(1)
@@ -408,7 +409,7 @@ export struct RuleSourceEditPage {
             .scrollBar(BarState.Off)
             .width('100%')
             .height(44)
-            .backgroundColor($r('sys.color.background_primary'))
+            .backgroundColor(SecondaryPageTheme.background($r('sys.color.background_primary')))
             .borderWidth({ bottom: 0.5 })
             .borderColor($r('sys.color.comp_divider'))
 
@@ -465,7 +466,7 @@ export struct RuleSourceEditPage {
         }
         .width('100%')
         .height('100%')
-        .backgroundColor($r('sys.color.background_secondary'))
+        .backgroundColor(SecondaryPageTheme.background($r('sys.color.background_secondary')))
 
       }
       .width('100%')
@@ -479,7 +480,7 @@ export struct RuleSourceEditPage {
   TabButton(label: ResourceStr, index: number) {
     Text(label)
       .fontSize(AppFont.Caption)
-      .fontColor(this.currentTab === index ? AppColor.Brand : $r('sys.color.font_secondary'))
+      .fontColor(this.currentTab === index ? AppColor.Brand : AppTheme.TextSecondary)
       .fontWeight(this.currentTab === index ? FontWeight.Medium : FontWeight.Normal)
       .width(64)
       .textAlign(TextAlign.Center)
@@ -497,7 +498,7 @@ export struct RuleSourceEditPage {
     Column({ space: AppSpace.Md }) {
       Row() {
         Text($r('app.string.rule_source_cookie_jar')).layoutWeight(1).fontSize(AppFont.Body)
-          .fontColor($r('sys.color.font_primary'))
+          .fontColor(AppTheme.TextPrimary)
         Toggle({ type: ToggleType.Switch, isOn: this.source.enabledCookieJar })
           .selectedColor(AppColor.Brand).onChange((value: boolean) => {
             this.source.enabledCookieJar = value;
@@ -536,7 +537,7 @@ export struct RuleSourceEditPage {
       Column({ space: 4 }) {
         Text('书源类型')
           .fontSize(AppFont.Caption)
-          .fontColor($r('sys.color.font_secondary'))
+          .fontColor(AppTheme.TextSecondary)
           .width('100%')
 
         Row({ space: AppSpace.Xs }) {
@@ -613,7 +614,7 @@ export struct RuleSourceEditPage {
       Row() {
         Text('启用书源')
           .fontSize(AppFont.Body)
-          .fontColor($r('sys.color.font_primary'))
+          .fontColor(AppTheme.TextPrimary)
           .layoutWeight(1)
 
         Toggle({ type: ToggleType.Switch, isOn: this.source.enabled })
@@ -632,7 +633,7 @@ export struct RuleSourceEditPage {
   TypeButton(label: string, type: number) {
     Text(label)
       .fontSize(AppFont.Caption)
-      .fontColor(this.sourceType === type ? AppColor.Brand : $r('sys.color.font_secondary'))
+      .fontColor(this.sourceType === type ? AppColor.Brand : AppTheme.TextSecondary)
       .layoutWeight(1)
       .height(44)
       .maxLines(1)
@@ -640,7 +641,7 @@ export struct RuleSourceEditPage {
       .padding({ left: AppSpace.Xs, right: AppSpace.Xs })
       .borderRadius(AppRadius.Sm)
       .backgroundColor(this.sourceType === type ? AppColor.BrandSoft :
-        $r('sys.color.comp_background_secondary'))
+        SecondaryPageTheme.surface($r('sys.color.comp_background_secondary')))
       .onClick(() => {
         this.source.bookSourceType = type;
         this.sourceType = type;
@@ -654,7 +655,7 @@ export struct RuleSourceEditPage {
       Text('搜索规则')
         .fontSize(AppFont.Body)
         .fontWeight(FontWeight.Medium)
-        .fontColor($r('sys.color.font_primary'))
+        .fontColor(AppTheme.TextPrimary)
         .width('100%')
 
       FormFieldBuilder({
@@ -763,7 +764,7 @@ export struct RuleSourceEditPage {
       Text('详情规则')
         .fontSize(AppFont.Body)
         .fontWeight(FontWeight.Medium)
-        .fontColor($r('sys.color.font_primary'))
+        .fontColor(AppTheme.TextPrimary)
         .width('100%')
 
       FormFieldBuilder({
@@ -862,7 +863,7 @@ export struct RuleSourceEditPage {
       Text('目录规则')
         .fontSize(AppFont.Body)
         .fontWeight(FontWeight.Medium)
-        .fontColor($r('sys.color.font_primary'))
+        .fontColor(AppTheme.TextPrimary)
         .width('100%')
 
       FormFieldBuilder({
@@ -952,7 +953,7 @@ export struct RuleSourceEditPage {
       Text(this.sourceType === 1 ? '音频规则' : '正文规则')
         .fontSize(AppFont.Body)
         .fontWeight(FontWeight.Medium)
-        .fontColor($r('sys.color.font_primary'))
+        .fontColor(AppTheme.TextPrimary)
         .width('100%')
 
       if (this.sourceType === 1) {
@@ -1020,7 +1021,7 @@ export struct RuleSourceEditPage {
     Column({ space: AppSpace.Md }) {
       Row() {
         Text($r('app.string.rule_source_explore_enabled')).layoutWeight(1).fontSize(AppFont.Body)
-          .fontColor($r('sys.color.font_primary'))
+          .fontColor(AppTheme.TextPrimary)
         Toggle({ type: ToggleType.Switch, isOn: this.source.enabledExplore })
           .selectedColor(AppColor.Brand).onChange((value: boolean) => {
             this.source.enabledExplore = value; this.markChanged();
@@ -1074,8 +1075,8 @@ export struct RuleSourceEditPage {
     Column({ space: AppSpace.Sm }) {
       TextArea({ text: this.rawDraft })
         .width('100%').height(560).fontFamily('monospace').fontSize(AppFont.Caption)
-        .fontColor($r('sys.color.font_primary')).caretColor(AppColor.Brand)
-        .selectedBackgroundColor(AppColor.BrandSoft).backgroundColor($r('sys.color.comp_background_secondary'))
+        .fontColor(AppTheme.TextPrimary).caretColor(AppColor.Brand)
+        .selectedBackgroundColor(AppColor.BrandSoft).backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary')))
         .borderRadius(AppRadius.Xs).padding(AppSpace.Sm)
         .onChange((value: string) => {
           this.rawDraft = value;

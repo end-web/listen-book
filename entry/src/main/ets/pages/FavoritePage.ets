@@ -57,7 +57,7 @@ import { OneShotCoverState, OneShotLayoutCallback, OneShotTransitionCoordinator,
 import { PlayerDragState, PlayerDragTransition } from '../utils/PlayerDragTransition';
 import { WindowUtils } from '../utils/WindowUtils';
 import { BookDataSource } from '../utils/BookDataSource';
-import { ShelfReaderRouteParams } from '../utils/ShelfReaderTransition';
+import { ShelfReaderOpenState, ShelfReaderRouteParams } from '../utils/ShelfReaderTransition';
 import { ShelfBatchActions, SHELF_BATCH_ACTIONS_HEIGHT } from '../components/ShelfBatchActions';
 import { PhysicalBookCover, PHYSICAL_BOOK_COVER_RATIO, PHYSICAL_BOOK_COVER_RADIUS } from '../components/PhysicalBookCover';
 import { HomeRecommendationDataSource } from '../utils/HomeRecommendationDataSource';
@@ -154,6 +154,7 @@ export struct FavoritePage {
   private shelfTouchY: number = 0;
   @Local playerTransition: PlayerDragState = PlayerDragTransition.getInstance().state;
   @Local sourceCoverState: OneShotCoverState = OneShotTransitionCoordinator.getInstance().coverState;
+  @Local readerOpening: ShelfReaderOpenState = new ShelfReaderOpenState();
   @Local bookColumns: number = 3;
   @Local favoriteBooks: Book[] = [];
   @Local showShelfSource: boolean = GeneralSettings.current.showShelfSource;
@@ -217,7 +218,9 @@ export struct FavoritePage {
   @Param visible: boolean = false;
   @Param active: boolean = true;
   @Computed
-  private get shelfActive(): boolean { return this.visible && this.active && this.foreground; }
+  private get shelfActive(): boolean {
+    return this.visible && this.active && this.foreground && !this.readerOpening.waitingForShelfReturn;
+  }
   @Param bottomTabInset: number = 0;
   @Param miniPlayerVisible: boolean = false;
   @Local batchActionsBottom: number = -1;
@@ -679,7 +682,7 @@ export struct FavoritePage {
     this.textProgressLoadSerial++;
   }
 
-  @Monitor('visible', 'active', 'foreground')
+  @Monitor('visible', 'active', 'foreground', 'readerOpening.waitingForShelfReturn')
   onVisibleChange(): void {
     if (!this.visible) {
       // A book destination covers this shelf without ending its session; app backgrounding still locks it.
@@ -1720,6 +1723,7 @@ export struct FavoritePage {
     if (book.contentType === 'text' || book.contentType === 'comic') {
       const params = ShelfReaderRouteParams.fromShelf(book.id, book.cover, book.title,
         coverNodeId, this.getUIContext(), book.author);
+      this.readerOpening = params.opening;
       this.navStack.pushPathByName(book.contentType === 'comic' ? 'comicReader' : 'reader', params, onPop);
       return;
     }

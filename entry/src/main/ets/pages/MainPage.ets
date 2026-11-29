@@ -68,28 +68,12 @@ const FLOATING_TAB_HEIGHT: number = 60;
 const FLOATING_WIDE_BREAKPOINT: number = 600;
 const TAB_RESTORE_WIDTH_GROWTH: number = 48;
 const TAB_RESTORE_HEIGHT_GROWTH: number = 80;
-const TAB_FADE_OUT_DURATION: number = 70;
-const TAB_FADE_IN_DURATION: number = 150;
-const TAB_ENTER_SCALE: number = 0.99;
 
 class MainTabsAppearance {
   style: HdsTabsFloatingStyle | undefined = undefined;
   background: ResourceColor = Color.Transparent;
   surface: ResourceColor = Color.Transparent;
   materialSupported: boolean = false;
-}
-
-class MainTabEnterFrame extends FrameCallback {
-  private action: () => void;
-
-  constructor(action: () => void) {
-    super();
-    this.action = action;
-  }
-
-  onFrame(_frameTimeInNano: number): void {
-    this.action();
-  }
 }
 
 class RankingAudioRouteParams {
@@ -252,17 +236,13 @@ export struct MainPage {
     this.syncVerticalBars();
   }
   @Local currentTab: number = 0;
-  @Local tabEnterOpacity: number = 1;
-  @Local tabEnterScale: number = 1;
-  private pendingTabFadeIndex: number = -1;
-  private committingTabIndex: number = -1;
   private tabPreloadTimer: number = -1;
   private preloadedTabs: Set<number> = new Set();
 
   @Computed
   private get tabContentActive(): boolean { return this.contentActive; }
 
-  // 镜像原生 Tabs 已选中的物理索引，动画开始时同步，供后续属性刷新使用。
+  // 镜像原生 Tabs 已选中的物理索引，换页时同步，供后续属性刷新使用。
   // 不参与状态观测，避免 onChange 再刷新 HdsTabs 整组属性并重建 MiniPlayer。
   private nativeTabIndex: number = 0;
   @Local tabsReady: boolean = false;
@@ -952,53 +932,16 @@ export struct MainPage {
     this.lastTabClickIndex = index;
   }
 
-  /** 旧页淡出后提交原生切页，浮动导航与播控保持原生反馈。 */
-  private handleTabContentWillChange(currentIndex: number, comingIndex: number): boolean {
-    if (currentIndex === comingIndex || comingIndex === this.nativeTabIndex ||
-      comingIndex === this.committingTabIndex) return true;
-    const fading: boolean = this.pendingTabFadeIndex !== -1;
-    this.pendingTabFadeIndex = comingIndex;
-    if (fading) return false;
-    this.cancelTabPreload();
-    this.getUIContext().animateTo({
-      duration: TAB_FADE_OUT_DURATION,
-      curve: AppCurve.Accelerate,
-      onFinish: (): void => {
-        this.committingTabIndex = this.pendingTabFadeIndex;
-        this.pendingTabFadeIndex = -1;
-        this.tabController.changeIndex(this.committingTabIndex);
-      }
-    }, (): void => {
-      this.tabEnterOpacity = 0;
-    });
-    return false;
-  }
-
   private handleTabChange(index: number): void {
     this.cancelTabPreload();
-    this.committingTabIndex = -1;
     const previous: number = this.currentTab;
     this.nativeTabIndex = index;
     this.currentTab = MainTabPolicy.logical(index, this.generalSettings.historyEnabled);
     this.preloadedTabs.add(this.currentTab);
     if (previous !== this.currentTab) {
       this.resetTabStyle();
-      this.animateTabEntry();
     }
     this.scheduleTabPreload();
-  }
-
-  private animateTabEntry(): void {
-    this.getUIContext().animateTo({ duration: 0 }, (): void => {
-      this.tabEnterOpacity = 0;
-      this.tabEnterScale = TAB_ENTER_SCALE;
-    });
-    this.getUIContext().postFrameCallback(new MainTabEnterFrame((): void => {
-      this.getUIContext().animateTo({ duration: TAB_FADE_IN_DURATION, curve: AppCurve.Decelerate }, (): void => {
-        this.tabEnterOpacity = 1;
-        this.tabEnterScale = 1;
-      });
-    }));
   }
 
   private cancelTabPreload(): void {
@@ -1142,9 +1085,6 @@ export struct MainPage {
           })
           // 播控转场只缓存首页底图，避免榜单实时材质随上层动画逐帧重采样。
           .freeze(this.playerTransitionState.active)
-          .opacity(this.currentTab === 0 ? this.tabEnterOpacity : 1)
-          .scale({ x: this.currentTab === 0 ? this.tabEnterScale : 1,
-            y: this.currentTab === 0 ? this.tabEnterScale : 1 })
           .gesture(PanGesture({ direction: PanDirection.Horizontal, distance: 24 }).tag('main-tab-swipe')
             .onActionEnd((event: GestureEvent): void => this.handleTabSwipe(event)))
           .onGestureJudgeBegin((info: GestureInfo): GestureJudgeResult => this.judgeTabSwipe(info))
@@ -1175,9 +1115,6 @@ export struct MainPage {
             onContentScroll: (offset: number, state: ScrollState): void => this.onContentScroll(1, offset, state)
           })
           .renderGroup(false)
-          .opacity(this.currentTab === 1 ? this.tabEnterOpacity : 1)
-          .scale({ x: this.currentTab === 1 ? this.tabEnterScale : 1,
-            y: this.currentTab === 1 ? this.tabEnterScale : 1 })
           .gesture(PanGesture({ direction: PanDirection.Horizontal, distance: 24 }).tag('main-tab-swipe')
             .onActionEnd((event: GestureEvent): void => this.handleTabSwipe(event)))
           .onGestureJudgeBegin((info: GestureInfo): GestureJudgeResult => this.judgeTabSwipe(info))
@@ -1197,9 +1134,6 @@ export struct MainPage {
             onContentScroll: (offset: number, state: ScrollState): void => this.onContentScroll(2, offset, state)
           })
           .renderGroup(false)
-          .opacity(this.currentTab === 2 ? this.tabEnterOpacity : 1)
-          .scale({ x: this.currentTab === 2 ? this.tabEnterScale : 1,
-            y: this.currentTab === 2 ? this.tabEnterScale : 1 })
           .gesture(PanGesture({ direction: PanDirection.Horizontal, distance: 24 }).tag('main-tab-swipe')
             .onActionEnd((event: GestureEvent): void => this.handleTabSwipe(event)))
           .onGestureJudgeBegin((info: GestureInfo): GestureJudgeResult => this.judgeTabSwipe(info))
@@ -1215,9 +1149,6 @@ export struct MainPage {
             onContentScroll: (offset: number, state: ScrollState): void => this.onContentScroll(3, offset, state)
           })
           .renderGroup(false)
-          .opacity(this.currentTab === 3 ? this.tabEnterOpacity : 1)
-          .scale({ x: this.currentTab === 3 ? this.tabEnterScale : 1,
-            y: this.currentTab === 3 ? this.tabEnterScale : 1 })
           .gesture(PanGesture({ direction: PanDirection.Horizontal, distance: 24 }).tag('main-tab-swipe')
             .onActionEnd((event: GestureEvent): void => this.handleTabSwipe(event)))
           .onGestureJudgeBegin((info: GestureInfo): GestureJudgeResult => this.judgeTabSwipe(info))
@@ -1240,11 +1171,9 @@ export struct MainPage {
       .barBackgroundColor(this.tabsAppearance.surface)
       .barBackgroundBlurStyle(this.tabsAppearance.materialSupported ? BlurStyle.NONE : BlurStyle.COMPONENT_REGULAR)
       .onTabBarClick((index: number): void => this.handleTabBarClick(index))
-      .onContentWillChange((current: number, coming: number): boolean =>
-        this.handleTabContentWillChange(current, coming))
       .onChange((index: number): void => this.handleTabChange(index))
       .onAppear((): void => this.scheduleTabPreload())
-      // 原生换页在透明交接点完成，内容区接续淡入。
+      // 主 Tab 内容即时切换，底栏沿用原生选中反馈。
       .animationDuration(0)
       .width('100%')
       .height('100%')
@@ -1265,11 +1194,9 @@ export struct MainPage {
       .scrollable(false)
       .attributeModifier(new CompatibleTabsModifier(this.floatingBarStyle(), 56 + this.bottomSafeVp))
       .onTabBarClick((index: number): void => this.handleTabBarClick(index))
-      .onContentWillChange((current: number, coming: number): boolean =>
-        this.handleTabContentWillChange(current, coming))
       .onChange((index: number): void => this.handleTabChange(index))
       .onAppear((): void => this.scheduleTabPreload())
-      // 原生换页在透明交接点完成，内容区接续淡入。
+      // 主 Tab 内容即时切换，底栏沿用原生选中反馈。
       .animationDuration(0)
       .width('100%')
       .height('100%')

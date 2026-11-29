@@ -1,6 +1,6 @@
 # 主题套装与制作器
 
-主题套装统一包含配色、页面背景、底部 Tab、功能图标、默认书封和装饰及播放器背景。App、网页、Windows 共用字段表与主题包。自制主题沿用 App 当前的材质强度与底栏样式；阅读器和桌面应用图标继续由原有设置管理。
+主题套装统一包含配色、页面背景、底部 Tab、功能图标、默认书封和装饰、播放器背景及阅读背景图片。App、网页、Windows 共用字段表与主题包。自制主题沿用 App 当前的材质强度与底栏样式；阅读排版、纸张配色和个人图片继续独立保存，套装提供默认阅读图片；桌面应用图标由原有设置管理。
 
 面向主题作者的操作步骤见 [主题制作说明书](THEME_EDITOR_GUIDE.md)。
 
@@ -53,7 +53,8 @@ assets/
 | `background.common.*` | 通用背景 |
 | `background.home/shelf/record/profile.*` | 四个主页面背景，支持跟随通用 |
 | `background.player.*` | 播放器背景：cover、solid、image |
-| `background.*.image/color/veil/blur/positionX/positionY/scale` | 素材、底色、蒙层、模糊与图片裁剪 |
+| `background.reader.image` | 阅读背景图片，浅深素材按阅读器实际配色选择 |
+| `background.{common/home/shelf/record/profile/player}.image/color/veil/blur/positionX/positionY/scale` | 主页面与播放器的素材、底色、蒙层、模糊与图片裁剪 |
 | `background.profileCard` | 我的账号卡图片 |
 | `background.coverBackdrop` | 首页与详情书封氛围开关 |
 | `tab.home/shelf/record/profile.normal/selected` | 四个 Tab 的常态及选中图片 |
@@ -67,7 +68,11 @@ assets/
 
 完整字段与默认值位于 `entry/src/main/resources/rawfile/theme_editor_schema.json`。文案位于 `entry/src/main/resources/base/element/theme_editor.json`，三端直接读取。
 
-字段表共 134 项：配色 36、页面背景 42、Tab 10、顶部按钮 23、功能图标 4、书封装饰 11、播放器 8。主题名称、说明、材质和底栏布局在主题信息中设置。背景编辑项按当前模式展示；书封模式提供底色、模糊与蒙层，图片模式另提供图片焦点与缩放。
+字段表共 135 项：配色 36、页面背景 43、Tab 10、顶部按钮 23、功能图标 4、书封装饰 11、播放器 8。主题名称与说明在主题信息中设置，材质强度和底栏排列沿用 App 偏好。主页面与播放器的背景编辑项按当前模式展示；书封模式提供底色、模糊与蒙层，图片模式另提供图片焦点与缩放。阅读背景提供独立图片选取项，沿用阅读设置的底色与蒙层。
+
+`background.reader.image` 分别写入 `light`、`dark`，值为 `assets/文件名` 或空字符串。阅读页按当前 `ReaderPalette.isDark` 选择主题版本；当前模式中启用的个人图片优先，其次使用套装图片，最后使用当前纸张。跟随系统进入夜间时，个人白天图片保留在设置中，显示层使用深色套装图片或夜间纸张。套装图片固定居中等比铺满，沿用当前阅读蒙层，初始值为 35%。切换套装保留个人阅读设置。
+
+阅读图片覆盖在线正文、本地文字阅读与 EPUB 应用排版；EPUB「使用文件排版」继续展示文件自己的 CSS 与背景。主题包版本沿用 `schemaVersion: 1`，阅读图片通过既有素材流程导入、保存、导出；空字段保留现有纸张。
 
 右箭头由页面直接使用系统符号，沿用现有尺寸、配色与点击区域。App、网页和 Windows 预览统一移除右箭头图片钩子；旧主题在导入及再次制作时移除 `icon.ChevronRight`，导出仅包含当前主题字段及其引用素材。
 
@@ -79,14 +84,20 @@ Tab 的 SVG 素材在导入、创建草稿及加载已安装主题时解码为 1
 
 ## App 接入
 
+主题包提供现有 135 个外观字段，字体、字号、行高、内外边距、卡片尺寸、圆角、区域顺序和列数由原生组件控制。当前排版数值、六个场景的区域结构及素材留白统一记录在 [AI 规范的页面排版章节](THEME_AI_GUIDE.md#当前页面排版)，主题设计沿用这些页面结构。
+
+布局尺寸以容器 vp 为依据：书籍网格使用 `AdaptiveLayout.bookColumns()`；书房文件夹从 600vp 起增加列数；记录足迹从 840vp 起展开时间和进度列；普通播放器从 600vp 起使用左右分栏；原生制作器从 760vp 起左右排列预览与编辑区。普通书架列表和“我的”在当前 App 中保持单列。
+
 - `ThemeDocument`：三端文档、键值项、编辑草稿和背景模型。
 - `ThemePackageService`：图片选择、主题包读写、草稿、保存及自定义主题删除。App 内文件选择与外部授权 URI 共用主题解包入口；启动时从 `filesDir/themes/<id>/` 加载已保存主题。
-- `ThemeBundles`：内置工厂和动态主题共同注册，分别建立浅深外观。
+- `ThemeBundles`：内置工厂和动态主题共同注册，分别建立浅深外观；阅读页可按自身配色选择版本。
 - `ThemeDocumentResolver`：语义颜色、图片与背景的明确映射。
 - `AppAppearance`：V2 外观状态，发布系统模式和套装更新。
 - `ThemeEditorPage / ThemeEditorPreview`：原生编辑及预览，通过 `ThemeEditorRoute` 接收已导入草稿。外部主题文件复用 `FileOpenRouting → EntryAbility → Index` 的冷启动待处理路由与热启动事件，保留原始授权 URI。
 - `ThemeBackdropComponent`：页面与播放器图片裁剪、模糊、蒙层。
+- `ReaderPage / ReaderBackground`：解析个人图片与套装图片的显示优先级，正文及翻页共用有效图片，保留独立阅读设置；图片组件同时接受沙箱路径与主题文件 URI。
 - `MainPage`：常态／选中图标及底部连续背景。
+- `SecondaryPageTheme`：已接入的普通二级页面复用“我的”背景与半透明表面。
 
 内置套装使用原有工厂，用户从内置套装创建时将浅深颜色和图片写入草稿，以便完整导出。
 
@@ -95,6 +106,10 @@ Tab 的 SVG 素材在导入、创建草稿及加载已安装主题时解码为 1
 导出时组装主题文档和实际引用的素材，编辑中替换过的素材留在草稿目录，随草稿结束清理。
 
 播放器的章节、进度、封面加载和控制逻辑沿用现有服务。播放器自选背景单独进入背景层。真实书籍封面沿原有链路展示；默认封面及书封装饰由套装控制。
+
+书封主题字段在已接入的 `CoverImage`、`LocalBookCover` 等组件生效；书架与阅听足迹的 `PhysicalBookCover` 当前显式选择默认套装，并绘制自身的书脊和纸页边。播放器前景继续使用白色文字与控制图标，浅深主题的播放器背景均按这一前景设计。
+
+背景与前景内容分层：图片按等比铺满、焦点偏移与缩放裁剪，头图的向下渐变由成品素材承载。背景延伸至系统区域，`WindowUtils` 提供实际安全区与浮动底栏避让，留白放在滚动内容内或列表首尾偏移中。参数作用及计算式见 [背景构图与裁剪](THEME_AI_GUIDE.md#背景构图与裁剪)。
 
 ## 网页与 Windows
 
@@ -111,7 +126,9 @@ npm run package:win
 
 网页产物位于 `dist/`，Windows 便携版位于 `release/`。GitHub Pages 工作流构建并发布到 `https://hos-book.github.io/HarmonyOS-book/theme-editor/`。主题文件可在三端导入并继续编辑。
 
-网页与 Windows 预览由 `src/preview.js`、`src/preview.css` 分别绘制五个页面，结构参照当前 App 页面和组件。窗口预设使用实际 vp 尺寸后整体缩放，背景图片沿用 `ThemeBackdropComponent` 的裁剪、缩放及焦点算法；支持书架三种视图和迷你播放器、底栏排列预览，布局选择仅用于查看效果。
+网页与 Windows 预览由 `src/preview.js`、`src/preview.css` 绘制首页、书架、记录、我的、播放器、阅读六个场景，结构参照 App 页面和组件。窗口预设为 400×880、834×1112、1280×800，按逻辑尺寸绘制后整体缩放；主页面及播放器背景沿用 `ThemeBackdropComponent` 的裁剪、缩放及焦点算法。阅读预览使用默认羊皮纸／夜间配色、居中铺满图片与 35% 蒙层，点击正文定位图片字段。支持书架三种视图和迷你播放器、底栏排列预览，布局选择仅用于查看效果。
+
+三端共用字段协议，预览各自绘制：App 使用 `ThemeEditorPreview` 简化缩略组件，网页与 Windows 使用 HTML／CSS。网页宽窗中的书架列表双列及“我的”居中限宽属于预览布局；当前原生页面仍按上文的单列与边距规则显示。具体区域、系统字号、安全区及材质效果以原生页面为准。
 
 ## 实施依据
 
@@ -123,4 +140,8 @@ npm run package:win
 - [ArkTS 语法检查](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)
 - [接口迁移](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-deprecated-interface-checker/SKILL.md)
 
-本轮已完成最终接入文件的 ArkTS 静态检查、Release SDK 26.0.0.105 下的 App Debug 完整构建、网页生产构建及 Windows x64 便携版打包。App 已安装并启动于 HUAWEI Mate 80。本机网页通过端口 5173 提供访问。静态诊断保留平台适配提示及现有警告；设备视觉与三端文件交互尚待实际运行确认。
+既有实施记录包含最终接入文件的 ArkTS 静态检查、Release SDK 26.0.0.105 下的 App Debug 完整构建、网页生产构建及 Windows x64 便携版打包，以及 HUAWEI Mate 80 安装启动。相关设备视觉与三端文件交互记录仍待补充。
+
+2026-11-28 的排版文档补充以当前源码为依据，查阅了[窗口尺寸适配](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/06-solutions/multi-device/hmos-multidevice-screen-window-size/SKILL.md)与[安全区避让](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/06-solutions/multi-device/hmos-multidevice-avoid-areas/SKILL.md)指南，完成范围为三份主题文档的内容整理与源码核对。具体排版来源见 [AI 规范的维护依据](THEME_AI_GUIDE.md#维护依据与相关文档)，运行呈现以设备结果为准。
+
+2026-11-28 阅读背景图片钩子完成 `background.reader.image`、阅读页有效图片解析、三端图片编辑与阅读预览接入。相关八个 ArkTS 文件的静态诊断错误数为 0，结果含设备能力、异常处理及既有代码警告；App Debug 增量构建、网页生产构建和 Windows x64 便携版打包均已通过。Windows 输出为 `tools/theme-editor/release/JianTing-Theme-Editor-1.0.0.exe`。本次交付覆盖源码与构建结果，实机呈现及三端文件交互留待运行验证。

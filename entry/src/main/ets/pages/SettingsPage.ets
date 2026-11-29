@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { SliderGestureModifier } from '../utils/SliderGestureModifier';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
@@ -530,7 +531,7 @@ export struct SettingsPage {
           }.width('100%')
         }.width('100%').padding({
           left: this.horizontalPadding(), right: this.horizontalPadding(),
-          top: this.headerHeight + AppSpace.Sm, bottom: AppSpace.Xl
+          top: this.headerHeight + AppSpace.Sm, bottom: WindowUtils.getBottomSafeVp() + AppSpace.Xl
         })
       }.width('100%').height('100%')
         .scrollBar(BarState.Off)
@@ -541,7 +542,7 @@ export struct SettingsPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(AppTheme.SettingsBackground)
+    .backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     .onSizeChange((_oldValue: SizeOptions, newValue: SizeOptions) => {
       this.handleViewportSizeChange(newValue);
@@ -641,7 +642,7 @@ export struct SettingsPage {
           UIUtils.makeBinding<boolean>(() => this.isLoaded && !this.savingGeneral)
         )
       }.width('100%')
-        .backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Lg)
+        .backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Lg)
     }.width('100%').alignItems(HorizontalAlign.Start)
   }
 
@@ -741,7 +742,7 @@ export struct SettingsPage {
         )
       }
       .width('100%')
-      .backgroundColor(AppTheme.Surface)
+      .backgroundColor(SecondaryPageTheme.surface())
       .borderRadius(AppRadius.Lg)
     }
     .width('100%')
@@ -790,7 +791,7 @@ export struct SettingsPage {
         )
       }
       .width('100%')
-      .backgroundColor(AppTheme.Surface)
+      .backgroundColor(SecondaryPageTheme.surface())
       .borderRadius(AppRadius.Lg)
     }
     .width('100%')
@@ -823,7 +824,7 @@ export struct SettingsPage {
         )
       }
       .width('100%')
-      .backgroundColor(AppTheme.Surface)
+      .backgroundColor(SecondaryPageTheme.surface())
       .borderRadius(AppRadius.Lg)
     }
     .width('100%')
@@ -916,7 +917,7 @@ export struct SettingsPage {
           .padding({ left: ROW_INDENT, right: ROW_INDENT, top: AppSpace.Sm, bottom: AppSpace.Sm })
       }
       .width('100%')
-      .backgroundColor(AppTheme.Surface)
+      .backgroundColor(SecondaryPageTheme.surface())
       .borderRadius(AppRadius.Lg)
     }
     .width('100%')
@@ -991,7 +992,7 @@ export struct SettingsPage {
 
       }
       .width('100%')
-      .backgroundColor(AppTheme.Surface)
+      .backgroundColor(SecondaryPageTheme.surface())
       .borderRadius(AppRadius.Lg)
     }
     .width('100%')
@@ -1056,7 +1057,7 @@ export struct SettingsPage {
         .padding({ left: ROW_INDENT, right: ROW_INDENT, top: AppSpace.Sm, bottom: AppSpace.Sm })
       }
       .width('100%')
-      .backgroundColor(AppTheme.Surface)
+      .backgroundColor(SecondaryPageTheme.surface())
       .borderRadius(AppRadius.Lg)
     }
     .width('100%')

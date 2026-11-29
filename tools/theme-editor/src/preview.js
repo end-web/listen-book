@@ -101,6 +101,13 @@ export function renderDevice(context) {
   }
 
   function backdrop() {
+    if (scene === 'reader') {
+      const layer = el('div', 'preview-backdrop reader-backdrop');
+      const source = asset('background.reader.image');
+      if (source) layer.append(picture(source, 'reader-backdrop-image'), el('div', 'backdrop-veil reader-veil'));
+      phone.append(layer);
+      return;
+    }
     let backdropScene = value(`background.${scene}.mode`) === 'common' ? 'common' : scene;
     const prefix = `background.${backdropScene}.`;
     const mode = value(prefix + 'mode');
@@ -392,15 +399,27 @@ export function renderDevice(context) {
     dock.append(bar); phone.append(dock);
   }
 
+  function reader(scroll) {
+    scroll.append(el('small', 'reader-book', t('theme_editor_preview_book')),
+      el('h3', 'reader-heading', t('theme_editor_preview_reader_chapter')));
+    const body = el('article', 'reader-body');
+    t('theme_editor_preview_reader_body').split('\n\n').forEach(paragraph => body.append(el('p', '', paragraph)));
+    const footer = el('footer', 'reader-footer');
+    footer.append(el('span', '', copy.previewTime), el('span', '', t('theme_editor_preview_reader_progress')));
+    scroll.append(body, footer);
+    edit(scroll, 'background.reader.image');
+  }
+
   backdrop();
   const scroll = el('div', `preview-scroll preview-${scene}`);
   if (scene === 'home') home(scroll);
   else if (scene === 'shelf') shelf(scroll);
   else if (scene === 'record') record(scroll);
   else if (scene === 'profile') profile(scroll);
+  else if (scene === 'reader') reader(scroll);
   else player(scroll);
-  phone.append(scroll, header());
-  if (scene !== 'player') bottomBar();
+  phone.append(scroll, scene === 'reader' ? statusbar() : header());
+  if (scene !== 'player' && scene !== 'reader') bottomBar();
   const indicator = el('div', 'harmony-bottomtab__indicator');
   indicator.append(el('div', 'harmony-bottomtab__indicator-bar'));
   phone.append(indicator);

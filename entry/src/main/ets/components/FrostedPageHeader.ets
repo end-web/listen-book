@@ -1,4 +1,5 @@
 import { AppTheme } from '../theme/Theme';
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { WindowUtils } from '../utils/WindowUtils';
 
 /** 二级页面共用的磨砂顶栏。放在滚动区域上方，宿主将实测高度用于内容起始留白。 */
@@ -15,7 +16,7 @@ export struct FrostedPageHeader {
     Stack({ alignContent: Alignment.Top }) {
       // 直接绑定资源以响应主题和深浅色变化，透明度只影响底色。
       Row().width('100%').height(this.measuredHeight)
-        .backgroundColor(AppTheme.SettingsBackground).opacity(0.72)
+        .backgroundColor(AppTheme.SettingsBackground).opacity(SecondaryPageTheme.active ? 0.36 : 0.72)
         .hitTestBehavior(HitTestMode.BLOCK_DESCENDANTS).accessibilityLevel('no-hide-descendants')
       Column() {
         this.content()

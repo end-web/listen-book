@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { emitter } from '@kit.BasicServicesKit';
 import { common } from '@kit.AbilityKit';
 import { DownloadService, DownloadUpdatePayload, EVT_DOWNLOAD_UPDATED } from '../service/DownloadService';
@@ -161,16 +162,16 @@ struct DownloadBookItem {
           Text(record.title)
             .fontSize(AppFont.BodyL)
             .fontWeight(FontWeight.Medium)
-            .fontColor($r('sys.color.font_primary'))
+            .fontColor(AppTheme.TextPrimary)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
           Text(record.author || '未知作者')
             .fontSize(AppFont.Caption)
-            .fontColor($r('sys.color.font_tertiary'))
+            .fontColor(AppTheme.TextTertiary)
             .maxLines(1)
           Text(this.statusText())
             .fontSize(AppFont.Caption)
-            .fontColor(this.failedCount > 0 ? '#D03050' : $r('sys.color.font_secondary'))
+            .fontColor(this.failedCount > 0 ? '#D03050' : AppTheme.TextSecondary)
             .maxLines(2)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
         }
@@ -178,7 +179,7 @@ struct DownloadBookItem {
         .alignItems(HorizontalAlign.Start)
         Text(formatBytes(this.totalBytes))
           .fontSize(AppFont.Caption)
-          .fontColor($r('sys.color.font_tertiary'))
+          .fontColor(AppTheme.TextTertiary)
       }
       .width('100%')
       .alignItems(VerticalAlign.Center)
@@ -188,7 +189,7 @@ struct DownloadBookItem {
         .width('100%')
         .height(6)
         .color(this.failedCount > 0 ? '#D03050' : '#0A84FF')
-        .backgroundColor($r('sys.color.comp_background_tertiary'))
+        .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_tertiary')))
         .animation({ duration: AppMotion.Slow, curve: AppCurve.Standard })
 
       Row({ space: AppSpace.Sm }) {
@@ -209,7 +210,7 @@ struct DownloadBookItem {
     }
     .width('100%')
     .padding(AppSpace.Md)
-    .backgroundColor($r('sys.color.comp_background_primary'))
+    .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_primary')))
     .borderRadius(AppRadius.Lg)
   }
 
@@ -237,11 +238,11 @@ struct DownloadBookItem {
         Stack() {
           SymbolGlyph($r('sys.symbol.arrow_down_circle'))
             .fontSize(24)
-            .fontColor([$r('sys.color.font_tertiary')])
+            .fontColor([AppTheme.TextTertiary])
         }
         .width(52)
         .height(68)
-        .backgroundColor($r('sys.color.comp_background_tertiary'))
+        .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_tertiary')))
         .borderRadius(AppRadius.Sm)
       }
       CoverDecoration({ radius: AppRadius.Sm })
@@ -253,14 +254,14 @@ struct DownloadBookItem {
     Row({ space: 4 }) {
       SymbolGlyph(icon)
         .fontSize(15)
-        .fontColor([danger ? '#D03050' : $r('sys.color.font_secondary')])
+        .fontColor([danger ? '#D03050' : AppTheme.TextSecondary])
       Text(text)
         .fontSize(AppFont.Caption)
-        .fontColor(danger ? '#D03050' : $r('sys.color.font_secondary'))
+        .fontColor(danger ? '#D03050' : AppTheme.TextSecondary)
     }
     .height(32)
     .padding({ left: AppSpace.Sm, right: AppSpace.Sm })
-    .backgroundColor($r('sys.color.comp_background_tertiary'))
+    .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_tertiary')))
     .borderRadius(AppRadius.Md)
     .onClick(() => action())
   }
@@ -319,7 +320,7 @@ export struct DownloadManagerPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('sys.color.background_secondary'))
+    .backgroundColor(SecondaryPageTheme.background($r('sys.color.background_secondary')))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 
@@ -328,16 +329,16 @@ export struct DownloadManagerPage {
     Row() {
       SymbolGlyph($r('sys.symbol.chevron_left'))
         .fontSize(24)
-        .fontColor([$r('sys.color.font_primary')])
+        .fontColor([AppTheme.TextPrimary])
         .onClick(() => this.navStack.pop())
       Column({ space: 2 }) {
         Text('下载管理')
           .fontSize(AppFont.TitleL)
-          .fontColor($r('sys.color.font_primary'))
+          .fontColor(AppTheme.TextPrimary)
           .fontWeight(FontWeight.Bold)
         Text(`${this.records().length} 本 · ${formatBytes(this.totalBytes())}`)
           .fontSize(AppFont.Caption)
-          .fontColor($r('sys.color.font_tertiary'))
+          .fontColor(AppTheme.TextTertiary)
       }
       .alignItems(HorizontalAlign.Start)
       .margin({ left: AppSpace.Sm })
@@ -356,10 +357,10 @@ export struct DownloadManagerPage {
     Column({ space: AppSpace.Sm }) {
       SymbolGlyph($r('sys.symbol.arrow_down_circle'))
         .fontSize(42)
-        .fontColor([$r('sys.color.font_tertiary')])
+        .fontColor([AppTheme.TextTertiary])
       Text($r('app.string.download_empty'))
         .fontSize(AppFont.BodyL)
-        .fontColor($r('sys.color.font_secondary'))
+        .fontColor(AppTheme.TextSecondary)
     }
     .layoutWeight(1)
     .width('100%')

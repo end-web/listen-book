@@ -56,9 +56,9 @@ export class ThemeBundles {
     return ThemeBundles.resolve(id).id;
   }
 
-  static resolve(id: string): AppThemeBundle {
+  static resolve(id: string, dark: boolean = AppAppearance.current.darkMode): AppThemeBundle {
     AppAppearance.current.themeRevision;
-    const custom: AppThemeBundle | undefined = (AppAppearance.current.darkMode ?
+    const custom: AppThemeBundle | undefined = (dark ?
       ThemeBundles.customDark : ThemeBundles.customLight).get(id);
     if (custom) return custom;
     return ThemeBundles.bundles.find((bundle: AppThemeBundle): boolean => bundle.id === id) ??

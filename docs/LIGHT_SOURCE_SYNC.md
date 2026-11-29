@@ -1,5 +1,18 @@
 # 轻页书源引擎同步
 
+## 公共内核与漫画图片链路升级（2026-11-29）
+
+本轮通过 `scripts/sync-light-source.cjs` 同步两个上游仓库的 `main` 分支，生成 99 个源码与适配文件。书源内核最近更新于 2026-11-27 16:45:08，轻页辅助代码对应 2026-11-28 02:41:47 的 4.6.049 版本，时间均为北京时间。当前接入以本节和现有源码为准，后续日期小节保留历史背景。
+
+- 公共内核保留书内链接原文，供去标记、朗读、复制和字数统计使用；HTTP 增加 `followRedirects` 可选参数，API 22+ 可逐跳交回 3xx，旧系统继续自动跳转。原生详情的 `authorUrl` 元数据随内核同步，作者主页界面入口按独立功能范围安排。
+- `light-reader-cache-boundary.cjs` 与 `light-image-protection.cjs` 将项目图片写入改为异步打开、分块写入、关闭和既有失败清理。继续使用现有缓存目录、每块 1 MiB、取消检查及 20 MiB 图片额度；满足整块条件时直接交付原缓冲区。
+- 新增上游 `ReaderImageDimensions`，写入后按本地路径登记 PNG、GIF、BMP、WebP、JPEG 的头部尺寸。`ComicReaderService.prepareImage` 优先复用登记结果，其余格式和旋转照片沿用平台图片信息读取，尺寸继续写入既有章节图片清单。
+- 宿主 `ComicImageLoader` 在每项已分配任务启动前让出一次事件循环；上游 `ReaderImageScheduler` 同步采用相应调度。现有前台优先级、并发额度、图片缓存服务、有界 QuickJS、Cookie 隔离、纯字段批处理和 Rust 标签索引继续生效。
+
+在线实现依据：[ArkTS 检索技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/SKILL.md)、[ArkTS 异步语法](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/docs/ArkTS-Language-Guide/02-Basic-Syntax/concurrency.md)、[ArkUI 开发指引](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)。异步文件 API 签名依据本机 Release SDK 的 `@ohos.file.fs.d.ts`，本轮使用的接口覆盖最低 API 20。
+
+验证：MCP 静态工具提示 LSP 尚未初始化，随后通过 MCP `build_project` 完成 `entry@default` Debug HAP 构建，使用 Release IDE 与 Release SDK 26.0.0.105，耗时 2 分 44.026 秒。构建保留平台能力、异常处理及 AI 包 sourceMapsPath 告警。当前结论覆盖源码审查与编译；真实书源与漫画加载的实机效果待验证。
+
 ## 纯字段批处理与 Rust 标签索引（2026-11-27）
 
 `scripts/light-native-selector-batch.cjs` 已接入既有同步入口，宿主补丁标记为 `host-native-selector-batch-v1`。搜索、发现、详情及目录将纯 HTML 字段按最多 16 项一批提交给当前后台解析队列；JSON 对象、表达式和脚本字段保留原处理路径。
@@ -12,7 +25,7 @@
 
 ## 公共包修复同步（2026-11-26）
 
-本轮采用两个上游仓库的 `main` 分支源码：书源内核最近更新于 2026-11-25 17:56:17（北京时间），轻页辅助代码对应 2026-11-25 18:10:28 的 4.6.043 发布。以下日期小节保留各轮历史背景，当前接入以本节和现有源码为准。
+该轮采用两个上游仓库的 `main` 分支源码：书源内核最近更新于 2026-11-25 17:56:17（北京时间），轻页辅助代码对应 2026-11-25 18:10:28 的 4.6.043 发布。本节保留该轮同步的历史背景。
 
 - `AnalyzeRule` 对重复 HTML 标签统一配对，改善省略结束标签及同名嵌套的大目录解析耗时。
 - `BookSourceStageWebRuntime` 的 `java.put/java.get` 按搜索结果、当前书籍和书源全局分层存取，保留单本书的目录变量。

@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { AppColor, AppRadius, AppSpace, AppFont, AppTheme } from '../theme/Theme';
 import { LengthMetrics } from '@kit.ArkUI';
 import { AdaptiveLayout } from '../utils/AdaptiveLayout';
@@ -295,7 +296,7 @@ export struct GuidePage {
       .width('100%').constraintSize({ minHeight: 144 })
       .alignItems(HorizontalAlign.Start).justifyContent(FlexAlign.SpaceBetween).padding(20)
     }
-    .width('100%').padding(0).borderRadius(AppRadius.Xl).backgroundColor(AppTheme.Surface)
+    .width('100%').padding(0).borderRadius(AppRadius.Xl).backgroundColor(SecondaryPageTheme.surface())
     .accessibilityText(topic.title)
     .onClick((): void => this.openTopic(topic))
   }
@@ -334,7 +335,7 @@ export struct GuidePage {
         this.forwardIndicator()
       }.width('100%').padding(20)
     }
-    .width('100%').padding(0).backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Xl)
+    .width('100%').padding(0).backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Xl)
     .accessibilityText(HELP_TOPIC.title)
     .onClick((): void => this.openTopic(HELP_TOPIC))
   }
@@ -382,7 +383,7 @@ export struct GuidePage {
             Divider().strokeWidth(0.5).color(AppTheme.Divider).margin({ left: 56, right: 20 })
           }
         }, (item: GuideItem) => item.id)
-      }.width('100%').backgroundColor(AppTheme.Surface).borderRadius(AppRadius.Xl)
+      }.width('100%').backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Xl)
     }.alignItems(HorizontalAlign.Start).width('100%')
   }
 
@@ -435,7 +436,7 @@ export struct GuidePage {
         this.homeContent()
       }
     }
-    .width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    .width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

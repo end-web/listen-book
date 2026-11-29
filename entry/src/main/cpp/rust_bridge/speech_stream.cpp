@@ -19,6 +19,32 @@ namespace {
 constexpr size_t AUDIO_LIMIT = 8 * 1024 * 1024;
 void Require(bool valid, const char *message) { if (!valid) throw std::runtime_error(message); }
 
+struct SpeechMp3Frame {
+    int32_t size = 0;
+    int32_t rate = 0;
+    int32_t channels = 0;
+    int32_t samples = 0;
+    int32_t bitrate = 0;
+
+    bool Parse(const uint8_t *header) {
+        const int version = (header[1] >> 3) & 3;
+        const int layer = (header[1] >> 1) & 3;
+        const int bitrateIndex = header[2] >> 4;
+        const int rateIndex = (header[2] >> 2) & 3;
+        if (header[0] != 0xff || (header[1] & 0xe0) != 0xe0 || version == 1 || layer != 1 ||
+            bitrateIndex == 0 || bitrateIndex == 15 || rateIndex == 3) return false;
+        constexpr int rates[] = {44100, 48000, 32000};
+        constexpr int mpeg1[] = {0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320};
+        constexpr int mpeg2[] = {0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160};
+        rate = rates[rateIndex] / (version == 3 ? 1 : (version == 2 ? 2 : 4));
+        bitrate = (version == 3 ? mpeg1[bitrateIndex] : mpeg2[bitrateIndex]) * 1000;
+        samples = version == 3 ? 1152 : 576;
+        channels = (header[3] >> 6) == 3 ? 1 : 2;
+        size = (version == 3 ? 144 : 72) * bitrate / rate + ((header[2] >> 1) & 1);
+        return true;
+    }
+};
+
 struct SpeechStream : std::enable_shared_from_this<SpeechStream> {
     std::mutex mutex;
     std::condition_variable changed;
@@ -71,6 +97,47 @@ struct SpeechStream : std::enable_shared_from_this<SpeechStream> {
         changed.notify_all();
     }
 
+    bool WaitEncoded(std::unique_lock<std::mutex> &lock, size_t length) {
+        changed.wait(lock, [&] { return cancelled || ended || encoded.size() >= length; });
+        Require(!cancelled, "speech_audio_cancelled");
+        return encoded.size() >= length;
+    }
+
+    bool PrepareMp3(SpeechMp3Frame &frame) {
+        std::unique_lock<std::mutex> lock(mutex);
+        Require(WaitEncoded(lock, 4), "speech_audio_source");
+        if (encoded[0] == 'I' && encoded[1] == 'D' && encoded[2] == '3') {
+            Require(WaitEncoded(lock, 10), "speech_audio_mp3_header");
+            inputPosition = 10 + ((encoded[6] & 0x7f) << 21) + ((encoded[7] & 0x7f) << 14) +
+                ((encoded[8] & 0x7f) << 7) + (encoded[9] & 0x7f);
+            if (encoded[3] == 4 && (encoded[5] & 0x10) != 0) inputPosition += 10;
+            Require(WaitEncoded(lock, inputPosition + 4), "speech_audio_mp3_header");
+        }
+        if (frame.Parse(encoded.data() + inputPosition)) return true;
+        inputPosition = 0;
+        return false;
+    }
+
+    void ReadMp3(OH_AVBuffer *buffer, int64_t &samplePosition) {
+        std::unique_lock<std::mutex> lock(mutex);
+        OH_AVCodecBufferAttr attr {};
+        if (!WaitEncoded(lock, inputPosition + 4)) {
+            Require(encoded.size() == inputPosition, "speech_audio_mp3_frame");
+            attr.flags = AVCODEC_BUFFER_FLAGS_EOS;
+        } else {
+            SpeechMp3Frame frame;
+            Require(frame.Parse(encoded.data() + inputPosition), "speech_audio_mp3_frame");
+            Require(WaitEncoded(lock, inputPosition + frame.size), "speech_audio_mp3_frame");
+            Require(frame.size <= OH_AVBuffer_GetCapacity(buffer), "speech_audio_memory");
+            std::memcpy(OH_AVBuffer_GetAddr(buffer), encoded.data() + inputPosition, frame.size);
+            attr.size = frame.size;
+            attr.pts = samplePosition * 1000000 / frame.rate;
+            samplePosition += frame.samples;
+            inputPosition += frame.size;
+        }
+        Require(OH_AVBuffer_SetBufferAttr(buffer, &attr) == AV_ERR_OK, "speech_audio_buffer");
+    }
+
     void Decode();
 };
 
@@ -91,35 +158,52 @@ struct SpeechDecoder {
 
 void SpeechStream::Decode() {
     try {
-        int64_t sourceSize = -1;
-        { std::lock_guard<std::mutex> lock(mutex); if (ended) sourceSize = static_cast<int64_t>(encoded.size()); }
-        OH_AVDataSourceExt input {sourceSize, Read};
+        SpeechMp3Frame firstFrame;
+        const bool directMp3 = PrepareMp3(firstFrame);
+        OH_AVDataSourceExt input {0, Read};
         SpeechDecoder d;
-        d.source = OH_AVSource_CreateWithDataSourceExt(&input, this);
-        Require(d.source, "speech_audio_source");
-        auto sourceFormat = OH_AVSource_GetSourceFormat(d.source);
-        int32_t tracks = 0;
         int64_t durationUs = 0;
-        if (sourceFormat) {
-            OH_AVFormat_GetIntValue(sourceFormat, OH_MD_KEY_TRACK_COUNT, &tracks);
-            OH_AVFormat_GetLongValue(sourceFormat, OH_MD_KEY_DURATION, &durationUs);
-            OH_AVFormat_Destroy(sourceFormat);
-        }
         uint32_t track = 0;
         std::string mime;
-        for (int32_t i = 0; i < tracks; ++i) {
-            auto format = OH_AVSource_GetTrackFormat(d.source, i);
-            int32_t type = -1;
-            const char *name = nullptr;
-            if (format && OH_AVFormat_GetIntValue(format, OH_MD_KEY_TRACK_TYPE, &type) && type == MEDIA_TYPE_AUD &&
-                OH_AVFormat_GetStringValue(format, OH_MD_KEY_CODEC_MIME, &name)) {
-                d.format = format; mime = name; track = i; break;
+        if (directMp3) {
+            // MP3 frames carry their size and format while the HTTP response is still arriving.
+            mime = OH_AVCODEC_MIMETYPE_AUDIO_MPEG;
+            d.format = OH_AVFormat_Create();
+            Require(d.format, "speech_audio_format");
+            OH_AVFormat_SetIntValue(d.format, OH_MD_KEY_AUD_SAMPLE_RATE, firstFrame.rate);
+            OH_AVFormat_SetIntValue(d.format, OH_MD_KEY_AUD_CHANNEL_COUNT, firstFrame.channels);
+            OH_AVFormat_SetLongValue(d.format, OH_MD_KEY_BITRATE, firstFrame.bitrate);
+        } else {
+            // Container demuxing receives the complete source with its actual positive size.
+            {
+                std::unique_lock<std::mutex> lock(mutex);
+                changed.wait(lock, [&] { return cancelled || ended; });
+                if (cancelled) return;
+                input.size = static_cast<int64_t>(encoded.size());
             }
-            if (format) OH_AVFormat_Destroy(format);
+            d.source = OH_AVSource_CreateWithDataSourceExt(&input, this);
+            Require(d.source, "speech_audio_source");
+            auto sourceFormat = OH_AVSource_GetSourceFormat(d.source);
+            int32_t tracks = 0;
+            if (sourceFormat) {
+                OH_AVFormat_GetIntValue(sourceFormat, OH_MD_KEY_TRACK_COUNT, &tracks);
+                OH_AVFormat_GetLongValue(sourceFormat, OH_MD_KEY_DURATION, &durationUs);
+                OH_AVFormat_Destroy(sourceFormat);
+            }
+            for (int32_t i = 0; i < tracks; ++i) {
+                auto format = OH_AVSource_GetTrackFormat(d.source, i);
+                int32_t type = -1;
+                const char *name = nullptr;
+                if (format && OH_AVFormat_GetIntValue(format, OH_MD_KEY_TRACK_TYPE, &type) && type == MEDIA_TYPE_AUD &&
+                    OH_AVFormat_GetStringValue(format, OH_MD_KEY_CODEC_MIME, &name)) {
+                    d.format = format; mime = name; track = i; break;
+                }
+                if (format) OH_AVFormat_Destroy(format);
+            }
+            Require(d.format, "speech_audio_track");
+            d.demux = OH_AVDemuxer_CreateWithSource(d.source);
+            Require(d.demux && OH_AVDemuxer_SelectTrackByID(d.demux, track) == AV_ERR_OK, "speech_audio_demux");
         }
-        Require(d.format, "speech_audio_track");
-        d.demux = OH_AVDemuxer_CreateWithSource(d.source);
-        Require(d.demux && OH_AVDemuxer_SelectTrackByID(d.demux, track) == AV_ERR_OK, "speech_audio_demux");
         const bool sourcePcm = mime == "audio/raw";
         if (sourcePcm) {
             d.buffer = OH_AVBuffer_Create(64 * 1024);
@@ -138,6 +222,7 @@ void SpeechStream::Decode() {
         OH_AVFormat_GetIntValue(d.format, OH_MD_KEY_AUD_CHANNEL_COUNT, &channelCount);
         if (sourcePcm) OH_AVFormat_GetIntValue(d.format, OH_MD_KEY_AUDIO_SAMPLE_FORMAT, &sampleFormat);
         bool inputDone = false;
+        int64_t samplePosition = 0;
         for (;;) {
             { std::lock_guard<std::mutex> lock(mutex); if (cancelled) return; }
             uint32_t index = 0;
@@ -145,8 +230,9 @@ void SpeechStream::Decode() {
                 auto rc = OH_AudioCodec_QueryInputBuffer(d.codec, &index, 0);
                 if (rc == AV_ERR_OK) {
                     auto buffer = OH_AudioCodec_GetInputBuffer(d.codec, index);
-                    Require(buffer && OH_AVDemuxer_ReadSampleBuffer(d.demux, track, buffer) == AV_ERR_OK,
-                        "speech_audio_read");
+                    Require(buffer, "speech_audio_read");
+                    if (directMp3) ReadMp3(buffer, samplePosition);
+                    else Require(OH_AVDemuxer_ReadSampleBuffer(d.demux, track, buffer) == AV_ERR_OK, "speech_audio_read");
                     OH_AVCodecBufferAttr attr {};
                     OH_AVBuffer_GetBufferAttr(buffer, &attr);
                     inputDone = (attr.flags & AVCODEC_BUFFER_FLAGS_EOS) != 0;

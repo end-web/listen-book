@@ -3,6 +3,9 @@ import { AppAppearance } from '../model/AppAppearance';
 import { ThemeIconRole, ThemeButtonRole } from '../model/AppThemeVisual';
 import { ThemePageBackdrop } from '../model/ThemeDocument';
 import { ThemeBackdropComponent } from './ThemeBackdropComponent';
+import { ReaderBackground } from './ReaderBackground';
+import { ReaderPalette, ReaderPattern, ReaderThemeId, resolvePalette } from '../model/ReaderTheme';
+import { TextReadingSettings } from '../model/TextReading';
 
 @ComponentV2
 export struct ThemeEditorPreview {
@@ -13,6 +16,12 @@ export struct ThemeEditorPreview {
   @Local appearance: AppAppearance = AppAppearance.current;
 
   private backdrop(): ThemePageBackdrop { return this.bundle.visual.pages.get(this.scene) ?? new ThemePageBackdrop(); }
+
+  @Computed
+  get readerPalette(): ReaderPalette {
+    return resolvePalette(this.night ? ReaderThemeId.Night : ReaderThemeId.Parchment,
+      TextReadingSettings.CUSTOM_BACKGROUND_DEFAULT);
+  }
 
   private previewRole(normal: ThemeButtonRole, variants: ThemeButtonRole[]): ThemeButtonRole {
     return variants.find((role: ThemeButtonRole): boolean => role === this.buttonPreview) ?? normal;
@@ -116,9 +125,26 @@ export struct ThemeEditorPreview {
     }.layoutWeight(1)
   }
 
+  @Builder
+  private readerContent() {
+    Column({ space: 12 }) {
+      Text($r('app.string.theme_editor_preview_book')).fontSize(12).fontColor(this.readerPalette.secondary)
+      Text($r('app.string.theme_editor_preview_reader_chapter')).fontSize(20).fontWeight(FontWeight.Medium)
+        .fontColor(this.readerPalette.primary)
+      Text($r('app.string.theme_editor_preview_reader_body')).fontSize(16).lineHeight(28).maxLines(8)
+        .textOverflow({ overflow: TextOverflow.Ellipsis }).fontColor(this.readerPalette.primary).width('100%')
+      Blank()
+      Text($r('app.string.theme_editor_preview_reader_progress')).fontSize(12).fontColor(this.readerPalette.secondary)
+        .alignSelf(ItemAlign.End)
+    }.width('100%').height('100%').padding(24).alignItems(HorizontalAlign.Start)
+  }
+
   build() {
     Stack() {
-      if (this.backdrop().mode === 'image' || this.backdrop().mode === 'solid') {
+      if (this.scene === 'reader') {
+        ReaderBackground({ palette: this.readerPalette, pattern: ReaderPattern.Image,
+          bgImagePath: this.bundle.visual.background.readerImage, overlayAlpha: TextReadingSettings.OVERLAY_DEFAULT })
+      } else if (this.backdrop().mode === 'image' || this.backdrop().mode === 'solid') {
         ThemeBackdropComponent({ backdrop: this.backdrop(), night: this.night || this.scene === 'player' })
       } else if (this.scene === 'player') {
         Image(this.bundle.visual.cover.playerPlaceholder).width('100%').height('100%').objectFit(ImageFit.Cover)
@@ -131,79 +157,83 @@ export struct ThemeEditorPreview {
           [this.bundle.visual.colors.homeBottom, 1]
         ] })
       }
-      Column({ space: 16 }) {
-        Row() {
-          Text($r('app.string.theme_editor_preview')).fontSize(12)
-            .fontColor(this.scene === 'player' ? '#FFFFFF' : this.bundle.visual.colors.textSecondary)
-          Blank()
-          if (this.scene === 'shelf' || this.scene === 'record') {
-            Row({ space: 4 }) {
-              ForEach(this.headerButtons(), (role: ThemeButtonRole) => {
-                this.headerButton(role)
-              }, (role: ThemeButtonRole): string => role)
-            }
-          } else if (this.bundle.visual.icons.get(ThemeIconRole.Search)) {
-            Image(this.bundle.visual.icons.get(ThemeIconRole.Search) ?? '').width(20).height(20)
-          } else {
-            SymbolGlyph($r('sys.symbol.magnifyingglass')).fontSize(20).fontColor([this.bundle.visual.colors.iconPrimary])
-          }
-        }.width('100%')
-        Text(this.bundle.name).fontSize(24).fontWeight(FontWeight.Bold).maxLines(1)
-          .fontColor(this.scene === 'player' ? '#FFFFFF' : this.bundle.visual.colors.textPrimary).width('100%')
-        Text($r('app.string.theme_editor_preview_hint')).fontSize(12).width('100%')
-          .fontColor(this.scene === 'player' ? '#DDFFFFFF' : this.bundle.visual.colors.textSecondary)
-        if (this.scene === 'record') {
-          Column({ space: 12 }) {
-            Text($r('app.string.theme_editor_preview_record')).fontSize(14).fontColor(this.bundle.visual.colors.textSecondary)
-            Text($r('app.string.theme_editor_preview_record_value')).fontSize(32).fontColor(this.bundle.visual.colors.brand)
-          }.width('100%').padding(24).backgroundColor(this.bundle.visual.colors.surface).borderRadius(16)
-        } else if (this.scene === 'profile') {
-          Stack() {
-            if (this.bundle.visual.background.profileCardImage) {
-              Image(this.bundle.visual.background.profileCardImage ?? '').width('100%').height(148).objectFit(ImageFit.Cover)
-            }
-            Column({ space: 16 }) {
-              SymbolGlyph($r('sys.symbol.person_fill')).fontSize(40).fontColor([this.bundle.visual.colors.brand])
-              Text($r('app.string.theme_editor_preview_author')).fontSize(18).fontColor(this.bundle.visual.colors.textPrimary)
-            }.width('100%').height(148)
-          }.width('100%').borderRadius(16).clip(true).backgroundColor(this.bundle.visual.colors.surface)
-        } else if (this.scene === 'player') {
-          this.cover()
-          Text($r('app.string.theme_editor_preview_progress')).fontSize(12).fontColor('#DDFFFFFF')
-          Row({ space: 32 }) {
-            SymbolGlyph($r('sys.symbol.backward_end_fill')).fontSize(22).fontColor(['#FFFFFF'])
-            SymbolGlyph($r('sys.symbol.play_fill')).fontSize(36).fontColor(['#FFFFFF'])
-            SymbolGlyph($r('sys.symbol.forward_end_fill')).fontSize(22).fontColor(['#FFFFFF'])
-          }.height(48)
-        } else {
-          Row({ space: 16 }) {
-            this.cover()
-            Column({ space: 12 }) {
-              Text($r('app.string.theme_editor_preview_book')).fontSize(18).fontWeight(FontWeight.Medium)
-                .fontColor(this.bundle.visual.colors.textPrimary)
-              Text($r('app.string.theme_editor_preview_author')).fontSize(12).fontColor(this.bundle.visual.colors.textSecondary)
-              Row().width(70).height(5).borderRadius(3).backgroundColor(this.bundle.visual.colors.brand)
-            }.alignItems(HorizontalAlign.Start).layoutWeight(1)
-          }.width('100%').padding(12).borderRadius(16).backgroundColor(this.bundle.visual.colors.surface)
-        }
-        Blank()
-        if (this.scene !== 'player') {
-          if (this.bundle.custom ? this.appearance.verticalBottomTabs : this.bundle.verticalBottomTabs) {
-            Row({ space: 10 }) {
-              SymbolGlyph($r('sys.symbol.play_fill')).fontSize(16).fontColor([this.bundle.visual.colors.brand])
-              Text($r('app.string.theme_editor_preview_book')).fontSize(12).fontColor(this.bundle.visual.colors.textPrimary)
-              Blank()
-            }.width('100%').padding(10).backgroundColor(this.bundle.visual.colors.controlFallback).borderRadius(20)
-          }
+      if (this.scene === 'reader') {
+        this.readerContent()
+      } else {
+        Column({ space: 16 }) {
           Row() {
-            this.tab(ThemeIconRole.Home, $r('sys.symbol.house_fill'), $r('app.string.theme_editor_home'), this.scene === 'home')
-            this.tab(ThemeIconRole.Shelf, $r('sys.symbol.bookshelf'), $r('app.string.theme_editor_shelf'), this.scene === 'shelf')
-            this.tab(ThemeIconRole.Record, $r('sys.symbol.calendar_fill'), $r('app.string.theme_editor_record'), this.scene === 'record')
-            this.tab(ThemeIconRole.Profile, $r('sys.symbol.person_fill'), $r('app.string.theme_editor_profile'), this.scene === 'profile')
-          }.width('100%').padding({ top: 12, bottom: 12 }).borderRadius(28)
-            .backgroundColor(this.bundle.visual.colors.controlFallback)
-        }
-      }.width('100%').height('100%').padding(20)
+            Text($r('app.string.theme_editor_preview')).fontSize(12)
+              .fontColor(this.scene === 'player' ? '#FFFFFF' : this.bundle.visual.colors.textSecondary)
+            Blank()
+            if (this.scene === 'shelf' || this.scene === 'record') {
+              Row({ space: 4 }) {
+                ForEach(this.headerButtons(), (role: ThemeButtonRole) => {
+                  this.headerButton(role)
+                }, (role: ThemeButtonRole): string => role)
+              }
+            } else if (this.bundle.visual.icons.get(ThemeIconRole.Search)) {
+              Image(this.bundle.visual.icons.get(ThemeIconRole.Search) ?? '').width(20).height(20)
+            } else {
+              SymbolGlyph($r('sys.symbol.magnifyingglass')).fontSize(20).fontColor([this.bundle.visual.colors.iconPrimary])
+            }
+          }.width('100%')
+          Text(this.bundle.name).fontSize(24).fontWeight(FontWeight.Bold).maxLines(1)
+            .fontColor(this.scene === 'player' ? '#FFFFFF' : this.bundle.visual.colors.textPrimary).width('100%')
+          Text($r('app.string.theme_editor_preview_hint')).fontSize(12).width('100%')
+            .fontColor(this.scene === 'player' ? '#DDFFFFFF' : this.bundle.visual.colors.textSecondary)
+          if (this.scene === 'record') {
+            Column({ space: 12 }) {
+              Text($r('app.string.theme_editor_preview_record')).fontSize(14).fontColor(this.bundle.visual.colors.textSecondary)
+              Text($r('app.string.theme_editor_preview_record_value')).fontSize(32).fontColor(this.bundle.visual.colors.brand)
+            }.width('100%').padding(24).backgroundColor(this.bundle.visual.colors.surface).borderRadius(16)
+          } else if (this.scene === 'profile') {
+            Stack() {
+              if (this.bundle.visual.background.profileCardImage) {
+                Image(this.bundle.visual.background.profileCardImage ?? '').width('100%').height(148).objectFit(ImageFit.Cover)
+              }
+              Column({ space: 16 }) {
+                SymbolGlyph($r('sys.symbol.person_fill')).fontSize(40).fontColor([this.bundle.visual.colors.brand])
+                Text($r('app.string.theme_editor_preview_author')).fontSize(18).fontColor(this.bundle.visual.colors.textPrimary)
+              }.width('100%').height(148)
+            }.width('100%').borderRadius(16).clip(true).backgroundColor(this.bundle.visual.colors.surface)
+          } else if (this.scene === 'player') {
+            this.cover()
+            Text($r('app.string.theme_editor_preview_progress')).fontSize(12).fontColor('#DDFFFFFF')
+            Row({ space: 32 }) {
+              SymbolGlyph($r('sys.symbol.backward_end_fill')).fontSize(22).fontColor(['#FFFFFF'])
+              SymbolGlyph($r('sys.symbol.play_fill')).fontSize(36).fontColor(['#FFFFFF'])
+              SymbolGlyph($r('sys.symbol.forward_end_fill')).fontSize(22).fontColor(['#FFFFFF'])
+            }.height(48)
+          } else {
+            Row({ space: 16 }) {
+              this.cover()
+              Column({ space: 12 }) {
+                Text($r('app.string.theme_editor_preview_book')).fontSize(18).fontWeight(FontWeight.Medium)
+                  .fontColor(this.bundle.visual.colors.textPrimary)
+                Text($r('app.string.theme_editor_preview_author')).fontSize(12).fontColor(this.bundle.visual.colors.textSecondary)
+                Row().width(70).height(5).borderRadius(3).backgroundColor(this.bundle.visual.colors.brand)
+              }.alignItems(HorizontalAlign.Start).layoutWeight(1)
+            }.width('100%').padding(12).borderRadius(16).backgroundColor(this.bundle.visual.colors.surface)
+          }
+          Blank()
+          if (this.scene !== 'player') {
+            if (this.bundle.custom ? this.appearance.verticalBottomTabs : this.bundle.verticalBottomTabs) {
+              Row({ space: 10 }) {
+                SymbolGlyph($r('sys.symbol.play_fill')).fontSize(16).fontColor([this.bundle.visual.colors.brand])
+                Text($r('app.string.theme_editor_preview_book')).fontSize(12).fontColor(this.bundle.visual.colors.textPrimary)
+                Blank()
+              }.width('100%').padding(10).backgroundColor(this.bundle.visual.colors.controlFallback).borderRadius(20)
+            }
+            Row() {
+              this.tab(ThemeIconRole.Home, $r('sys.symbol.house_fill'), $r('app.string.theme_editor_home'), this.scene === 'home')
+              this.tab(ThemeIconRole.Shelf, $r('sys.symbol.bookshelf'), $r('app.string.theme_editor_shelf'), this.scene === 'shelf')
+              this.tab(ThemeIconRole.Record, $r('sys.symbol.calendar_fill'), $r('app.string.theme_editor_record'), this.scene === 'record')
+              this.tab(ThemeIconRole.Profile, $r('sys.symbol.person_fill'), $r('app.string.theme_editor_profile'), this.scene === 'profile')
+            }.width('100%').padding({ top: 12, bottom: 12 }).borderRadius(28)
+              .backgroundColor(this.bundle.visual.colors.controlFallback)
+          }
+        }.width('100%').height('100%').padding(20)
+      }
     }.width('100%').height(440).borderRadius(24).clip(true)
       .backgroundColor(this.bundle.visual.colors.background)
   }

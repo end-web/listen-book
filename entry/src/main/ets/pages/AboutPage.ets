@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { AppTheme, AppColor, AppRadius, AppSpace, AppFont } from '../theme/Theme';
 import { WindowUtils } from '../utils/WindowUtils';
@@ -163,7 +164,7 @@ export struct AboutPage {
           .padding({ left: AppSpace.Lg, right: AppSpace.Lg, top: AppSpace.Md, bottom: AppSpace.Md })
           .onClick(() => this.navStack.pushPathByName('privacy', ''))
         }
-        .backgroundColor(AppTheme.Surface)
+        .backgroundColor(SecondaryPageTheme.surface())
         .borderRadius(AppRadius.Lg)
         .margin({ left: AppSpace.Sm, right: AppSpace.Sm })
 
@@ -194,7 +195,7 @@ export struct AboutPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(AppTheme.SettingsBackground)
+    .backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

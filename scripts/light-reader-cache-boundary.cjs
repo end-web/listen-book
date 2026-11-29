@@ -5,18 +5,20 @@ module.exports = function readerCacheBoundary(name, text) {
     text = text.replace(before, after);
   };
   if (name === 'core/book/ComicImagePipeline.ts') {
-    replace("import { ReaderImageCache } from './ReaderImageCache';\n", '');
+    replace("import { ReaderImageCache } from './ReaderImageCache';\n",
+      "import { ReaderImageDimensions } from './ReaderImageDimensions';\n");
     replace("AppStorage.get<string>('appFilesDir')", "AppStorage.get<string>('appCacheDir')");
     replace('    const dir = ReaderImageCache.directory();', '    const dir = `${cacheDir}/comic_images`;');
     // ReaderCacheBudget.touchComicFile above already registers the hit with ReaderCacheService.
     replace('      await ReaderImageCache.registerExisting(existing, source.bookSourceUrl, raw, imageIndex);\n', '');
     // The bounded, cancellation-aware writer is applied next by light-image-protection.cjs.
-    replace('    await ReaderImageCache.commit(path, bytes, source.bookSourceUrl, raw, imageIndex);', `    const file = fs.openSync(path, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
+    replace('    await ReaderImageCache.commit(path, bytes, source.bookSourceUrl, raw, imageIndex);', `    const file = await fs.open(path, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
     try {
-      fs.writeSync(file.fd, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+      await fs.write(file.fd, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
     } finally {
-      fs.closeSync(file);
-    }`);
+      await fs.close(file);
+    }
+    ReaderImageDimensions.remember(path, ReaderImageDimensions.read(bytes));`);
     replace('        if (ReaderImageCache.exists(path)) return path;',
       '        const stat = fs.statSync(path);\n        if (stat.isFile() && stat.size > 0) return path;');
   }

@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { sendableContextManager } from '@kit.AbilityKit';
 import { ComicImagePlugin, ComicImagePluginState } from '../model/ComicImagePlugin';
 import { ComicImagePluginService } from '../service/ComicImagePluginService';
@@ -5,6 +6,7 @@ import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { ModelManagementRow } from '../components/ModelManagementRow';
 import { ShengqiaoPluginCard } from '../components/ShengqiaoPluginCard';
+import { MatchaModelCard } from '../components/MatchaModelCard';
 import { AiModelSettingsPage } from './AiModelSettingsPage';
 import { AppFont, AppSpace, AppTheme } from '../theme/Theme';
 import { WindowUtils } from '../utils/WindowUtils';
@@ -59,6 +61,7 @@ export struct PluginManagementPage {
   @Local failed: boolean = false;
   @Local modelChanging: boolean = false;
   @Local shengqiaoChanging: boolean = false;
+  @Local matchaChanging: boolean = false;
   private service: ComicImagePluginService = ComicImagePluginService.instance;
 
   aboutToAppear(): void { this.load(); }
@@ -106,16 +109,19 @@ export struct PluginManagementPage {
             Text($r('app.string.comic_plugin_operation_error')).fontColor(AppTheme.TextSecondary)
           } else {
             ForEach(this.state.plugins, (plugin: ComicImagePlugin): void => {
-              ComicImagePluginCard({ plugin, busy: this.picking || this.state.busyId.length > 0 || this.modelChanging || this.shengqiaoChanging,
+              ComicImagePluginCard({ plugin, busy: this.picking || this.state.busyId.length > 0 || this.modelChanging || this.shengqiaoChanging || this.matchaChanging,
                 onImport: (id: string): void => { this.importPlugin(id); },
                 onRemove: (id: string): void => { this.removePlugin(id); },
                 onActive: (id: string, active: boolean): void => { this.setActive(id, active); } })
             }, (plugin: ComicImagePlugin): string => plugin.id)
           }
-          AiModelSettingsPage({ blocked: this.picking || this.state.busyId.length > 0 || this.shengqiaoChanging,
+          AiModelSettingsPage({ blocked: this.picking || this.state.busyId.length > 0 || this.shengqiaoChanging || this.matchaChanging,
             onChanging: (changing: boolean): void => { this.modelChanging = changing; } })
+          MatchaModelCard({ navStack: this.navStack,
+            blocked: this.picking || this.state.busyId.length > 0 || this.modelChanging || this.shengqiaoChanging,
+            onChanging: (changing: boolean): void => { this.matchaChanging = changing; } })
           ShengqiaoPluginCard({ navStack: this.navStack,
-            blocked: this.picking || this.state.busyId.length > 0 || this.modelChanging,
+            blocked: this.picking || this.state.busyId.length > 0 || this.modelChanging || this.matchaChanging,
             onChanging: (changing: boolean): void => { this.shengqiaoChanging = changing; } })
         }.width('100%').constraintSize({ maxWidth: 760 }).padding({ left: AppSpace.Md, right: AppSpace.Md,
           top: this.headerHeight + AppSpace.Md, bottom: WindowUtils.getBottomSafeVp() + AppSpace.Xl })
@@ -130,7 +136,7 @@ export struct PluginManagementPage {
         }.width('100%').padding({ left: AppSpace.Sm, right: AppSpace.Md,
           top: WindowUtils.getStatusBarHeightVp() + AppSpace.Sm, bottom: AppSpace.Sm })
       }
-    }.width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
 }

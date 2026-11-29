@@ -1,3 +1,4 @@
+import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { MembershipSubscriptionPage, MEMBERSHIP_BACKGROUND_TOP } from './MembershipSubscriptionPage';
@@ -214,7 +215,7 @@ export struct MembershipPage {
           .padding({ left: AppSpace.Md, right: AppSpace.Md, top: AppSpace.Sm, bottom: AppSpace.Sm })
           .hitTestBehavior(HitTestMode.Transparent)
       }.width('100%').hitTestBehavior(HitTestMode.Transparent)
-    }.width('100%').height('100%').backgroundColor(AppTheme.SettingsBackground).clip(true)
+    }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.SettingsBackground)).clip(true)
     .bindSheet($$this.showMembership, this.membershipSheet(), {
       height: '90%', detents: ['90%', '45%', SheetSize.LARGE], preferType: SheetType.BOTTOM, showClose: false, dragBar: true, backgroundColor: MEMBERSHIP_BACKGROUND_TOP
     })

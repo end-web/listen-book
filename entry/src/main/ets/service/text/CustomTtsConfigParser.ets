@@ -1,6 +1,7 @@
 import { http } from '@kit.NetworkKit';
 import { CustomTtsConfig } from '../../model/CustomTtsConfig';
 import { SHENGQIAO_PROVIDER } from '../../model/ShengqiaoPlugin';
+import { MATCHA_PROVIDER, MATCHA_MODEL_IDS } from '../../model/MatchaTts';
 import { ShengqiaoPluginService } from './ShengqiaoPluginService';
 import { RoleVoiceMetadata } from './RoleVoiceMetadata';
 import { CustomTtsTemplate as LocalRuleTemplate } from './CustomTtsTemplate';
@@ -53,10 +54,19 @@ export class CustomTtsConfigParser {
       if (entries.length === 0) return [];
     }
     if (!Array.isArray(entries) || entries.length === 0 ||
-      entries.length > CustomTtsConfigParser.MAX_CONFIGS + (installedCatalog ? ShengqiaoPluginService.instance.state.voiceCount : 0)) {
+      entries.length > CustomTtsConfigParser.MAX_CONFIGS +
+        (installedCatalog ? ShengqiaoPluginService.instance.state.voiceCount + MATCHA_MODEL_IDS.length : 0)) {
       throw new Error('Invalid TTS config count');
     }
     return entries.map((entry: TtsImportEntry): CustomTtsConfig => {
+      if (entry && entry.provider === MATCHA_PROVIDER) {
+        if (!installedCatalog) throw new Error('Matcha voices require an installed model');
+        const voice = new CustomTtsConfig();
+        voice.provider = MATCHA_PROVIDER; voice.modelId = entry.modelId;
+        voice.id = `matcha:${entry.modelId}`; voice.enabled = entry.enabled !== false;
+        CustomTtsConfigParser.copyVoiceTraits(entry, voice);
+        return voice;
+      }
       if (entry && entry.provider === SHENGQIAO_PROVIDER) {
         if (!installedCatalog) throw new Error('Shengqiao voices require the installed plugin');
         const voice = new CustomTtsConfig();

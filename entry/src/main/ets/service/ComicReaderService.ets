@@ -1,6 +1,7 @@
 import { Book, Chapter } from '../model/Book';
 import { BookSourceService } from './BookSourceService';
 import { ReaderImageMarker } from './rulesource/light/upstream/core/book/ReaderImageMarker';
+import { ReaderImageDimensions } from './rulesource/light/upstream/core/book/ReaderImageDimensions';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileUri, fileIo } from '@kit.CoreFileKit';
 import { common } from '@kit.AbilityKit';
@@ -99,6 +100,12 @@ export class ComicReaderService {
   /** Read only the image header before mounting Image, so layout and decode use the same aspect ratio. */
   static async prepareImage(page: ComicPage, path: string): Promise<void> {
     if (page.width > 0 && page.height > 0) return;
+    const dimensions: number[] | null = ReaderImageDimensions.size(path);
+    if (dimensions) {
+      page.width = dimensions[0];
+      page.height = dimensions[1];
+      return;
+    }
     let source: image.ImageSource | undefined;
     try {
       const local = path.startsWith('file://') ? new fileUri.FileUri(path).path : path;
@@ -107,6 +114,7 @@ export class ComicReaderService {
       if (info.size.width > 0 && info.size.height > 0) {
         page.width = info.size.width;
         page.height = info.size.height;
+        ReaderImageDimensions.remember(local, [page.width, page.height]);
       }
     } catch (_error) { /* Image still gets a chance to decode; its error UI handles invalid files. */ }
     finally { if (source) { try { await source.release(); } catch (_error) { } } }
