@@ -86,7 +86,7 @@ export struct ShengqiaoPluginCard {
           Divider().strokeWidth(0.5).color(AppTheme.Divider)
           Text(this.state.installed ? $r('app.string.shengqiao_installed', this.state.version, this.state.voiceCount) :
             $r('app.string.comic_plugin_missing')).fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
-            .width('100%').padding({ top: AppSpace.Sm, bottom: AppSpace.Sm })
+            .width('100%').padding({ top: AppSpace.Xxs, bottom: AppSpace.Xxs })
           Button({ type: ButtonType.Normal }) {
             Row({ space: AppSpace.Sm }) {
               Text($r('app.string.shengqiao_account')).fontSize(AppFont.Body).fontColor(AppTheme.TextPrimary).layoutWeight(1)
@@ -94,7 +94,7 @@ export struct ShengqiaoPluginCard {
                 .fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
               SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(14).fontColor([AppTheme.TextTertiary])
             }.width('100%')
-          }.width('100%').height(48).padding(0).backgroundColor(Color.Transparent).borderRadius(AppRadius.Sm)
+          }.width('100%').height(44).padding(0).backgroundColor(Color.Transparent).borderRadius(AppRadius.Sm)
             .enabled(this.state.installed && !this.blocked && !this.state.busy && !this.state.testing)
             .onClick((): void => { this.navStack.pushPathByName('shengqiaoAccount', null); })
           Button({ type: ButtonType.Normal }) {
@@ -103,7 +103,7 @@ export struct ShengqiaoPluginCard {
               Text($r('app.string.shengqiao_voice_count', this.state.voiceCount)).fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
               SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(14).fontColor([AppTheme.TextTertiary])
             }.width('100%')
-          }.width('100%').height(48).padding(0).backgroundColor(Color.Transparent).borderRadius(AppRadius.Sm)
+          }.width('100%').height(44).padding(0).backgroundColor(Color.Transparent).borderRadius(AppRadius.Sm)
             .enabled(this.state.active && !this.blocked && !this.state.busy && !this.state.testing)
             .onClick((): void => { this.navStack.pushPathByName('voiceManagement', null); })
           Button({ type: ButtonType.Normal }) {
@@ -111,10 +111,10 @@ export struct ShengqiaoPluginCard {
               Text($r('app.string.shengqiao_voice_debug')).fontSize(AppFont.Body).fontColor(AppTheme.TextPrimary).layoutWeight(1)
               SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(14).fontColor([AppTheme.TextTertiary])
             }.width('100%')
-          }.width('100%').height(48).padding(0).backgroundColor(Color.Transparent).borderRadius(AppRadius.Sm)
+          }.width('100%').height(44).padding(0).backgroundColor(Color.Transparent).borderRadius(AppRadius.Sm)
             .enabled(this.state.active && !this.blocked && !this.state.busy && !this.state.testing)
             .onClick((): void => { this.navStack.pushPathByName('shengqiaoDebug', null); })
-          Divider().strokeWidth(0.5).color(AppTheme.Divider).margin({ top: AppSpace.Sm })
+          Divider().strokeWidth(0.5).color(AppTheme.Divider).margin({ top: AppSpace.Xs })
           Row({ space: AppSpace.Sm }) {
             if (this.state.testing || this.state.busy) { InfinityLoadingIndicator({ indicatorSize: 16 }) }
             Column({ space: AppSpace.Xs }) {
@@ -127,8 +127,8 @@ export struct ShengqiaoPluginCard {
               .borderRadius(AppRadius.Sm).padding({ left: AppSpace.Md, right: AppSpace.Md })
               .enabled(this.state.active && !this.blocked && !this.state.busy && !this.state.testing)
               .onClick((): void => { this.test(); })
-          }.width('100%').padding({ top: AppSpace.Sm, bottom: AppSpace.Sm })
-        }.width('100%').alignItems(HorizontalAlign.Start).padding({ left: AppSpace.Md, right: AppSpace.Md, bottom: AppSpace.Sm })
+          }.width('100%').padding({ top: AppSpace.Xs, bottom: AppSpace.Xs })
+        }.width('100%').alignItems(HorizontalAlign.Start).padding({ left: AppSpace.Sm, right: AppSpace.Sm, bottom: AppSpace.Xs })
       }
     }.width('100%').alignItems(HorizontalAlign.Start).borderRadius(AppRadius.Lg)
       .backgroundColor(SecondaryPageTheme.surface())

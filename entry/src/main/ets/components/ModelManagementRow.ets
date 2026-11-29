@@ -76,7 +76,7 @@ export struct ModelManagementRow {
         .enabled(this.removable && !this.blocked && !this.processing)
         .accessibilityText($r('app.string.comic_plugin_remove'))
         .onClick((): void => this.onRemove()).id(`model-management-remove-${this.itemId}`)
-    }.width('100%').padding({ left: AppSpace.Sm, right: AppSpace.Sm, top: AppSpace.Sm, bottom: AppSpace.Sm })
+    }.width('100%').padding({ left: AppSpace.Sm, right: AppSpace.Sm, top: AppSpace.Xxs, bottom: AppSpace.Xxs })
       .borderRadius(AppRadius.Lg).backgroundColor(this.grouped ? Color.Transparent : SecondaryPageTheme.surface())
   }
 }

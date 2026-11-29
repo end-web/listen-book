@@ -16,6 +16,7 @@ import { MembershipState } from '../model/MembershipState';
 import { VipFeatureBadge } from './VipFeatureBadge';
 import { SettingsHintButton } from './SettingsHintButton';
 import { ThemeEditorPreview } from './ThemeEditorPreview';
+import { ThemeDraft } from '../model/ThemeDocument';
 
 /** 套装预览只读取候选定义；点击应用后才持久化并通知现有页面。 */
 @ComponentV2
@@ -83,6 +84,22 @@ export struct ThemeBundleComponent {
     } finally {
       this.applying = false;
     }
+  }
+
+  private async exportBundle(bundle: AppThemeBundle): Promise<void> {
+    const context = this.getUIContext().getHostContext();
+    if (!context) return;
+    this.applying = true;
+    try {
+      const draft: ThemeDraft = await ThemePackageService.draft(context, bundle.id);
+      try {
+        if (await ThemePackageService.exportPackage(context, draft)) {
+          this.showResult($r('app.string.theme_editor_exported'));
+        }
+      } finally { await ThemePackageService.discard(draft); }
+    } catch (_error) {
+      this.showResult($r('app.string.theme_editor_failed'));
+    } finally { this.applying = false; }
   }
 
   private async resetOverrides(): Promise<void> {
@@ -218,15 +235,24 @@ export struct ThemeBundleComponent {
       .backgroundColor(bundle.visual.colors.brand)
       .enabled(!this.applying)
       .onClick(() => this.applyBundle(bundle.id))
-      Button(bundle.custom ? $r('app.string.theme_editor_edit') : $r('app.string.theme_editor_create'))
-        .width('100%').fontColor(AppColor.Brand).backgroundColor(AppColor.BrandSoft)
-        .enabled(!this.applying)
-        .onClick((): void => { this.showPreview = false; this.onEdit(bundle.id); })
-      if (bundle.custom) {
-        Button($r('app.string.theme_editor_delete'))
-          .width('100%').fontColor(AppTheme.TextSecondary).backgroundColor(Color.Transparent)
-          .enabled(!this.applying).onClick((): void => { this.deleteBundle(bundle); })
-      }
+      Row({ space: AppSpace.Xs }) {
+        Button($r('app.string.theme_editor_export'), { type: ButtonType.Normal })
+          .layoutWeight(1).height(40).borderRadius(AppRadius.Sm).fontSize(AppFont.Body)
+          .fontColor(AppColor.Brand).backgroundColor(AppColor.BrandSoft)
+          .enabled(!this.applying).onClick((): void => { this.exportBundle(bundle); })
+        Button(bundle.custom ? $r('app.string.common_edit') : $r('app.string.theme_editor_create'),
+          { type: ButtonType.Normal })
+          .layoutWeight(1).height(40).borderRadius(AppRadius.Sm).fontSize(AppFont.Body)
+          .fontColor(AppColor.Brand).backgroundColor(AppColor.BrandSoft)
+          .enabled(!this.applying)
+          .onClick((): void => { this.showPreview = false; this.onEdit(bundle.id); })
+        if (bundle.custom) {
+          Button($r('app.string.common_delete'), { type: ButtonType.Normal })
+            .layoutWeight(1).height(40).borderRadius(AppRadius.Sm).fontSize(AppFont.Body)
+            .fontColor($r('sys.color.warning')).backgroundColor('#14E84026')
+            .enabled(!this.applying).onClick((): void => { this.deleteBundle(bundle); })
+        }
+      }.width('100%')
     }.width('100%').padding(AppSpace.Sm).borderRadius(AppRadius.Lg)
     .backgroundColor(AppTheme.Surface)
     .border({ width: this.isCurrent(bundle) ? 1.5 : 1,

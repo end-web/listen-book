@@ -128,7 +128,7 @@ export struct AiModelSettingsPage {
   }
 
   build() {
-    Column({ space: AppSpace.Sm }) {
+    Column({ space: AppSpace.Xs }) {
       if (this.loading) {
         InfinityLoadingIndicator({ indicatorSize: 32 })
       } else if (this.failed) {

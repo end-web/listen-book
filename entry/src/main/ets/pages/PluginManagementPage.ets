@@ -102,7 +102,7 @@ export struct PluginManagementPage {
   build() {
     Stack({ alignContent: Alignment.Top }) {
       Scroll() {
-        Column({ space: AppSpace.Sm }) {
+        Column({ space: AppSpace.Xs }) {
           if (this.loading) {
             InfinityLoadingIndicator({ indicatorSize: 32 })
           } else if (this.failed) {
@@ -124,7 +124,7 @@ export struct PluginManagementPage {
             blocked: this.picking || this.state.busyId.length > 0 || this.modelChanging || this.matchaChanging,
             onChanging: (changing: boolean): void => { this.shengqiaoChanging = changing; } })
         }.width('100%').constraintSize({ maxWidth: 760 }).padding({ left: AppSpace.Md, right: AppSpace.Md,
-          top: this.headerHeight + AppSpace.Md, bottom: WindowUtils.getBottomSafeVp() + AppSpace.Xl })
+          top: this.headerHeight + AppSpace.Xs, bottom: WindowUtils.getBottomSafeVp() + AppSpace.Md })
       }.width('100%').height('100%').align(Alignment.Top).scrollBar(BarState.Off)
       FrostedPageHeader({ onHeightChange: (height: number): void => { this.headerHeight = height; } }) {
         Row({ space: AppSpace.Sm }) {

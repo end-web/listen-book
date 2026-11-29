@@ -6,6 +6,16 @@
 
 项目自有测试脚本已移除；下文既往回归结果为历史验证记录，当前验证入口见 `AGENTS.md`。
 
+## 模型管理与主题预览操作
+
+模型管理的通用模型行高度为 48vp，操作按钮保留 40vp 点击高度；卡片间距为 8vp，顶部与展开内容的留白同步收紧。情感音色进入页面时默认收起，点击标题或展开箭头查看模型。
+
+主题预览的“应用套装”按钮独占上方一行，自定义主题下方按“导出 / 编辑 / 删除”顺序等宽排列，删除采用系统红色文字和浅红底色。导出复用现有 `.jttheme` 保存流程，导出结束释放临时草稿；内置套装保留导出和制作主题入口。
+
+布局参考已读取的在线 [ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)、[按钮 API](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/references/quick-apis/02-basic-components.md)与[布局约束](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/references/quick-rules/12-layout.md)。
+
+2026-11-30 验证：6 个修改文件的 ArkTS 检查均为零错误；Release SDK 26.0.0.105 增量 Debug 构建通过，HAP 元数据为 Release 渠道、最低 API 20、目标 API 26。Mate 80 安装成功，启动返回锁屏错误 10106102；页面视觉及导出交互确认待解锁后进行。
+
 ## 书籍选择与阅读兼容性
 
 连续滚动按实际可见字符更新页码和阅读百分比：列表滚动位移与可见项索引变化共用 150ms 更新调度，长段落内部滚动同样刷新，停滚后保存位置。进入下一章后，以当前章为起点继续补齐设置的后续预缓存章数；设为 50 时持续预取后续 50 章，0 沿用按需加载。

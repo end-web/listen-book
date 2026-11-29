@@ -14,7 +14,7 @@ export struct MatchaModelCard {
   @Param blocked: boolean = false;
   @Event onChanging: (changing: boolean) => void = () => {};
   @Local state: MatchaModelState = MatchaModelService.instance.state;
-  @Local expanded: boolean = true;
+  @Local expanded: boolean = false;
   private service: MatchaModelService = MatchaModelService.instance;
 
   aboutToAppear(): void { this.load(); }
@@ -100,11 +100,11 @@ export struct MatchaModelCard {
         onActive: (active: boolean): void => { if (active !== this.groupEnabled()) this.change('enabled', '', active); },
         onExpand: (): void => { this.expanded = !this.expanded; } })
       if (this.expanded) {
-        Column({ space: AppSpace.Xs }) {
+        Column({ space: AppSpace.Xxs }) {
           Divider().strokeWidth(0.5).color(AppTheme.Divider)
           Text(this.state.models.length > 0 ? $r('app.string.matcha_installed', this.state.models.length, this.installedSize()) :
             $r('app.string.matcha_empty')).fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
-            .width('100%').padding({ top: AppSpace.Sm, bottom: AppSpace.Sm })
+            .width('100%').padding({ top: AppSpace.Xxs, bottom: AppSpace.Xxs })
           ForEach(this.models(), (model: MatchaInstalledModel): void => {
             ModelManagementRow({ itemId: model.id, label: $r('app.string.matcha_model_name', model.name), grouped: true,
               blocked: this.blocked || this.state.busy, removable: true,
@@ -122,7 +122,7 @@ export struct MatchaModelCard {
             .fontSize(AppFont.Body).fontColor(AppColor.Brand).backgroundColor(Color.Transparent)
             .width('100%').height(44).enabled(this.state.models.length > 0 && !this.state.busy && !this.blocked)
             .onClick((): void => { this.navStack.pushPathByName('voiceManagement', null); })
-        }.width('100%').alignItems(HorizontalAlign.Start).padding({ left: AppSpace.Md, right: AppSpace.Md, bottom: AppSpace.Sm })
+        }.width('100%').alignItems(HorizontalAlign.Start).padding({ left: AppSpace.Sm, right: AppSpace.Sm, bottom: AppSpace.Xs })
       }
     }.width('100%').alignItems(HorizontalAlign.Start).borderRadius(AppRadius.Lg).backgroundColor(SecondaryPageTheme.surface())
   }
