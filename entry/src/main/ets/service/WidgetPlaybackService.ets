@@ -21,13 +21,13 @@ export class WidgetPlaybackService {
     const speech = TextToSpeechService.getInstance();
     // 卡片的 isPlaying 可能来自已被回收的进程，只信任当前进程的播放状态。
     if (command === 'toggle') {
-      command = (speech.state.active && (speech.state.playing || speech.state.loading)) ||
+      command = (speech.state.selected && (speech.state.playing || speech.state.loading)) ||
         PlaybackStore.getInstance().isPlayingNow() ? 'pause' : 'play';
     }
     // 暂停优先直达运行中的播放器，同时取消尚未完成的冷启动播放。
     // 卡片快照可能陈旧，偏好缓存刷新也可能暂时不可读，均不能阻断暂停。
     if (command === 'pause') {
-      if (speech.state.active && speech.currentBook() !== null) speech.pause();
+      if (speech.state.selected && speech.currentBook() !== null) speech.pause();
       else await audio.pause('widget');
       return;
     }
@@ -35,7 +35,7 @@ export class WidgetPlaybackService {
     if (ticket !== WidgetPlaybackService.generation) return;
     await audio.whenReady();
     if (ticket !== WidgetPlaybackService.generation) return;
-    if (speech.state.active && speech.currentBook() !== null) {
+    if (speech.state.selected && speech.currentBook() !== null) {
       if (command === 'play') await speech.resume();
       else if (command === 'next') await speech.moveChapter(1);
       else if (command === 'prev') await speech.moveChapter(-1);

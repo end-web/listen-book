@@ -12,7 +12,8 @@ import lazy { MembershipService } from './MembershipService';
 import { MembershipState } from '../model/MembershipState';
 import { MembershipFeatureLease } from './membership/MembershipFeatureLease';
 import { Book, Chapter } from '../model/Book';
-import { DesktopLyricState } from '../model/DesktopLyric';
+import { DesktopLyricState, DesktopLyricText } from '../model/DesktopLyric';
+import { DesktopLyricWindowService } from './DesktopLyricWindowService';
 
 const DOMAIN = 0xFF00;
 const TAG = 'ListenBook_AVSession';
@@ -52,7 +53,7 @@ const MEDIA_CENTER_CONTROLS: avSession.AVMediaCenterControlType[] = [
 ];
 
 export class AVSessionService {
-  readonly desktopLyric: DesktopLyricState = new DesktopLyricState();
+  readonly desktopLyric: DesktopLyricState = DesktopLyricWindowService.instance.state;
   private desktopLyricEnabled: boolean = false;
   private desktopLyricGeneration: number = 0;
   private desktopLyricClosing: Promise<void> = Promise.resolve();
@@ -228,6 +229,20 @@ export class AVSessionService {
       return;
     }
     try {
+      const lyricWindow = DesktopLyricWindowService.instance;
+      // 当前发布沿用系统桌面歌词，闪控窗待 FLOAT_VIEW 授权后启用。
+      this.desktopLyric.custom = false;
+      if (this.desktopLyric.custom) {
+        this.desktopLyric.supported = true;
+        lyricWindow.onVisibilityChanged = this.lyricVisibilityChanged;
+        lyricWindow.onTogglePlayback = (): void => {
+          if (this.desktopLyric.playing) this.onPause?.();
+          else this.onPlay?.();
+        };
+        lyricWindow.onPrevious = (): void => { this.onPlayPrevious?.(); };
+        lyricWindow.onNext = (): void => { this.onPlayNext?.(); };
+        return;
+      }
       this.desktopLyric.supported = await avSession.isDesktopLyricSupported();
       if (this.desktopLyric.supported && this.session) {
         this.session.onDesktopLyricVisibilityChanged(this.lyricVisibilityChanged);
@@ -269,6 +284,22 @@ export class AVSessionService {
         await this.metadataChain;
       }
       if (generation !== this.desktopLyricGeneration || session !== this.session) return false;
+      if (this.desktopLyric.custom) {
+        if (visible && this.context !== null) {
+          this.desktopLyricEnabled = true;
+          this.syncWindowLyric();
+          const opened = await DesktopLyricWindowService.instance.open(this.context);
+          if (generation !== this.desktopLyricGeneration || !MembershipState.current.hasAccess) {
+            await DesktopLyricWindowService.instance.close();
+            return false;
+          }
+          if (!opened) this.desktopLyricEnabled = false;
+          return opened;
+        }
+        await DesktopLyricWindowService.instance.close();
+        this.desktopLyricEnabled = false;
+        return true;
+      }
       if (!this.desktopLyricEnabled) {
         if (!visible) return true;
         await session.enableDesktopLyric(true);
@@ -316,6 +347,7 @@ export class AVSessionService {
 
   /** 停止播放或会员失效时关闭；暂停、退页、后台在有效权益期间保留。 */
   closeDesktopLyric(): Promise<void> {
+    const windowClosing = this.desktopLyric.custom ? DesktopLyricWindowService.instance.close() : Promise.resolve();
     this.desktopMembershipLease.stop();
     this.desktopLyricGeneration++;
     this.desktopLyric.visible = false;
@@ -328,7 +360,8 @@ export class AVSessionService {
     this.desktopLyric.locked = false;
     this.refreshLyricMetadata();
     const task = this.desktopLyricClosing.then(async (): Promise<void> => {
-      if (PlatformCompat.supports(23) && enabled && session) {
+      await windowClosing;
+      if (PlatformCompat.supports(23) && enabled && session && !this.desktopLyric.custom) {
         try {
           await session.setDesktopLyricVisible(false);
           await session.enableDesktopLyric(false);
@@ -345,10 +378,19 @@ export class AVSessionService {
     if (this.lyricAssetId === assetId && this.lyricText === lyric) return;
     this.lyricAssetId = assetId;
     this.lyricText = lyric;
+    this.syncWindowLyric();
     if (this.desktopLyric.visible && this.currentBook?.id === bookId &&
       this.currentChapter?.id === chapterId && this.metadataSpeech === speech) {
       this.refreshLyricMetadata();
     }
+  }
+
+  private syncWindowLyric(): void {
+    if (!this.desktopLyric.custom || !this.currentBook || !this.currentChapter) return;
+    this.desktopLyric.title = this.currentBook.title + ' · ' + this.currentChapter.title;
+    const assetId = `${this.metadataSpeech}:${this.currentBook.id}_${this.currentChapter.id}`;
+    this.desktopLyric.text = this.lyricAssetId === assetId
+      ? DesktopLyricText.current(this.lyricText, this.metadataSpeech ? 0 : this.currentProgressMs) : '';
   }
 
   private refreshLyricMetadata(): void {
@@ -579,6 +621,7 @@ export class AVSessionService {
     this.currentChapter = chapter;
     this.updateChapterQueue(speech ? null : book, speech ? null : chapter);
     this.metadataSpeech = speech;
+    this.syncWindowLyric();
     this.currentMediaImage = mediaImage;
     this.currentMediaImageKey = imageKey;
     const metadata: avSession.AVMetadata = {
@@ -661,6 +704,8 @@ export class AVSessionService {
     if (speech !== PlaybackCoordinator.speechActive) return;
     this.currentProgressMs = progressMs;
     this.currentDurationMs = durationMs;
+    this.desktopLyric.playing = isPlaying;
+    this.syncWindowLyric();
     let state: avSession.PlaybackState = avSession.PlaybackState.PLAYBACK_STATE_PAUSE;
     if (isPlaying) {
       state = buffering ? avSession.PlaybackState.PLAYBACK_STATE_BUFFERING : avSession.PlaybackState.PLAYBACK_STATE_PLAY;
@@ -892,6 +937,7 @@ export class AVSessionService {
     this.activeQueueItemId = -1;
     this.onSelectChapter = undefined;
     await this.closeDesktopLyric();
+    if (this.desktopLyric.custom) await DesktopLyricWindowService.instance.destroy();
     this.metadataSerial++;
     this.coverGeneration++;
     this.coverLoads.clear();
@@ -899,7 +945,7 @@ export class AVSessionService {
     this.session = null;
     this.sessionActive = false;
     if (session) {
-      if (PlatformCompat.supports(23) && this.desktopLyric.supported) {
+      if (PlatformCompat.supports(23) && this.desktopLyric.supported && !this.desktopLyric.custom) {
         try { session.offDesktopLyricVisibilityChanged(this.lyricVisibilityChanged); } catch (_e) {}
         try { session.offDesktopLyricStateChanged(this.lyricStateChanged); } catch (_e) {}
       }

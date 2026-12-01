@@ -121,13 +121,13 @@ export class SpeechPcmOutput {
     this.mediaFrames = 0;
     let started = false;
     let draining = false;
+    let lastFrame = renderer.state === audio.AudioState.STATE_PREPARED ? 0 :
+      renderer.getAudioTimestampInfoSync().framePos;
+    this.stream = stream;
     try {
       await this.applyPlaybackState();
       if (stream.cancelled) throw new Error('TTS cancelled');
-      let lastFrame = renderer.state === audio.AudioState.STATE_PREPARED ? 0 :
-        renderer.getAudioTimestampInfoSync().framePos;
       let position = 0;
-      this.stream = stream;
       await new Promise<void>((resolve, reject): void => {
         this.reject = reject;
         const poll = (): void => {

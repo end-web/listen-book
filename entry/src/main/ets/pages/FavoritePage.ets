@@ -1929,7 +1929,7 @@ export struct FavoritePage {
     const audio = AudioService.getInstance();
     const stopAudio = ids.has(PlaybackStore.getInstance().getCurrentBookId());
     const speech = TextToSpeechService.getInstance();
-    if (ids.has(speech.state.bookId)) speech.stop();
+    if (ids.has(speech.state.bookId)) speech.stop(false, true);
     try {
       if (stopAudio) await audio.stopForClear();
       await DownloadService.getInstance().deleteBookDownload(bookId);

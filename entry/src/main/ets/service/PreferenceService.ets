@@ -1,4 +1,5 @@
 import { ComicReaderAppearance } from '../model/ComicReaderAppearance';
+import { DesktopLyricAppearance } from '../model/DesktopLyric';
 import { PlatformCompat } from '../utils/PlatformCompat';
 import { GeneralSettings } from '../model/GeneralSettings';
 import { AudioCacheNetworkPolicy } from './AudioCacheNetworkPolicy';
@@ -681,6 +682,24 @@ export class PreferenceService {
   }
 
   private static store: preferences.Preferences | null = null;
+  static async loadDesktopLyricAppearance(appearance: DesktopLyricAppearance): Promise<void> {
+    const store = await PreferenceService.ensureStore();
+    const text = store.getSync('desktop_lyric_text_color', appearance.textColor);
+    const background = store.getSync('desktop_lyric_background_color', appearance.backgroundColor);
+    const opacity = store.getSync('desktop_lyric_background_opacity', appearance.backgroundOpacity);
+    if (typeof text === 'string') appearance.textColor = text;
+    if (typeof background === 'string') appearance.backgroundColor = background;
+    if (typeof opacity === 'number') appearance.backgroundOpacity = opacity;
+  }
+
+  static async saveDesktopLyricAppearance(appearance: DesktopLyricAppearance): Promise<void> {
+    const store = await PreferenceService.ensureStore();
+    store.putSync('desktop_lyric_text_color', appearance.textColor);
+    store.putSync('desktop_lyric_background_color', appearance.backgroundColor);
+    store.putSync('desktop_lyric_background_opacity', appearance.backgroundOpacity);
+    await store.flush();
+  }
+
   static async getAudioLoudnessGain(): Promise<number> {
     const store = await PreferenceService.ensureStore();
     const value = store.getSync('audio_loudness_gain', 0);

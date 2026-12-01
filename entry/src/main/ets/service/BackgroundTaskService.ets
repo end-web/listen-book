@@ -100,6 +100,12 @@ export class BackgroundTaskService {
     return BackgroundTaskService.setMode(context, AUDIO_MODE, true);
   }
 
+  static canRecoverSpeechPlayback(): boolean {
+    return BackgroundTaskService.audioOwners.has('speech') &&
+      (BackgroundTaskService.speechTaskIdle || (BackgroundTaskService.taskRegistered &&
+        BackgroundTaskService.suspended && BackgroundTaskService.suspensionReason < 0));
+  }
+
   /** 仅由保留续播意图且已重新获得焦点的 TTS 调用，重新申请仍由系统裁决。 */
   static async recoverSpeechPlayback(context: common.UIAbilityContext): Promise<boolean> {
     if (BackgroundTaskService.systemBlocked) {
@@ -107,8 +113,7 @@ export class BackgroundTaskService {
       // 仅对仍登记的挂起任务尝试一次；明确的其他挂起原因、取消及主动停止不解锁。
       const unknownSuspension: boolean = BackgroundTaskService.taskRegistered &&
         BackgroundTaskService.suspended && BackgroundTaskService.suspensionReason < 0;
-      if ((!BackgroundTaskService.speechTaskIdle && !unknownSuspension) ||
-        !BackgroundTaskService.audioOwners.has('speech')) return false;
+      if (!BackgroundTaskService.canRecoverSpeechPlayback()) return false;
       DiagnosticLogService.info('background.speech.recover',
         `id=${BackgroundTaskService.taskId}; reason=${BackgroundTaskService.suspensionReason}; unknown=${unknownSuspension}`);
       BackgroundTaskService.systemBlocked = false;

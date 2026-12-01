@@ -26,6 +26,8 @@ import { AudioService } from '../service/AudioService';
 import lazy { WidgetUpdater } from '../service/WidgetUpdater';
 import lazy { WidgetPlaybackService } from '../service/WidgetPlaybackService';
 import { DataService } from '../service/DataService';
+import lazy { BookSourceService } from '../service/BookSourceService';
+import { PlaybackStore } from '../service/PlaybackStore';
 import { SourceTestTaskService } from '../service/rulesource/SourceTestTaskService';
 import { ChapterCacheService } from '../service/ChapterCacheService';
 import { ReaderCacheService } from '../service/ReaderCacheService';
@@ -234,6 +236,11 @@ export default class EntryAbility extends UIAbility {
       if (!this.startupPlaybackPending) return;
       this.startupPlaybackPending = false;
       if (!enabled || !this.isInForeground) return;
+      const speech = TextToSpeechService.getInstance();
+      if (speech.state.selected) {
+        if (!speech.state.playing && !speech.state.loading) await speech.resume();
+        return;
+      }
       const state = AppStorageV2.connect(PlayerState, PLAYER_STATE_KEY, () => new PlayerState())!;
       if (!state.currentBook || !state.currentChapter || state.isPlaying || state.isLoading) return;
       await AudioService.getInstance().play();
@@ -323,6 +330,7 @@ export default class EntryAbility extends UIAbility {
   private async restoreAudioService(): Promise<void> {
     const state = AppStorageV2.connect(PlayerState, PLAYER_STATE_KEY, () => new PlayerState())!;
     const audioService = AudioService.getInstance();
+    const speech = TextToSpeechService.getInstance();
     if (!this.playbackBound) {
       audioService.bind(state, this.context);
       this.playbackBound = true;
@@ -331,13 +339,26 @@ export default class EntryAbility extends UIAbility {
 
     try {
       // 已经有书就不覆盖(用户已在 App 内播放过)
-      if (state.currentBook && state.currentChapter) {
+      if (speech.state.selected || (state.currentBook && state.currentChapter)) {
         return;
       }
 
       // 防御:如果 PreferenceService 初始化超时,getLastPlayed 会抛异常,提前检查避免错误日志泛滥
       // 这种情况下放弃恢复上次播放,但仍让 AudioService 处于可用状态(用户可手动选书)
       try {
+        const selected = await PreferenceService.getWidgetPlayerSnapshot();
+        if (selected?.playbackKind === 'tts') {
+          let book = await DataService.getBookById(this.context, selected.bookId);
+          if (!book || book.contentType !== 'text') return;
+          if (book.chapters.length === 0) book.chapters = await DataService.getChaptersForBook(book.id);
+          if (book.chapters.length === 0) book = await BookSourceService.loadTextBook(book);
+          await PreferenceService.applyTocOrder(book);
+          await speech.initialize(this.context);
+          if (speech.state.selected || state.currentBook || book.chapters.length === 0) return;
+          const index = Math.max(0, book.chapters.findIndex((chapter): boolean => chapter.id === selected.chapterId));
+          speech.restoreSelection(book, index, selected.charOffset ?? 0);
+          return;
+        }
         const last = await PreferenceService.getLastPlayed();
         if (!last) {
           return;
@@ -361,15 +382,19 @@ export default class EntryAbility extends UIAbility {
         // (放在赋值前,让 checkSkipOutro / skipIntro 首次起播就用到正确值)
         await PreferenceService.applySkipConfig(book);
         const progress = await PreferenceService.getProgress(last.bookId);
+        const savedSpeed = progress?.speed ?? last.speed;
+        const speed = typeof savedSpeed === 'number' && Number.isFinite(savedSpeed) && savedSpeed > 0
+          ? this.normalizeSpeed(savedSpeed) : await PreferenceService.getDefaultPlaybackSpeed();
         // 恢复期间用户可能已主动选书，不能用旧快照覆盖新播放。
-        if (state.currentBook && state.currentChapter) return;
+        if (speech.state.selected || (state.currentBook && state.currentChapter)) return;
+        state.speed = speed;
         state.currentBook = book;
         state.currentChapter = chapter;
         AVSessionService.getInstance().updateMetadata(book, chapter);
         state.progressMs = last.progressMs;
-        state.durationMs = last.durationMs ?? 0;
-        state.speed = this.normalizeSpeed(progress?.speed ?? last.speed);
+        state.durationMs = (last.durationMs ?? 0) > 0 ? last.durationMs ?? 0 : chapter.duration * 1000;
         state.isPlaying = false;
+        PlaybackStore.getInstance().update(book.id, chapter.id, chapterIndex, chapter.source.value, false);
       } catch (prefErr) {
         // PreferenceService 未就绪或读取失败,记录但不影响 AudioService 启动
         const e = prefErr as Error;

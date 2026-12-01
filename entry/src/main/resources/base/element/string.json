@@ -117,6 +117,94 @@
       "value": "正在准备字幕…"
     },
     {
+      "name": "desktop_lyric_style",
+      "value": "歌词样式"
+    },
+    {
+      "name": "desktop_lyric_permission_reason",
+      "value": "用于在桌面和其他应用上方显示您主动开启的朗读正文与有声书字幕"
+    },
+    {
+      "name": "desktop_lyric_preview",
+      "value": "实时预览"
+    },
+    {
+      "name": "desktop_lyric_preview_text",
+      "value": "简听阅读，让文字与声音同行"
+    },
+    {
+      "name": "desktop_lyric_adaptive_hint",
+      "value": "宽度随可用空间自适应，横屏与展开屏幕时自动调整"
+    },
+    {
+      "name": "desktop_lyric_background_opacity",
+      "value": "背景实心度"
+    },
+    {
+      "name": "desktop_lyric_opacity_hint",
+      "value": "0% 全透明 · 100% 完全实心，文字保持清晰"
+    },
+    {
+      "name": "desktop_lyric_text_color",
+      "value": "文字颜色"
+    },
+    {
+      "name": "desktop_lyric_background_color",
+      "value": "背景颜色"
+    },
+    {
+      "name": "desktop_lyric_style_failed",
+      "value": "歌词样式保存失败，请重试"
+    },
+    {
+      "name": "desktop_lyric_black",
+      "value": "纯黑"
+    },
+    {
+      "name": "desktop_lyric_white",
+      "value": "纯白"
+    },
+    {
+      "name": "desktop_lyric_gray",
+      "value": "深灰"
+    },
+    {
+      "name": "desktop_lyric_cream",
+      "value": "米白"
+    },
+    {
+      "name": "desktop_lyric_gold",
+      "value": "金黄"
+    },
+    {
+      "name": "desktop_lyric_mint",
+      "value": "薄荷"
+    },
+    {
+      "name": "desktop_lyric_blue",
+      "value": "浅蓝"
+    },
+    {
+      "name": "desktop_lyric_purple",
+      "value": "浅紫"
+    },
+    {
+      "name": "desktop_lyric_pink",
+      "value": "浅粉"
+    },
+    {
+      "name": "desktop_lyric_previous",
+      "value": "上一章"
+    },
+    {
+      "name": "desktop_lyric_next",
+      "value": "下一章"
+    },
+    {
+      "name": "desktop_lyric_play_pause",
+      "value": "播放或暂停"
+    },
+    {
       "name": "desktop_lyric_title",
       "value": "桌面歌词"
     },

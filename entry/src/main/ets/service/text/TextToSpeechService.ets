@@ -145,6 +145,18 @@ export class TextToSpeechService {
     }
   };
 
+  private readonly onBackgroundInterrupted = (): void => {
+    if (!PlaybackCoordinator.speechActive || (!this.state.playing && !this.state.loading)) return;
+    if (this.state.loading && BackgroundTaskService.canRecoverSpeechPlayback()) return;
+    this.pauseForBackground();
+  };
+
+  private pauseForBackground(): void {
+    this.pause();
+    this.state.error = this.message($r('app.string.player_background_interrupted'));
+    this.notify();
+  }
+
   static getInstance(): TextToSpeechService {
     if (TextToSpeechService.instance === null) TextToSpeechService.instance = new TextToSpeechService();
     return TextToSpeechService.instance;
@@ -152,6 +164,31 @@ export class TextToSpeechService {
 
   currentBook(): Book | null {
     return this.book;
+  }
+
+  /** 从既有播放记录恢复书籍归属，发声由播放操作启动。 */
+  restoreSelection(book: Book, chapterIndex: number, offset: number): void {
+    const saved = this.savedPosition(book);
+    if (saved !== null) {
+      const index = book.chapters.findIndex((chapter): boolean =>
+        (chapter.originSourceValue || chapter.source.value) === saved.chapterUrl);
+      if (index >= 0) { chapterIndex = index; offset = saved.charOffset; }
+    }
+    this.book = book;
+    this.state.bookId = book.id;
+    this.state.bookTitle = book.title;
+    this.state.cover = book.cover;
+    this.state.chapterCount = book.chapters.length;
+    this.state.chapterIndex = chapterIndex;
+    this.state.chapterTitle = book.chapters[chapterIndex].title;
+    this.state.charOffset = offset;
+    this.state.playbackOffset = offset;
+    this.state.selected = true;
+    PlaybackCoordinator.speechActive = true;
+    this.installSessionCallbacks();
+    this.publishMetadata();
+    this.syncSession();
+    this.notify();
   }
 
   /** 试听只恢复由本次试听暂停的会话；换书、手动暂停、来电等都会使凭据失效。 */
@@ -188,7 +225,8 @@ export class TextToSpeechService {
   initialize(context: common.UIAbilityContext): Promise<void> {
     this.context = context;
     AVSessionService.getInstance().addDesktopLyricListener(this.syncDesktopLyric);
-    PlaybackCoordinator.stopSpeech = (): Promise<void> => { this.stop(true); return this.focusChain; };
+    PlaybackCoordinator.stopSpeech = (): Promise<void> => { this.stop(true, true); return this.focusChain; };
+    BackgroundTaskService.subscribeInterruption(this.onBackgroundInterrupted);
     if (this.initPromise !== null) return this.initPromise;
     if (this.store !== null) return Promise.resolve();
     this.initPromise = this.loadSettings(context).finally((): void => { this.initPromise = null; });
@@ -685,6 +723,7 @@ export class TextToSpeechService {
   async start(book: Book, chapterIndex: number, offset: number, restore: boolean = false): Promise<void> {
     const context = this.context;
     if (context === null || book.contentType !== 'text' || book.chapters.length === 0) return;
+    BackgroundTaskService.resumeAfterUserAction();
     const nextSpeech = !restore && offset === 0 ? this.matchNextChapterSpeech(book, chapterIndex) : null;
     // 手动切入已准备的下一章时，继续使用该章的音频队列。
     if (nextSpeech !== null) this.nextChapterSpeech = null;
@@ -715,6 +754,7 @@ export class TextToSpeechService {
       this.state.bookTitle = book.title;
       this.state.cover = book.cover;
       this.state.chapterCount = book.chapters.length;
+      this.state.selected = true;
       this.segments = [];
       this.setChapterContent('');
       this.textDocument = null;
@@ -803,31 +843,20 @@ export class TextToSpeechService {
       }
       LibrarySyncActivity.remoteText.delete(resumeBook.id);
     }
-    const wasFocusPaused = this.focusPaused;
     this.focusPaused = false;
     AudioFocusService.getInstance().cancelRecovery('speech');
     const ticket = ++this.generation;
     PlaybackCoordinator.speechActive = true;
     this.state.active = true;
-    this.state.loading = !resumeAudio;
-    this.state.playing = resumeAudio;
+    this.state.selected = true;
+    this.state.loading = true;
+    this.state.playing = false;
     this.state.error = '';
+    if (!fromFocus) BackgroundTaskService.resumeAfterUserAction();
+    this.syncSession();
     try {
       await this.preparePlayback(ticket, resumeAudio);
       if (!this.valid(ticket)) return;
-      if (wasFocusPaused) {
-        // 在线合成也需要在锁屏时继续运行，不能等重新出声才申请后台资格。
-        if (!fromFocus) BackgroundTaskService.resumeAfterUserAction();
-        const ready = await BackgroundTaskService.recoverSpeechPlayback(context);
-        if (!this.valid(ticket)) return;
-        DiagnosticLogService.info('tts.focus.resume', `foreground=${this.foreground}; offset=${this.state.charOffset}; bg=${ready}`);
-        if (!ready && (fromFocus || !this.foreground)) {
-          this.pause();
-          this.state.error = this.message($r('app.string.player_background_interrupted'));
-          this.notify();
-          return;
-        }
-      }
       if (resumeAudio) {
         const ready = await this.prepareAudioOutput();
         if (!this.valid(ticket)) return;
@@ -836,13 +865,14 @@ export class TextToSpeechService {
         this.playbackPaused = false;
         await this.httpOutput.resume();
         if (!this.valid(ticket)) return;
+        this.state.loading = false;
+        this.state.playing = true;
         if (resumeRequest.length === 0) { this.speakNext(ticket); return; }
         if (this.requestId === resumeRequest) {
           if (this.spokenSince < 0 && this.audibleRequestId === this.requestId) {
             this.spokenSince = systemDateTime.getUptime(systemDateTime.TimeType.STARTUP);
           }
           this.prefetchHttp(null, ticket, true);
-          BackgroundTaskService.startSpeech(context);
           this.syncSession();
           this.notify();
         }
@@ -902,21 +932,25 @@ export class TextToSpeechService {
     this.httpPlaybackChain = this.httpPlaybackChain.catch((): void => {}).then((): Promise<void> => this.httpOutput.release());
   }
 
-  stop(preserveDesktopLyric: boolean = false): void {
+  stop(preserveDesktopLyric: boolean = false, releaseSelection: boolean = false): void {
     this.pause(false, false);
     this.setSleep(0);
     this.releaseEngine();
     this.state.active = false;
-    AVSessionService.getInstance().endSpeechPlayback(!preserveDesktopLyric);
-    PlaybackCoordinator.speechActive = false;
+    this.segments = [];
+    if (this.state.selected) AVSessionService.getInstance().endSpeechPlayback(!preserveDesktopLyric);
     this.state.highlightOffset = -1;
     this.state.highlightEnd = -1;
-    AVSessionService.getInstance().restoreAudioCallbacks();
+    if (releaseSelection) {
+      this.state.selected = false;
+      PlaybackCoordinator.speechActive = false;
+      AVSessionService.getInstance().restoreAudioCallbacks();
+    }
   }
 
   async removeSavedPositions(context: common.Context, bookIds: string[]): Promise<void> {
     if (bookIds.includes(this.state.bookId)) {
-      this.stop();
+      this.stop(false, true);
       this.book = null;
       this.state.bookId = '';
       this.notify();
@@ -948,21 +982,26 @@ export class TextToSpeechService {
     if (!preserveAudio) await this.httpPlaybackChain.catch((): void => {});
     if (!this.valid(ticket) || this.context === null) return;
     this.installSessionCallbacks();
-    await AVSessionService.getInstance().init(this.context);
-    if (!this.valid(ticket)) return;
     if (!this.state.customTtsId) await this.ensureEngine(ticket);
     if (!this.valid(ticket)) return;
     await this.acquireFocus(ticket);
+    if (!this.valid(ticket)) return;
+    const ready = await this.prepareAudioOutput();
+    if (!ready && this.valid(ticket)) throw new Error('TTS audio focus acquisition failed');
   }
 
   private async prepareAudioOutput(): Promise<boolean> {
     const ticket = this.generation;
     if (!await AudioFocusService.getInstance().ensureActive('speech') || !this.valid(ticket)) return false;
-    if (this.foreground || BackgroundTaskService.isAudioPlaybackRunning()) return true;
     const context = this.context;
     if (context === null) return false;
-    await BackgroundTaskService.startSpeech(context);
-    return this.valid(ticket) && BackgroundTaskService.isAudioPlaybackRunning();
+    const sessionReady = await AVSessionService.getInstance().ensurePlaybackReady(context);
+    if (!this.valid(ticket)) return false;
+    if (!sessionReady) throw new Error('TTS media session activation failed');
+    const ready = await BackgroundTaskService.recoverSpeechPlayback(context);
+    if (!this.valid(ticket)) return false;
+    if (!ready) { this.pauseForBackground(); return false; }
+    return true;
   }
 
   private ensureEngine(ticket: number): Promise<void> {
@@ -1081,6 +1120,7 @@ export class TextToSpeechService {
     this.setChapterContent('');
     this.textDocument = null;
     this.publishMetadata();
+    this.syncSession();
     try {
       // 等待正文与分段，复用已完成的角色识别和音频任务。
       if (nextSpeech !== null) await nextSpeech.textPreparation;
@@ -1187,6 +1227,7 @@ export class TextToSpeechService {
     if (!this.isChapterTitleSegment(segment) && !this.roles.readyAt(offset)) {
       this.state.loading = true;
       this.state.identifyingRoles = true;
+      this.syncSession();
       this.notify();
       try { await this.roles.ensureAt(offset); }
       finally {
@@ -1206,7 +1247,9 @@ export class TextToSpeechService {
     this.requestId = this.nextId();
     this.pcm.reset();
     this.pcmPlaybackId = '';
-    this.state.playing = true;
+    this.state.playing = false;
+    this.state.loading = true;
+    this.syncSession();
     this.savePosition(false);
     this.notify();
     const params: textToSpeech.SpeakParams = {
@@ -1292,7 +1335,6 @@ export class TextToSpeechService {
           this.state.playing = true;
           this.clearWatchdog();
           this.prefetchHttp(null, this.generation, true);
-          BackgroundTaskService.startSpeech(context);
           if (Date.now() - this.lastAudioLogAt >= 60000) {
             this.lastAudioLogAt = Date.now();
             DiagnosticLogService.info('tts.audio.start', `foreground=${this.foreground}; bytes=${buffer.byteLength}; offset=${this.state.charOffset}; bg=${BackgroundTaskService.isRunning()}`);
@@ -1459,7 +1501,7 @@ export class TextToSpeechService {
   }
 
   private async prepareChapterSpeech(ticket: number): Promise<void> {
-    if (!this.roles.enabled) return;
+    if (!this.roles.enabled && !this.localSpeechActive()) return;
     const segments = this.segments;
     const current = segments[this.segmentIndex];
     const offset = current === undefined ? this.state.charOffset : current.start + current.leadingWhitespace;
@@ -1469,13 +1511,16 @@ export class TextToSpeechService {
         this.prefetchHttp(null, ticket, this.state.playing && !this.state.loading, true);
       }
     };
-    this.state.identifyingRoles = !this.roles.playbackReady(offset);
-    try { await this.roles.ensurePlayback(offset, prepareAudio); }
-    finally {
-      if (this.valid(ticket) && this.segments === segments) this.state.identifyingRoles = false;
+    if (this.roles.enabled) {
+      this.state.identifyingRoles = !this.roles.playbackReady(offset);
+      try { await this.roles.ensurePlayback(offset, prepareAudio); }
+      finally {
+        if (this.valid(ticket) && this.segments === segments) this.state.identifyingRoles = false;
+      }
+      if (!this.valid(ticket) || this.segments !== segments) return;
+      this.roles.ensureChapter(prepareAudio, offset).catch((): void => {});
     }
     if (!this.valid(ticket) || this.segments !== segments) return;
-    this.roles.ensureChapter(prepareAudio, offset).catch((): void => {});
     prepareAudio();
     const target = TextToSpeechService.LOCAL_PREFETCH_DURATION_MS * this.state.speed;
     let duration = 0;
@@ -1758,6 +1803,8 @@ export class TextToSpeechService {
     if (!player) { this.fail(new Error('TTS task unavailable')); return; }
     this.state.loading = !player.ready;
     this.state.playing = player.ready;
+    this.syncSession();
+    this.notify();
     hilog.info(0x0000, 'SpeechQueue', 'enqueue chapter=%{public}d part=%{public}d ready=%{public}s',
       this.state.chapterIndex, index, String(player.ready));
     // 等待上一任务释放播放器，避免切换配置时两种声音重叠。
@@ -1776,7 +1823,6 @@ export class TextToSpeechService {
           this.prefetchHttp(config, this.generation, true);
           this.highlightParagraph();
           this.logCrossPagePlayback(id);
-          BackgroundTaskService.startSpeech(context);
           this.syncSession();
           this.notify();
         }, this.httpOutput, (position: number, duration: number): void => {
@@ -2064,7 +2110,8 @@ export class TextToSpeechService {
     const ticket = this.generation;
     const favorite = await PreferenceService.isFavorite(this.book.id).catch((): boolean => false);
     if (!this.valid(ticket)) return;
-    await AVSessionService.getInstance().updatePlaybackState(this.state.playing, 0, this.state.speed, 0, favorite, true);
+    await AVSessionService.getInstance().updatePlaybackState(this.state.playing || this.state.loading,
+      0, this.state.speed, 0, favorite, true, this.state.loading);
   }
 
   private acquireFocus(ticket: number): Promise<void> {

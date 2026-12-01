@@ -1064,7 +1064,7 @@ export struct ReaderPage {
       }
       if (!hasImages) { this.showToast($r('app.string.reader_switch_comic_no_images')); return; }
       if (this.leaving) return;
-      if (this.speechState.active && this.speechState.bookId === book.id) TextToSpeechService.getInstance().stop();
+      if (this.speechState.selected && this.speechState.bookId === book.id) TextToSpeechService.getInstance().stop(false, true);
       const position = this.persistedPosition();
       if (position) {
         try { await TextReadingProgressService.save(context, position); }

@@ -1092,6 +1092,9 @@ EPUB 发布包保留动态模块导出名 `EpubParserService`、`createEpubReade
 
 ## 电子书朗读
 
+- TTS 与有声书同级，主页迷你栏、桌面卡片和系统播控显示最近主动播放的书籍。暂停、结束朗读、退出播放页及前后台切换均保留该书；主动播放另一类内容时切换归属。重新启动按既有播放记录还原书籍、章节和字符位置，发声遵循启动自动播放设置。
+- 八合一情感音色在单音色与多角色模式下均按当前倍速准备约 15 秒实际播放时长的音频缓冲。合成等待显示加载，并向系统播控同步缓冲状态；起播与续播先确认音频焦点、媒体会话和后台播放资格。系统中断时保留该书及当前位置，并显示既有后台播放提示。
+
 阅读页“听”与小播控封面共用播放页的 400ms 原地淡入淡出。播放页透明度从 `0` 初始化，淡出与收拢返回完成后保持 `0`，下一次创建直接衔接透明首帧；进入完成后保持 `1`。2026-11-26 用户录屏在约 2.803s、6.176s 分别出现完整播放页单帧显示，随后回到阅读页再淡入，本次修正针对该页面进入时序。实现沿用已读取的 [Navigation 转场技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-navigation-transition/SKILL.md)及其[转场 API 参考](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-navigation-transition/references/navigation-transition-api.md)。
 
 阅读页“听”所在底栏与朗读小播控在文字正文就绪后保持节点及材质挂载，显隐使用 180ms 透明度过渡。“听”随底栏保留原有 24vp 轻移；小播控的纵向位置按工具栏显示时的空间固定计算，淡出期间保持原位，握持切边和长按拖动继续由外层负责。仅当前书籍存在朗读会话且工具栏显示时呈现小播控；隐藏时通过触摸、启用状态和无障碍层级同步屏蔽交互。HDS 沉浸材质与 OFFSCREEN 圆角裁剪继续保留。实现依据为已读取的 [ArkUI 性能分析技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-performance-analysis/SKILL.md)、[初始可见性指导](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-performance-analysis/references/startup/initial-visibility.md)及[动画 API 指导](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-performance-analysis/references/animation/animateTo-patterns.md)。

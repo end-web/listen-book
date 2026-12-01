@@ -15,24 +15,24 @@ export struct PlayerTransitionMiniBar {
   @Local speechState: TextToSpeechState = TextToSpeechService.getInstance().state;
 
   private currentBook(): Book | null {
-    return this.speechState.active ? TextToSpeechService.getInstance().currentBook() ?? null
+    return this.speechState.selected ? TextToSpeechService.getInstance().currentBook() ?? null
       : this.playerState.currentBook;
   }
 
   private progressPercent(): number {
-    const total: number = this.speechState.active ? this.speechState.contentLength :
+    const total: number = this.speechState.selected ? this.speechState.contentLength :
       (this.playerState.durationMs > 0 ? this.playerState.durationMs : this.playerState.savedDurationMs);
-    const position: number = this.speechState.active ? this.speechState.charOffset : this.playerState.progressMs;
+    const position: number = this.speechState.selected ? this.speechState.charOffset : this.playerState.progressMs;
     return total > 0 ? Math.max(0, Math.min(100, position * 100 / total)) : 0;
   }
 
   build() {
     MiniPlayer({
       book: this.currentBook(),
-      chapterTitle: this.speechState.active ? this.speechState.error || this.speechState.chapterTitle
+      chapterTitle: this.speechState.selected ? this.speechState.error || this.speechState.chapterTitle
         : this.playerState.currentChapter?.title ?? '',
-      playing: this.speechState.active ? this.speechState.playing : this.playerState.isPlaying,
-      loading: this.speechState.active ? this.speechState.loading : this.playerState.isLoading,
+      playing: this.speechState.selected ? this.speechState.playing : this.playerState.isPlaying,
+      loading: this.speechState.selected ? this.speechState.loading : this.playerState.isLoading,
       progressPercent: this.progressPercent(),
       collapsed: this.dragState.miniBarCollapsed,
       verticalStyle: this.dragState.miniBarVertical,

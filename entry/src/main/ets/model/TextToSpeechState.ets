@@ -5,7 +5,9 @@ import { SpeechSynthesisSettings } from './SpeechSynthesisSettings';
 export class TextToSpeechState {
   @Trace loudnessGain: number = 0;
   @Trace loudnessBusy: boolean = false;
+  // active 控制阅读页朗读入口，selected 表示最近主动播放的内容归属。
   @Trace active: boolean = false;
+  @Trace selected: boolean = false;
   @Trace bookId: string = '';
   @Trace bookTitle: string = '';
   @Trace cover: string = '';

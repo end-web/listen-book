@@ -347,7 +347,6 @@ export struct MainPage {
     });
     this.context = this.getUIContext().getHostContext() as common.UIAbilityContext;
     AudioService.getInstance().bind(this.playerState, this.context);
-    this.restoreLastPlayed();
     WindowUtils.setStatusBarLight(false);
     WindowUtils.addSafeAreaListener(this.safeAreaChangeHandler);
     WindowUtils.refreshAvoidArea();
@@ -387,7 +386,7 @@ export struct MainPage {
   }
 
   @Monitor('playerState.currentBook', 'playerState.currentChapter', 'playerState.isPlaying', 'playerState.isLoading',
-    'speechState.active', 'speechState.bookId', 'speechState.playing', 'speechState.loading')
+    'speechState.selected', 'speechState.bookId', 'speechState.playing', 'speechState.loading')
   private onMiniPlayerPlaybackChanged(): void {
     this.refreshMiniPlayerIdle();
     this.schedulePlayerPreview();
@@ -396,16 +395,16 @@ export struct MainPage {
   private miniPlayerVisible(): boolean {
     const minutes: number = this.generalSettings.miniPlayerHideMinutes;
     return minutes !== -1 && (minutes === 0 || !this.miniPlayerIdleHidden) &&
-      (this.speechState.active || this.playerState.currentBook !== null);
+      (this.speechState.selected || this.playerState.currentBook !== null);
   }
 
   private refreshMiniPlayerIdle(reset: boolean = false): void {
     this.clearMiniPlayerIdleTimer();
     if (!this.miniPlayerIdleAlive) return;
-    const bookKey: string = this.speechState.active ? `speech:${this.speechState.bookId}`
+    const bookKey: string = this.speechState.selected ? `speech:${this.speechState.bookId}`
       : this.playerState.currentBook?.id ?? '';
     if (bookKey.length === 0) this.appliedVerticalBarStyle = undefined;
-    const busy: boolean = this.speechState.active ? this.speechState.playing || this.speechState.loading
+    const busy: boolean = this.speechState.selected ? this.speechState.playing || this.speechState.loading
       : this.playerState.isPlaying || this.playerState.isLoading;
     const minutes: number = this.generalSettings.miniPlayerHideMinutes;
     const preferenceChanged: boolean = this.appliedMiniPlayerHideMinutes !== minutes;
@@ -680,39 +679,6 @@ export struct MainPage {
     this.scheduleTabPreload();
   }
 
-  private async restoreLastPlayed(): Promise<void> {
-    if (this.playerState.currentBook) return;
-    const last = await PreferenceService.getLastPlayed();
-    if (!last) return;
-    const book = await DataService.getBookById(this.context!, last.bookId);
-    if (!book) return;
-    const idx = DataService.resolveChapterIndex(book, last.chapterId, last.chapterTitle);
-    if (idx < 0) return;
-    const chapter = book.chapters[idx];
-    // 独立 KV 为权威:贴回跳过头尾,纠正缓存书壳可能丢失的 skip
-    await PreferenceService.applySkipConfig(book);
-    const progress = await PreferenceService.getProgress(book.id);
-    const savedSpeed = progress?.speed ?? last.speed;
-    const speed = typeof savedSpeed === 'number' && Number.isFinite(savedSpeed) && savedSpeed > 0
-      ? Math.min(PlatformCompat.maxPlaybackSpeed, Math.max(0.125, savedSpeed)) : await PreferenceService.getDefaultPlaybackSpeed();
-    // 与 EntryAbility 恢复并行；异步读取期间已有播放状态时，不能用旧快照覆盖。
-    if (this.playerState.currentBook) return;
-    // 先还原倍速再公布当前书籍，避免同书续播跳过倍速读取并把默认 1 倍重新落盘。
-    this.playerState.speed = speed;
-    this.playerState.currentBook = book;
-    this.playerState.currentChapter = chapter;
-    this.playerState.progressMs = last.progressMs;
-    const savedDuration = (last.durationMs && last.durationMs > 0)
-      ? last.durationMs
-      : (chapter.duration > 0 ? chapter.duration * 1000 : 0);
-    this.playerState.durationMs = savedDuration;
-    this.playerState.isPlaying = false;
-    PlaybackStore.getInstance().update(
-      book.id, chapter.id, idx,
-      chapter.source?.value ?? '', false
-    );
-  }
-
   private buildTabBar(icon: Resource, label: string, role: ThemeIconRole): BottomTabBarStyle {
     // 标签及图标的收展交给原生 HdsTabs，避免样式回调中销毁/重建 Text 引起闪现。
     const customIcon: string | undefined = this.appearance.useLegacyThemeOverrides && !AppTheme.resolve().custom ?
@@ -771,10 +737,10 @@ export struct MainPage {
     if (this.miniPlayerVisible() && this.currentPlaybackBook() !== null) {
       MiniPlayer({
         book: this.currentPlaybackBook(),
-        chapterTitle: this.speechState.active ? this.speechState.error || this.speechState.chapterTitle
+        chapterTitle: this.speechState.selected ? this.speechState.error || this.speechState.chapterTitle
           : this.playerState.currentChapter?.title ?? '',
-        playing: this.speechState.active ? this.speechState.playing : this.playerState.isPlaying,
-        loading: this.speechState.active ? this.speechState.loading : this.playerState.isLoading,
+        playing: this.speechState.selected ? this.speechState.playing : this.playerState.isPlaying,
+        loading: this.speechState.selected ? this.speechState.loading : this.playerState.isLoading,
         progressPercent: this.playbackProgressPercent(),
         collapsed: !this.useVerticalTabs() && this.miniBarCollapsed,
         verticalStyle: this.useVerticalTabs(),
@@ -1480,7 +1446,7 @@ export struct MainPage {
   }
 
   private playNext(): void {
-    if (this.speechState.active) {
+    if (this.speechState.selected) {
       TextToSpeechService.getInstance().moveChapter(1);
       return;
     }
@@ -1489,7 +1455,7 @@ export struct MainPage {
   }
 
   private currentPlaybackBook(): Book | null {
-    if (this.speechState.active) {
+    if (this.speechState.selected) {
       const book = TextToSpeechService.getInstance().currentBook();
       return book?.id === this.speechState.bookId ? book : null;
     }
@@ -1497,14 +1463,14 @@ export struct MainPage {
   }
 
   private playbackProgressPercent(): number {
-    const total = this.speechState.active ? this.speechState.contentLength :
+    const total = this.speechState.selected ? this.speechState.contentLength :
       (this.playerState.durationMs > 0 ? this.playerState.durationMs : this.playerState.savedDurationMs);
-    const position = this.speechState.active ? this.speechState.charOffset : this.playerState.progressMs;
+    const position = this.speechState.selected ? this.speechState.charOffset : this.playerState.progressMs;
     return total > 0 ? Math.max(0, Math.min(100, position * 100 / total)) : 0;
   }
 
   private togglePlayback(): void {
-    if (this.speechState.active) {
+    if (this.speechState.selected) {
       const speech = TextToSpeechService.getInstance();
       if (this.speechState.playing || this.speechState.loading) speech.pause();
       else speech.resume();
