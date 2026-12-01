@@ -13,7 +13,18 @@
 - 正式版全量发布，审核通过后立即上架；邀测即刻生效，测试期 30 天。
 - 邀测绑定全部现有外部体验组和内部测试组，开启发布通知；上架自检与自检报告通知沿用关闭设置。
 - 发布归档目录：`artifacts/releases/1.1.32-1042001/`。
-- 构建与双渠道提交结果在完成后补充。
+
+## 构建与发布记录
+
+- 2026-12-01 使用 Release SDK 26.0.0.105 和现有发布签名完成 APP 构建，`product=release`、`buildMode=release`，耗时 194.571 秒，进程退出码为 0。18 个修改或新增 ETS 文件已完成静态检查；保留系统能力、API 兼容性、组件 ID 与 HAR 混淆等现有提示。实机播放体验待后续验证。
+- 双渠道共用 953 字累计更新说明，涵盖 25 项更新；桌面歌词沿用系统版本。FLOAT_VIEW 权限后台状态为申请中，待审批通过后启用新闪控窗。
+- 正式版本 ID 为 `2095756618560970496`，软件包 ID 为 `2095757068165238976`；软件包解析完成，`successStatus=0`，提交接口返回 `ret.code=0`。提交后回读为 `1.1.32` / `1042001`，状态码为 12；已上架版本为 1.1.30。
+- 即时改上架接口返回 `204144712`，说明当前版本状态限制该操作；提交说明已明确审核通过后立即全量上架。实际审核与生效时间以 AGC 为准。
+- 邀测版本 ID 为 `2095755356352290560`，软件包 ID 为 `2095756605944556928`；软件包解析完成，`successStatus=0`，提交接口返回 `ret.code=0`。提交后回读版本为 `1.1.32` / `1042001`，状态码为 7，平台继续处理发布。
+- 全部现有测试组均已绑定：简听外部体验 300 人、内测组 1 人，共 301 人；两组均为 `bind=1`，发布通知为 `needNotify=1`，由 AGC 发布流程发送。实际开放与通知送达状态以 AGC 为准。
+- 邀测时间为北京时间 2026-12-01 14:14:33 至 2026-12-31 23:59:59；更新保存 `onshelfSelfDetect=0`、`onshelfSelfDetectNotice=0`。
+- 发布签名 APP、混淆映射、累计更新说明与发布回执已保存在本版本归档目录。
+- 本轮采用在线 [AGC 发布技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/SKILL.md)、[双渠道发布流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/references/workflows.md)和 [ArkTS/ArkUI 编码指引](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)，通过项目 `build_project` 工具构建；临时发布 CLI 为正式提交接口补齐 `appId` 查询参数。
 
 ---
 
