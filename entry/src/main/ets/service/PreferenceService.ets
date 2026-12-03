@@ -1,5 +1,5 @@
 import { ComicReaderAppearance } from '../model/ComicReaderAppearance';
-import { DesktopLyricAppearance } from '../model/DesktopLyric';
+import { PipSubtitleAppearance } from '../model/PipSubtitle';
 import { PlatformCompat } from '../utils/PlatformCompat';
 import { GeneralSettings } from '../model/GeneralSettings';
 import { AudioCacheNetworkPolicy } from './AudioCacheNetworkPolicy';
@@ -7,6 +7,7 @@ import { BookPresentation, BookPresentationEdit } from '../model/BookPresentatio
 import lazy { MembershipService } from './MembershipService';
 import { MembershipState } from '../model/MembershipState';
 import { preferences } from '@kit.ArkData';
+import { i18n } from '@kit.LocalizationKit';
 import { ReadingSessionService } from './ReadingSessionService';
 import { common, ConfigurationConstant } from '@kit.AbilityKit';
 import { emitter } from '@kit.BasicServicesKit';
@@ -34,6 +35,7 @@ const KEY_RECORD_HEATMAP_EXPANDED = 'record_heatmap_expanded';
 const KEY_HISTORY = 'play_history';
 const KEY_LAST_PLAYED = 'last_played';
 const KEY_COLOR_MODE = 'color_mode';
+const KEY_APP_LANGUAGE = 'app_language';
 const KEY_MATERIAL_STYLE = 'material_style';
 const KEY_ACCENT_COLOR = 'accent_color';
 const KEY_THEME_SELECTION = 'app_theme_preferences';
@@ -274,17 +276,27 @@ export class PreferenceService {
     emitter.emit(EVT_FAVORITES_CHANGED);
   }
 
-  static async setAdaptiveHandedness(enabled: boolean): Promise<void> {
+  private static async saveInteractionSwitch(key: string, enabled: boolean, fallback: boolean,
+    apply: (selected: boolean) => void): Promise<void> {
     const store = await PreferenceService.ensureStore();
-    const previous = store.getSync('adaptive_handedness', true);
+    const previous = store.getSync(key, fallback) === true;
+    if (enabled === previous) return;
+    store.putSync(key, enabled);
+    apply(enabled);
     try {
-      await store.put('adaptive_handedness', enabled);
       await store.flush();
-      GeneralSettings.current.adaptiveHandedness = enabled;
     } catch (error) {
-      await store.put('adaptive_handedness', previous);
-      throw new Error(`Failed to save handedness preference: ${String(error)}`);
+      if (store.getSync(key, fallback) === enabled) {
+        store.putSync(key, previous);
+        apply(previous);
+      }
+      throw new Error(`Failed to save ${key}: ${String(error)}`);
     }
+  }
+
+  static setAdaptiveHandedness(enabled: boolean): Promise<void> {
+    return PreferenceService.saveInteractionSwitch('adaptive_handedness', enabled, true,
+      (selected: boolean): void => { GeneralSettings.current.adaptiveHandedness = selected; });
   }
 
   static async getAudioSubtitlesEnabled(): Promise<boolean> {
@@ -353,30 +365,19 @@ export class PreferenceService {
     }
   }
 
-  static async setSwipeSwitchTabs(enabled: boolean): Promise<void> {
-    const store = await PreferenceService.ensureStore();
-    const previous = store.getSync('swipe_switch_tabs', true);
-    try {
-      await store.put('swipe_switch_tabs', enabled);
-      await store.flush();
-      GeneralSettings.current.swipeSwitchTabs = enabled;
-    } catch (error) {
-      await store.put('swipe_switch_tabs', previous);
-      throw new Error(`Failed to save tab swipe preference: ${String(error)}`);
-    }
+  static setSwipeSwitchTabs(enabled: boolean): Promise<void> {
+    return PreferenceService.saveInteractionSwitch('swipe_switch_tabs', enabled, true,
+      (selected: boolean): void => { GeneralSettings.current.swipeSwitchTabs = selected; });
   }
 
-  static async setRankingScrollFeedback(enabled: boolean): Promise<void> {
-    const store = await PreferenceService.ensureStore();
-    const previous = store.getSync('ranking_scroll_feedback', true);
-    try {
-      await store.put('ranking_scroll_feedback', enabled);
-      await store.flush();
-      GeneralSettings.current.rankingScrollFeedback = enabled;
-    } catch (error) {
-      await store.put('ranking_scroll_feedback', previous);
-      throw new Error(`Failed to save ranking feedback preference: ${String(error)}`);
-    }
+  static setRankingScrollFeedback(enabled: boolean): Promise<void> {
+    return PreferenceService.saveInteractionSwitch('ranking_scroll_feedback', enabled, true,
+      (selected: boolean): void => { GeneralSettings.current.rankingScrollFeedback = selected; });
+  }
+
+  static setAggregateHome(enabled: boolean): Promise<void> {
+    return PreferenceService.saveInteractionSwitch('aggregate_home', enabled, false,
+      (selected: boolean): void => { GeneralSettings.current.aggregateHome = selected; });
   }
 
   static async setJianjianCompanionEnabled(enabled: boolean): Promise<void> {
@@ -682,24 +683,6 @@ export class PreferenceService {
   }
 
   private static store: preferences.Preferences | null = null;
-  static async loadDesktopLyricAppearance(appearance: DesktopLyricAppearance): Promise<void> {
-    const store = await PreferenceService.ensureStore();
-    const text = store.getSync('desktop_lyric_text_color', appearance.textColor);
-    const background = store.getSync('desktop_lyric_background_color', appearance.backgroundColor);
-    const opacity = store.getSync('desktop_lyric_background_opacity', appearance.backgroundOpacity);
-    if (typeof text === 'string') appearance.textColor = text;
-    if (typeof background === 'string') appearance.backgroundColor = background;
-    if (typeof opacity === 'number') appearance.backgroundOpacity = opacity;
-  }
-
-  static async saveDesktopLyricAppearance(appearance: DesktopLyricAppearance): Promise<void> {
-    const store = await PreferenceService.ensureStore();
-    store.putSync('desktop_lyric_text_color', appearance.textColor);
-    store.putSync('desktop_lyric_background_color', appearance.backgroundColor);
-    store.putSync('desktop_lyric_background_opacity', appearance.backgroundOpacity);
-    await store.flush();
-  }
-
   static async getAudioLoudnessGain(): Promise<number> {
     const store = await PreferenceService.ensureStore();
     const value = store.getSync('audio_loudness_gain', 0);
@@ -800,6 +783,7 @@ export class PreferenceService {
         }
         GeneralSettings.current.adaptiveHandedness = s.getSync('adaptive_handedness', true) !== false;
         GeneralSettings.current.swipeSwitchTabs = s.getSync('swipe_switch_tabs', true) !== false;
+        GeneralSettings.current.aggregateHome = s.getSync('aggregate_home', false) === true;
         GeneralSettings.current.rankingScrollFeedback = s.getSync('ranking_scroll_feedback', true) !== false;
         const selectionMenu = s.getSync('reader_selection_menu', '');
         if (typeof selectionMenu === 'string') {
@@ -861,6 +845,26 @@ export class PreferenceService {
     const s = await PreferenceService.ensureStore();
     const raw = await s.get(KEY_FAVORITES, '[]') as string;
     return JSON.parse(raw) as string[];
+  }
+
+  static async getPipSubtitleAppearance(): Promise<PipSubtitleAppearance> {
+    const store = await PreferenceService.ensureStore();
+    const appearance = new PipSubtitleAppearance();
+    const fontSize = store.getSync('pip_subtitle_font_size', appearance.fontSize);
+    const textColor = store.getSync('pip_subtitle_text_color', appearance.textColor);
+    const backgroundColor = store.getSync('pip_subtitle_background_color', appearance.backgroundColor);
+    if (typeof fontSize === 'number') appearance.fontSize = fontSize;
+    if (typeof textColor === 'string') appearance.textColor = textColor;
+    if (typeof backgroundColor === 'string') appearance.backgroundColor = backgroundColor;
+    return appearance;
+  }
+
+  static async setPipSubtitleAppearance(appearance: PipSubtitleAppearance): Promise<void> {
+    const store = await PreferenceService.ensureStore();
+    store.putSync('pip_subtitle_font_size', appearance.fontSize);
+    store.putSync('pip_subtitle_text_color', appearance.textColor);
+    store.putSync('pip_subtitle_background_color', appearance.backgroundColor);
+    await store.flush();
   }
 
   static async getPinnedFavorites(): Promise<string[]> {
@@ -1380,17 +1384,28 @@ export class PreferenceService {
     return await s.get(KEY_COLOR_MODE, ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET) as number;
   }
 
+  static async getAppLanguage(): Promise<string> {
+    const store = await PreferenceService.ensureStore();
+    const language = await store.get(KEY_APP_LANGUAGE, 'default');
+    return typeof language === 'string' ? language : 'default';
+  }
+
+  static async setAppLanguage(language: string): Promise<void> {
+    const store = await PreferenceService.ensureStore();
+    await store.put(KEY_APP_LANGUAGE, language);
+    await store.flush();
+    i18n.System.setAppPreferredLanguage(language);
+  }
+
   static async setColorMode(mode: number): Promise<void> {
     const s = await PreferenceService.ensureStore();
     await s.put(KEY_COLOR_MODE, mode);
     await s.flush();
   }
 
-  static async setVerticalBottomTabs(enabled: boolean): Promise<void> {
-    const store = await PreferenceService.ensureStore();
-    await store.put('vertical_bottom_tabs', enabled);
-    await store.flush();
-    AppAppearance.current.verticalBottomTabs = enabled;
+  static setVerticalBottomTabs(enabled: boolean): Promise<void> {
+    return PreferenceService.saveInteractionSwitch('vertical_bottom_tabs', enabled, false,
+      (selected: boolean): void => { AppAppearance.current.verticalBottomTabs = selected; });
   }
 
   static async setMaterialStyle(value: number): Promise<void> {

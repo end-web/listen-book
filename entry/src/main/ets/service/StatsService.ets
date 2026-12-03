@@ -1,3 +1,5 @@
+import { AppLocale } from '../utils/AppLocale';
+import { i18n } from '@kit.LocalizationKit';
 import { GeneralSettings } from '../model/GeneralSettings';
 import { preferences } from '@kit.ArkData';
 import { fileIo } from '@kit.CoreFileKit';
@@ -192,7 +194,7 @@ export class StatsService {
     let rec = records.find((item: BookUsageStats): boolean => item.bookId === book.bookId);
     if (rec === undefined) {
       rec = {
-        bookId: book.bookId, title: book.title || '未知书籍', author: book.author || '',
+        bookId: book.bookId, title: book.title || AppLocale.text($r('app.string.localized_reading_stats_page_001')), author: book.author || '',
         cover: book.cover || '', listenSeconds: 0, updatedAt: recordedAt, days: [],
         sourceUrl: book.sourceUrl || '', bookUrl: book.bookUrl || ''
       };
@@ -303,7 +305,7 @@ export class StatsService {
       const lifetime = days.reduce((total: number, day: BookUsageDay): number =>
         total + StatsService.safeSeconds(day?.listenSeconds), 0);
       return {
-        bookId: item.bookId, title: item.title || '未知书籍', author: item.author || '', cover: item.cover || '',
+        bookId: item.bookId, title: item.title || AppLocale.text($r('app.string.localized_reading_stats_page_001')), author: item.author || '', cover: item.cover || '',
         listenSeconds: Math.max(StatsService.safeSeconds(item.listenSeconds), lifetime),
         updatedAt: item.updatedAt || 0, days: StatsService.trimDays(days),
         sourceUrl: item.sourceUrl || '', bookUrl: item.bookUrl || '',
@@ -491,7 +493,8 @@ export class StatsService {
     const stats = await StatsService.getAllDailyStats();
     const out: UsageStatsBucket[] = [];
     for (let month = 0; month < 12; month++) {
-      out.push({ label: `${month + 1}月`, listenSeconds: 0 });
+      out.push({ label: new Intl.DateTimeFormat(i18n.System.getAppPreferredLanguage(), { month: 'short' })
+        .format(new Date(year, month, 1)), listenSeconds: 0 });
     }
     for (const item of stats) {
       const date = StatsService.parseDay(item.day);
@@ -693,7 +696,7 @@ export class StatsService {
   }
 
   private static weekdayLabel(date: Date): string {
-    const labels = ['日', '一', '二', '三', '四', '五', '六'];
+    const labels = [AppLocale.text($r('app.string.localized_stats_service_002')), AppLocale.text($r('app.string.localized_stats_service_003')), AppLocale.text($r('app.string.localized_stats_service_004')), AppLocale.text($r('app.string.localized_stats_service_005')), AppLocale.text($r('app.string.localized_stats_service_006')), AppLocale.text($r('app.string.localized_stats_service_007')), AppLocale.text($r('app.string.localized_stats_service_008'))];
     return labels[date.getDay()];
   }
 }

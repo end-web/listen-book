@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { ReaderRegionStyle } from '../model/ReaderRegionStyle';
 import { ReaderChapterJumpHint } from '../components/ReaderChapterJumpHint';
@@ -57,6 +58,7 @@ import { RoleSpeechPanel } from '../components/RoleSpeechPanel';
 import { ImmersiveActionButton } from '../components/ImmersiveActionButton';
 import { ReadingTimeTracker } from '../service/text/ReadingTimeTracker';
 import { TextToSpeechService } from '../service/text/TextToSpeechService';
+import { AuthService } from '../service/AuthService';
 import { TextToSpeechState } from '../model/TextToSpeechState';
 import { PlatformCompat } from '../utils/PlatformCompat';
 import { common } from '@kit.AbilityKit';
@@ -602,7 +604,7 @@ export struct ReaderPage {
 
   private async initializeReader(): Promise<void> {
     if (!this.context || !this.bookId) {
-      this.failReader('电子书参数无效');
+      this.failReader(AppLocale.text($r('app.string.localized_reader_page_001')));
       return;
     }
     this.loading = true;
@@ -615,11 +617,11 @@ export struct ReaderPage {
       let value = SearchCache.get(this.bookId);
       if (!value) value = await DataService.getBookById(this.context, this.bookId) ?? null;
       if (!value) {
-        this.failReader('未找到电子书');
+        this.failReader(AppLocale.text($r('app.string.localized_reader_page_002')));
         return;
       }
       if (!this.canOpenBook(value)) {
-        this.failReader('未找到电子书');
+        this.failReader(AppLocale.text($r('app.string.localized_reader_page_002')));
         return;
       }
       if (this.isOnlineTextBookValue(value) && value.chapters.length === 0) {
@@ -630,7 +632,7 @@ export struct ReaderPage {
 
       }
       if (this.isOnlineTextBookValue(value) && value.chapters.length === 0) {
-        this.failReader('这本书暂时没有可读章节');
+        this.failReader(AppLocale.text($r('app.string.localized_reader_page_003')));
         return;
       }
       if (this.leaving) return;
@@ -1200,7 +1202,7 @@ export struct ReaderPage {
 
   private async getRawOnlineTextChapterContent(book: Book, resourceIndex: number, forceReload: boolean = false): Promise<string> {
     const chapter = book.chapters[resourceIndex];
-    if (chapter === undefined) throw new Error('章节索引无效');
+    if (chapter === undefined) throw new Error(AppLocale.text($r('app.string.localized_reader_page_004')));
     const chapterUrl = chapter.originSourceValue ?? chapter.source.value;
     const cacheKey = OnlineTextContentCache.key(book.sourceUrl, book.bookUrl || book.id, chapterUrl);
     if (this.context && !this.leaving && book.sourceUrl) {
@@ -1488,8 +1490,8 @@ export struct ReaderPage {
     }
   }
 
-  private listenFromCurrentPage(): void {
-    if (!this.book || this.onlineTextLoading) return;
+  private async listenFromCurrentPage(): Promise<void> {
+    if (!this.book || this.onlineTextLoading || !await this.requestSpeechLogin()) return;
     this.startReaderSpeech(this.book, this.currentResourceIndex, this.currentRawCharOffset(),
       this.currentOnlineTextCharOffset()).catch((_error: Error): void => {
       if (!this.leaving) this.showToast($r('app.string.tts_engine_error'));
@@ -1522,7 +1524,7 @@ export struct ReaderPage {
     const book = this.book;
     const context = this.context;
     if (book === null || context === null || this.leaving || !this.isOnlineTextBook() ||
-      chapterIndex < 0 || chapterIndex >= book.chapters.length) return;
+      chapterIndex < 0 || chapterIndex >= book.chapters.length || !await this.requestSpeechLogin()) return;
     const ticket = ++this.speechSelectionSerial;
     this.speechScrollPending = false;
     this.hideReaderBar();
@@ -2081,7 +2083,7 @@ export struct ReaderPage {
 
     this.onlineTextLoading = false;
     this.jumpingResourceIndex = -1;
-    this.readerError = message || '暂时无法打开这本电子书';
+    this.readerError = message || AppLocale.text($r('app.string.localized_reader_page_005'));
     this.loading = false;
   }
 
@@ -3196,12 +3198,20 @@ export struct ReaderPage {
     this.showSpeechSheet = true;
   }
 
+  private async requestSpeechLogin(): Promise<boolean> {
+    if (this.context === null) return false;
+    const loggedIn = await AuthService.instance.requestSpeechLogin(this.context,
+      (message: Resource): void => { if (!this.leaving) this.showToast(message); });
+    return loggedIn && !this.leaving && this.readerVisible;
+  }
+
   private async openSpeechPlayer(preservePaused: boolean = false): Promise<void> {
     const book = this.book;
     if (!this.isOnlineTextBook() || this.context === null || book === null ||
       this.onlineTextLoading || this.openingSpeechPlayer) return;
     this.openingSpeechPlayer = true;
     try {
+      if (!await this.requestSpeechLogin()) return;
       const speech = TextToSpeechService.getInstance();
       await speech.initialize(this.context);
       if (this.leaving) return;
@@ -3362,7 +3372,7 @@ export struct ReaderPage {
               ImmersiveActionButton({ label: $r('app.string.reader_speech_return'),
                 onPress: (): void => { this.returnToSpeech(); } }).width(72).id('reader-speech-return')
               ImmersiveActionButton({ label: $r('app.string.reader_speech_from_here'),
-                onPress: (): void => this.listenFromCurrentPage() }).width(88).id('reader-speech-from-here')
+                onPress: (): void => { this.listenFromCurrentPage(); } }).width(88).id('reader-speech-from-here')
             }.enabled(!this.onlineTextLoading).hitTestBehavior(HitTestMode.Default)
               .position({ bottom: this.readerTextBottomPaddingVp() + this.readerFooterHeight() + 8 })
           }
@@ -3513,10 +3523,10 @@ export struct ReaderPage {
           }.width(44).height(40).padding(0).backgroundColor(Color.Transparent)
             .accessibilityText(this.speechState.playing || this.speechState.loading ?
               $r('app.string.tts_pause') : $r('app.string.tts_play')).id('reader-speech-toggle')
-            .onClick((): void => {
+            .onClick(async (): Promise<void> => {
               const speech = TextToSpeechService.getInstance();
               if (speech.state.playing || speech.state.loading) speech.pause();
-              else speech.resume();
+              else if (await this.requestSpeechLogin()) await speech.resume();
             })
           Button({ type: ButtonType.Circle }) {
             SymbolGlyph($r('sys.symbol.xmark')).fontSize(17).fontColor([this.palette.primary])

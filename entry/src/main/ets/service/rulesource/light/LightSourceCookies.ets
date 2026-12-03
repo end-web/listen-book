@@ -1,3 +1,4 @@
+import { AppLocale } from '../../../utils/AppLocale';
 import { LocalRuleSource, LocalRuleSourceCookie } from '../../../model/LocalRuleSource';
 import { LocalRuleSourceRepository } from '../LocalRuleSourceRepository';
 import { LocalRuleFetchResult, LocalRuleRequestPlan } from '../LocalRuleRuntimeTypes';
@@ -112,7 +113,7 @@ export class LightSourceCookies {
     const normalizedUrl = sourceUrl.trim();
     const origin = LightSourceCookies.requestOrigin(requestUrl);
     if (normalizedUrl.length === 0 || origin.length === 0) {
-      throw new Error('网页登录 Cookie 作用域无效');
+      throw new Error(AppLocale.text($r('app.string.localized_light_source_cookies_001')));
     }
     await LightSourceCookies.hydrateCookies(normalizedUrl);
     const jar = LightSourceCookies.cookieHeaderToJar(cookieHeader);

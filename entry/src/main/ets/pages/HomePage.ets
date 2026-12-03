@@ -1,9 +1,11 @@
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { ImmersiveMenu } from '../utils/ImmersiveMenu';
 import { HdsCompat } from '../utils/HdsCompat';
 import { GeneralSettings } from '../model/GeneralSettings';
 import { curves, FrameCallback, LengthMetrics } from '@kit.ArkUI';
 import { ImmersiveTabComponent } from '../components/ImmersiveTabComponent';
+import { HomeSearchEntry } from '../components/HomeSearchEntry';
 import { ImmersiveCircleButton } from '../components/ImmersiveCircleButton';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
@@ -20,7 +22,7 @@ import { WindowUtils } from '../utils/WindowUtils';
 import { AdaptiveLayout } from '../utils/AdaptiveLayout';
 import { PlatformCompat } from '../utils/PlatformCompat';
 import { PlayerDragTransition } from '../utils/PlayerDragTransition';
-import { Book, Chapter } from '../model/Book';
+import { Book } from '../model/Book';
 import { SearchResult, HomeBlockSection } from '../model/BookSource';
 import { SearchCache } from '../utils/SearchCache';
 import { BookCard } from '../components/BookCard';
@@ -38,7 +40,7 @@ import { LocalRulePanelService } from '../service/rulesource/LocalRulePanelServi
 import { BookDataSource } from '../utils/BookDataSource';
 import { HomeBlockDataSource } from '../utils/HomeBlockDataSource';
 import { HomeRecommendationDataSource } from '../utils/HomeRecommendationDataSource';
-import { BookIdentity } from '../utils/BookIdentity';
+import { HomeBookMapper } from '../utils/HomeBookMapper';
 import { CoverPrefetcher } from '../service/CoverPrefetcher';
 import { BookSourceService, ExploreFetchResult } from '../service/BookSourceService';
 import { SourceDataService } from '../service/SourceDataService';
@@ -1061,41 +1063,16 @@ export struct HomePage {
   }
 
   private homeBookId(r: SearchResult): string {
-    return r.contentType === 'comic' ? BookIdentity.onlineComicBookId(r.sourceUrl, r.bookUrl) :
-      r.contentType === 'text' ? BookIdentity.onlineTextBookId(r.sourceUrl || '', r.bookUrl || r.name) :
-      BookIdentity.onlineAudioBookId(r.sourceUrl || '', r.bookUrl || r.name);
+    return HomeBookMapper.id(r);
   }
 
   private homeBookFromResult(r: SearchResult): Book {
-    const emptyChapters: Chapter[] = [];
-    const book: Book = {
-      id: this.homeBookId(r),
-      title: r.name,
-      author: r.author || '未知',
-      narrator: r.sourceName,
-      cover: r.coverUrl || '',
-      category: r.kind || '',
-      contentType: r.contentType ?? 'audio',
-      intro: r.intro || '',
-      wordCount: r.wordCount,
-      latestChapterTitle: r.lastChapter,
-      updateTime: r.updateTime,
-      totalDuration: 0,
-      chapterCount: 0,
-      rating: r.rating ?? 0,
-      tags: [r.sourceName],
-      chapters: emptyChapters,
-      bookUrl: r.bookUrl,
-      sourceUrl: r.sourceUrl,
-      variables: r.variables,
-      completed: r.completed,
-    };
-    SearchCache.put(book);
-    return book;
+    return HomeBookMapper.toCachedBook(r);
   }
 
   private openBook(book: Book): void {
     SearchCache.put(book);
+    OneShotTransitionCoordinator.getInstance().expandHomeDetail(book.id);
     this.onBookTap(book.id);
   }
 
@@ -1617,23 +1594,7 @@ export struct HomePage {
   @LocalBuilder
   buildSearchTitleBar() {
     Row({ space: AppSpace.Sm }) {
-      Row({ space: AppSpace.Xs }) {
-        ThemeIconComponent({ role: ThemeIconRole.Search, symbol: $r('sys.symbol.magnifyingglass'),
-          iconSize: 17, tint: AppTheme.IconSecondary })
-        Text($r('app.string.search_placeholder'))
-          .fontSize(AppFont.Body)
-          .fontColor(AppTheme.TextTertiary)
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .layoutWeight(1)
-      }
-      .layoutWeight(1)
-      .height(SEARCH_FIELD_HEIGHT)
-      .padding({ left: AppSpace.Sm, right: AppSpace.Sm })
-      .borderRadius(AppRadius.Pill)
-      .backgroundColor(Color.Transparent)
-      .attributeModifier(AppMaterial.modifier(AppMaterial.InteractiveClean))
-      .onClick(() => this.onSearchTap())
+      HomeSearchEntry({ onSearchTap: (): void => this.onSearchTap() }).layoutWeight(1)
 
       Text(this.rankingMode ? $r('app.string.ranking_home') : this.homeSourceName || $r('app.string.home_source_setting'))
         .fontSize(13).fontWeight(FontWeight.Medium)
@@ -2182,7 +2143,7 @@ export struct HomePage {
         Blank()
         if (block.moreUrl && block.moreUrl.length > 0) {
           Row({ space: AppSpace.Xxs }) {
-            Text('更多')
+            Text(AppLocale.text($r('app.string.localized_home_page_001')))
               .fontSize(AppFont.Caption)
               .fontColor(AppTheme.TextSecondary)
             SymbolGlyph($r('sys.symbol.chevron_right'))

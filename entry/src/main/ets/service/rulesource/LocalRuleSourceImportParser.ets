@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 import {
   LocalRuleBookInfoRule,
   LocalRuleContentRule,
@@ -14,7 +15,7 @@ export class LocalRuleSourceImportParser {
     const report = new LocalRuleSourceImportReport();
     const text = (content || '').trim();
     if (!text) {
-      report.message = '书源内容为空';
+      report.message = AppLocale.text($r('app.string.localized_local_rule_source_import_parser_003'));
       return report;
     }
 
@@ -22,7 +23,7 @@ export class LocalRuleSourceImportParser {
     try {
       parsed = JSON.parse(text) as Object;
     } catch (error) {
-      report.message = `JSON 格式错误：${LocalRuleSourceImportParser.errorMessage(error as Object)}`;
+      report.message = AppLocale.text($r('app.string.localized_local_rule_source_import_parser_001'), String(LocalRuleSourceImportParser.errorMessage(error as Object)));
       return report;
     }
 
@@ -35,7 +36,7 @@ export class LocalRuleSourceImportParser {
         source = LocalRuleSourceImportParser.parseSource(item);
       } catch (error) {
         report.rejectedCount++;
-        report.message = `第 ${index + 1} 个书源：${error}`;
+        report.message = AppLocale.text($r('app.string.localized_local_rule_source_import_parser_002'), String(index + 1), String(error));
         continue;
       }
       if (source === undefined) {
@@ -48,7 +49,7 @@ export class LocalRuleSourceImportParser {
       report.sources.push(source);
     }
     if (report.sources.length === 0 && !report.message) {
-      report.message = report.rejectedCount > 0 ? '没有包含有效名称和地址的书源' : '没有找到书源';
+      report.message = report.rejectedCount > 0 ? AppLocale.text($r('app.string.localized_local_rule_source_import_parser_004')) : AppLocale.text($r('app.string.localized_local_rule_source_import_parser_005'));
     }
     return report;
   }
@@ -108,7 +109,7 @@ export class LocalRuleSourceImportParser {
     source.ruleBookInfo = LocalRuleSourceImportParser.parseBookInfoRule(LocalRuleSourceImportParser.asRecord(JSON.parse(JSON.stringify(parsed.ruleBookInfo))) ?? {});
     source.ruleToc = LocalRuleSourceImportParser.parseTocRule(LocalRuleSourceImportParser.asRecord(JSON.parse(JSON.stringify(parsed.ruleToc))) ?? {});
     source.ruleContent = LocalRuleSourceImportParser.parseContentRule(LocalRuleSourceImportParser.asRecord(JSON.parse(JSON.stringify(parsed.ruleContent))) ?? {});
-    source.validationMessage = '等待测试';
+    source.validationMessage = AppLocale.text($r('app.string.localized_local_rule_source_import_parser_006'));
     return source;
   }
 
@@ -186,6 +187,6 @@ export class LocalRuleSourceImportParser {
 
   private static errorMessage(error: Object): string {
     if (error instanceof Error) return error.message;
-    return String(error || '未知错误');
+    return String(error || AppLocale.text($r('app.string.localized_local_rule_source_import_parser_007')));
   }
 }

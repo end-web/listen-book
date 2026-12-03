@@ -1,3 +1,4 @@
+import { AppLocale } from '../../../utils/AppLocale';
 import { WebEngineGate } from '../../WebEngineGate';
 import { LightNativeParserService } from './LightNativeParserService';
 import { LocalRuleWebSession } from '../LocalRuleWebSession';
@@ -68,7 +69,7 @@ export class LightSourceAppHost implements LightSourceHost {
     LocalRuleBrowserLoginCoordinator.open(sourceUrl, sourceName, address);
   }
   cancelBrowser(sourceUrl: string): void {
-    LocalRuleBrowserLoginCoordinator.cancelForSource(sourceUrl, '书源任务已取消');
+    LocalRuleBrowserLoginCoordinator.cancelForSource(sourceUrl, AppLocale.text($r('app.string.localized_local_rule_browser_login_coordinator_003')));
   }
   async hydrate(url: string): Promise<string> {
     await LocalRuleHttpClient.hydrateCookies(url);
@@ -99,7 +100,7 @@ export class LightSourceAppHost implements LightSourceHost {
     await LocalRuleHttpClient.saveWebCookies(sourceUrl, origin, cookies, true);
   }
   async fetch(_serialized: string, _address: string, _sniff: boolean): Promise<string> {
-    throw new Error('旧网页请求入口已停用');
+    throw new Error(AppLocale.text($r('app.string.localized_light_source_app_host_001')));
   }
   async browse(sourceUrl: string, sourceName: string, address: string, html: string,
     injectJs: string): Promise<string> {

@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { common } from '@kit.AbilityKit';
 import { fileIo, statfs } from '@kit.CoreFileKit';
 import { util, taskpool } from '@kit.ArkTS';
@@ -266,7 +267,7 @@ export class LocalBookImportService {
   static async requireSpace(context: common.Context, bytes: number): Promise<void> {
     const free = await statfs.getFreeSize(context.filesDir);
     if (!Number.isSafeInteger(bytes) || bytes < 0 || free < bytes + 256 * 1024 * 1024) {
-      throw new Error('空间不足，请清理存储后重试（另需保留 256 MiB）');
+      throw new Error(AppLocale.text($r('app.string.localized_local_book_import_service_002')));
     }
   }
 
@@ -360,7 +361,7 @@ export class LocalBookImportService {
       }
       const content = text.substring(offset, end).trim();
       if (content.length > 0) {
-        if (book.chapters.length >= LocalBookImportService.MAX_CHAPTERS) throw new Error('单书超过 50000 章');
+        if (book.chapters.length >= LocalBookImportService.MAX_CHAPTERS) throw new Error(AppLocale.text($r('app.string.localized_local_book_import_service_003')));
         const index = book.chapters.length;
         const path = `${directory}/${index}.txt`;
         if (writes) {
@@ -370,7 +371,7 @@ export class LocalBookImportService {
         }
         const chapter: Chapter = {
           id: `${book.id}-c${index}`, index: index + 1,
-          title: offset === 0 ? title : `${title}（续）`, duration: 0,
+          title: offset === 0 ? title : AppLocale.text($r('app.string.localized_local_book_import_service_001'), String(title)), duration: 0,
           source: { type: 'file', value: path }
         };
         book.chapters.push(chapter);
@@ -401,7 +402,7 @@ export class LocalBookImportService {
     try {
       const size = (await fileIo.stat(file.fd)).size;
       const max = (html ? 32 : 256) * 1024 * 1024;
-      if (size <= 0 || size > max) throw new Error(html ? 'HTML 需为 1 字节至 32 MiB' : 'TXT 需为 1 字节至 256 MiB');
+      if (size <= 0 || size > max) throw new Error(html ? AppLocale.text($r('app.string.localized_local_book_import_service_004')) : AppLocale.text($r('app.string.localized_local_book_import_service_005')));
       const buffer = new ArrayBuffer(65536);
       const firstLength = await fileIo.read(file.fd, buffer, { offset: 0, length: Math.min(buffer.byteLength, size) });
       const decoder = util.TextDecoder.create(LocalBookImportService.detectEncoding(new Uint8Array(buffer, 0, firstLength)));
@@ -410,7 +411,7 @@ export class LocalBookImportService {
       let htmlContent = '';
       while (offset < size) {
         const count = await fileIo.read(file.fd, buffer, { offset: offset, length: Math.min(buffer.byteLength, size - offset) });
-        if (count <= 0) throw new Error('文件读取中断');
+        if (count <= 0) throw new Error(AppLocale.text($r('app.string.localized_local_book_import_service_006')));
         offset += count;
         const decoded = decoder.decodeToString(new Uint8Array(buffer, 0, count), { stream: offset < size });
         if (html) { htmlContent += decoded; continue; }
@@ -601,7 +602,7 @@ export class LocalBookImportService {
     };
     const directory = `${context.filesDir}/ebooks/${id}`;
     const book: Book = {
-      id: id, contentType: 'text', title: title || file.name, author: author || '未知',
+      id: id, contentType: 'text', title: title || file.name, author: author || AppLocale.text($r('app.string.localized_block_more_page_001')),
       narrator: '', cover: cover, category: 'import', intro: '本地电子书', totalDuration: 0,
       chapterCount: 0, rating: 0, tags: ['本地导入'], chapters: [],
       bookUrl: `local-text://${id}`, sourceUrl: ''
@@ -680,7 +681,7 @@ export class LocalBookImportService {
         const prefetch = (start: number): Promise<string[]> => handler.getSpineBatch(start)
           .catch((error: Error): string[] => { nextSpineFailure = error.message || String(error); return []; });
         let nextSpineBatch: Promise<string[]> | null = spine.length > 0 ? prefetch(0) : null;
-        if (spine.length > LocalBookImportService.MAX_CHAPTERS) throw new Error('EPUB 超过 50000 节');
+        if (spine.length > LocalBookImportService.MAX_CHAPTERS) throw new Error(AppLocale.text($r('app.string.localized_local_book_import_service_007')));
         for (let index = 0; index < spine.length; index++) {
           report(`${book.title} ${index + 1}/${spine.length}`);
           const readStarted = Date.now();
@@ -770,7 +771,7 @@ export class LocalBookImportService {
         }
         await LocalBookImportService.finishComic(context, book);
       }
-      if (book.chapters.length === 0) throw new Error('没有可读取的文字章节');
+      if (book.chapters.length === 0) throw new Error(AppLocale.text($r('app.string.localized_local_book_import_service_008')));
       if (latestProgress && latestProgress !== shownProgress) progress(latestProgress);
       book.chapterCount = book.chapters.length;
       DiagnosticLogService.info('import.parsed', `format=${file.ext}; chapters=${book.chapterCount}`);

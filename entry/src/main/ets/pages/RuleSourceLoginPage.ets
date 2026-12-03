@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { webview } from '@kit.ArkWeb';
 import { RuleSourceLoginRouteParams } from '../model/RuleSourceLogin';
@@ -67,7 +68,7 @@ export struct RuleSourceLoginPage {
     WindowUtils.setStatusBarLight(false);
     if (!this.leaving) {
       if (this.route.requestId.length > 0) {
-        this.cancelAwaitingLogin('网页登录已取消');
+        this.cancelAwaitingLogin(AppLocale.text($r('app.string.localized_rule_source_login_page_001')));
         return;
       }
       const snapshots = this.snapshotCookies();
@@ -78,7 +79,7 @@ export struct RuleSourceLoginPage {
   private async prepareLogin(): Promise<void> {
     if (!this.route.isValid() || this.route.initialHtml.length > LocalRuleBrowserLoginCoordinator.MAX_HTML_LENGTH) {
       this.showToast($r('app.string.rule_source_login_invalid'));
-      LocalRuleBrowserLoginCoordinator.reject(this.route.requestId, '网页登录地址无效');
+      LocalRuleBrowserLoginCoordinator.reject(this.route.requestId, AppLocale.text($r('app.string.localized_rule_source_login_page_002')));
       this.navStack.pop();
       return;
     }
@@ -110,7 +111,7 @@ export struct RuleSourceLoginPage {
     } catch (_error) {
       if (!this.pageAlive || this.leaving) return;
       this.showToast($r('app.string.rule_source_login_prepare_failed'));
-      LocalRuleBrowserLoginCoordinator.reject(this.route.requestId, '网页登录准备失败');
+      LocalRuleBrowserLoginCoordinator.reject(this.route.requestId, AppLocale.text($r('app.string.localized_rule_source_login_page_003')));
       this.navStack.pop();
     }
   }
@@ -137,7 +138,7 @@ export struct RuleSourceLoginPage {
     } catch (_error) {
       this.cookiesRestored = false;
       this.showToast($r('app.string.rule_source_login_prepare_failed'));
-      LocalRuleBrowserLoginCoordinator.reject(this.route.requestId, '网页登录准备失败');
+      LocalRuleBrowserLoginCoordinator.reject(this.route.requestId, AppLocale.text($r('app.string.localized_rule_source_login_page_003')));
       this.navStack.pop();
     }
   }
@@ -255,7 +256,7 @@ export struct RuleSourceLoginPage {
         this.stopAndRelease();
         if (this.pageAlive) this.navStack.pop();
         LocalRuleBrowserLoginCoordinator.reject(this.route.requestId,
-          error instanceof Error ? error.message : '网页登录保存失败');
+          error instanceof Error ? error.message : AppLocale.text($r('app.string.localized_rule_source_login_page_004')));
       }
     } finally {
       this.saving = false;
@@ -264,14 +265,14 @@ export struct RuleSourceLoginPage {
 
   private readBoundedPageHtml(): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('网页登录内容读取超时')), 3000);
+      const timer = setTimeout(() => reject(new Error(AppLocale.text($r('app.string.localized_rule_source_login_page_005')))), 3000);
       // Only this fixed snapshot expression runs in ArkWeb; source scripts stay in QuickJS.
       this.controller.runJavaScript('JSON.stringify({html:document.documentElement ? ' +
         'document.documentElement.outerHTML.slice(0,524288) : ""})').then((raw: string): void => {
         clearTimeout(timer);
         try {
           if (raw.length > LocalRuleBrowserLoginCoordinator.MAX_HTML_LENGTH * 8 + 1024) {
-            reject(new Error('网页登录内容超过返回大小限制'));
+            reject(new Error(AppLocale.text($r('app.string.localized_rule_source_login_page_006'))));
             return;
           }
           let payload = raw;
@@ -283,9 +284,9 @@ export struct RuleSourceLoginPage {
           const snapshot: RuleSourceLoginHtmlSnapshot = JSON.parse(payload);
           if (snapshot === null || typeof snapshot !== 'object' || typeof snapshot.html !== 'string' ||
             snapshot.html.length > LocalRuleBrowserLoginCoordinator.MAX_HTML_LENGTH) {
-            reject(new Error('网页登录内容格式无效'));
+            reject(new Error(AppLocale.text($r('app.string.localized_rule_source_login_page_007'))));
           } else { resolve(snapshot.html); }
-        } catch (_error) { reject(new Error('网页登录内容格式无效')); }
+        } catch (_error) { reject(new Error(AppLocale.text($r('app.string.localized_rule_source_login_page_007')))); }
       }).catch((error: Error): void => { clearTimeout(timer); reject(error); });
     });
   }
@@ -314,7 +315,7 @@ export struct RuleSourceLoginPage {
 
   private async leaveLogin(): Promise<void> {
     if (this.route.requestId.length > 0) {
-      await this.cancelAwaitingLogin('网页登录已取消');
+      await this.cancelAwaitingLogin(AppLocale.text($r('app.string.localized_rule_source_login_page_001')));
       return;
     }
     if (this.saving) return;
@@ -466,7 +467,7 @@ export struct RuleSourceLoginPage {
                 event.handler.handleCancel();
                 this.loading = false;
                 this.getUIContext().getPromptAction().showToast({
-                  message: LocalRuleTlsTrustStore.describeFailure('证书校验失败', event.url)
+                  message: LocalRuleTlsTrustStore.describeFailure(AppLocale.text($r('app.string.localized_rule_source_login_page_008')), event.url)
                 });
               }
             })

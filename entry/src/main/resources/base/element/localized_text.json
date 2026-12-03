@@ -1,0 +1,1700 @@
+{
+  "string": [
+    {
+      "name": "localized_chapter_list_item_001",
+      "value": "已播 %1$s"
+    },
+    {
+      "name": "localized_chapter_sheet_001",
+      "value": "匹配 %1$s %2$s"
+    },
+    {
+      "name": "localized_chapter_sheet_002",
+      "value": "共 %1$s %2$s · 切换"
+    },
+    {
+      "name": "localized_chapter_sheet_003",
+      "value": "集"
+    },
+    {
+      "name": "localized_chapter_sheet_004",
+      "value": "目录加载中"
+    },
+    {
+      "name": "localized_chapter_sheet_005",
+      "value": "搜索节目"
+    },
+    {
+      "name": "localized_chapter_sheet_006",
+      "value": "无匹配章节"
+    },
+    {
+      "name": "localized_reader_theme_001",
+      "value": "夜间"
+    },
+    {
+      "name": "localized_about_page_001",
+      "value": "隐私政策"
+    },
+    {
+      "name": "localized_about_page_002",
+      "value": "关于"
+    },
+    {
+      "name": "localized_block_more_page_001",
+      "value": "未知"
+    },
+    {
+      "name": "localized_book_detail_page_001",
+      "value": "已下载 %1$s/%2$s"
+    },
+    {
+      "name": "localized_book_detail_page_002",
+      "value": "下载中 %1$s/%2$s · %3$s%"
+    },
+    {
+      "name": "localized_book_detail_page_003",
+      "value": " · 失败 %1$s"
+    },
+    {
+      "name": "localized_book_detail_page_004",
+      "value": "已暂停 %1$s/%2$s"
+    },
+    {
+      "name": "localized_book_detail_page_005",
+      "value": "已下载 %1$s/%2$s · 失败 %3$s%4$s"
+    },
+    {
+      "name": "localized_book_detail_page_006",
+      "value": "%1$s小时"
+    },
+    {
+      "name": "localized_book_detail_page_007",
+      "value": "%1$s分钟"
+    },
+    {
+      "name": "localized_book_detail_page_008",
+      "value": "第%1$s%2$s"
+    },
+    {
+      "name": "localized_book_detail_page_009",
+      "value": "未下载"
+    },
+    {
+      "name": "localized_book_detail_page_010",
+      "value": "查看更多"
+    },
+    {
+      "name": "localized_download_manager_page_001",
+      "value": "已暂停 · %1$s/%2$s"
+    },
+    {
+      "name": "localized_download_manager_page_002",
+      "value": "下载中 · %1$s/%2$s · %3$s%"
+    },
+    {
+      "name": "localized_download_manager_page_003",
+      "value": "%1$s/%2$s · 失败 %3$s · %4$s"
+    },
+    {
+      "name": "localized_download_manager_page_004",
+      "value": "已完成 · %1$s/%2$s"
+    },
+    {
+      "name": "localized_download_manager_page_005",
+      "value": "删除《%1$s》的全部离线音频？不会移出书架。"
+    },
+    {
+      "name": "localized_download_manager_page_006",
+      "value": "%1$s 本 · %2$s"
+    },
+    {
+      "name": "localized_download_manager_page_007",
+      "value": "下载失败，请重试"
+    },
+    {
+      "name": "localized_download_manager_page_008",
+      "value": "未知作者"
+    },
+    {
+      "name": "localized_download_manager_page_009",
+      "value": "导出中"
+    },
+    {
+      "name": "localized_download_manager_page_010",
+      "value": "下载管理"
+    },
+    {
+      "name": "localized_favorite_page_001",
+      "value": "%1$s/%2$s 章"
+    },
+    {
+      "name": "localized_favorite_page_002",
+      "value": "共%1$s章"
+    },
+    {
+      "name": "localized_favorite_page_003",
+      "value": "共%1$s%2$s"
+    },
+    {
+      "name": "localized_favorite_page_004",
+      "value": "电子书缓存缺失"
+    },
+    {
+      "name": "localized_favorite_page_005",
+      "value": "有声书缓存缺失"
+    },
+    {
+      "name": "localized_favorite_page_006",
+      "value": "收藏记录仍在"
+    },
+    {
+      "name": "localized_favorite_page_007",
+      "value": "缓存缺失 · 重新搜索后加入"
+    },
+    {
+      "name": "localized_favorite_page_008",
+      "value": "缓存缺失"
+    },
+    {
+      "name": "localized_home_page_001",
+      "value": "更多"
+    },
+    {
+      "name": "localized_import_page_001",
+      "value": "解压 %1$s.zip"
+    },
+    {
+      "name": "localized_import_page_002",
+      "value": "%1$s: 已保存，加入书架失败"
+    },
+    {
+      "name": "localized_import_page_003",
+      "value": "导入音频 %1$s/%2$s"
+    },
+    {
+      "name": "localized_import_page_004",
+      "value": "ZIP 超过 32 GiB"
+    },
+    {
+      "name": "localized_import_page_005",
+      "value": "准备解压失败: "
+    },
+    {
+      "name": "localized_import_page_006",
+      "value": "ZIP 解压内容超过 64 GiB"
+    },
+    {
+      "name": "localized_import_page_007",
+      "value": "解压失败"
+    },
+    {
+      "name": "localized_import_page_008",
+      "value": "ZIP 超过 100000 个文件或目录"
+    },
+    {
+      "name": "localized_import_page_009",
+      "value": "ZIP 超过 50000 个可导入文件"
+    },
+    {
+      "name": "localized_import_page_010",
+      "value": "单本音频超过 50000 集"
+    },
+    {
+      "name": "localized_import_page_011",
+      "value": "压缩包中没有支持的音频或电子书"
+    },
+    {
+      "name": "localized_player_page_001",
+      "value": "删除《%1$s》的离线音频？"
+    },
+    {
+      "name": "localized_player_page_002",
+      "value": "时"
+    },
+    {
+      "name": "localized_player_page_003",
+      "value": "分"
+    },
+    {
+      "name": "localized_player_page_004",
+      "value": "秒"
+    },
+    {
+      "name": "localized_player_page_005",
+      "value": "删除单章下载"
+    },
+    {
+      "name": "localized_profile_page_001",
+      "value": "支持与联系"
+    },
+    {
+      "name": "localized_reader_page_001",
+      "value": "电子书参数无效"
+    },
+    {
+      "name": "localized_reader_page_002",
+      "value": "未找到电子书"
+    },
+    {
+      "name": "localized_reader_page_003",
+      "value": "这本书暂时没有可读章节"
+    },
+    {
+      "name": "localized_reader_page_004",
+      "value": "章节索引无效"
+    },
+    {
+      "name": "localized_reader_page_005",
+      "value": "暂时无法打开这本电子书"
+    },
+    {
+      "name": "localized_reading_stats_page_001",
+      "value": "未知书籍"
+    },
+    {
+      "name": "localized_rule_source_debug_page_001",
+      "value": "类型: %1$s"
+    },
+    {
+      "name": "localized_rule_source_debug_page_002",
+      "value": "书源不存在"
+    },
+    {
+      "name": "localized_rule_source_debug_page_003",
+      "value": "书源调试已取消"
+    },
+    {
+      "name": "localized_rule_source_debug_page_004",
+      "value": "书源调试"
+    },
+    {
+      "name": "localized_rule_source_debug_page_005",
+      "value": "未知书源"
+    },
+    {
+      "name": "localized_rule_source_debug_page_006",
+      "value": "文本"
+    },
+    {
+      "name": "localized_rule_source_debug_page_007",
+      "value": "其他"
+    },
+    {
+      "name": "localized_rule_source_debug_page_008",
+      "value": "调试阶段"
+    },
+    {
+      "name": "localized_rule_source_debug_page_009",
+      "value": "详情"
+    },
+    {
+      "name": "localized_rule_source_debug_page_010",
+      "value": "全链路"
+    },
+    {
+      "name": "localized_rule_source_debug_page_011",
+      "value": "请输入搜索关键词"
+    },
+    {
+      "name": "localized_rule_source_debug_page_012",
+      "value": "详情页URL"
+    },
+    {
+      "name": "localized_rule_source_debug_page_013",
+      "value": "书籍URL"
+    },
+    {
+      "name": "localized_rule_source_debug_page_014",
+      "value": "章节URL"
+    },
+    {
+      "name": "localized_rule_source_debug_page_015",
+      "value": "请输入URL"
+    },
+    {
+      "name": "localized_rule_source_debug_page_016",
+      "value": "调试日志"
+    },
+    {
+      "name": "localized_rule_source_edit_page_001",
+      "value": "编辑书源"
+    },
+    {
+      "name": "localized_rule_source_edit_page_002",
+      "value": "基本"
+    },
+    {
+      "name": "localized_rule_source_edit_page_003",
+      "value": "书源名称"
+    },
+    {
+      "name": "localized_rule_source_edit_page_004",
+      "value": "请输入书源地址（URL）"
+    },
+    {
+      "name": "localized_rule_source_edit_page_005",
+      "value": "书源类型"
+    },
+    {
+      "name": "localized_rule_source_edit_page_006",
+      "value": "可选，如：玄幻、都市"
+    },
+    {
+      "name": "localized_rule_source_edit_page_007",
+      "value": "书源备注"
+    },
+    {
+      "name": "localized_rule_source_edit_page_008",
+      "value": "可选，备注说明"
+    },
+    {
+      "name": "localized_rule_source_edit_page_009",
+      "value": "登录地址"
+    },
+    {
+      "name": "localized_rule_source_edit_page_010",
+      "value": "可选，需要登录时填写"
+    },
+    {
+      "name": "localized_rule_source_edit_page_011",
+      "value": "JS库"
+    },
+    {
+      "name": "localized_rule_source_edit_page_012",
+      "value": "可选，自定义JS函数"
+    },
+    {
+      "name": "localized_rule_source_edit_page_013",
+      "value": "请求头（Header）"
+    },
+    {
+      "name": "localized_rule_source_edit_page_014",
+      "value": "可选，JSON格式"
+    },
+    {
+      "name": "localized_rule_source_edit_page_015",
+      "value": "变量（Variable）"
+    },
+    {
+      "name": "localized_rule_source_edit_page_016",
+      "value": "搜索规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_017",
+      "value": "搜索地址"
+    },
+    {
+      "name": "localized_rule_source_edit_page_018",
+      "value": "{{key}}为关键词占位符"
+    },
+    {
+      "name": "localized_rule_source_edit_page_019",
+      "value": "书籍列表规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_020",
+      "value": "定位书籍列表的规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_021",
+      "value": "书名规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_022",
+      "value": "提取书名"
+    },
+    {
+      "name": "localized_rule_source_edit_page_023",
+      "value": "作者规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_024",
+      "value": "提取作者"
+    },
+    {
+      "name": "localized_rule_source_edit_page_025",
+      "value": "封面规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_026",
+      "value": "提取封面URL"
+    },
+    {
+      "name": "localized_rule_source_edit_page_027",
+      "value": "简介规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_028",
+      "value": "提取简介"
+    },
+    {
+      "name": "localized_rule_source_edit_page_029",
+      "value": "分类规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_030",
+      "value": "提取分类"
+    },
+    {
+      "name": "localized_rule_source_edit_page_031",
+      "value": "详情页地址规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_032",
+      "value": "提取详情页URL"
+    },
+    {
+      "name": "localized_rule_source_edit_page_033",
+      "value": "最新章节规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_034",
+      "value": "可选"
+    },
+    {
+      "name": "localized_rule_source_edit_page_035",
+      "value": "详情规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_036",
+      "value": "初始化规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_037",
+      "value": "可选，预处理JS"
+    },
+    {
+      "name": "localized_rule_source_edit_page_038",
+      "value": "目录页地址规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_039",
+      "value": "提取目录页URL"
+    },
+    {
+      "name": "localized_rule_source_edit_page_040",
+      "value": "目录规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_041",
+      "value": "章节列表规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_042",
+      "value": "定位章节列表"
+    },
+    {
+      "name": "localized_rule_source_edit_page_043",
+      "value": "章节名称规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_044",
+      "value": "提取章节名"
+    },
+    {
+      "name": "localized_rule_source_edit_page_045",
+      "value": "章节地址规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_046",
+      "value": "提取章节URL"
+    },
+    {
+      "name": "localized_rule_source_edit_page_047",
+      "value": "目录下一页规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_048",
+      "value": "可选，多页目录时使用"
+    },
+    {
+      "name": "localized_rule_source_edit_page_049",
+      "value": "VIP标记规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_050",
+      "value": "付费标记规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_051",
+      "value": "音频时长规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_052",
+      "value": "可选，提取时长"
+    },
+    {
+      "name": "localized_rule_source_edit_page_053",
+      "value": "音频规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_054",
+      "value": "正文规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_055",
+      "value": "音频地址规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_056",
+      "value": "提取音频URL"
+    },
+    {
+      "name": "localized_rule_source_edit_page_057",
+      "value": "正文内容规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_058",
+      "value": "提取正文"
+    },
+    {
+      "name": "localized_rule_source_edit_page_059",
+      "value": "章节标题规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_060",
+      "value": "可选，重新提取标题"
+    },
+    {
+      "name": "localized_rule_source_edit_page_061",
+      "value": "正文下一页规则"
+    },
+    {
+      "name": "localized_rule_source_edit_page_062",
+      "value": "可选，分页正文时使用"
+    },
+    {
+      "name": "localized_rule_source_edit_page_063",
+      "value": "可选，正则替换"
+    },
+    {
+      "name": "localized_rule_source_login_page_001",
+      "value": "网页登录已取消"
+    },
+    {
+      "name": "localized_rule_source_login_page_002",
+      "value": "网页登录地址无效"
+    },
+    {
+      "name": "localized_rule_source_login_page_003",
+      "value": "网页登录准备失败"
+    },
+    {
+      "name": "localized_rule_source_login_page_004",
+      "value": "网页登录保存失败"
+    },
+    {
+      "name": "localized_rule_source_login_page_005",
+      "value": "网页登录内容读取超时"
+    },
+    {
+      "name": "localized_rule_source_login_page_006",
+      "value": "网页登录内容超过返回大小限制"
+    },
+    {
+      "name": "localized_rule_source_login_page_007",
+      "value": "网页登录内容格式无效"
+    },
+    {
+      "name": "localized_rule_source_login_page_008",
+      "value": "证书校验失败"
+    },
+    {
+      "name": "localized_rule_source_page_001",
+      "value": "无法获取上下文"
+    },
+    {
+      "name": "localized_settings_page_001",
+      "value": "浅色模式"
+    },
+    {
+      "name": "localized_settings_page_002",
+      "value": "深色模式"
+    },
+    {
+      "name": "localized_settings_page_003",
+      "value": "不预加载"
+    },
+    {
+      "name": "localized_settings_page_004",
+      "value": "1章"
+    },
+    {
+      "name": "localized_settings_page_005",
+      "value": "5章"
+    },
+    {
+      "name": "localized_settings_page_006",
+      "value": "10章"
+    },
+    {
+      "name": "localized_settings_page_007",
+      "value": "默认打开"
+    },
+    {
+      "name": "localized_app_backup_service_001",
+      "value": "书源包含当前版本不支持的能力"
+    },
+    {
+      "name": "localized_app_backup_service_002",
+      "value": "恢复后等待重新测试"
+    },
+    {
+      "name": "localized_audio_service_001",
+      "value": "电台连接中断，请稍后重试"
+    },
+    {
+      "name": "localized_audio_service_002",
+      "value": "无法获取音频地址，请检查网络或稍后重试"
+    },
+    {
+      "name": "localized_audio_service_003",
+      "value": "音频源不可用，请点击重试"
+    },
+    {
+      "name": "localized_audio_service_004",
+      "value": "超时"
+    },
+    {
+      "name": "localized_audio_service_005",
+      "value": "音频地址获取超时，请点击重试"
+    },
+    {
+      "name": "localized_audio_service_006",
+      "value": "播放失败，请点击重试"
+    },
+    {
+      "name": "localized_audio_service_007",
+      "value": "本地音频文件已丢失，且没有可重新获取的地址"
+    },
+    {
+      "name": "localized_audio_service_008",
+      "value": "该书籍缺少可用的内容来源"
+    },
+    {
+      "name": "localized_audio_service_009",
+      "value": "该内容来源已不可用，请重新导入后重试"
+    },
+    {
+      "name": "localized_audio_service_010",
+      "value": "书源未返回可播放的音频地址"
+    },
+    {
+      "name": "localized_audio_service_011",
+      "value": "音频地址解析失败"
+    },
+    {
+      "name": "localized_audio_service_012",
+      "value": "音频地址获取超时"
+    },
+    {
+      "name": "localized_book_source_service_001",
+      "value": "搜索正常，共 %1$s 条"
+    },
+    {
+      "name": "localized_book_source_service_002",
+      "value": "部分可用：%1$s；搜索链路未通过：%2$s"
+    },
+    {
+      "name": "localized_book_source_service_003",
+      "value": "搜索链路未通过：%1$s；发现/阅读未通过：%2$s"
+    },
+    {
+      "name": "localized_book_source_service_004",
+      "value": "搜索、详情、目录与音频解析正常：%1$s"
+    },
+    {
+      "name": "localized_book_source_service_005",
+      "value": "搜索、详情、目录与正文解析正常：%1$s"
+    },
+    {
+      "name": "localized_book_source_service_006",
+      "value": "发现、详情、目录与%1$s解析正常：%2$s"
+    },
+    {
+      "name": "localized_book_source_service_007",
+      "value": "详情解析失败：%1$s"
+    },
+    {
+      "name": "localized_book_source_service_008",
+      "value": "目录解析失败：%1$s"
+    },
+    {
+      "name": "localized_book_source_service_009",
+      "value": "缓存任务已取消"
+    },
+    {
+      "name": "localized_book_source_service_010",
+      "value": "书源已更新，请重试"
+    },
+    {
+      "name": "localized_book_source_service_011",
+      "value": "当前书源目录中找不到该章节，请刷新书籍目录"
+    },
+    {
+      "name": "localized_book_source_service_012",
+      "value": "无法刷新当前书源的书籍信息"
+    },
+    {
+      "name": "localized_book_source_service_013",
+      "value": "书源已被删除或不可用"
+    },
+    {
+      "name": "localized_book_source_service_014",
+      "value": "书源未返回有效章节"
+    },
+    {
+      "name": "localized_book_source_service_015",
+      "value": "搜索测试关键词不能为空"
+    },
+    {
+      "name": "localized_book_source_service_016",
+      "value": "搜索请求正常，当前关键词暂无匹配"
+    },
+    {
+      "name": "localized_book_source_service_017",
+      "value": "未配置完整搜索规则"
+    },
+    {
+      "name": "localized_book_source_service_018",
+      "value": "搜索请求正常，当前关键词暂无匹配，已保留书源"
+    },
+    {
+      "name": "localized_book_source_service_019",
+      "value": "缺少发现地址或发现未启用"
+    },
+    {
+      "name": "localized_book_source_service_020",
+      "value": "书源不可执行"
+    },
+    {
+      "name": "localized_book_source_service_021",
+      "value": "没有解析出发现分类"
+    },
+    {
+      "name": "localized_book_source_service_022",
+      "value": "发现分类未返回可验证的书籍"
+    },
+    {
+      "name": "localized_book_source_service_023",
+      "value": "发现/阅读链路未取得有效内容"
+    },
+    {
+      "name": "localized_book_source_service_024",
+      "value": "书源校验已取消"
+    },
+    {
+      "name": "localized_book_source_service_025",
+      "value": "目录正常，但没有可校验的免费章节"
+    },
+    {
+      "name": "localized_book_source_service_026",
+      "value": "未解析出可播放的 HTTP 音频地址"
+    },
+    {
+      "name": "localized_book_source_service_027",
+      "value": "章节漫画图片为空"
+    },
+    {
+      "name": "localized_book_source_service_028",
+      "value": "章节正文为空"
+    },
+    {
+      "name": "localized_book_source_service_029",
+      "value": "目录中没有可验证的章节"
+    },
+    {
+      "name": "localized_book_source_service_030",
+      "value": "章节内容解析失败"
+    },
+    {
+      "name": "localized_book_source_service_031",
+      "value": "本地书源不可用或已被删除"
+    },
+    {
+      "name": "localized_book_source_service_032",
+      "value": "段评书源不可用"
+    },
+    {
+      "name": "localized_download_policy_001",
+      "value": "网络中断，请稍后重试"
+    },
+    {
+      "name": "localized_download_policy_002",
+      "value": "存储空间不足或目录不可用"
+    },
+    {
+      "name": "localized_download_policy_003",
+      "value": "下载响应不是有效音频"
+    },
+    {
+      "name": "localized_download_policy_004",
+      "value": "暂不支持 HLS 音频离线下载"
+    },
+    {
+      "name": "localized_download_policy_005",
+      "value": "下载已取消"
+    },
+    {
+      "name": "localized_download_service_001",
+      "value": "正在下载 %1$s 本书"
+    },
+    {
+      "name": "localized_download_service_002",
+      "value": "%1$s · 已暂停"
+    },
+    {
+      "name": "localized_download_service_003",
+      "value": "已完成 %1$s/%2$s 章，失败 %3$s 章"
+    },
+    {
+      "name": "localized_download_service_004",
+      "value": "已完成 %1$s/%2$s 章"
+    },
+    {
+      "name": "localized_download_service_005",
+      "value": "内容来源不可用"
+    },
+    {
+      "name": "localized_download_service_006",
+      "value": "下载目录不可用"
+    },
+    {
+      "name": "localized_download_service_007",
+      "value": "下载已暂停"
+    },
+    {
+      "name": "localized_download_service_008",
+      "value": "离线下载完成"
+    },
+    {
+      "name": "localized_download_service_009",
+      "value": "离线下载结束"
+    },
+    {
+      "name": "localized_local_book_import_service_001",
+      "value": "%1$s（续）"
+    },
+    {
+      "name": "localized_local_book_import_service_002",
+      "value": "空间不足，请清理存储后重试（另需保留 256 MiB）"
+    },
+    {
+      "name": "localized_local_book_import_service_003",
+      "value": "单书超过 50000 章"
+    },
+    {
+      "name": "localized_local_book_import_service_004",
+      "value": "HTML 需为 1 字节至 32 MiB"
+    },
+    {
+      "name": "localized_local_book_import_service_005",
+      "value": "TXT 需为 1 字节至 256 MiB"
+    },
+    {
+      "name": "localized_local_book_import_service_006",
+      "value": "文件读取中断"
+    },
+    {
+      "name": "localized_local_book_import_service_007",
+      "value": "EPUB 超过 50000 节"
+    },
+    {
+      "name": "localized_local_book_import_service_008",
+      "value": "没有可读取的文字章节"
+    },
+    {
+      "name": "localized_home_source_service_001",
+      "value": "首页源必须已启用且支持发现"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_001",
+      "value": "书源任务取消作用域超过上限"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_002",
+      "value": "书源任务已超时"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_003",
+      "value": "书源任务已取消"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_004",
+      "value": "网页登录页面已关闭"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_005",
+      "value": "等待网页登录仅支持有效的 HTTPS 地址"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_006",
+      "value": "网页登录内容超过输入大小限制"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_007",
+      "value": "已有等待中的网页登录，请先完成或取消"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_008",
+      "value": "网页登录导航尚未就绪"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_009",
+      "value": "等待网页登录超时"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_010",
+      "value": "无法打开网页登录页面"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_011",
+      "value": "网页登录仅支持有效的 HTTPS 地址"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_012",
+      "value": "请先完成当前网页登录"
+    },
+    {
+      "name": "localized_local_rule_debug_service_001",
+      "value": "部分可用：发现、详情、目录与内容解析完成。\n%1$s\n%2$s"
+    },
+    {
+      "name": "localized_local_rule_debug_service_002",
+      "value": "%1$s；后续链路失败：%2$s"
+    },
+    {
+      "name": "localized_local_rule_debug_service_003",
+      "value": "搜索未通过：%1$s"
+    },
+    {
+      "name": "localized_local_rule_debug_service_004",
+      "value": "发现解析出 %1$s 本书"
+    },
+    {
+      "name": "localized_local_rule_debug_service_005",
+      "value": "搜索解析出 %1$s 本书"
+    },
+    {
+      "name": "localized_local_rule_debug_service_006",
+      "value": "目录解析出 %1$s 章"
+    },
+    {
+      "name": "localized_local_rule_debug_service_007",
+      "value": "正文解析完成，共 %1$s 字符"
+    },
+    {
+      "name": "localized_local_rule_debug_service_008",
+      "value": "发现没有可请求的分类"
+    },
+    {
+      "name": "localized_local_rule_debug_service_009",
+      "value": "发现请求完成，但未提取到书籍"
+    },
+    {
+      "name": "localized_local_rule_debug_service_010",
+      "value": "目录没有可读取的章节"
+    },
+    {
+      "name": "localized_local_rule_debug_service_011",
+      "value": "请输入测试地址"
+    },
+    {
+      "name": "localized_local_rule_debug_service_012",
+      "value": "调试完成"
+    },
+    {
+      "name": "localized_local_rule_debug_service_013",
+      "value": "调试失败"
+    },
+    {
+      "name": "localized_local_rule_debug_service_014",
+      "value": "搜索未通过，继续验证发现链路"
+    },
+    {
+      "name": "localized_local_rule_debug_service_015",
+      "value": "发现分类失败，尝试下一分类"
+    },
+    {
+      "name": "localized_local_rule_debug_service_016",
+      "value": "搜索请求完成，但未提取到书籍"
+    },
+    {
+      "name": "localized_local_rule_debug_service_017",
+      "value": "详情没有解析出有效数据"
+    },
+    {
+      "name": "localized_local_rule_debug_service_018",
+      "value": "详情解析完成"
+    },
+    {
+      "name": "localized_local_rule_debug_service_019",
+      "value": "目录没有解析出章节"
+    },
+    {
+      "name": "localized_local_rule_debug_service_020",
+      "value": "未解析出音频地址"
+    },
+    {
+      "name": "localized_local_rule_debug_service_021",
+      "value": "未解析出正文"
+    },
+    {
+      "name": "localized_local_rule_debug_service_022",
+      "value": "音频地址解析完成"
+    },
+    {
+      "name": "localized_local_rule_dispatcher_001",
+      "value": "段评已取消"
+    },
+    {
+      "name": "localized_local_rule_dispatcher_002",
+      "value": "书源未启用发现"
+    },
+    {
+      "name": "localized_local_rule_dispatcher_003",
+      "value": "请求成功，但搜索规则没有解析出有效书籍"
+    },
+    {
+      "name": "localized_local_rule_dispatcher_004",
+      "value": "此书源格式已停用，请导入轻页支持的定义"
+    },
+    {
+      "name": "localized_local_rule_dispatcher_005",
+      "value": "规则执行失败"
+    },
+    {
+      "name": "localized_local_rule_panel_service_001",
+      "value": "书源登录未通过声明的检查"
+    },
+    {
+      "name": "localized_local_rule_source_bulk_tester_001",
+      "value": "不支持的书源校验模式"
+    },
+    {
+      "name": "localized_local_rule_source_bulk_tester_002",
+      "value": "书源校验正在运行"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_001",
+      "value": "书源下载环境已关闭"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_002",
+      "value": "书源文件大小无效"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_003",
+      "value": "书源下载文件不完整"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_004",
+      "value": "书源下载环境未就绪"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_005",
+      "value": "书源网页下载超时"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_006",
+      "value": "书源文件超过 25 MiB"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_007",
+      "value": "书源网页下载失败"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_008",
+      "value": "书源网页下载文件无效"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_009",
+      "value": "书源网页下载启动失败"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_010",
+      "value": "书源系统下载失败"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_011",
+      "value": "书源系统下载超时"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_012",
+      "value": "书源系统下载状态读取失败"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_001",
+      "value": "JSON 格式错误：%1$s"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_002",
+      "value": "第 %1$s 个书源：%2$s"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_003",
+      "value": "书源内容为空"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_004",
+      "value": "没有包含有效名称和地址的书源"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_005",
+      "value": "没有找到书源"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_006",
+      "value": "等待测试"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_007",
+      "value": "未知错误"
+    },
+    {
+      "name": "localized_local_rule_source_repository_001",
+      "value": "书源不存在：%1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_002",
+      "value": "书源会话写入失败：%1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_003",
+      "value": "书源 Cookie 写入失败：%1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_004",
+      "value": "书源已锁定，请先解锁：%1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_005",
+      "value": "书源状态更新失败：%1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_006",
+      "value": "书源名称为空：%1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_007",
+      "value": "书源数据超过 25 MiB：%1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_008",
+      "value": "书源原始数据无法重建：%1$s%2$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_009",
+      "value": "持久化书源无法解析：%1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_010",
+      "value": "%1$s 不能为空"
+    },
+    {
+      "name": "localized_local_rule_source_repository_011",
+      "value": "%1$s 长度不能超过 %2$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_012",
+      "value": "%1$s 包含非法字符"
+    },
+    {
+      "name": "localized_local_rule_source_repository_013",
+      "value": "token 长度不能超过 %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_014",
+      "value": "Cookie 长度不能超过 %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_015",
+      "value": "书源运行状态超过 512 KiB"
+    },
+    {
+      "name": "localized_local_rule_source_repository_016",
+      "value": "书源批量写入失败"
+    },
+    {
+      "name": "localized_local_rule_source_repository_017",
+      "value": "书源已锁定，请先解锁"
+    },
+    {
+      "name": "localized_local_rule_source_repository_018",
+      "value": "部分书源不存在，批量删除已取消"
+    },
+    {
+      "name": "localized_local_rule_source_repository_019",
+      "value": "LocalRuleSourceRepository 尚未初始化"
+    },
+    {
+      "name": "localized_local_rule_source_repository_020",
+      "value": "部分书源不存在，操作已取消"
+    },
+    {
+      "name": "localized_local_rule_source_repository_021",
+      "value": "分组名称不能为空"
+    },
+    {
+      "name": "localized_local_rule_source_repository_022",
+      "value": "分组名称不能超过 100 个字符"
+    },
+    {
+      "name": "localized_local_rule_source_repository_023",
+      "value": "分组名称包含非法字符"
+    },
+    {
+      "name": "localized_local_rule_source_repository_024",
+      "value": "分组名称不能包含分隔符"
+    },
+    {
+      "name": "localized_local_rule_source_repository_025",
+      "value": "分组不存在"
+    },
+    {
+      "name": "localized_local_rule_source_repository_026",
+      "value": "持久化书源无法解析"
+    },
+    {
+      "name": "localized_local_rule_source_repository_027",
+      "value": "兼容层已更新，等待重新测试"
+    },
+    {
+      "name": "localized_local_rule_source_repository_028",
+      "value": "书源地址为空"
+    },
+    {
+      "name": "localized_local_rule_source_repository_029",
+      "value": "token 包含非法字符"
+    },
+    {
+      "name": "localized_local_rule_source_repository_030",
+      "value": "Cookie origin 格式不正确"
+    },
+    {
+      "name": "localized_local_rule_source_repository_031",
+      "value": "Cookie 包含非法字符"
+    },
+    {
+      "name": "localized_local_rule_tls_trust_store_001",
+      "value": "证书校验失败（证书主机：%1$s）：%2$s"
+    },
+    {
+      "name": "localized_local_rule_tls_trust_store_002",
+      "value": "证书主机无效"
+    },
+    {
+      "name": "localized_local_rule_tls_trust_store_003",
+      "value": "证书信任存储尚未初始化"
+    },
+    {
+      "name": "localized_local_rule_tls_trust_store_004",
+      "value": "证书信任主机超过 256 个"
+    },
+    {
+      "name": "localized_local_rule_tls_trust_store_005",
+      "value": "证书主机"
+    },
+    {
+      "name": "localized_local_rule_web_session_001",
+      "value": "网页会话等待任务过多"
+    },
+    {
+      "name": "localized_local_rule_web_session_002",
+      "value": "网页会话等待超时"
+    },
+    {
+      "name": "localized_talebook_api_client_001",
+      "value": "Talebook 请求失败：%1$s"
+    },
+    {
+      "name": "localized_talebook_api_client_002",
+      "value": "Talebook 连接失败：%1$s。仅 IPv6 的 NAS 需要当前网络支持 IPv6。"
+    },
+    {
+      "name": "localized_talebook_api_client_003",
+      "value": "NAS 未返回 Talebook 接口数据"
+    },
+    {
+      "name": "localized_talebook_api_client_004",
+      "value": "Talebook 会话已失效，请在书源的登录入口重新连接"
+    },
+    {
+      "name": "localized_talebook_api_client_005",
+      "value": "Talebook 返回了非本站资源地址"
+    },
+    {
+      "name": "localized_talebook_api_client_006",
+      "value": "Talebook 书源已删除，请重新添加"
+    },
+    {
+      "name": "localized_talebook_api_client_007",
+      "value": "无法识别 Talebook 版本，请检查 NAS 地址"
+    },
+    {
+      "name": "localized_talebook_api_client_008",
+      "value": "重新登录的 NAS 地址与书源不一致"
+    },
+    {
+      "name": "localized_talebook_source_identity_001",
+      "value": "请输入完整的 NAS 地址，例如 http://nas.example.com:58080，不要附带路径或账号"
+    },
+    {
+      "name": "localized_stats_service_001",
+      "value": "%1$s月"
+    },
+    {
+      "name": "localized_stats_service_002",
+      "value": "日"
+    },
+    {
+      "name": "localized_stats_service_003",
+      "value": "一"
+    },
+    {
+      "name": "localized_stats_service_004",
+      "value": "二"
+    },
+    {
+      "name": "localized_stats_service_005",
+      "value": "三"
+    },
+    {
+      "name": "localized_stats_service_006",
+      "value": "四"
+    },
+    {
+      "name": "localized_stats_service_007",
+      "value": "五"
+    },
+    {
+      "name": "localized_stats_service_008",
+      "value": "六"
+    },
+    {
+      "name": "localized_epub_archive_001",
+      "value": "EPUB 压缩包数据越界或文件已关闭"
+    },
+    {
+      "name": "localized_epub_archive_002",
+      "value": "EPUB 压缩包数据不完整"
+    },
+    {
+      "name": "localized_epub_archive_003",
+      "value": "EPUB ZIP64 数据不完整"
+    },
+    {
+      "name": "localized_epub_archive_004",
+      "value": "EPUB ZIP64 数值超出范围"
+    },
+    {
+      "name": "localized_epub_archive_005",
+      "value": "不是有效的 EPUB 压缩包"
+    },
+    {
+      "name": "localized_epub_archive_006",
+      "value": "EPUB 中央目录缺失"
+    },
+    {
+      "name": "localized_epub_archive_007",
+      "value": "不支持分卷 EPUB"
+    },
+    {
+      "name": "localized_epub_archive_008",
+      "value": "EPUB ZIP64 目录无效"
+    },
+    {
+      "name": "localized_epub_archive_009",
+      "value": "EPUB 资源目录过大或损坏"
+    },
+    {
+      "name": "localized_epub_archive_010",
+      "value": "EPUB 资源目录损坏"
+    },
+    {
+      "name": "localized_epub_archive_011",
+      "value": "EPUB 资源损坏、加密或使用分卷"
+    },
+    {
+      "name": "localized_epub_archive_012",
+      "value": "EPUB 资源路径无效"
+    },
+    {
+      "name": "localized_epub_archive_013",
+      "value": "EPUB ZIP 扩展字段损坏"
+    },
+    {
+      "name": "localized_epub_archive_014",
+      "value": "EPUB 包含内容冲突的重复资源"
+    },
+    {
+      "name": "localized_epub_archive_015",
+      "value": "EPUB 文件已关闭"
+    },
+    {
+      "name": "localized_epub_archive_016",
+      "value": "EPUB 资源缺失"
+    },
+    {
+      "name": "localized_epub_archive_017",
+      "value": "EPUB 单个资源过大"
+    },
+    {
+      "name": "localized_epub_archive_018",
+      "value": "EPUB 资源完整性校验失败"
+    },
+    {
+      "name": "localized_widget_updater_001",
+      "value": "没有正在播放的书"
+    },
+    {
+      "name": "localized_widget_updater_002",
+      "value": "点击挑一本"
+    },
+    {
+      "name": "localized_chapter_cache_service_001",
+      "value": "音频缓存尚未初始化"
+    },
+    {
+      "name": "localized_chapter_cache_service_002",
+      "value": "预加载书源不可用"
+    },
+    {
+      "name": "localized_chapter_cache_service_003",
+      "value": "预解析音频地址超时"
+    },
+    {
+      "name": "localized_chapter_cache_service_004",
+      "value": "预加载未获取到有效音频地址"
+    },
+    {
+      "name": "localized_comic_image_plugin_service_001",
+      "value": "漫画图片插件|.jtplugin"
+    },
+    {
+      "name": "localized_data_service_001",
+      "value": "本地存储尚未初始化"
+    },
+    {
+      "name": "localized_data_service_002",
+      "value": "本地电子书不可用"
+    },
+    {
+      "name": "localized_data_service_003",
+      "value": "无效的本地章节路径"
+    },
+    {
+      "name": "localized_download_store_001",
+      "value": "已下载文件缺失"
+    },
+    {
+      "name": "localized_download_store_002",
+      "value": "已下载文件不完整（大小与记录不符）"
+    },
+    {
+      "name": "localized_download_store_003",
+      "value": "已下载文件过小或不完整"
+    },
+    {
+      "name": "localized_download_store_004",
+      "value": "下载记录文件不可安全写入"
+    },
+    {
+      "name": "localized_light_native_parser_service_001",
+      "value": "解析已取消"
+    },
+    {
+      "name": "localized_light_native_parser_service_002",
+      "value": "解析输入超过 8 MiB"
+    },
+    {
+      "name": "localized_light_native_parser_service_003",
+      "value": "解析队列已满"
+    },
+    {
+      "name": "localized_light_source_app_host_001",
+      "value": "旧网页请求入口已停用"
+    },
+    {
+      "name": "localized_light_source_bridge_001",
+      "value": "书籍详情已取消"
+    },
+    {
+      "name": "localized_light_source_cookies_001",
+      "value": "网页登录 Cookie 作用域无效"
+    },
+    {
+      "name": "localized_light_source_sandbox_001",
+      "value": "图片脚本输入超过限制"
+    },
+    {
+      "name": "localized_light_source_sandbox_002",
+      "value": "图片脚本队列已满，请稍后重试"
+    },
+    {
+      "name": "localized_light_source_sandbox_003",
+      "value": "书源请求已取消"
+    },
+    {
+      "name": "localized_light_source_sandbox_004",
+      "value": "图片脚本排队超时"
+    },
+    {
+      "name": "localized_light_source_sandbox_005",
+      "value": "图片脚本排队失败"
+    },
+    {
+      "name": "localized_light_source_sandbox_006",
+      "value": "图片脚本超时"
+    },
+    {
+      "name": "localized_light_source_sandbox_007",
+      "value": "图片脚本执行失败"
+    },
+    {
+      "name": "localized_light_source_sandbox_008",
+      "value": "原生 JS 执行失败"
+    },
+    {
+      "name": "localized_light_source_sandbox_009",
+      "value": "原生 JS 输出超过限制"
+    },
+    {
+      "name": "localized_light_source_sandbox_010",
+      "value": "字符解码输入超过限制"
+    },
+    {
+      "name": "localized_light_source_sandbox_011",
+      "value": "字符解码失败"
+    },
+    {
+      "name": "localized_light_source_sandbox_012",
+      "value": "字符解码超过执行预算"
+    },
+    {
+      "name": "localized_light_source_sandbox_013",
+      "value": "书源脚本执行失败"
+    },
+    {
+      "name": "localized_local_rule_diagnostics_001",
+      "value": "调试已停止"
+    },
+    {
+      "name": "localized_local_rule_diagnostics_002",
+      "value": "调试超过三分钟执行预算"
+    },
+    {
+      "name": "localized_local_rule_quick_js_host_channel_001",
+      "value": "脚本超过最长运行时间"
+    },
+    {
+      "name": "localized_local_rule_quick_js_host_channel_002",
+      "value": "脚本宿主请求无效"
+    },
+    {
+      "name": "localized_local_rule_quick_js_host_channel_003",
+      "value": "脚本宿主调用失败"
+    },
+    {
+      "name": "localized_local_rule_quick_js_host_channel_004",
+      "value": "脚本宿主返回超过 8 MiB 限制"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_001",
+      "value": "QuickJS 脚本不能为空"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_002",
+      "value": "QuickJS 输入超过 12 MiB 执行预算"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_003",
+      "value": "QuickJS 执行失败"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_004",
+      "value": "原生 JS 宿主参数无效"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_005",
+      "value": "原生 JS 宿主返回失败"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_006",
+      "value": "图片脚本参数超过执行预算"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_007",
+      "value": "图片脚本返回格式无效"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_008",
+      "value": "图片脚本输出超过限制"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_009",
+      "value": "QuickJS 返回格式无效"
+    },
+    {
+      "name": "localized_epub_parser_service_001",
+      "value": "EPUB 正文章节不存在"
+    },
+    {
+      "name": "localized_epub_parser_service_002",
+      "value": "EPUB 缺少有效的 OPF 路径"
+    },
+    {
+      "name": "localized_epub_parser_service_003",
+      "value": "EPUB 阅读顺序引用了不存在的资源"
+    },
+    {
+      "name": "localized_epub_parser_service_004",
+      "value": "EPUB 缺少正文文件"
+    },
+    {
+      "name": "localized_epub_parser_service_005",
+      "value": "EPUB 没有正文阅读顺序"
+    },
+    {
+      "name": "localized_online_text_content_cache_001",
+      "value": "正文缓存写入未完成"
+    },
+    {
+      "name": "localized_worker_001",
+      "value": "字符解码输入超过限制"
+    },
+    {
+      "name": "localized_worker_002",
+      "value": "书源请求已取消"
+    },
+    {
+      "name": "localized_worker_003",
+      "value": "脚本宿主等待已取消或超时"
+    },
+    {
+      "name": "localized_worker_004",
+      "value": "脚本宿主返回长度无效"
+    },
+    {
+      "name": "localized_worker_005",
+      "value": "原生 JS 输出超过限制"
+    },
+    {
+      "name": "localized_worker_006",
+      "value": "图片脚本执行失败"
+    },
+    {
+      "name": "localized_worker_007",
+      "value": "图片脚本输出超过限制"
+    },
+    {
+      "name": "localized_worker_008",
+      "value": "QuickJS 执行失败"
+    },
+    {
+      "name": "localized_worker_009",
+      "value": "HTML 编解码输入过大"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { MedalService } from '../service/MedalService';
 import { HdsCompat } from '../utils/HdsCompat';
@@ -44,13 +45,11 @@ const CONTENT_ITEMS: ProfileItem[] = [
 ];
 
 const SETTINGS_ITEMS: ProfileItem[] = [
-  new ProfileItem($r('sys.symbol.gearshape'), '设置', 'settings', '#8E8E93'),
+  new ProfileItem($r('sys.symbol.gearshape'), $r('app.string.reader_settings'), 'settings', '#8E8E93'),
   new ProfileItem($r('sys.symbol.book'), $r('app.string.reading_settings_title'), 'readingSettings',
     '#4E8FC6'),
   new ProfileItem($r('sys.symbol.square_grid_2x2'), $r('app.string.plugin_management'), 'pluginManagement',
     '#69977A'),
-  new ProfileItem($r('sys.symbol.car'), $r('app.string.hicar_settings_title'), 'hicar',
-    '#3B9F9B'),
   new ProfileItem($r('sys.symbol.person_fill'), $r('app.string.jianjian_settings_title'),
     'jianjianSettings', '#D47D96')
 ];
@@ -58,9 +57,8 @@ const SETTINGS_ITEMS: ProfileItem[] = [
 const SYSTEM_ITEMS: ProfileItem[] = [
   new ProfileItem($r('sys.symbol.bookshelf'), $r('app.string.rule_source_title'), 'ruleSources',
     '#C98B4B'),
-  new ProfileItem($r('sys.symbol.book'), $r('app.string.guide_title'), 'guide', '#679D79'),
   new ProfileItem($r('sys.symbol.doc_text'), $r('app.string.log_title'), 'logs', '#0A84FF'),
-  new ProfileItem($r('sys.symbol.info_circle'), '关于', 'about', '#0A59F7')
+  new ProfileItem($r('sys.symbol.info_circle'), $r('app.string.localized_about_page_002'), 'about', '#0A59F7')
 ];
 
 const SUPPORT_ITEMS: ProfileItem[] = [
@@ -188,7 +186,7 @@ export struct ProfilePage {
             this.buildGroup(SETTINGS_ITEMS)
             this.buildGroup(CONTENT_ITEMS)
             this.buildGroup(SYSTEM_ITEMS)
-            this.buildGroup(SUPPORT_ITEMS, '支持与联系')
+            this.buildGroup(SUPPORT_ITEMS, AppLocale.text($r('app.string.localized_profile_page_001')))
           }
           .width('100%')
           .padding({
@@ -211,7 +209,7 @@ export struct ProfilePage {
         avoidLayoutSafeArea: true,
         content: {
           title: {
-            mainTitle: '我的'
+            mainTitle: AppLocale.text($r('app.string.bottom_tab_icon_profile'))
           }
         },
         style: {

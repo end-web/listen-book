@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { ChapterRuleContext } from './rulesource/ChapterRuleContext';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileIo } from '@kit.CoreFileKit';
@@ -206,7 +207,7 @@ export class ChapterCacheService {
     if (this.cacheCleanupTask !== null) await this.cacheCleanupTask;
     if (this.diskCleanupTask !== null) await this.diskCleanupTask;
     const ctx = this.appContext;
-    if (!ctx) throw new Error('音频缓存尚未初始化');
+    if (!ctx) throw new Error(AppLocale.text($r('app.string.localized_chapter_cache_service_001')));
     let bytes: number = 0;
     const names = await fileIo.listFile(ctx.filesDir);
     for (const name of names) {
@@ -251,7 +252,7 @@ export class ChapterCacheService {
     if (this.diskCleanupTask !== null) await this.diskCleanupTask;
     const result = new ClearCacheResult();
     const ctx = this.appContext;
-    if (!ctx) throw new Error('音频缓存尚未初始化');
+    if (!ctx) throw new Error(AppLocale.text($r('app.string.localized_chapter_cache_service_001')));
     const names = await fileIo.listFile(ctx.filesDir);
     for (const name of names) {
       if (!name.startsWith('chap_') || !name.endsWith('.mp3')) continue;
@@ -602,12 +603,12 @@ export class ChapterCacheService {
     try {
       const source = await this.findSource(book.sourceUrl);
       if (!this.isResolveCurrent(chapter.id, myClearGen, myPreloadGen)) return;
-      if (!source) throw new Error('预加载书源不可用');
+      if (!source) throw new Error(AppLocale.text($r('app.string.localized_chapter_cache_service_002')));
       const timeoutMs = BookSourceService.getAudioResolveTimeoutMs(source, PRELOAD_RESOLVE_TIMEOUT_MS);
       const timeout = new Promise<AudioRequestInfo | null>((_resolve, reject): void => {
         timerId = setTimeout((): void => {
           request.cancel();
-          reject(new Error('预解析音频地址超时'));
+          reject(new Error(AppLocale.text($r('app.string.localized_chapter_cache_service_003'))));
         }, timeoutMs);
       });
       const resolve = async (): Promise<AudioRequestInfo | null> => {
@@ -620,7 +621,7 @@ export class ChapterCacheService {
       if (requestInfo === null || !this.isResolveCurrent(chapter.id, myClearGen, myPreloadGen)) return;
       const pageUrl = chapter.originSourceValue || chapter.source.value;
       if (!DownloadPolicy.isResolvedAudioUrl(pageUrl, requestInfo.url, requestInfo.resolved)) {
-        throw new Error('预加载未获取到有效音频地址');
+        throw new Error(AppLocale.text($r('app.string.localized_chapter_cache_service_004')));
       }
       this.preloadFailureAt.delete(chapter.id);
       this.rememberAudioRequest(chapter.id, requestInfo.url, requestInfo.headers);

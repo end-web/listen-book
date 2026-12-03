@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { util } from '@kit.ArkTS';
@@ -74,7 +75,7 @@ export class ComicImagePluginService {
     await this.initialize(context);
     const options = new picker.DocumentSelectOptions();
     options.maxSelectNumber = 1;
-    options.fileSuffixFilters = ['漫画图片插件|.jtplugin'];
+    options.fileSuffixFilters = [AppLocale.text($r('app.string.localized_comic_image_plugin_service_001'))];
     const uris = await new picker.DocumentViewPicker(context).select(options);
     if (uris.length === 0) return false;
     this.state.busyId = id;

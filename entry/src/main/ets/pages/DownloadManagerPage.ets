@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { emitter } from '@kit.BasicServicesKit';
 import { common } from '@kit.AbilityKit';
@@ -69,7 +70,7 @@ struct DownloadBookItem {
     this.totalBytes = record.totalBytes;
     this.progressPercent = progress.progressPercent;
     this.failureText = failed ? DownloadPolicy.failureText(failed.failureCode
-      ?? DownloadPolicy.classifyFailure(failed.failureReason)) : '下载失败，请重试';
+      ?? DownloadPolicy.classifyFailure(failed.failureReason)) : AppLocale.text($r('app.string.localized_download_manager_page_007'));
   }
 
   private statusText(): string {
@@ -77,14 +78,14 @@ struct DownloadBookItem {
       const waiting = this.getUIContext().getHostContext()?.resourceManager.getStringSync($r('app.string.audio_cache_waiting_wifi').id) ?? '';
       return `${waiting} · ${this.downloadedCount}/${this.totalCount}`;
     }
-    if (this.status === 'paused') return `已暂停 · ${this.downloadedCount}/${this.totalCount}`;
+    if (this.status === 'paused') return AppLocale.text($r('app.string.localized_download_manager_page_001'), String(this.downloadedCount), String(this.totalCount));
     if (this.status === 'downloading' || this.status === 'queued') {
-      return `下载中 · ${this.downloadedCount}/${this.totalCount} · ${Math.round(this.progressPercent)}%`;
+      return AppLocale.text($r('app.string.localized_download_manager_page_002'), String(this.downloadedCount), String(this.totalCount), String(Math.round(this.progressPercent)));
     }
     if (this.failedCount > 0) {
-      return `${this.downloadedCount}/${this.totalCount} · 失败 ${this.failedCount} · ${this.failureText}`;
+      return AppLocale.text($r('app.string.localized_download_manager_page_003'), String(this.downloadedCount), String(this.totalCount), String(this.failedCount), String(this.failureText));
     }
-    return `已完成 · ${this.downloadedCount}/${this.totalCount}`;
+    return AppLocale.text($r('app.string.localized_download_manager_page_004'), String(this.downloadedCount), String(this.totalCount));
   }
 
   private showToast(message: ResourceStr): void {
@@ -111,11 +112,11 @@ struct DownloadBookItem {
 
   private confirmDelete(record: DownloadBookRecord): void {
     this.getUIContext().getPromptAction().showDialog({
-      title: '删除下载',
-      message: `删除《${record.title}》的全部离线音频？不会移出书架。`,
+      title: AppLocale.text($r('app.string.download_delete')),
+      message: AppLocale.text($r('app.string.localized_download_manager_page_005'), String(record.title)),
       buttons: [
-        { text: '取消', color: '#8F8F8F' },
-        { text: '删除', color: '#D03050' }
+        { text: AppLocale.text($r('app.string.settings_reset_listening_cancel')), color: '#8F8F8F' },
+        { text: AppLocale.text($r('app.string.download_delete_confirm')), color: '#D03050' }
       ]
     }).then((result) => {
       if (result.index !== 1) return;
@@ -165,7 +166,7 @@ struct DownloadBookItem {
             .fontColor(AppTheme.TextPrimary)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text(record.author || '未知作者')
+          Text(record.author || AppLocale.text($r('app.string.localized_download_manager_page_008')))
             .fontSize(AppFont.Caption)
             .fontColor(AppTheme.TextTertiary)
             .maxLines(1)
@@ -194,16 +195,16 @@ struct DownloadBookItem {
 
       Row({ space: AppSpace.Sm }) {
         if (this.status === 'downloading' || this.status === 'queued' || this.waitingForWifi) {
-          this.buildAction($r('sys.symbol.pause_fill'), '暂停', () => this.pause(record), false)
+          this.buildAction($r('sys.symbol.pause_fill'), AppLocale.text($r('app.string.hicar_pause')), () => this.pause(record), false)
         } else if (this.status === 'paused' || this.failedCount > 0) {
-          this.buildAction($r('sys.symbol.play_fill'), this.failedCount > 0 ? '重试' : '继续',
+          this.buildAction($r('sys.symbol.play_fill'), this.failedCount > 0 ? AppLocale.text($r('app.string.common_retry')) : AppLocale.text($r('app.string.reader_auto_page_resume')),
             () => this.resume(record), false)
         }
         if (this.downloadedCount > 0) {
-          this.buildAction($r('sys.symbol.arrow_right'), this.exporting ? '导出中' : '导出',
+          this.buildAction($r('sys.symbol.arrow_right'), this.exporting ? AppLocale.text($r('app.string.localized_download_manager_page_009')) : AppLocale.text($r('app.string.rule_source_export_report')),
             () => { this.exportBook(record); }, false)
         }
-        this.buildAction($r('sys.symbol.trash'), '删除', () => this.confirmDelete(record), true)
+        this.buildAction($r('sys.symbol.trash'), AppLocale.text($r('app.string.download_delete_confirm')), () => this.confirmDelete(record), true)
       }
       .width('100%')
       .justifyContent(FlexAlign.End)
@@ -332,11 +333,11 @@ export struct DownloadManagerPage {
         .fontColor([AppTheme.TextPrimary])
         .onClick(() => this.navStack.pop())
       Column({ space: 2 }) {
-        Text('下载管理')
+        Text(AppLocale.text($r('app.string.localized_download_manager_page_010')))
           .fontSize(AppFont.TitleL)
           .fontColor(AppTheme.TextPrimary)
           .fontWeight(FontWeight.Bold)
-        Text(`${this.records().length} 本 · ${formatBytes(this.totalBytes())}`)
+        Text(AppLocale.text($r('app.string.localized_download_manager_page_006'), String(this.records().length), String(formatBytes(this.totalBytes()))))
           .fontSize(AppFont.Caption)
           .fontColor(AppTheme.TextTertiary)
       }

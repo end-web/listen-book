@@ -1,3 +1,4 @@
+import { AppLocale } from '../../../utils/AppLocale';
 import { LocalRuleSource } from '../../../model/LocalRuleSource';
 
 /** 协议标记只存在于用户添加的定义中，不注册任何内置 NAS。 */
@@ -9,7 +10,7 @@ export class TalebookSourceIdentity {
   static origin(value: string): string {
     const clean = value.trim().replace(new RegExp('/#talebook-(audio|text)$'), '').replace(new RegExp('/+$'), '');
     if (!new RegExp('^https?://(?:\\[[0-9a-fA-F:]+\\]|[a-zA-Z0-9.-]+)(?::[0-9]{1,5})?$').test(clean)) {
-      throw new Error('请输入完整的 NAS 地址，例如 http://nas.example.com:58080，不要附带路径或账号');
+      throw new Error(AppLocale.text($r('app.string.localized_talebook_source_identity_001')));
     }
     return clean.toLowerCase();
   }

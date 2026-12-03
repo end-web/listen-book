@@ -1,6 +1,34 @@
 {
   "string": [
     {
+      "name": "settings_aggregate_home",
+      "value": "使用聚合首页"
+    },
+    {
+      "name": "settings_aggregate_home_hint",
+      "value": "汇集已启用书源的小说、听书和漫画。关闭后回到原首页。"
+    },
+    {
+      "name": "aggregate_home_title",
+      "value": "简听聚合"
+    },
+    {
+      "name": "aggregate_home_featured",
+      "value": "推荐"
+    },
+    {
+      "name": "aggregate_home_novels",
+      "value": "小说"
+    },
+    {
+      "name": "aggregate_home_full_board",
+      "value": "完整榜单"
+    },
+    {
+      "name": "aggregate_home_empty",
+      "value": "这个频道暂无作品，可下拉刷新或在书源管理中启用带发现内容的书源"
+    },
+    {
       "name": "common_ok",
       "value": "确定"
     },
@@ -134,7 +162,7 @@
     },
     {
       "name": "desktop_lyric_adaptive_hint",
-      "value": "宽度随可用空间自适应，横屏与展开屏幕时自动调整"
+      "value": "桌面歌词样式与锁定背景由系统管理"
     },
     {
       "name": "desktop_lyric_background_opacity",
@@ -163,6 +191,10 @@
     {
       "name": "desktop_lyric_white",
       "value": "纯白"
+    },
+    {
+      "name": "desktop_lyric_red",
+      "value": "红色"
     },
     {
       "name": "desktop_lyric_gray",
@@ -502,7 +534,7 @@
     },
     {
       "name": "theme_bundle_hint",
-        "value": "默认主题免费，其他主题套装沿用会员权益。主题制作器统一编辑配色、页面与播放器背景、底部 Tab、功能图标、默认书封和材质；支持浅深预览及整套导入导出。应用后整套切换，阅读器继续使用独立设置。"
+      "value": "默认主题免费，其他主题套装沿用会员权益。主题制作器统一编辑配色、页面与播放器背景、底部 Tab、功能图标、默认书封和材质；支持浅深预览及整套导入导出。应用后整套切换，阅读器继续使用独立设置。"
     },
     {
       "name": "theme_bundle_apply",
@@ -5926,7 +5958,7 @@
     },
     {
       "name": "membership_title",
-      "value": "主题与背景"
+      "value": "主题与图标"
     },
     {
       "name": "theme_bundle_title",
@@ -8752,29 +8784,98 @@
       "name": "role_voice_confirm_hint",
       "value": "先选择音色，再试听；确认后从下一朗读片段生效。"
     },
-    { "name": "role_ai_rematch", "value": "AI 重新配音" },
-    { "name": "role_ai_matching", "value": "AI 正在匹配音色…" },
-    { "name": "role_ai_match_ready", "value": "AI 已选好音色，试听后点击保存" },
-    { "name": "role_ai_match_empty", "value": "匹配依据待补充，当前选择已保留，可继续手动选声" },
-    { "name": "role_ai_context_hint", "value": "请先打开本书并朗读一段，让 AI 获取人物上下文" },
-    { "name": "role_selected_voice", "value": "当前选择" },
-    { "name": "role_gender_title", "value": "人物性别" },
-    { "name": "role_gender_male", "value": "男" },
-    { "name": "role_gender_female", "value": "女" },
-    { "name": "role_gender_pending", "value": "性别待确认" },
-    { "name": "role_age_title", "value": "听感年龄" },
-    { "name": "role_age_child", "value": "儿童" },
-    { "name": "role_age_teen", "value": "少年" },
-    { "name": "role_age_young", "value": "青年" },
-    { "name": "role_age_middle", "value": "中年" },
-    { "name": "role_age_senior", "value": "老年" },
-    { "name": "role_age_pending", "value": "年龄待确认" },
-    { "name": "tts_voice_traits", "value": "配音资料" },
-    { "name": "tts_voice_traits_hint", "value": "按实际听感修正音色资料，AI 按性别、年龄和声线匹配人物。年龄可多选，留空表示待确认。" },
-    { "name": "tts_voice_gender", "value": "音色性别" },
-    { "name": "tts_voice_ages", "value": "适用听感年龄" },
-    { "name": "tts_voice_description_hint", "value": "声线特点，例如沉稳、温柔、沙哑、活泼" },
-    { "name": "tts_voice_traits_saved", "value": "配音资料已保存" },
+    {
+      "name": "role_ai_rematch",
+      "value": "AI 重新配音"
+    },
+    {
+      "name": "role_ai_matching",
+      "value": "AI 正在匹配音色…"
+    },
+    {
+      "name": "role_ai_match_ready",
+      "value": "AI 已选好音色，试听后点击保存"
+    },
+    {
+      "name": "role_ai_match_empty",
+      "value": "匹配依据待补充，当前选择已保留，可继续手动选声"
+    },
+    {
+      "name": "role_ai_context_hint",
+      "value": "请先打开本书并朗读一段，让 AI 获取人物上下文"
+    },
+    {
+      "name": "role_selected_voice",
+      "value": "当前选择"
+    },
+    {
+      "name": "role_gender_title",
+      "value": "人物性别"
+    },
+    {
+      "name": "role_gender_male",
+      "value": "男"
+    },
+    {
+      "name": "role_gender_female",
+      "value": "女"
+    },
+    {
+      "name": "role_gender_pending",
+      "value": "性别待确认"
+    },
+    {
+      "name": "role_age_title",
+      "value": "听感年龄"
+    },
+    {
+      "name": "role_age_child",
+      "value": "儿童"
+    },
+    {
+      "name": "role_age_teen",
+      "value": "少年"
+    },
+    {
+      "name": "role_age_young",
+      "value": "青年"
+    },
+    {
+      "name": "role_age_middle",
+      "value": "中年"
+    },
+    {
+      "name": "role_age_senior",
+      "value": "老年"
+    },
+    {
+      "name": "role_age_pending",
+      "value": "年龄待确认"
+    },
+    {
+      "name": "tts_voice_traits",
+      "value": "配音资料"
+    },
+    {
+      "name": "tts_voice_traits_hint",
+      "value": "按实际听感修正音色资料，AI 按性别、年龄和声线匹配人物。年龄可多选，留空表示待确认。"
+    },
+    {
+      "name": "tts_voice_gender",
+      "value": "音色性别"
+    },
+    {
+      "name": "tts_voice_ages",
+      "value": "适用听感年龄"
+    },
+    {
+      "name": "tts_voice_description_hint",
+      "value": "声线特点，例如沉稳、温柔、沙哑、活泼"
+    },
+    {
+      "name": "tts_voice_traits_saved",
+      "value": "配音资料已保存"
+    },
     {
       "name": "role_voice_apply",
       "value": "使用这个音色"
@@ -9123,55 +9224,202 @@
       "name": "ranking_card_chapter_count",
       "value": "%d章"
     },
-    { "name": "theme_bundle_tab", "value": "套装" },
-    { "name": "app_background_tab", "value": "背景" },
-    { "name": "theme_icons_tab", "value": "图标" },
-    { "name": "bottom_tab_icons_tab", "value": "Tab" },
-    { "name": "app_icon_free_hint", "value": "点击喜欢的图标即可更换桌面应用图标。" },
-    { "name": "app_background_help", "value": "App 背景为 VIP 专享，可免费预览，应用时需要有效会员。可共用通用背景，也可为首页、书架、记录和我的分别设置。\n\n图片仅保存在本机，支持 20 MiB 以内的图片，动态图片以首帧保存。" },
-    { "name": "app_background_title", "value": "App 背景" },
-    { "name": "app_background_hint", "value": "App 背景为 VIP 专享，可免费预览，应用时需要有效会员。可共用通用背景，也可为首页、书架、记录和我的分别设置。" },
-    { "name": "app_background_common", "value": "通用背景" },
-    { "name": "app_background_scope", "value": "设置哪个页面" },
-    { "name": "app_background_follow_common", "value": "跟随通用背景" },
-    { "name": "app_background_follow_hint", "value": "此页跟随通用背景，关闭后恢复原来的独立设置。" },
-    { "name": "app_background_independent_hint", "value": "当前单独设置，仅影响此页。" },
-    { "name": "app_background_common_hint", "value": "只影响选择跟随通用背景的页面。" },
-    { "name": "app_background_preset_theme", "value": "跟随主题" },
-    { "name": "app_background_preset_paper", "value": "暖纸" },
-    { "name": "app_background_preset_mist", "value": "雾蓝" },
-    { "name": "app_background_preset_image", "value": "我的图片" },
-    { "name": "app_background_choose_image", "value": "从相册选择" },
-    { "name": "app_background_change_image", "value": "更换图片" },
-    { "name": "app_background_remove_image", "value": "移除图片" },
-    { "name": "app_background_image_hint", "value": "图片仅保存在本机，支持 20 MiB 以内的图片，动态图片以首帧保存。" },
-    { "name": "app_background_veil", "value": "背景淡化" },
-    { "name": "app_background_blur", "value": "背景模糊" },
-    { "name": "app_background_advanced", "value": "位置与缩放" },
-    { "name": "app_background_position_x", "value": "左右位置" },
-    { "name": "app_background_position_y", "value": "上下位置" },
-    { "name": "app_background_scale", "value": "图片缩放" },
-    { "name": "app_background_reset_adjustments", "value": "重置调整" },
-    { "name": "app_background_cancel", "value": "取消修改" },
-    { "name": "app_background_apply", "value": "应用背景" },
-    { "name": "app_background_applied", "value": "背景已应用" },
-    { "name": "app_background_save_failed", "value": "背景保存失败，请重试" },
-    { "name": "app_background_import_failed", "value": "无法导入这张图片，请重新选择或重试" },
-    { "name": "app_background_import_too_large", "value": "原图超过 20 MiB，请选择较小的图片" },
-    { "name": "app_background_import_invalid", "value": "图片文件为空或无效，请重新选择" },
-    { "name": "app_background_import_dimensions", "value": "图片像素过高，请缩小至 1 亿像素以内后重试" },
-    { "name": "app_background_import_read_failed", "value": "无法读取这张图片，请重新选择或先保存到本机" },
-    { "name": "app_background_import_decode_failed", "value": "无法解码这张图片，请尝试重新导出为 PNG 或 JPG" },
-    { "name": "app_background_import_encode_failed", "value": "图片转换失败，请尝试重新导出图片后重试" },
-    { "name": "app_background_import_save_failed", "value": "图片保存失败，请检查本机可用空间后重试" },
-    { "name": "app_background_loading_failed", "value": "背景设置加载失败" },
-    { "name": "app_background_cancelled", "value": "已恢复上次应用的背景" },
-    { "name": "app_background_preview", "value": "页面效果预览" },
-    { "name": "app_background_preview_total", "value": "累计阅听" },
-    { "name": "app_background_preview_streak", "value": "连续阅听" },
-    { "name": "app_background_preview_profile", "value": "简听书友" },
-    { "name": "app_background_preview_recent", "value": "最近阅读" },
-    { "name": "app_background_unsaved", "value": "修改待应用" },
+    {
+      "name": "theme_bundle_tab",
+      "value": "套装"
+    },
+    {
+      "name": "app_background_tab",
+      "value": "背景"
+    },
+    {
+      "name": "theme_icons_tab",
+      "value": "图标"
+    },
+    {
+      "name": "bottom_tab_icons_tab",
+      "value": "Tab"
+    },
+    {
+      "name": "app_icon_free_hint",
+      "value": "点击喜欢的图标即可更换桌面应用图标。"
+    },
+    {
+      "name": "app_background_help",
+      "value": "App 背景为 VIP 专享，可免费预览，应用时需要有效会员。可共用通用背景，也可为首页、书架、记录和我的分别设置。\n\n图片仅保存在本机，支持 20 MiB 以内的图片，动态图片以首帧保存。"
+    },
+    {
+      "name": "app_background_title",
+      "value": "App 背景"
+    },
+    {
+      "name": "app_background_hint",
+      "value": "App 背景为 VIP 专享，可免费预览，应用时需要有效会员。可共用通用背景，也可为首页、书架、记录和我的分别设置。"
+    },
+    {
+      "name": "app_background_common",
+      "value": "通用背景"
+    },
+    {
+      "name": "app_background_scope",
+      "value": "设置哪个页面"
+    },
+    {
+      "name": "app_background_follow_common",
+      "value": "跟随通用背景"
+    },
+    {
+      "name": "app_background_follow_hint",
+      "value": "此页跟随通用背景，关闭后恢复原来的独立设置。"
+    },
+    {
+      "name": "app_background_independent_hint",
+      "value": "当前单独设置，仅影响此页。"
+    },
+    {
+      "name": "app_background_common_hint",
+      "value": "只影响选择跟随通用背景的页面。"
+    },
+    {
+      "name": "app_background_preset_theme",
+      "value": "跟随主题"
+    },
+    {
+      "name": "app_background_preset_paper",
+      "value": "暖纸"
+    },
+    {
+      "name": "app_background_preset_mist",
+      "value": "雾蓝"
+    },
+    {
+      "name": "app_background_preset_image",
+      "value": "我的图片"
+    },
+    {
+      "name": "app_background_choose_image",
+      "value": "从相册选择"
+    },
+    {
+      "name": "app_background_change_image",
+      "value": "更换图片"
+    },
+    {
+      "name": "app_background_remove_image",
+      "value": "移除图片"
+    },
+    {
+      "name": "app_background_image_hint",
+      "value": "图片仅保存在本机，支持 20 MiB 以内的图片，动态图片以首帧保存。"
+    },
+    {
+      "name": "app_background_veil",
+      "value": "背景淡化"
+    },
+    {
+      "name": "app_background_blur",
+      "value": "背景模糊"
+    },
+    {
+      "name": "app_background_advanced",
+      "value": "位置与缩放"
+    },
+    {
+      "name": "app_background_position_x",
+      "value": "左右位置"
+    },
+    {
+      "name": "app_background_position_y",
+      "value": "上下位置"
+    },
+    {
+      "name": "app_background_scale",
+      "value": "图片缩放"
+    },
+    {
+      "name": "app_background_reset_adjustments",
+      "value": "重置调整"
+    },
+    {
+      "name": "app_background_cancel",
+      "value": "取消修改"
+    },
+    {
+      "name": "app_background_apply",
+      "value": "应用背景"
+    },
+    {
+      "name": "app_background_applied",
+      "value": "背景已应用"
+    },
+    {
+      "name": "app_background_save_failed",
+      "value": "背景保存失败，请重试"
+    },
+    {
+      "name": "app_background_import_failed",
+      "value": "无法导入这张图片，请重新选择或重试"
+    },
+    {
+      "name": "app_background_import_too_large",
+      "value": "原图超过 20 MiB，请选择较小的图片"
+    },
+    {
+      "name": "app_background_import_invalid",
+      "value": "图片文件为空或无效，请重新选择"
+    },
+    {
+      "name": "app_background_import_dimensions",
+      "value": "图片像素过高，请缩小至 1 亿像素以内后重试"
+    },
+    {
+      "name": "app_background_import_read_failed",
+      "value": "无法读取这张图片，请重新选择或先保存到本机"
+    },
+    {
+      "name": "app_background_import_decode_failed",
+      "value": "无法解码这张图片，请尝试重新导出为 PNG 或 JPG"
+    },
+    {
+      "name": "app_background_import_encode_failed",
+      "value": "图片转换失败，请尝试重新导出图片后重试"
+    },
+    {
+      "name": "app_background_import_save_failed",
+      "value": "图片保存失败，请检查本机可用空间后重试"
+    },
+    {
+      "name": "app_background_loading_failed",
+      "value": "背景设置加载失败"
+    },
+    {
+      "name": "app_background_cancelled",
+      "value": "已恢复上次应用的背景"
+    },
+    {
+      "name": "app_background_preview",
+      "value": "页面效果预览"
+    },
+    {
+      "name": "app_background_preview_total",
+      "value": "累计阅听"
+    },
+    {
+      "name": "app_background_preview_streak",
+      "value": "连续阅听"
+    },
+    {
+      "name": "app_background_preview_profile",
+      "value": "简听书友"
+    },
+    {
+      "name": "app_background_preview_recent",
+      "value": "最近阅读"
+    },
+    {
+      "name": "app_background_unsaved",
+      "value": "修改待应用"
+    },
     {
       "name": "rule_source_notice_title",
       "value": "书源使用须知"
@@ -9252,157 +9500,613 @@
       "name": "rule_source_notice_exit",
       "value": "不接受本须知时，请取消导入；你仍可使用本地文件导入和阅读。发现来源可疑或存在侵权风险时，应停止使用并禁用或删除对应书源。第三方账号注销和授权撤回需到对应服务处理。确认本须知不会修改既有书源、登录状态、书架或进度；关闭书源搜索仍可供既有书架解析，若要停止对应来源的访问，请停止读听、下载等操作并删除该书源。删除时请留意页面说明。"
     },
-    {"name":"shelf_view_collection","value":"切换书房"},
-    {"name":"collection_monogram","value":"JIANTING · LIBRARY"},
-    {"name":"collection_book_count","value":"%d 本"},
-    {"name":"collection_empty_folder_hint","value":"留一格，给下一本好书"},
-    {"name":"collection_continue_read","value":"继续阅读"},
-    {"name":"collection_continue_listen","value":"继续收听"},
-    {"name":"collection_continue_position","value":"从上次的位置继续"},
-    {"name":"collection_recent","value":"最近阅听"},
-    {"name":"collection_all_records","value":"全部记录"},
-    {"name":"collection_recent_empty","value":"读几页，听一会儿。下次在这里继续。"},
-    {"name":"collection_groups","value":"我的书房"},
-    {"name":"collection_all_books","value":"全部书籍"},
-    {"name":"collection_greeting_night","value":"静夜里，与故事相伴。"},
-    {"name":"collection_greeting_morning","value":"新的一天，从好书开始。"},
-    {"name":"collection_greeting_afternoon","value":"翻开一页，遇见新意。"},
-    {"name":"collection_greeting_evening","value":"让故事，陪你度过今晚。"},
-    {"name":"collection_greeting_hint","value":"读到心动处，听见好故事。"},
-    {"name":"collection_date","value":"%d 月 %d 日 · %s"},
-    {"name":"collection_sunday","value":"星期日"},
-    {"name":"collection_monday","value":"星期一"},
-    {"name":"collection_tuesday","value":"星期二"},
-    {"name":"collection_wednesday","value":"星期三"},
-    {"name":"collection_thursday","value":"星期四"},
-    {"name":"collection_friday","value":"星期五"},
-    {"name":"collection_saturday","value":"星期六"},
-    {"name":"collection_sort","value":"排序与管理"},
-    {"name":"collection_sort_recent","value":"最近阅听优先"},
-    {"name":"collection_sort_title","value":"按书名排序"},
-    {"name":"collection_expand","value":"展开窗口"},
-    {"name":"collection_collapse","value":"缩小窗口"},
-    {"name":"collection_add_books","value":"添加书籍"},
-    {"name":"collection_add_books_hint","value":"从未分组添加到「%s」"},
-    {"name":"collection_add_books_search","value":"搜索未分组的书籍"},
-    {"name":"collection_add_books_empty","value":"暂无未分组书籍"},
-    {"name":"collection_add_books_no_results","value":"没有找到匹配的书籍"},
-    {"name":"collection_add_books_confirm","value":"加入当前分组"},
-    {"name":"collection_add_books_failed","value":"添加失败，请重试；书籍分组变化后需重新选择"},
-    {"name":"collection_select_all","value":"全选"},
-    {"name":"collection_clear_selection","value":"取消全选"},
-    {"name":"shelf_hidden_title","value":"隐藏书架"},
-    {"name":"shelf_hidden_open_hint","value":"长按书架标题打开隐藏书架"},
-    {"name":"shelf_hidden_locked_hint","value":"长按标题显示隐藏书籍"},
-    {"name":"shelf_hidden_empty","value":"暂无隐藏书籍，可在普通书架长按书籍移入"},
-    {"name":"shelf_hide_book","value":"移入隐藏书架"},
-    {"name":"shelf_hide_confirm_message","value":"移入后，书籍仅在长按「书架」标题打开的隐藏书架中显示。"},
-    {"name":"shelf_hide_confirm_action","value":"移入"},
-    {"name":"shelf_unhide_book","value":"移回普通书架"},
-    {"name":"shelf_hide_action","value":"隐藏"},
-    {"name":"shelf_unhide_action","value":"移回"},
-    {"name":"shelf_hide_done","value":"已隐藏，长按书架标题查看"},
-    {"name":"shelf_unhide_done","value":"已移回普通书架"},
-    {"name":"audio_cache_wifi_only","value":"仅 Wi-Fi 缓存"},
-    {"name":"audio_cache_wifi_only_hint","value":"仅在 WLAN 下预加载与下载音频，移动网络仍可播放"},
-    {"name":"audio_cache_waiting_wifi","value":"等待 WLAN"},
-    {"name": "record_progress_percent", "value": "%d%"},
-    {"name": "record_history_heading", "value": "阅听足迹"},
-    {"name": "record_date_today", "value": "今天"},
-    {"name": "record_date_yesterday", "value": "昨天"},
-    {"name": "record_date_unknown", "value": "更早记录"},
-    {"name": "record_date_full", "value": "%d年%d月%d日"},
-    {"name": "record_filter_empty", "value": "还没有此类阅听记录"},
-    {"name": "record_filter_hint", "value": "可以切换其他类型，找找上次读听的书。"},
-    {"name":"record_chart_title","value":"近七日阅听"},
-    {"name":"record_chart_reading","value":"阅读"},
-    {"name":"record_chart_day","value":"%d日"},
-    {"name":"record_chart_minutes","value":"%d分"},
-    {"name":"record_chart_under_minute","value":"不足1分"},
-    {"name":"record_chart_expand","value":"展开近七日阅听"},
-    {"name":"record_chart_collapse","value":"收起近七日阅听"},
-    {"name":"record_chart_day_accessibility","value":"%s，点击查看当天时长，再点一次查看七日合计"},
-    {"name":"record_chart_reset","value":"显示近七日合计"},
-    {"name":"record_chart_selected_title","value":"%s阅听"},
-    {"name":"rule_source_settings_title","value":"书源设置"},
-    {"name":"rule_source_settings_section","value":"设置"},
-    {"name":"rule_source_account_section","value":"账号"},
-    {"name":"rule_source_actions_section","value":"操作"},
-    {"name":"rule_source_session_saved","value":"网页会话未确认"},
-    {"name":"rule_source_check_login","value":"检查登录"},
-    {"name":"rule_source_logout","value":"退出登录"},
-    {"name":"rule_source_working","value":"正在处理…"},
-    {"name":"rule_source_settings_saved","value":"设置已保存"},
-    {"name":"rule_source_discard","value":"放弃修改"},
-    {"name": "role_ai_configure", "value": "前往 AI 配置"},
-    {"name": "role_ai_model", "value": "识别模型：%s"},
-    {"name": "role_ai_config_error", "value": "请完成 AI 配置后启用角色识别"},
-    {"name": "plugin_management", "value": "模型管理"},
-    {"name": "comic_plugin_description", "value": "插件说明"},
-    {"name": "comic_plugin_manage_hint", "value": "导入对应的 .jtplugin 文件后，分别开启所需插件。插件在本机处理漫画正文图片，原始下载文件保留。"},
-    {"name": "comic_plugin_watermarks", "value": "漫画水印清理"},
-    {"name": "comic_plugin_watermarks_hint", "value": "识别已收录的 DM5、拷贝漫画及集云数据等角落水印，填充留白或恢复局部画面。"},
-    {"name": "comic_plugin_banners", "value": "包子漫画横幅去除"},
-    {"name": "comic_plugin_banners_hint", "value": "识别漫画顶部或底部的包子漫画横幅，确认边界后裁切。"},
-    {"name": "comic_plugin_installed", "value": "已安装 · 版本 %d · %d KB"},
-    {"name": "comic_plugin_missing", "value": "待导入插件"},
-    {"name": "comic_plugin_import", "value": "导入插件"},
-    {"name": "comic_plugin_replace", "value": "替换插件"},
-    {"name": "comic_plugin_remove", "value": "卸载"},
-    {"name": "comic_plugin_imported", "value": "插件已导入，请开启所需插件"},
-    {"name": "comic_plugin_import_error", "value": "导入失败，请选择对应的 .jtplugin 文件"},
-    {"name": "comic_plugin_operation_error", "value": "插件操作失败，请重试"},
-    {"name": "comic_plugin_working", "value": "图片插件处理中…"},
-    {"name": "comic_plugin_process_error", "value": "图片插件处理失败，当前显示原图"},
-    {"name": "shengqiao_title", "value": "声桥"},
-    {"name": "shengqiao_group_huawei", "value": "声桥 · 华为"},
-    {"name": "shengqiao_group_edge", "value": "声桥 · 微软"},
-    {"name": "shengqiao_group_celia", "value": "声桥 · 小艺"},
-    {"name": "shengqiao_enable", "value": "启用声桥"},
-    {"name": "shengqiao_installed", "value": "版本 %s · %d 个音色"},
-    {"name": "shengqiao_logged_in", "value": "华为账号已登录"},
-    {"name": "shengqiao_logged_out", "value": "华为账号待登录"},
-    {"name": "shengqiao_account", "value": "账号登录"},
-    {"name": "shengqiao_account_ready", "value": "已登录"},
-    {"name": "shengqiao_account_pending", "value": "未登录"},
-    {"name": "shengqiao_voice_count", "value": "%d 个音色"},
-    {"name": "shengqiao_voice_debug", "value": "语音调试"},
-    {"name": "shengqiao_recent_result", "value": "最近结果"},
-    {"name": "shengqiao_result_pending", "value": "等待调试"},
-    {"name": "shengqiao_account_title", "value": "声桥账号"},
-    {"name": "shengqiao_account_hint", "value": "华为阅读音色使用登录账号的权益，小艺内置与微软音色可直接试听。账号凭据保存在本机系统密钥库。"},
-    {"name": "shengqiao_login", "value": "登录华为账号"},
-    {"name": "shengqiao_relogin", "value": "重新登录"},
-    {"name": "shengqiao_logout", "value": "退出登录"},
-    {"name": "shengqiao_login_success", "value": "登录成功，可返回选择音色"},
-    {"name": "shengqiao_logout_success", "value": "账号已退出"},
-    {"name": "shengqiao_debug", "value": "调试"},
-    {"name": "shengqiao_debug_title", "value": "声桥调试"},
-    {"name": "shengqiao_test", "value": "测试"},
-    {"name": "shengqiao_testing", "value": "正在合成…"},
-    {"name": "shengqiao_voice", "value": "选择音色"},
-    {"name": "shengqiao_speed", "value": "试听语速 · %s×"},
-    {"name": "shengqiao_preview", "value": "试听"},
-    {"name": "shengqiao_stop", "value": "停止"},
-    {"name": "shengqiao_sample", "value": "夜色渐深，书页轻轻翻动。让声音陪伴你，走进故事里的世界。"},
-    {"name": "shengqiao_sample_hint", "value": "输入试听文字"},
-    {"name": "shengqiao_debug_result", "value": "调试结果"},
-    {"name": "shengqiao_waiting", "value": "选择音色后点击试听"},
-    {"name": "shengqiao_success", "value": "合成成功"},
-    {"name": "shengqiao_metrics", "value": "合成耗时 %d ms · 音频 %d KB"},
-    {"name": "shengqiao_copy_debug", "value": "复制调试信息"},
-    {"name": "shengqiao_debug_summary", "value": "声桥 %s\n音色：%s\n合成耗时：%d ms\n音频大小：%d 字节"},
-    {"name": "shengqiao_member_voice", "value": "账号会员音色"},
-    {"name": "shengqiao_login_required", "value": "请在声桥账号页面完成登录"},
-    {"name": "shengqiao_login_failed", "value": "声桥访问令牌获取失败，请在声桥账号页面重新登录"},
-    {"name": "shengqiao_enable_required", "value": "请在模型管理中启用声桥"},
-    {"name": "shengqiao_audio_error", "value": "音频解析失败，请更换音色或重试"},
-    {"name": "shengqiao_preview_failed", "value": "试听失败：%s"},
-    {"name": "shengqiao_http", "value": "合成服务返回 HTTP %d，请检查账号权益和网络后重试"},
-    {"name": "shengqiao_operation_failed", "value": "声桥操作失败，请检查插件、账号或网络后重试"},
-    {"name": "shengqiao_remove_title", "value": "卸载声桥"},
-    {"name": "shengqiao_remove_hint", "value": "卸载将移除插件和本机登录凭据，书籍中的角色音色绑定继续保留。"},
-    {"name": "shengqiao_description_title", "value": "声桥说明"},
-    {"name": "shengqiao_description", "value": "导入声桥 .jtplugin 文件并开启后，小艺、华为阅读和微软音色自动进入音色管理，可用于普通朗读与多角色配音。账号登录和音色调试使用独立页面；华为阅读音色依账号权益合成，小艺内置与微软音色可直接试听。关闭插件后音色退出可选列表，重新启用后继续使用已有角色绑定。"}
+    {
+      "name": "shelf_view_collection",
+      "value": "切换书房"
+    },
+    {
+      "name": "collection_monogram",
+      "value": "JIANTING · LIBRARY"
+    },
+    {
+      "name": "collection_book_count",
+      "value": "%d 本"
+    },
+    {
+      "name": "collection_empty_folder_hint",
+      "value": "留一格，给下一本好书"
+    },
+    {
+      "name": "collection_continue_read",
+      "value": "继续阅读"
+    },
+    {
+      "name": "collection_continue_listen",
+      "value": "继续收听"
+    },
+    {
+      "name": "collection_continue_position",
+      "value": "从上次的位置继续"
+    },
+    {
+      "name": "collection_recent",
+      "value": "最近阅听"
+    },
+    {
+      "name": "collection_all_records",
+      "value": "全部记录"
+    },
+    {
+      "name": "collection_recent_empty",
+      "value": "读几页，听一会儿。下次在这里继续。"
+    },
+    {
+      "name": "collection_groups",
+      "value": "我的书房"
+    },
+    {
+      "name": "collection_all_books",
+      "value": "全部书籍"
+    },
+    {
+      "name": "collection_greeting_night",
+      "value": "静夜里，与故事相伴。"
+    },
+    {
+      "name": "collection_greeting_morning",
+      "value": "新的一天，从好书开始。"
+    },
+    {
+      "name": "collection_greeting_afternoon",
+      "value": "翻开一页，遇见新意。"
+    },
+    {
+      "name": "collection_greeting_evening",
+      "value": "让故事，陪你度过今晚。"
+    },
+    {
+      "name": "collection_greeting_hint",
+      "value": "读到心动处，听见好故事。"
+    },
+    {
+      "name": "collection_date",
+      "value": "%d 月 %d 日 · %s"
+    },
+    {
+      "name": "collection_sunday",
+      "value": "星期日"
+    },
+    {
+      "name": "collection_monday",
+      "value": "星期一"
+    },
+    {
+      "name": "collection_tuesday",
+      "value": "星期二"
+    },
+    {
+      "name": "collection_wednesday",
+      "value": "星期三"
+    },
+    {
+      "name": "collection_thursday",
+      "value": "星期四"
+    },
+    {
+      "name": "collection_friday",
+      "value": "星期五"
+    },
+    {
+      "name": "collection_saturday",
+      "value": "星期六"
+    },
+    {
+      "name": "collection_sort",
+      "value": "排序与管理"
+    },
+    {
+      "name": "collection_sort_recent",
+      "value": "最近阅听优先"
+    },
+    {
+      "name": "collection_sort_title",
+      "value": "按书名排序"
+    },
+    {
+      "name": "collection_expand",
+      "value": "展开窗口"
+    },
+    {
+      "name": "collection_collapse",
+      "value": "缩小窗口"
+    },
+    {
+      "name": "collection_add_books",
+      "value": "添加书籍"
+    },
+    {
+      "name": "collection_add_books_hint",
+      "value": "从未分组添加到「%s」"
+    },
+    {
+      "name": "collection_add_books_search",
+      "value": "搜索未分组的书籍"
+    },
+    {
+      "name": "collection_add_books_empty",
+      "value": "暂无未分组书籍"
+    },
+    {
+      "name": "collection_add_books_no_results",
+      "value": "没有找到匹配的书籍"
+    },
+    {
+      "name": "collection_add_books_confirm",
+      "value": "加入当前分组"
+    },
+    {
+      "name": "collection_add_books_failed",
+      "value": "添加失败，请重试；书籍分组变化后需重新选择"
+    },
+    {
+      "name": "collection_select_all",
+      "value": "全选"
+    },
+    {
+      "name": "collection_clear_selection",
+      "value": "取消全选"
+    },
+    {
+      "name": "shelf_hidden_title",
+      "value": "隐藏书架"
+    },
+    {
+      "name": "shelf_hidden_open_hint",
+      "value": "长按书架标题打开隐藏书架"
+    },
+    {
+      "name": "shelf_hidden_locked_hint",
+      "value": "长按标题显示隐藏书籍"
+    },
+    {
+      "name": "shelf_hidden_empty",
+      "value": "暂无隐藏书籍，可在普通书架长按书籍移入"
+    },
+    {
+      "name": "shelf_hide_book",
+      "value": "移入隐藏书架"
+    },
+    {
+      "name": "shelf_hide_confirm_message",
+      "value": "移入后，书籍仅在长按「书架」标题打开的隐藏书架中显示。"
+    },
+    {
+      "name": "shelf_hide_confirm_action",
+      "value": "移入"
+    },
+    {
+      "name": "shelf_unhide_book",
+      "value": "移回普通书架"
+    },
+    {
+      "name": "shelf_hide_action",
+      "value": "隐藏"
+    },
+    {
+      "name": "shelf_unhide_action",
+      "value": "移回"
+    },
+    {
+      "name": "shelf_hide_done",
+      "value": "已隐藏，长按书架标题查看"
+    },
+    {
+      "name": "shelf_unhide_done",
+      "value": "已移回普通书架"
+    },
+    {
+      "name": "audio_cache_wifi_only",
+      "value": "仅 Wi-Fi 缓存"
+    },
+    {
+      "name": "audio_cache_wifi_only_hint",
+      "value": "仅在 WLAN 下预加载与下载音频，移动网络仍可播放"
+    },
+    {
+      "name": "audio_cache_waiting_wifi",
+      "value": "等待 WLAN"
+    },
+    {
+      "name": "record_progress_percent",
+      "value": "%d%"
+    },
+    {
+      "name": "record_history_heading",
+      "value": "阅听足迹"
+    },
+    {
+      "name": "record_date_today",
+      "value": "今天"
+    },
+    {
+      "name": "record_date_yesterday",
+      "value": "昨天"
+    },
+    {
+      "name": "record_date_unknown",
+      "value": "更早记录"
+    },
+    {
+      "name": "record_date_full",
+      "value": "%d年%d月%d日"
+    },
+    {
+      "name": "record_filter_empty",
+      "value": "还没有此类阅听记录"
+    },
+    {
+      "name": "record_filter_hint",
+      "value": "可以切换其他类型，找找上次读听的书。"
+    },
+    {
+      "name": "record_chart_title",
+      "value": "近七日阅听"
+    },
+    {
+      "name": "record_chart_reading",
+      "value": "阅读"
+    },
+    {
+      "name": "record_chart_day",
+      "value": "%d日"
+    },
+    {
+      "name": "record_chart_minutes",
+      "value": "%d分"
+    },
+    {
+      "name": "record_chart_under_minute",
+      "value": "不足1分"
+    },
+    {
+      "name": "record_chart_expand",
+      "value": "展开近七日阅听"
+    },
+    {
+      "name": "record_chart_collapse",
+      "value": "收起近七日阅听"
+    },
+    {
+      "name": "record_chart_day_accessibility",
+      "value": "%s，点击查看当天时长，再点一次查看七日合计"
+    },
+    {
+      "name": "record_chart_reset",
+      "value": "显示近七日合计"
+    },
+    {
+      "name": "record_chart_selected_title",
+      "value": "%s阅听"
+    },
+    {
+      "name": "rule_source_settings_title",
+      "value": "书源设置"
+    },
+    {
+      "name": "rule_source_settings_section",
+      "value": "设置"
+    },
+    {
+      "name": "rule_source_account_section",
+      "value": "账号"
+    },
+    {
+      "name": "rule_source_actions_section",
+      "value": "操作"
+    },
+    {
+      "name": "rule_source_session_saved",
+      "value": "网页会话未确认"
+    },
+    {
+      "name": "rule_source_check_login",
+      "value": "检查登录"
+    },
+    {
+      "name": "rule_source_logout",
+      "value": "退出登录"
+    },
+    {
+      "name": "rule_source_working",
+      "value": "正在处理…"
+    },
+    {
+      "name": "rule_source_settings_saved",
+      "value": "设置已保存"
+    },
+    {
+      "name": "rule_source_discard",
+      "value": "放弃修改"
+    },
+    {
+      "name": "role_ai_configure",
+      "value": "前往 AI 配置"
+    },
+    {
+      "name": "role_ai_model",
+      "value": "识别模型：%s"
+    },
+    {
+      "name": "role_ai_config_error",
+      "value": "请完成 AI 配置后启用角色识别"
+    },
+    {
+      "name": "plugin_management",
+      "value": "模型管理"
+    },
+    {
+      "name": "comic_plugin_description",
+      "value": "插件说明"
+    },
+    {
+      "name": "comic_plugin_manage_hint",
+      "value": "导入对应的 .jtplugin 文件后，分别开启所需插件。插件在本机处理漫画正文图片，原始下载文件保留。"
+    },
+    {
+      "name": "comic_plugin_watermarks",
+      "value": "漫画水印清理"
+    },
+    {
+      "name": "comic_plugin_watermarks_hint",
+      "value": "识别已收录的 DM5、拷贝漫画及集云数据等角落水印，填充留白或恢复局部画面。"
+    },
+    {
+      "name": "comic_plugin_banners",
+      "value": "包子漫画横幅去除"
+    },
+    {
+      "name": "comic_plugin_banners_hint",
+      "value": "识别漫画顶部或底部的包子漫画横幅，确认边界后裁切。"
+    },
+    {
+      "name": "comic_plugin_installed",
+      "value": "已安装 · 版本 %d · %d KB"
+    },
+    {
+      "name": "comic_plugin_missing",
+      "value": "待导入插件"
+    },
+    {
+      "name": "comic_plugin_import",
+      "value": "导入插件"
+    },
+    {
+      "name": "comic_plugin_replace",
+      "value": "替换插件"
+    },
+    {
+      "name": "comic_plugin_remove",
+      "value": "卸载"
+    },
+    {
+      "name": "comic_plugin_imported",
+      "value": "插件已导入，请开启所需插件"
+    },
+    {
+      "name": "comic_plugin_import_error",
+      "value": "导入失败，请选择对应的 .jtplugin 文件"
+    },
+    {
+      "name": "comic_plugin_operation_error",
+      "value": "插件操作失败，请重试"
+    },
+    {
+      "name": "comic_plugin_working",
+      "value": "图片插件处理中…"
+    },
+    {
+      "name": "comic_plugin_process_error",
+      "value": "图片插件处理失败，当前显示原图"
+    },
+    {
+      "name": "shengqiao_title",
+      "value": "声桥"
+    },
+    {
+      "name": "shengqiao_group_huawei",
+      "value": "声桥 · 华为"
+    },
+    {
+      "name": "shengqiao_group_edge",
+      "value": "声桥 · 微软"
+    },
+    {
+      "name": "shengqiao_group_celia",
+      "value": "声桥 · 小艺"
+    },
+    {
+      "name": "shengqiao_enable",
+      "value": "启用声桥"
+    },
+    {
+      "name": "shengqiao_installed",
+      "value": "版本 %s · %d 个音色"
+    },
+    {
+      "name": "shengqiao_logged_in",
+      "value": "华为账号已登录"
+    },
+    {
+      "name": "shengqiao_logged_out",
+      "value": "华为账号待登录"
+    },
+    {
+      "name": "shengqiao_account",
+      "value": "账号登录"
+    },
+    {
+      "name": "shengqiao_account_ready",
+      "value": "已登录"
+    },
+    {
+      "name": "shengqiao_account_pending",
+      "value": "未登录"
+    },
+    {
+      "name": "shengqiao_voice_count",
+      "value": "%d 个音色"
+    },
+    {
+      "name": "shengqiao_voice_debug",
+      "value": "语音调试"
+    },
+    {
+      "name": "shengqiao_recent_result",
+      "value": "最近结果"
+    },
+    {
+      "name": "shengqiao_result_pending",
+      "value": "等待调试"
+    },
+    {
+      "name": "shengqiao_account_title",
+      "value": "声桥账号"
+    },
+    {
+      "name": "shengqiao_account_hint",
+      "value": "华为阅读音色使用登录账号的权益，小艺内置与微软音色可直接试听。账号凭据保存在本机系统密钥库。"
+    },
+    {
+      "name": "shengqiao_login",
+      "value": "登录华为账号"
+    },
+    {
+      "name": "shengqiao_relogin",
+      "value": "重新登录"
+    },
+    {
+      "name": "shengqiao_logout",
+      "value": "退出登录"
+    },
+    {
+      "name": "shengqiao_login_success",
+      "value": "登录成功，可返回选择音色"
+    },
+    {
+      "name": "shengqiao_logout_success",
+      "value": "账号已退出"
+    },
+    {
+      "name": "shengqiao_debug",
+      "value": "调试"
+    },
+    {
+      "name": "shengqiao_debug_title",
+      "value": "声桥调试"
+    },
+    {
+      "name": "shengqiao_test",
+      "value": "测试"
+    },
+    {
+      "name": "shengqiao_testing",
+      "value": "正在合成…"
+    },
+    {
+      "name": "shengqiao_voice",
+      "value": "选择音色"
+    },
+    {
+      "name": "shengqiao_speed",
+      "value": "试听语速 · %s×"
+    },
+    {
+      "name": "shengqiao_preview",
+      "value": "试听"
+    },
+    {
+      "name": "shengqiao_stop",
+      "value": "停止"
+    },
+    {
+      "name": "shengqiao_sample",
+      "value": "夜色渐深，书页轻轻翻动。让声音陪伴你，走进故事里的世界。"
+    },
+    {
+      "name": "shengqiao_sample_hint",
+      "value": "输入试听文字"
+    },
+    {
+      "name": "shengqiao_debug_result",
+      "value": "调试结果"
+    },
+    {
+      "name": "shengqiao_waiting",
+      "value": "选择音色后点击试听"
+    },
+    {
+      "name": "shengqiao_success",
+      "value": "合成成功"
+    },
+    {
+      "name": "shengqiao_metrics",
+      "value": "合成耗时 %d ms · 音频 %d KB"
+    },
+    {
+      "name": "shengqiao_copy_debug",
+      "value": "复制调试信息"
+    },
+    {
+      "name": "shengqiao_debug_summary",
+      "value": "声桥 %s\n音色：%s\n合成耗时：%d ms\n音频大小：%d 字节"
+    },
+    {
+      "name": "shengqiao_member_voice",
+      "value": "账号会员音色"
+    },
+    {
+      "name": "shengqiao_login_required",
+      "value": "请在声桥账号页面完成登录"
+    },
+    {
+      "name": "shengqiao_login_failed",
+      "value": "声桥访问令牌获取失败，请在声桥账号页面重新登录"
+    },
+    {
+      "name": "shengqiao_enable_required",
+      "value": "请在模型管理中启用声桥"
+    },
+    {
+      "name": "shengqiao_audio_error",
+      "value": "音频解析失败，请更换音色或重试"
+    },
+    {
+      "name": "shengqiao_preview_failed",
+      "value": "试听失败：%s"
+    },
+    {
+      "name": "shengqiao_http",
+      "value": "合成服务返回 HTTP %d，请检查账号权益和网络后重试"
+    },
+    {
+      "name": "shengqiao_operation_failed",
+      "value": "声桥操作失败，请检查插件、账号或网络后重试"
+    },
+    {
+      "name": "shengqiao_remove_title",
+      "value": "卸载声桥"
+    },
+    {
+      "name": "shengqiao_remove_hint",
+      "value": "卸载将移除插件和本机登录凭据，书籍中的角色音色绑定继续保留。"
+    },
+    {
+      "name": "shengqiao_description_title",
+      "value": "声桥说明"
+    },
+    {
+      "name": "shengqiao_description",
+      "value": "导入声桥 .jtplugin 文件并开启后，小艺、华为阅读和微软音色自动进入音色管理，可用于普通朗读与多角色配音。账号登录和音色调试使用独立页面；华为阅读音色依账号权益合成，小艺内置与微软音色可直接试听。关闭插件后音色退出可选列表，重新启用后继续使用已有角色绑定。"
+    }
   ]
 }

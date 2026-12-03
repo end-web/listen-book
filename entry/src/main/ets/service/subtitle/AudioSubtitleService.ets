@@ -14,6 +14,7 @@ import { SubtitleFiles } from './SubtitleFiles';
 import { PlayerState } from '../../model/PlayerState';
 import { DesktopLyricText } from '../../model/DesktopLyric';
 import { AVSessionService } from '../AVSessionService';
+import { PipSubtitleService } from '../PipSubtitleService';
 import { PlaybackCoordinator } from '../PlaybackCoordinator';
 import { SubtitleModelService } from './SubtitleModelService';
 import lazy { MembershipService } from '../MembershipService';
@@ -86,7 +87,8 @@ export class AudioSubtitleService {
   /** 桌面歌词与页面共用同一个识别任务；页面卸载只释放自己的使用权。 */
   syncDesktop(context: common.Context, state: PlayerState): void {
     const session = AVSessionService.getInstance();
-    const wanted = session.desktopLyric.visible && !PlaybackCoordinator.speechActive && !state.isLive;
+    const wanted = (session.desktopLyric.visible || PipSubtitleService.instance.state.visible) &&
+      !PlaybackCoordinator.speechActive && !state.isLive;
     if (!wanted || !state.currentBook || !state.currentChapter) {
       if (!this.desktopActive) return;
       this.desktopActive = false;

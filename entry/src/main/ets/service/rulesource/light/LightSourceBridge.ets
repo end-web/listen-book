@@ -1,3 +1,4 @@
+import { AppLocale } from '../../../utils/AppLocale';
 import { BookInfo, SearchResult, TocItem } from '../../../model/BookSource';
 import { LocalRuleSource } from '../../../model/LocalRuleSource';
 import { LocalRuleExploreResult, LocalRulePanel, LocalRulePanelAction, LocalRuleControl } from '../../../model/LocalRulePanel';
@@ -149,7 +150,7 @@ export class LightSourceBridge {
   }
   static async detail(source: LocalRuleSource, url: string, variables: Record<string, string>,
     request?: LightSourceRequest): Promise<BookInfo> {
-    if (request?.isCancelled()) throw new Error('书籍详情已取消');
+    if (request?.isCancelled()) throw new Error(AppLocale.text($r('app.string.localized_light_source_bridge_001')));
     const result: BookInfo = JSON.parse(await LightSourceCore.detail(LightSourceBridge.prepare(source), url, JSON.stringify(variables), request));
     return result;
   }

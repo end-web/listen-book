@@ -1,4 +1,5 @@
 import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { SliderGestureModifier } from '../utils/SliderGestureModifier';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
@@ -33,25 +34,25 @@ import { OnlineTextContentCache } from '../service/text/OnlineTextContentCache';
 
 interface ThemeOption {
   mode: number;
-  label: string;
+  label: ResourceStr;
 }
 
 interface TabOption {
   idx: number;
-  label: string;
+  label: ResourceStr;
 }
 
 const THEME_OPTIONS: ThemeOption[] = [
-  { mode: ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET, label: '跟随系统' },
-  { mode: ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT, label: '浅色模式' },
-  { mode: ConfigurationConstant.ColorMode.COLOR_MODE_DARK, label: '深色模式' }
+  { mode: ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET, label: $r('app.string.language_system') },
+  { mode: ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT, label: $r('app.string.localized_settings_page_001') },
+  { mode: ConfigurationConstant.ColorMode.COLOR_MODE_DARK, label: $r('app.string.localized_settings_page_002') }
 ];
 
 const TAB_OPTIONS: TabOption[] = [
-  { idx: 0, label: '首页' },
-  { idx: 1, label: '书架' },
-  { idx: 2, label: '记录' },
-  { idx: 3, label: '我的' }
+  { idx: 0, label: $r('app.string.bottom_tab_icon_home') },
+  { idx: 1, label: $r('app.string.hicar_shelf') },
+  { idx: 2, label: $r('app.string.guide_group_record') },
+  { idx: 3, label: $r('app.string.bottom_tab_icon_profile') }
 ];
 
 interface PreloadOption {
@@ -60,15 +61,16 @@ interface PreloadOption {
 }
 
 const PRELOAD_OPTIONS: PreloadOption[] = [
-  { count: 0, label: '不预加载' },
-  { count: 1, label: '1章' },
+  { count: 0, label: $r('app.string.localized_settings_page_003') },
+  { count: 1, label: $r('app.string.localized_settings_page_004') },
   { count: 3, label: $r('app.string.settings_preload_three_chapters') },
-  { count: 5, label: '5章' },
-  { count: 10, label: '10章' },
+  { count: 5, label: $r('app.string.localized_settings_page_005') },
+  { count: 10, label: $r('app.string.localized_settings_page_006') },
   { count: -1, label: '' }
 ];
 
 const ROW_INDENT: number = AppSpace.Md;
+const APP_LANGUAGES: string[] = ['default', 'zh-Hans', 'en'];
 const SEARCH_CONCURRENCY_OPTIONS: number[] = [3, 6, 9, 12];
 const MINI_PLAYER_HIDE_MINUTES: number[] = [-1, 0, 1, 5, 10, 20];
 const AUDIO_PLAYBACK_MODES: AudioPlaybackMode[] = [
@@ -78,6 +80,46 @@ const AUDIO_PLAYBACK_MODES: AudioPlaybackMode[] = [
 enum SettingsCacheKind { Text, Comic, Audio }
 
 @ComponentV2
+struct LayoutInteractionSwitch {
+  @Require @Param title: Resource;
+  @Param hint: Resource | null = null;
+  @Require @Param isOn: boolean;
+  @Param available: boolean = true;
+  @Require @Param controlId: string;
+  @Event onSave: (enabled: boolean) => Promise<void> = async (): Promise<void> => {};
+
+  private async change(enabled: boolean): Promise<void> {
+    if (enabled === this.isOn) return;
+    try {
+      await this.onSave(enabled);
+    } catch (_error) {
+      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.settings_save_failed') });
+    }
+  }
+
+  build() {
+    Row() {
+      Row({ space: 2 }) {
+        Text(this.title).fontSize(AppFont.BodyL).fontColor(AppTheme.TextPrimary).flexShrink(1)
+        if (this.hint !== null) {
+          SettingsHintButton({ title: this.title, message: this.hint })
+        }
+      }.layoutWeight(1).alignItems(VerticalAlign.Center)
+      Toggle({ type: ToggleType.Switch, isOn: this.isOn })
+        .selectedColor(AppColor.Brand)
+        .accessibilityText(this.title)
+        .onChange((enabled: boolean): void => { this.change(enabled); })
+        .id(this.controlId)
+    }
+    .width('100%')
+    .padding({ left: ROW_INDENT, right: ROW_INDENT, top: AppSpace.Xs, bottom: AppSpace.Xs })
+    .constraintSize({ minHeight: 52 })
+    .enabled(this.available)
+    .gesture(TapGesture().onAction((): void => { this.change(!this.isOn); }))
+  }
+}
+
+@ComponentV2
 export struct SettingsPage {
   @Param navStack: NavPathStack = new NavPathStack();
   @Local headerHeight: number = WindowUtils.getStatusBarHeightVp() + 56;
@@ -85,6 +127,8 @@ export struct SettingsPage {
   @Local appearance: AppAppearance = AppAppearance.current;
   @Local savingGeneral: boolean = false;
   @Local currentMode: number = ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
+  @Local appLanguage: string = 'default';
+  @Local savingLanguage: boolean = false;
   @Local selectedThemeIndex: number = 0;
   @Local defaultTab: number = 0;
   @Local autoPlayOnLaunch: boolean = false;
@@ -172,6 +216,7 @@ export struct SettingsPage {
     this.loadSearchConcurrency(serial);
     try {
       const mode = await PreferenceService.getColorMode();
+      const appLanguage = await PreferenceService.getAppLanguage();
       const defaultTab = await PreferenceService.getDefaultTab();
       const autoPlay = await PreferenceService.getAutoPlayOnLaunch();
       const coverResolution = await PreferenceService.getCoverSuperResolution();
@@ -180,6 +225,7 @@ export struct SettingsPage {
       const preloadCount = await PreferenceService.getPreloadChapters();
       if (!this.alive || serial !== this.preferencesLoadSerial) return;
       this.currentMode = mode;
+      this.appLanguage = appLanguage;
       this.selectedThemeIndex = Math.max(0, THEME_OPTIONS.findIndex((opt: ThemeOption) => opt.mode === mode));
       this.defaultTab = defaultTab;
       this.autoPlayOnLaunch = autoPlay;
@@ -215,6 +261,19 @@ export struct SettingsPage {
   private async setDefaultTab(idx: number): Promise<void> {
     this.defaultTab = idx;
     await PreferenceService.setDefaultTab(idx);
+  }
+
+  private async setAppLanguage(index: number): Promise<void> {
+    this.savingLanguage = true;
+    try {
+      await PreferenceService.setAppLanguage(APP_LANGUAGES[index]);
+      this.appLanguage = APP_LANGUAGES[index];
+      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.language_restart_hint') });
+    } catch (_error) {
+      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.settings_save_failed') });
+    } finally {
+      this.savingLanguage = false;
+    }
   }
 
   private async setCoverSuperResolution(enabled: boolean): Promise<void> {
@@ -522,7 +581,8 @@ export struct SettingsPage {
             gutter: Math.max(AppSpace.Sm,
               AdaptiveLayout.sectionSpacing(this.viewportWidth, this.viewportHeight) - AppSpace.Xxs) }) {
             GridCol() { this.buildAppearanceGroup() }.enabled(this.isLoaded)
-            GridCol() { this.buildInteractionGroup() }.enabled(this.isLoaded)
+            GridCol() { this.buildLanguageGroup() }.enabled(this.isLoaded && !this.savingLanguage)
+            GridCol() { this.buildInteractionGroup() }
             GridCol() { this.buildLaunchGroup() }.enabled(this.isLoaded)
             GridCol() { this.buildPlaybackGroup() }.enabled(this.isLoaded)
             GridCol() { this.buildCacheGroup() }.enabled(this.isLoaded)
@@ -548,15 +608,6 @@ export struct SettingsPage {
     .onSizeChange((_oldValue: SizeOptions, newValue: SizeOptions) => {
       this.handleViewportSizeChange(newValue);
     })
-  }
-
-  private async setAdaptiveHandedness(enabled: boolean): Promise<void> {
-    if (this.savingGeneral) return;
-    this.savingGeneral = true;
-    try { await PreferenceService.setAdaptiveHandedness(enabled); }
-    catch (_error) {
-      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.settings_save_failed') });
-    } finally { this.savingGeneral = false; }
   }
 
   private async setSearchRecommendations(enabled: boolean): Promise<void> {
@@ -585,34 +636,6 @@ export struct SettingsPage {
     try { await PreferenceService.setMiniPlayerHideMinutes(minutes); }
     catch (_error) {
       if (this.alive) this.getUIContext().getPromptAction().showToast({ message: $r('app.string.settings_save_failed') });
-    } finally { this.savingGeneral = false; }
-  }
-
-  private async setSwipeSwitchTabs(enabled: boolean): Promise<void> {
-    if (!this.isLoaded || this.savingGeneral || enabled === this.generalSettings.swipeSwitchTabs) return;
-    this.savingGeneral = true;
-    try { await PreferenceService.setSwipeSwitchTabs(enabled); }
-    catch (_error) {
-      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.settings_save_failed') });
-    } finally { this.savingGeneral = false; }
-  }
-
-  private async setRankingScrollFeedback(enabled: boolean): Promise<void> {
-    if (!this.isLoaded || this.savingGeneral || enabled === this.generalSettings.rankingScrollFeedback) return;
-    this.savingGeneral = true;
-    try { await PreferenceService.setRankingScrollFeedback(enabled); }
-    catch (_error) {
-      if (this.alive) this.getUIContext().getPromptAction().showToast({ message: $r('app.string.settings_save_failed') });
-    } finally { this.savingGeneral = false; }
-  }
-
-  private async setVerticalBottomTabs(enabled: boolean): Promise<void> {
-    if (!this.isLoaded || this.savingGeneral || !PlatformCompat.supports(24) ||
-      enabled === this.appearance.verticalBottomTabs) return;
-    this.savingGeneral = true;
-    try { await PreferenceService.setVerticalBottomTabs(enabled); }
-    catch (_error) {
-      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.settings_save_failed') });
     } finally { this.savingGeneral = false; }
   }
 
@@ -654,7 +677,7 @@ export struct SettingsPage {
         .fontSize(24)
         .fontColor([AppTheme.TextPrimary])
         .onClick(() => this.navStack.pop())
-      Text('设置')
+      Text($r('app.string.reader_settings'))
         .fontSize(AppFont.TitleL)
         .fontColor(AppTheme.TextPrimary)
         .fontWeight(FontWeight.Bold)
@@ -751,45 +774,71 @@ export struct SettingsPage {
   }
 
   @Builder
+  buildLanguageGroup() {
+    Column() {
+      this.buildGroupTitle($r('app.string.language_title'))
+      Column() {
+        this.buildSelectItem(
+          $r('app.string.language_app'),
+          UIUtils.makeBinding<string>(() => AppLocale.text($r('app.string.language_apply_hint'))),
+          [
+            { value: $r('app.string.language_system') },
+            { value: $r('app.string.language_chinese') },
+            { value: 'English' }
+          ],
+          UIUtils.makeBinding<number>(() => APP_LANGUAGES.indexOf(this.appLanguage)),
+          (index: number): void => { this.setAppLanguage(index); },
+          UIUtils.makeBinding<boolean>(() => this.isLoaded && !this.savingLanguage)
+        )
+      }.width('100%').id('settings-app-language')
+        .backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Lg)
+    }.width('100%').alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
   buildInteractionGroup() {
     Column() {
       this.buildGroupTitle($r('app.string.settings_interaction_group'))
       Column() {
-        Row({ space: AppSpace.Sm }) {
-          Text($r('app.string.appearance_floating_bottom_tabs')).fontSize(AppFont.BodyL)
-            .fontColor(AppTheme.TextPrimary).layoutWeight(1)
-          Toggle({ type: ToggleType.Switch, isOn: this.appearance.verticalBottomTabs })
-            .selectedColor(AppColor.Brand)
-            .enabled(this.isLoaded && !this.savingGeneral && PlatformCompat.supports(24))
-            .onChange((enabled: boolean): void => { this.setVerticalBottomTabs(enabled); })
-            .id('appearance-floating-bottom-tabs')
-        }.width('100%')
-          .padding({ left: ROW_INDENT, right: ROW_INDENT, top: AppSpace.Xs, bottom: AppSpace.Xs })
-          .constraintSize({ minHeight: 52 })
+        LayoutInteractionSwitch({
+          title: $r('app.string.settings_aggregate_home'),
+          hint: $r('app.string.settings_aggregate_home_hint'),
+          isOn: this.generalSettings.aggregateHome,
+          controlId: 'settings-aggregate-home',
+          onSave: PreferenceService.setAggregateHome
+        })
         this.buildDivider()
-        this.buildSwitchItem(
-          $r('app.string.settings_swipe_switch_tabs'),
-          $r('app.string.settings_swipe_switch_tabs_desc'),
-          UIUtils.makeBinding<boolean>(() => this.generalSettings.swipeSwitchTabs),
-          (enabled: boolean): void => { this.setSwipeSwitchTabs(enabled); },
-          UIUtils.makeBinding<boolean>(() => this.isLoaded && !this.savingGeneral)
-        )
+        LayoutInteractionSwitch({
+          title: $r('app.string.appearance_floating_bottom_tabs'),
+          isOn: this.appearance.verticalBottomTabs,
+          available: PlatformCompat.supports(24),
+          controlId: 'appearance-floating-bottom-tabs',
+          onSave: PreferenceService.setVerticalBottomTabs
+        })
         this.buildDivider()
-        this.buildSwitchItem(
-          $r('app.string.settings_ranking_scroll_feedback'),
-          $r('app.string.settings_ranking_scroll_feedback_desc'),
-          UIUtils.makeBinding<boolean>(() => this.generalSettings.rankingScrollFeedback),
-          (enabled: boolean): void => { this.setRankingScrollFeedback(enabled); },
-          UIUtils.makeBinding<boolean>(() => this.isLoaded && !this.savingGeneral)
-        )
+        LayoutInteractionSwitch({
+          title: $r('app.string.settings_swipe_switch_tabs'),
+          hint: $r('app.string.settings_swipe_switch_tabs_desc'),
+          isOn: this.generalSettings.swipeSwitchTabs,
+          controlId: 'settings-swipe-switch-tabs',
+          onSave: PreferenceService.setSwipeSwitchTabs
+        })
         this.buildDivider()
-        this.buildSwitchItem(
-          $r('app.string.settings_adaptive_handedness'),
-          $r('app.string.settings_adaptive_handedness_desc'),
-          UIUtils.makeBinding<boolean>(() => this.generalSettings.adaptiveHandedness),
-          (enabled: boolean): void => { this.setAdaptiveHandedness(enabled); },
-          UIUtils.makeBinding<boolean>(() => this.isLoaded && !this.savingGeneral)
-        )
+        LayoutInteractionSwitch({
+          title: $r('app.string.settings_ranking_scroll_feedback'),
+          hint: $r('app.string.settings_ranking_scroll_feedback_desc'),
+          isOn: this.generalSettings.rankingScrollFeedback,
+          controlId: 'settings-ranking-scroll-feedback',
+          onSave: PreferenceService.setRankingScrollFeedback
+        })
+        this.buildDivider()
+        LayoutInteractionSwitch({
+          title: $r('app.string.settings_adaptive_handedness'),
+          hint: $r('app.string.settings_adaptive_handedness_desc'),
+          isOn: this.generalSettings.adaptiveHandedness,
+          controlId: 'settings-adaptive-handedness',
+          onSave: PreferenceService.setAdaptiveHandedness
+        })
       }
       .width('100%')
       .backgroundColor(SecondaryPageTheme.surface())
@@ -806,7 +855,7 @@ export struct SettingsPage {
 
       Column() {
         this.buildSelectItem(
-          '默认打开',
+          $r('app.string.localized_settings_page_007'),
           UIUtils.makeBinding<string>(() => ''),
           TAB_OPTIONS.map((opt: TabOption): SelectOption => { return { value: opt.label }; }),
           UIUtils.makeBinding<number>(() => this.defaultTab),
@@ -1067,7 +1116,7 @@ export struct SettingsPage {
 
   @Builder
   buildSelectItem(
-    title: string,
+    title: ResourceStr,
     subtitle: Binding<string>,
     options: SelectOption[],
     selected: Binding<number>,

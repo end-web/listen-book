@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 import { fileIo } from '@kit.CoreFileKit';
 import { zlib } from '@kit.BasicServicesKit';
 import { util } from '@kit.ArkTS';
@@ -49,14 +50,14 @@ export class EpubArchive {
   private async bytes(offset: number, length: number): Promise<ArrayBuffer> {
     if (this.file === null || !Number.isSafeInteger(offset) || !Number.isSafeInteger(length) ||
       offset < 0 || length < 0 || length > EpubArchive.MAX_RESOURCE || offset + length > this.size) {
-      throw new Error('EPUB 压缩包数据越界或文件已关闭');
+      throw new Error(AppLocale.text($r('app.string.localized_epub_archive_001')));
     }
     const result = new ArrayBuffer(length);
     let at = 0;
     while (at < length) {
       const chunk = at === 0 ? result : new ArrayBuffer(length - at);
       const count = await fileIo.read(this.file.fd, chunk, { offset: offset + at, length: chunk.byteLength });
-      if (count <= 0) throw new Error('EPUB 压缩包数据不完整');
+      if (count <= 0) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_002')));
       if (at > 0) new Uint8Array(result).set(new Uint8Array(chunk, 0, count), at);
       at += count;
     }
@@ -64,14 +65,14 @@ export class EpubArchive {
   }
 
   private static uint64(view: DataView, at: number): number {
-    if (at + 8 > view.byteLength) throw new Error('EPUB ZIP64 数据不完整');
+    if (at + 8 > view.byteLength) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_003')));
     const value = view.getUint32(at, true) + view.getUint32(at + 4, true) * 4294967296;
-    if (!Number.isSafeInteger(value)) throw new Error('EPUB ZIP64 数值超出范围');
+    if (!Number.isSafeInteger(value)) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_004')));
     return value;
   }
 
   private async index(): Promise<void> {
-    if (this.size < 22) throw new Error('不是有效的 EPUB 压缩包');
+    if (this.size < 22) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_005')));
     const tailStart = Math.max(0, this.size - 65557);
     const tail = new DataView(await this.bytes(tailStart, this.size - tailStart));
     let end = -1;
@@ -80,28 +81,28 @@ export class EpubArchive {
         end = at; break;
       }
     }
-    if (end < 0) throw new Error('EPUB 中央目录缺失');
-    if (tail.getUint16(end + 4, true) !== 0 || tail.getUint16(end + 6, true) !== 0) throw new Error('不支持分卷 EPUB');
+    if (end < 0) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_006')));
+    if (tail.getUint16(end + 4, true) !== 0 || tail.getUint16(end + 6, true) !== 0) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_007')));
     let count = tail.getUint16(end + 10, true);
     let length = tail.getUint32(end + 12, true);
     let offset = tail.getUint32(end + 16, true);
     if (count === 0xffff || length === 0xffffffff || offset === 0xffffffff) {
       const locator = new DataView(await this.bytes(tailStart + end - 20, 20));
       if (locator.getUint32(0, true) !== 0x07064b50 || locator.getUint32(4, true) !== 0 ||
-        locator.getUint32(16, true) !== 1) throw new Error('EPUB ZIP64 目录无效');
+        locator.getUint32(16, true) !== 1) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_008')));
       const zip64 = new DataView(await this.bytes(EpubArchive.uint64(locator, 8), 56));
       if (zip64.getUint32(0, true) !== 0x06064b50 || zip64.getUint32(16, true) !== 0 ||
-        zip64.getUint32(20, true) !== 0) throw new Error('EPUB ZIP64 目录无效');
+        zip64.getUint32(20, true) !== 0) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_008')));
       count = EpubArchive.uint64(zip64, 32); length = EpubArchive.uint64(zip64, 40); offset = EpubArchive.uint64(zip64, 48);
     }
     if (count > 50000 || length > 16 * 1024 * 1024 || offset + length > tailStart + end) {
-      throw new Error('EPUB 资源目录过大或损坏');
+      throw new Error(AppLocale.text($r('app.string.localized_epub_archive_009')));
     }
     const directory = await this.bytes(offset, length);
     const view = new DataView(directory);
     let at = 0;
     for (let index = 0; index < count; index++) {
-      if (at + 46 > length || view.getUint32(at, true) !== 0x02014b50) throw new Error('EPUB 资源目录损坏');
+      if (at + 46 > length || view.getUint32(at, true) !== 0x02014b50) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_010')));
       const entry = new EpubZipEntry();
       entry.flags = view.getUint16(at + 8, true); entry.method = view.getUint16(at + 10, true);
       entry.crc = view.getUint32(at + 16, true); entry.compressed = view.getUint32(at + 20, true);
@@ -109,18 +110,18 @@ export class EpubArchive {
       const nameLength = view.getUint16(at + 28, true), extraLength = view.getUint16(at + 30, true);
       const next = at + 46 + nameLength + extraLength + view.getUint16(at + 32, true);
       if (next > length || (entry.flags & 1) !== 0 || view.getUint16(at + 34, true) !== 0) {
-        throw new Error('EPUB 资源损坏、加密或使用分卷');
+        throw new Error(AppLocale.text($r('app.string.localized_epub_archive_011')));
       }
       const name = new Uint8Array(directory, at + 46, nameLength);
       try { entry.path = util.TextDecoder.create('utf-8', { fatal: true }).decodeToString(name); }
       catch (_encoding) { entry.path = util.TextDecoder.create('gb18030').decodeToString(name); }
       if (!entry.path || entry.path.startsWith('/') || /[\u0000-\u001f\\]/.test(entry.path) ||
-        entry.path.split('/').some((part: string): boolean => part === '..' || part === '.')) throw new Error('EPUB 资源路径无效');
+        entry.path.split('/').some((part: string): boolean => part === '..' || part === '.')) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_012')));
       let extra = at + 46 + nameLength;
       while (extra + 4 <= at + 46 + nameLength + extraLength) {
         const tag = view.getUint16(extra, true), size = view.getUint16(extra + 2, true);
         const limit = extra + 4 + size;
-        if (limit > at + 46 + nameLength + extraLength) throw new Error('EPUB ZIP 扩展字段损坏');
+        if (limit > at + 46 + nameLength + extraLength) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_013')));
         if (tag === 1) {
           const zip64 = new DataView(directory, extra + 4, size);
           let field = 0;
@@ -135,7 +136,7 @@ export class EpubArchive {
       if (!entry.path.endsWith('/')) {
         const previous = this.entries.get(entry.path);
         if (previous !== undefined && (previous.size !== entry.size || previous.crc !== entry.crc)) {
-          throw new Error('EPUB 包含内容冲突的重复资源');
+          throw new Error(AppLocale.text($r('app.string.localized_epub_archive_014')));
         }
         this.entries.set(entry.path, entry);
       }
@@ -149,13 +150,13 @@ export class EpubArchive {
 
   /** ZIP entries share one background read/decompression task and preserve caller order. */
   async readBatch(paths: string[], maximum: number = EpubArchive.MAX_RESOURCE): Promise<ArrayBuffer[]> {
-    if (this.file === null) throw new Error('EPUB 文件已关闭');
+    if (this.file === null) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_015')));
     const entries: EpubZipEntry[] = [];
     const descriptors: number[] = [];
     for (let index = 0; index < paths.length; index++) {
       const entry = this.entries.get(paths[index]);
-      if (entry === undefined) throw new Error('EPUB 资源缺失');
-      if (entry.size > maximum || entry.compressed > EpubArchive.MAX_RESOURCE) throw new Error('EPUB 单个资源过大');
+      if (entry === undefined) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_016')));
+      if (entry.size > maximum || entry.compressed > EpubArchive.MAX_RESOURCE) throw new Error(AppLocale.text($r('app.string.localized_epub_archive_017')));
       entries.push(entry);
       descriptors.push(entry.offset, entry.compressed, entry.size, entry.method);
     }
@@ -164,7 +165,7 @@ export class EpubArchive {
       const entry = entries[index];
       const output: ArrayBuffer = outputs[index];
       if (output.byteLength !== entry.size || ((await (await zlib.createChecksum()).crc32(0, output)) >>> 0) !== entry.crc) {
-        throw new Error('EPUB 资源完整性校验失败');
+        throw new Error(AppLocale.text($r('app.string.localized_epub_archive_018')));
       }
     }
     return outputs;

@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { SliderGestureModifier } from '../utils/SliderGestureModifier';
 import { PlayerProgressSlider } from '../components/PlayerProgressSlider';
@@ -34,7 +35,7 @@ import { PlayerState, PLAYER_STATE_KEY, PlayMode, SleepMode } from '../model/Pla
 import { BookSourceService } from '../service/BookSourceService';
 import { DataService } from '../service/DataService';
 import { AudioPlayFailedPayload, AudioService, EVT_AUDIO_PLAY_FAILED, EVT_SLEEP_CANCELLED } from '../service/AudioService';
-import { PlayHistoryItem, PreferenceService } from '../service/PreferenceService';
+import { EVT_FAVORITES_CHANGED, PlayHistoryItem, PreferenceService } from '../service/PreferenceService';
 import { SourceDataService } from '../service/SourceDataService';
 import { PlaybackStore } from '../service/PlaybackStore';
 import { DownloadService, DownloadUpdatePayload, EVT_DOWNLOAD_UPDATED } from '../service/DownloadService';
@@ -48,6 +49,7 @@ import { AdaptiveLayout } from '../utils/AdaptiveLayout';
 import { PlayerDragState, PlayerDragTransition } from '../utils/PlayerDragTransition';
 import { OneShotTransitionIds } from '../utils/OneShotTransition';
 import { TextToSpeechService } from '../service/text/TextToSpeechService';
+import { AuthService } from '../service/AuthService';
 import { TextToSpeechState, SpeechVoice } from '../model/TextToSpeechState';
 import { ChapterCacheIndicator } from '../components/ChapterCacheIndicator';
 import { CustomTtsConfig } from '../model/CustomTtsConfig';
@@ -159,6 +161,7 @@ export struct PlayerPage {
   @Param startFromDetail: boolean = false;
   @Local preparingPlayback: boolean = false;
   @Local book: Book | null = null;
+  @Local isFavorite: boolean = false;
   @Local showSourceSwitch: boolean = false;
   private sourceUnavailable: boolean = false;
   private sourceRecoveryPrompted: boolean = false;
@@ -256,6 +259,9 @@ export struct PlayerPage {
   private sleepCancelledHandler = (): void => {
     this.showToast($r('app.string.player_sleep_switch_cancelled'));
   };
+  private favoriteChangedHandler = (): void => {
+    this.refreshFavorite();
+  };
   private audioPlayFailedHandler = (evt: emitter.EventData): void => {
     const data = evt.data as AudioPlayFailedPayload;
     if (!data || data.bookId !== this.bookId) return;
@@ -334,6 +340,7 @@ export struct PlayerPage {
     }
     if (!b) return;
     this.book = b;
+    this.refreshFavorite();
     this.syncSpeechParagraphs();
   }
 
@@ -346,6 +353,7 @@ export struct PlayerPage {
     emitter.on(EVT_DOWNLOAD_UPDATED, this.downloadHandler);
     emitter.on(EVT_AUDIO_PLAY_FAILED, this.audioPlayFailedHandler);
     emitter.on(EVT_SLEEP_CANCELLED, this.sleepCancelledHandler);
+    emitter.on(EVT_FAVORITES_CHANGED, this.favoriteChangedHandler);
     setTimeout(() => {
       if (this.isLeaving) return;
       this.loadBook().finally((): void => { this.preparingPlayback = false; });
@@ -377,6 +385,7 @@ export struct PlayerPage {
       emitter.off(EVT_DOWNLOAD_UPDATED, this.downloadHandler);
       emitter.off(EVT_AUDIO_PLAY_FAILED, this.audioPlayFailedHandler);
       emitter.off(EVT_SLEEP_CANCELLED, this.sleepCancelledHandler);
+      emitter.off(EVT_FAVORITES_CHANGED, this.favoriteChangedHandler);
     }
     WindowUtils.setStatusBarLight(false);
     if (!this.isSpeechBook()) AudioService.getInstance().flushHistory();
@@ -628,6 +637,7 @@ export struct PlayerPage {
     await PreferenceService.applyTocOrder(b);
     if (this.isLeaving) return;
     this.book = b;
+    this.refreshFavorite();
     this.loadSourceName(b);
     this.chapterDataSource.setChapters(PreferenceService.orderedChapters(b));
     if (this.sourceUnavailable || (b.sourceUrl && b.chapters.length === 0)) {
@@ -1118,13 +1128,20 @@ export struct PlayerPage {
     return Math.max(0, Math.min(value, max));
   }
 
+  private async requestSpeechLogin(): Promise<boolean> {
+    if (this.context === null) return false;
+    const loggedIn = await AuthService.instance.requestSpeechLogin(this.context,
+      (message: Resource): void => { if (!this.isLeaving) this.showToast(message); });
+    return loggedIn && !this.isLeaving;
+  }
+
   private async togglePlay(): Promise<void> {
     if (this.isSpeechBook()) {
       const speech = TextToSpeechService.getInstance();
       if (this.speechMatchesBook()) {
         if (this.speechState.playing || this.speechState.loading) speech.pause();
-        else await speech.resume();
-      } else if (this.book !== null) {
+        else if (await this.requestSpeechLogin()) await speech.resume();
+      } else if (this.book !== null && await this.requestSpeechLogin()) {
         await speech.start(this.book, 0, 0, true);
       }
       return;
@@ -1203,12 +1220,12 @@ export struct PlayerPage {
     const m = Math.floor((seconds % 3600) / 60);
     const s = seconds % 60;
     if (h > 0) {
-      return h + '时' + (m > 0 ? m + '分' : '') + (s > 0 ? s + '秒' : '');
+      return h + AppLocale.text($r('app.string.localized_player_page_002')) + (m > 0 ? m + AppLocale.text($r('app.string.localized_player_page_003')) : '') + (s > 0 ? s + AppLocale.text($r('app.string.localized_player_page_004')) : '');
     }
     if (m > 0) {
-      return m + '分' + (s > 0 ? s + '秒' : '');
+      return m + AppLocale.text($r('app.string.localized_player_page_003')) + (s > 0 ? s + AppLocale.text($r('app.string.localized_player_page_004')) : '');
     }
-    return s + '秒';
+    return s + AppLocale.text($r('app.string.localized_player_page_004'));
   }
 
   /** 章节列表显示用的时长（秒）：优先用 chapter 自身的 duration，否则用 ChapterCacheService 解析出来的 */
@@ -1331,11 +1348,11 @@ export struct PlayerPage {
     if (!this.book) return;
     const prompt = this.getUIContext().getPromptAction();
     prompt.showDialog({
-      title: '删除单章下载',
-      message: `删除《${ch.title}》的离线音频？`,
+      title: AppLocale.text($r('app.string.localized_player_page_005')),
+      message: AppLocale.text($r('app.string.localized_player_page_001'), String(ch.title)),
       buttons: [
-        { text: '取消', color: '#8F8F8F' },
-        { text: '删除', color: '#FF4444' }
+        { text: AppLocale.text($r('app.string.settings_reset_listening_cancel')), color: '#8F8F8F' },
+        { text: AppLocale.text($r('app.string.download_delete_confirm')), color: '#FF4444' }
       ]
     }).then((result) => {
       if (result.index === 1 && this.book) {
@@ -1354,7 +1371,7 @@ export struct PlayerPage {
     this.showChapterList = false;
     if (this.isSpeechBook()) {
       const index = this.book.chapters.findIndex((chapter: Chapter): boolean => chapter.id === ch.id);
-      if (index >= 0) await TextToSpeechService.getInstance().start(this.book, index, 0);
+      if (index >= 0 && await this.requestSpeechLogin()) await TextToSpeechService.getInstance().start(this.book, index, 0);
       return;
     }
     // AudioService 内部用 playGen 替换式取消旧任务，所以反复点章节不会叠加
@@ -1883,6 +1900,34 @@ export struct PlayerPage {
     .backgroundColor(AppTheme.pageBackground('player').color)
   }
 
+  private async refreshFavorite(): Promise<void> {
+    if (this.book) this.isFavorite = await PreferenceService.isFavorite(this.book.id);
+  }
+
+  private async toggleFavorite(): Promise<void> {
+    const book = this.book;
+    if (!book) return;
+    if (book.id.startsWith('import_') && this.isFavorite) {
+      this.showToast($r('app.string.shelf_imported_remove_hint'));
+      return;
+    }
+    if (!this.isFavorite) await DataService.upsertCachedBook(book);
+    this.isFavorite = await PreferenceService.toggleFavorite(book.id);
+  }
+
+  @Builder
+  private buildFavoriteButton() {
+    if (!this.isSpeechBook()) {
+      Button({ type: ButtonType.Circle }) {
+        SymbolGlyph(this.isFavorite ? $r('sys.symbol.bookshelf_badge_checkmark_fill') : $r('sys.symbol.bookshelf'))
+          .fontSize(24).fontColor([this.isFavorite ? AppColor.Brand : '#FFFFFF'])
+      }.width(44).height(44).backgroundColor(Color.Transparent)
+        .accessibilityText(this.isFavorite ? $r('app.string.home_favorite_remove') : $r('app.string.book_detail_action_add_shelf'))
+        .id(this.previewOnly ? 'player-preview-favorite' : 'player-favorite')
+        .onClick((): void => { this.toggleFavorite(); })
+    }
+  }
+
   private async reloadCurrentChapter(): Promise<void> {
     if (this.isSpeechBook() && this.book !== null) {
       if (this.speechMatchesBook()) {
@@ -2057,6 +2102,7 @@ export struct PlayerPage {
         Text(this.book!.author).fontSize(AppFont.Caption).fontColor('#CCFFFFFF')
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+      this.buildFavoriteButton()
     }.width('100%').alignItems(VerticalAlign.Center)
       .margin({ top: AppSpace.Xxs, bottom: AppSpace.Xxs }).id('player-text-header')
     if (this.isSpeechBook() && this.playbackLoading()) {
@@ -2257,20 +2303,23 @@ export struct PlayerPage {
 
   @Builder
   buildMeta() {
-    Column({ space: 4 }) {
-      Text(this.playbackChapter()?.title ?? this.book!.title)
-        .fontSize(20)
-        .fontColor('#FFFFFF')
-        .fontWeight(FontWeight.Bold)
-        .maxLines(2)
-        .textOverflow({ overflow: TextOverflow.Ellipsis })
-      Text(this.book!.author)
-        .fontSize(AppFont.Body)
-        .fontColor('#FFFFFF')
-        .maxLines(1)
+    Row({ space: AppSpace.Md }) {
+      Column({ space: 4 }) {
+        Text(this.playbackChapter()?.title ?? this.book!.title)
+          .fontSize(20)
+          .fontColor('#FFFFFF')
+          .fontWeight(FontWeight.Bold)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text(this.book!.author)
+          .fontSize(AppFont.Body)
+          .fontColor('#FFFFFF')
+          .maxLines(1)
+      }.layoutWeight(1).alignItems(HorizontalAlign.Start)
+      this.buildFavoriteButton()
     }
     .width('100%')
-    .alignItems(HorizontalAlign.Start)
+    .alignItems(VerticalAlign.Center)
     .padding({ top: this.isLandscapePlayer() ? 0 : this.isCompactPlayer() ? AppSpace.Md : AppSpace.Xl })
   }
 
@@ -2589,7 +2638,7 @@ export struct PlayerPage {
       })
 
       // 章节搜索框（原生 Search,与首页一致）
-      Search({ value: this.chapterSearchKeyword!!, placeholder: '搜索章节' })
+      Search({ value: this.chapterSearchKeyword!!, placeholder: AppLocale.text($r('app.string.reader_search_chapters')) })
         .onChange((value: string) => this.applyChapterFilter(value))
         .fontColor($r('sys.color.font_primary'))
         .placeholderColor($r('sys.color.font_tertiary'))
@@ -2621,7 +2670,7 @@ export struct PlayerPage {
           SymbolGlyph($r('sys.symbol.scope'))
             .fontSize(16)
             .fontColor(['#FFFFFF'])
-          Text('回到当前章节')
+          Text(AppLocale.text($r('app.string.reader_back_to_current_chapter')))
             .fontSize(AppFont.Caption)
             .fontColor('#FFFFFF')
             .fontWeight(FontWeight.Medium)

@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 import { common } from '@kit.AbilityKit';
 import { request } from '@kit.BasicServicesKit';
 import { fileIo } from '@kit.CoreFileKit';
@@ -20,18 +21,18 @@ export class LocalRuleSourceDownloadService {
   }
   static detach(controller: webview.WebviewController): void {
     if (LocalRuleSourceDownloadService.controller !== controller) return;
-    LocalRuleSourceDownloadService.complete?.('', '书源下载环境已关闭');
+    LocalRuleSourceDownloadService.complete?.('', AppLocale.text($r('app.string.localized_local_rule_source_download_service_001')));
     LocalRuleSourceDownloadService.controller = undefined;
     LocalRuleSourceDownloadService.context = undefined;
   }
   private static read(path: string): string {
     const size = fileIo.statSync(path).size;
-    if (size <= 0 || size > LocalRuleSourceDownloadService.MAX_BYTES) throw new Error('书源文件大小无效');
+    if (size <= 0 || size > LocalRuleSourceDownloadService.MAX_BYTES) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_download_service_002')));
     const file = fileIo.openSync(path, fileIo.OpenMode.READ_ONLY);
     try {
       const bytes = new ArrayBuffer(size);
       const count = fileIo.readSync(file.fd, bytes);
-      if (count !== size) throw new Error('书源下载文件不完整');
+      if (count !== size) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_download_service_003')));
       return CharsetCodec.decodeBuffer(bytes);
     } finally { fileIo.closeSync(file); }
   }
@@ -43,7 +44,7 @@ export class LocalRuleSourceDownloadService {
     const deadline = Date.now() + 10000;
     while ((!LocalRuleSourceDownloadService.controller || !LocalRuleSourceDownloadService.context) &&
       Date.now() < deadline) await new Promise<void>(resolve => setTimeout(resolve, 50));
-    if (!LocalRuleSourceDownloadService.context) throw new Error('书源下载环境未就绪');
+    if (!LocalRuleSourceDownloadService.context) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_download_service_004')));
   }
   static inspect(): void {
     const controller = LocalRuleSourceDownloadService.controller;
@@ -65,7 +66,7 @@ export class LocalRuleSourceDownloadService {
     await LocalRuleSourceDownloadService.ready();
     const controller = LocalRuleSourceDownloadService.controller;
     const context = LocalRuleSourceDownloadService.context;
-    if (!controller || !context) throw new Error('书源下载环境未就绪');
+    if (!controller || !context) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_download_service_004')));
     const lease = await LocalRuleWebSession.acquire(20000);
     const path = `${context.cacheDir}/source_web_import_${Date.now()}.json`;
     try {
@@ -78,30 +79,30 @@ export class LocalRuleSourceDownloadService {
           LocalRuleSourceDownloadService.complete = undefined;
           if (error) reject(new Error(error)); else resolve(body);
         };
-        const timer = setTimeout((): void => finish('', '书源网页下载超时'), 20000);
+        const timer = setTimeout((): void => finish('', AppLocale.text($r('app.string.localized_local_rule_source_download_service_005'))), 20000);
         LocalRuleSourceDownloadService.complete = finish;
         const delegate = new webview.WebDownloadDelegate();
         delegate.onBeforeDownload((item: webview.WebDownloadItem): void => {
           if (settled) { item.cancel(); return; }
           LocalRuleSourceDownloadService.item = item;
           if (item.getTotalBytes() > LocalRuleSourceDownloadService.MAX_BYTES) {
-            finish('', '书源文件超过 25 MiB'); item.cancel(); return;
+            finish('', AppLocale.text($r('app.string.localized_local_rule_source_download_service_006'))); item.cancel(); return;
           }
-          try { item.start(path); } catch (_error) { finish('', '书源网页下载失败'); }
+          try { item.start(path); } catch (_error) { finish('', AppLocale.text($r('app.string.localized_local_rule_source_download_service_007'))); }
         });
         delegate.onDownloadFinish((item: webview.WebDownloadItem): void => {
           if (settled) return;
           try { finish(LocalRuleSourceDownloadService.read(item.getFullPath() || path), ''); }
-          catch (_error) { finish('', '书源网页下载文件无效'); }
+          catch (_error) { finish('', AppLocale.text($r('app.string.localized_local_rule_source_download_service_008'))); }
         });
         delegate.onDownloadUpdated((item: webview.WebDownloadItem): void => {
           if (!settled && item.getReceivedBytes() > LocalRuleSourceDownloadService.MAX_BYTES) {
-            finish('', '书源文件超过 25 MiB'); item.cancel();
+            finish('', AppLocale.text($r('app.string.localized_local_rule_source_download_service_006'))); item.cancel();
           }
         });
-        delegate.onDownloadFailed((_item: webview.WebDownloadItem): void => finish('', '书源网页下载失败'));
+        delegate.onDownloadFailed((_item: webview.WebDownloadItem): void => finish('', AppLocale.text($r('app.string.localized_local_rule_source_download_service_007'))));
         try { controller.setDownloadDelegate(delegate); controller.loadUrl(address); }
-        catch (_error) { finish('', '书源网页下载启动失败'); }
+        catch (_error) { finish('', AppLocale.text($r('app.string.localized_local_rule_source_download_service_009'))); }
       });
     } finally {
       try { LocalRuleSourceDownloadService.item?.cancel(); controller.stop(); } catch (_error) {}
@@ -113,7 +114,7 @@ export class LocalRuleSourceDownloadService {
   static async system(address: string): Promise<string> {
     await LocalRuleSourceDownloadService.ready();
     const context = LocalRuleSourceDownloadService.context;
-    if (!context) throw new Error('书源下载环境未就绪');
+    if (!context) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_download_service_004')));
     const path = `${context.cacheDir}/source_system_import_${Date.now()}.json`;
     let task: request.DownloadTask | undefined = undefined;
     try {
@@ -130,13 +131,13 @@ export class LocalRuleSourceDownloadService {
           if (error) reject(new Error(error)); else resolve();
         };
         const onComplete = (): void => finish('');
-        const onFail = (_code: number): void => finish('书源系统下载失败');
-        const timer = setTimeout((): void => finish('书源系统下载超时'), 20000);
+        const onFail = (_code: number): void => finish(AppLocale.text($r('app.string.localized_local_rule_source_download_service_010')));
+        const timer = setTimeout((): void => finish(AppLocale.text($r('app.string.localized_local_rule_source_download_service_011'))), 20000);
         download.on('complete', onComplete); download.on('fail', onFail);
         download.query().then((info: request.DownloadInfo): void => {
           if (info.status === request.SESSION_SUCCESSFUL) finish('');
-          else if (info.status === request.SESSION_FAILED) finish('书源系统下载失败');
-        }).catch((): void => finish('书源系统下载状态读取失败'));
+          else if (info.status === request.SESSION_FAILED) finish(AppLocale.text($r('app.string.localized_local_rule_source_download_service_010')));
+        }).catch((): void => finish(AppLocale.text($r('app.string.localized_local_rule_source_download_service_012'))));
       });
       return LocalRuleSourceDownloadService.read(path);
     } finally {

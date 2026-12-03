@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { ProfileMenuDestination } from '../components/ProfileMenuDestination';
@@ -131,7 +132,7 @@ export struct RuleSourceEditPage {
           else this.currentTab = 7;
         }
       } else {
-        promptAction.showToast({ message: '书源不存在' });
+        promptAction.showToast({ message: AppLocale.text($r('app.string.localized_rule_source_debug_page_002')) });
         this.navStack.pop();
       }
     } catch (error) {
@@ -343,7 +344,7 @@ export struct RuleSourceEditPage {
               .enabled(!this.isSaving)
               .onClick(() => this.requestBack())
 
-            Text(this.isNewSource ? '新建书源' : '编辑书源')
+            Text(this.isNewSource ? AppLocale.text($r('app.string.source_manage_new')) : AppLocale.text($r('app.string.localized_rule_source_edit_page_001')))
               .fontSize(AppFont.TitleL)
               .fontWeight(FontWeight.Bold)
               .fontColor(AppTheme.TextPrimary)
@@ -394,11 +395,11 @@ export struct RuleSourceEditPage {
             Scroll() {
               Row() {
               if (!this.usesNativeEditor() || this.isNativeForm()) {
-                this.TabButton('基本', 0)
-                this.TabButton('搜索', 1)
-                this.TabButton('详情', 2)
-                this.TabButton('目录', 3)
-                this.TabButton('正文', 4)
+                this.TabButton(AppLocale.text($r('app.string.localized_rule_source_edit_page_002')), 0)
+                this.TabButton(AppLocale.text($r('app.string.source_manage_test_search')), 1)
+                this.TabButton(AppLocale.text($r('app.string.localized_rule_source_debug_page_009')), 2)
+                this.TabButton(AppLocale.text($r('app.string.reader_catalog')), 3)
+                this.TabButton(AppLocale.text($r('app.string.rule_source_debug_content')), 4)
                 this.TabButton($r('app.string.rule_source_explore'), 5)
                 this.TabButton($r('app.string.rule_source_login_tab'), 6)
               }
@@ -514,7 +515,7 @@ export struct RuleSourceEditPage {
       FormFieldBuilder({ label: $r('app.string.rule_source_rate'), value: this.source.concurrentRate,
         onChange: (value: string) => { this.source.concurrentRate = value; this.markChanged(); } })
       FormFieldBuilder({
-        label: '书源名称',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_003')),
         value: this.source.bookSourceName,
         placeholder: $r('app.string.rule_source_name_required'),
         onChange: (value: string) => {
@@ -524,9 +525,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '书源地址',
+        label: AppLocale.text($r('app.string.rule_source_address_label')),
         value: this.source.bookSourceUrl,
-        placeholder: '请输入书源地址（URL）',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_004')),
         enabled: this.isNewSource,
         onChange: (value: string) => {
           this.source.bookSourceUrl = value;
@@ -535,23 +536,23 @@ export struct RuleSourceEditPage {
       })
 
       Column({ space: 4 }) {
-        Text('书源类型')
+        Text(AppLocale.text($r('app.string.localized_rule_source_edit_page_005')))
           .fontSize(AppFont.Caption)
           .fontColor(AppTheme.TextSecondary)
           .width('100%')
 
         Row({ space: AppSpace.Xs }) {
-          this.TypeButton('文本', 0)
-          this.TypeButton('音频', 1)
-          this.TypeButton('漫画', 2)
+          this.TypeButton(AppLocale.text($r('app.string.localized_rule_source_debug_page_006')), 0)
+          this.TypeButton(AppLocale.text($r('app.string.rule_source_debug_audio')), 1)
+          this.TypeButton(AppLocale.text($r('app.string.import_epub_comic')), 2)
         }
         .width('100%')
       }
 
       FormFieldBuilder({
-        label: '书源分组',
+        label: AppLocale.text($r('app.string.native_field_group')),
         value: this.source.bookSourceGroup,
-        placeholder: '可选，如：玄幻、都市',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_006')),
         onChange: (value: string) => {
           this.source.bookSourceGroup = value;
           this.markChanged();
@@ -559,9 +560,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '书源备注',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_007')),
         value: this.source.bookSourceComment,
-        placeholder: '可选，备注说明',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_008')),
         onChange: (value: string) => {
           this.source.bookSourceComment = value;
           this.markChanged();
@@ -569,9 +570,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '登录地址',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_009')),
         value: this.source.loginUrl || '',
-        placeholder: '可选，需要登录时填写',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_010')),
         onChange: (value: string) => {
           this.source.loginUrl = value;
           this.markChanged();
@@ -579,9 +580,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: 'JS库',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_011')),
         value: this.source.jsLib || '',
-        placeholder: '可选，自定义JS函数',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_012')),
         multiline: true,
         onChange: (value: string) => {
           this.source.jsLib = value;
@@ -590,9 +591,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '请求头（Header）',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_013')),
         value: this.source.header || '',
-        placeholder: '可选，JSON格式',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_014')),
         multiline: true,
         onChange: (value: string) => {
           this.source.header = value;
@@ -601,9 +602,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '变量（Variable）',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_015')),
         value: this.source.variable || '',
-        placeholder: '可选，JSON格式',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_014')),
         multiline: true,
         onChange: (value: string) => {
           this.source.variable = value;
@@ -612,7 +613,7 @@ export struct RuleSourceEditPage {
       })
 
       Row() {
-        Text('启用书源')
+        Text(AppLocale.text($r('app.string.native_field_enabled')))
           .fontSize(AppFont.Body)
           .fontColor(AppTheme.TextPrimary)
           .layoutWeight(1)
@@ -652,16 +653,16 @@ export struct RuleSourceEditPage {
   @Builder
   SearchTab() {
     Column({ space: AppSpace.Md }) {
-      Text('搜索规则')
+      Text(AppLocale.text($r('app.string.localized_rule_source_edit_page_016')))
         .fontSize(AppFont.Body)
         .fontWeight(FontWeight.Medium)
         .fontColor(AppTheme.TextPrimary)
         .width('100%')
 
       FormFieldBuilder({
-        label: '搜索地址',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_017')),
         value: this.source.searchUrl || '',
-        placeholder: '{{key}}为关键词占位符',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_018')),
         onChange: (value: string) => {
           this.source.searchUrl = value;
           this.markChanged();
@@ -669,9 +670,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '书籍列表规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_019')),
         value: this.source.ruleSearch?.bookList || '',
-        placeholder: '定位书籍列表的规则',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_020')),
         onChange: (value: string) => {
           if (!this.source.ruleSearch) this.source.ruleSearch = new LocalRuleSearchRule();
           this.source.ruleSearch.bookList = value;
@@ -680,9 +681,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '书名规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_021')),
         value: this.source.ruleSearch?.name || '',
-        placeholder: '提取书名',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_022')),
         onChange: (value: string) => {
           if (!this.source.ruleSearch) this.source.ruleSearch = new LocalRuleSearchRule();
           this.source.ruleSearch.name = value;
@@ -691,9 +692,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '作者规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_023')),
         value: this.source.ruleSearch?.author || '',
-        placeholder: '提取作者',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_024')),
         onChange: (value: string) => {
           if (!this.source.ruleSearch) this.source.ruleSearch = new LocalRuleSearchRule();
           this.source.ruleSearch.author = value;
@@ -702,9 +703,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '封面规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_025')),
         value: this.source.ruleSearch?.coverUrl || '',
-        placeholder: '提取封面URL',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_026')),
         onChange: (value: string) => {
           if (!this.source.ruleSearch) this.source.ruleSearch = new LocalRuleSearchRule();
           this.source.ruleSearch.coverUrl = value;
@@ -713,9 +714,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '简介规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_027')),
         value: this.source.ruleSearch?.intro || '',
-        placeholder: '提取简介',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_028')),
         onChange: (value: string) => {
           if (!this.source.ruleSearch) this.source.ruleSearch = new LocalRuleSearchRule();
           this.source.ruleSearch.intro = value;
@@ -724,9 +725,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '分类规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_029')),
         value: this.source.ruleSearch?.kind || '',
-        placeholder: '提取分类',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_030')),
         onChange: (value: string) => {
           if (!this.source.ruleSearch) this.source.ruleSearch = new LocalRuleSearchRule();
           this.source.ruleSearch.kind = value;
@@ -735,9 +736,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '详情页地址规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_031')),
         value: this.source.ruleSearch?.bookUrl || '',
-        placeholder: '提取详情页URL',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_032')),
         onChange: (value: string) => {
           if (!this.source.ruleSearch) this.source.ruleSearch = new LocalRuleSearchRule();
           this.source.ruleSearch.bookUrl = value;
@@ -746,9 +747,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '最新章节规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_033')),
         value: this.source.ruleSearch?.lastChapter || '',
-        placeholder: '可选',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_034')),
         onChange: (value: string) => {
           if (!this.source.ruleSearch) this.source.ruleSearch = new LocalRuleSearchRule();
           this.source.ruleSearch.lastChapter = value;
@@ -761,16 +762,16 @@ export struct RuleSourceEditPage {
   @Builder
   InfoTab() {
     Column({ space: AppSpace.Md }) {
-      Text('详情规则')
+      Text(AppLocale.text($r('app.string.localized_rule_source_edit_page_035')))
         .fontSize(AppFont.Body)
         .fontWeight(FontWeight.Medium)
         .fontColor(AppTheme.TextPrimary)
         .width('100%')
 
       FormFieldBuilder({
-        label: '初始化规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_036')),
         value: this.source.ruleBookInfo?.init || '',
-        placeholder: '可选，预处理JS',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_037')),
         onChange: (value: string) => {
           if (!this.source.ruleBookInfo) this.source.ruleBookInfo = new LocalRuleBookInfoRule();
           this.source.ruleBookInfo.init = value;
@@ -779,9 +780,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '书名规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_021')),
         value: this.source.ruleBookInfo?.name || '',
-        placeholder: '提取书名',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_022')),
         onChange: (value: string) => {
           if (!this.source.ruleBookInfo) this.source.ruleBookInfo = new LocalRuleBookInfoRule();
           this.source.ruleBookInfo.name = value;
@@ -790,9 +791,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '作者规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_023')),
         value: this.source.ruleBookInfo?.author || '',
-        placeholder: '提取作者',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_024')),
         onChange: (value: string) => {
           if (!this.source.ruleBookInfo) this.source.ruleBookInfo = new LocalRuleBookInfoRule();
           this.source.ruleBookInfo.author = value;
@@ -801,9 +802,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '封面规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_025')),
         value: this.source.ruleBookInfo?.coverUrl || '',
-        placeholder: '提取封面URL',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_026')),
         onChange: (value: string) => {
           if (!this.source.ruleBookInfo) this.source.ruleBookInfo = new LocalRuleBookInfoRule();
           this.source.ruleBookInfo.coverUrl = value;
@@ -812,9 +813,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '简介规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_027')),
         value: this.source.ruleBookInfo?.intro || '',
-        placeholder: '提取简介',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_028')),
         onChange: (value: string) => {
           if (!this.source.ruleBookInfo) this.source.ruleBookInfo = new LocalRuleBookInfoRule();
           this.source.ruleBookInfo.intro = value;
@@ -823,9 +824,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '分类规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_029')),
         value: this.source.ruleBookInfo?.kind || '',
-        placeholder: '提取分类',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_030')),
         onChange: (value: string) => {
           if (!this.source.ruleBookInfo) this.source.ruleBookInfo = new LocalRuleBookInfoRule();
           this.source.ruleBookInfo.kind = value;
@@ -834,9 +835,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '目录页地址规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_038')),
         value: this.source.ruleBookInfo?.tocUrl || '',
-        placeholder: '提取目录页URL',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_039')),
         onChange: (value: string) => {
           if (!this.source.ruleBookInfo) this.source.ruleBookInfo = new LocalRuleBookInfoRule();
           this.source.ruleBookInfo.tocUrl = value;
@@ -845,9 +846,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '最新章节规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_033')),
         value: this.source.ruleBookInfo?.lastChapter || '',
-        placeholder: '可选',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_034')),
         onChange: (value: string) => {
           if (!this.source.ruleBookInfo) this.source.ruleBookInfo = new LocalRuleBookInfoRule();
           this.source.ruleBookInfo.lastChapter = value;
@@ -860,16 +861,16 @@ export struct RuleSourceEditPage {
   @Builder
   TocTab() {
     Column({ space: AppSpace.Md }) {
-      Text('目录规则')
+      Text(AppLocale.text($r('app.string.localized_rule_source_edit_page_040')))
         .fontSize(AppFont.Body)
         .fontWeight(FontWeight.Medium)
         .fontColor(AppTheme.TextPrimary)
         .width('100%')
 
       FormFieldBuilder({
-        label: '章节列表规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_041')),
         value: this.source.ruleToc?.chapterList || '',
-        placeholder: '定位章节列表',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_042')),
         onChange: (value: string) => {
           if (!this.source.ruleToc) this.source.ruleToc = new LocalRuleTocRule();
           this.source.ruleToc.chapterList = value;
@@ -878,9 +879,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '章节名称规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_043')),
         value: this.source.ruleToc?.chapterName || '',
-        placeholder: '提取章节名',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_044')),
         onChange: (value: string) => {
           if (!this.source.ruleToc) this.source.ruleToc = new LocalRuleTocRule();
           this.source.ruleToc.chapterName = value;
@@ -889,9 +890,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '章节地址规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_045')),
         value: this.source.ruleToc?.chapterUrl || '',
-        placeholder: '提取章节URL',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_046')),
         onChange: (value: string) => {
           if (!this.source.ruleToc) this.source.ruleToc = new LocalRuleTocRule();
           this.source.ruleToc.chapterUrl = value;
@@ -900,9 +901,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '目录下一页规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_047')),
         value: this.source.ruleToc?.nextTocUrl || '',
-        placeholder: '可选，多页目录时使用',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_048')),
         onChange: (value: string) => {
           if (!this.source.ruleToc) this.source.ruleToc = new LocalRuleTocRule();
           this.source.ruleToc.nextTocUrl = value;
@@ -911,9 +912,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: 'VIP标记规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_049')),
         value: this.source.ruleToc?.isVip || '',
-        placeholder: '可选',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_034')),
         onChange: (value: string) => {
           if (!this.source.ruleToc) this.source.ruleToc = new LocalRuleTocRule();
           this.source.ruleToc.isVip = value;
@@ -922,9 +923,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '付费标记规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_050')),
         value: this.source.ruleToc?.isPay || '',
-        placeholder: '可选',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_034')),
         onChange: (value: string) => {
           if (!this.source.ruleToc) this.source.ruleToc = new LocalRuleTocRule();
           this.source.ruleToc.isPay = value;
@@ -934,9 +935,9 @@ export struct RuleSourceEditPage {
 
       if (this.sourceType === 1) {
         FormFieldBuilder({
-          label: '音频时长规则',
+          label: AppLocale.text($r('app.string.localized_rule_source_edit_page_051')),
           value: this.source.ruleToc?.duration || '',
-          placeholder: '可选，提取时长',
+          placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_052')),
           onChange: (value: string) => {
             if (!this.source.ruleToc) this.source.ruleToc = new LocalRuleTocRule();
             this.source.ruleToc.duration = value;
@@ -950,7 +951,7 @@ export struct RuleSourceEditPage {
   @Builder
   ContentTab() {
     Column({ space: AppSpace.Md }) {
-      Text(this.sourceType === 1 ? '音频规则' : '正文规则')
+      Text(this.sourceType === 1 ? AppLocale.text($r('app.string.localized_rule_source_edit_page_053')) : AppLocale.text($r('app.string.localized_rule_source_edit_page_054')))
         .fontSize(AppFont.Body)
         .fontWeight(FontWeight.Medium)
         .fontColor(AppTheme.TextPrimary)
@@ -958,9 +959,9 @@ export struct RuleSourceEditPage {
 
       if (this.sourceType === 1) {
         FormFieldBuilder({
-          label: '音频地址规则',
+          label: AppLocale.text($r('app.string.localized_rule_source_edit_page_055')),
           value: this.source.ruleContent?.audioUrl || '',
-          placeholder: '提取音频URL',
+          placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_056')),
           onChange: (value: string) => {
             if (!this.source.ruleContent) this.source.ruleContent = new LocalRuleContentRule();
             this.source.ruleContent.audioUrl = value;
@@ -969,9 +970,9 @@ export struct RuleSourceEditPage {
         })
       } else {
         FormFieldBuilder({
-          label: '正文内容规则',
+          label: AppLocale.text($r('app.string.localized_rule_source_edit_page_057')),
           value: this.source.ruleContent?.content || '',
-          placeholder: '提取正文',
+          placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_058')),
           onChange: (value: string) => {
             if (!this.source.ruleContent) this.source.ruleContent = new LocalRuleContentRule();
             this.source.ruleContent.content = value;
@@ -981,9 +982,9 @@ export struct RuleSourceEditPage {
       }
 
       FormFieldBuilder({
-        label: '章节标题规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_059')),
         value: this.source.ruleContent?.title || '',
-        placeholder: '可选，重新提取标题',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_060')),
         onChange: (value: string) => {
           if (!this.source.ruleContent) this.source.ruleContent = new LocalRuleContentRule();
           this.source.ruleContent.title = value;
@@ -992,9 +993,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '正文下一页规则',
+        label: AppLocale.text($r('app.string.localized_rule_source_edit_page_061')),
         value: this.source.ruleContent?.nextContentUrl || '',
-        placeholder: '可选，分页正文时使用',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_062')),
         onChange: (value: string) => {
           if (!this.source.ruleContent) this.source.ruleContent = new LocalRuleContentRule();
           this.source.ruleContent.nextContentUrl = value;
@@ -1003,9 +1004,9 @@ export struct RuleSourceEditPage {
       })
 
       FormFieldBuilder({
-        label: '替换净化规则',
+        label: AppLocale.text($r('app.string.reader_replace_rules')),
         value: this.source.ruleContent?.replaceRegex || '',
-        placeholder: '可选，正则替换',
+        placeholder: AppLocale.text($r('app.string.localized_rule_source_edit_page_063')),
         multiline: true,
         onChange: (value: string) => {
           if (!this.source.ruleContent) this.source.ruleContent = new LocalRuleContentRule();

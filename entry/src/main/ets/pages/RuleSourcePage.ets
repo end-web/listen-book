@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { SourceTestTaskService } from '../service/rulesource/SourceTestTaskService';
@@ -960,7 +961,7 @@ export struct RuleSourcePage {
     try {
       const context = this.getUIContext().getHostContext();
       if (context === undefined) {
-        this.showToast('无法获取上下文');
+        this.showToast(AppLocale.text($r('app.string.localized_rule_source_page_001')));
         return;
       }
 

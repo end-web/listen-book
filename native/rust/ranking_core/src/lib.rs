@@ -36,6 +36,7 @@ impl Book {
 pub struct Board {
     pub books: Vec<Book>,
     pub fetched_at: f64,
+    pub data_date: String,
 }
 
 fn js_space(c: char) -> bool {
@@ -143,6 +144,11 @@ pub fn parse(platform: &str, board_id: &str, input: &str, glyphs: &str,
         "qqcomic" => qqcomic(&body),
         "bilicomic" => bilicomic(board_id, &body),
         "ximalaya" => ximalaya(board_id, &parse_json(&body)?),
+        "qimao" if body.trim_matches(js_space).starts_with('{') => {
+            let root = parse_json(&body)?;
+            return Ok(Board { books: qimao_json(board_id, &root), fetched_at,
+                data_date: string(&root["date"]) });
+        }
         "qimao" => qimao(&body),
         "jjwxc" => jjwxc(&body),
         "fanqie" => fanqie(board_id, &parse_json(&body)?, glyphs),
@@ -154,7 +160,7 @@ pub fn parse(platform: &str, board_id: &str, input: &str, glyphs: &str,
         }
         _ => legacy(platform, &body),
     };
-    Ok(Board { books, fetched_at })
+    Ok(Board { books, fetched_at, ..Board::default() })
 }
 
 fn qqcomic(body: &str) -> Vec<Book> {
@@ -398,6 +404,37 @@ fn ximalaya(board_id: &str, root: &Value) -> Vec<Book> {
         book.intro = text(&string(&item["description"]));
         book.rating = json_rating(item);
         seen.insert(id);
+        books.push(book);
+    }
+    books
+}
+
+fn qimao_json(board_id: &str, root: &Value) -> Vec<Book> {
+    let name = match board_id {
+        "qm-boy" => "男生大热榜",
+        "qm-girl" => "女生大热榜",
+        "qm-boy-new" => "男生新书榜",
+        "qm-girl-new" => "女生新书榜",
+        "qm-boy-finished" => "男生完结榜",
+        "qm-girl-finished" => "女生完结榜",
+        _ => return Vec::new(),
+    };
+    let Some(category) = array(&root["categories"]).iter()
+        .find(|category| category["name"].as_str() == Some(name)) else { return Vec::new(); };
+    let mut books = Vec::new();
+    let mut seen = BTreeSet::new();
+    for item in array(&category["books"]).iter().take(100) {
+        let url = string(&item["url"]);
+        let id = raw(&url, re!(r"/shuku/([0-9]+)/"));
+        if id.is_empty() || seen.contains(id) { continue; }
+        let mut book = Book::new("qimao", id, books.len() + 1);
+        book.title = text(&string(&item["title"]));
+        if book.title.is_empty() { continue; }
+        book.author = text(&string(&item["author"]));
+        book.cover = image_url(&string(&item["cover"]));
+        book.intro = text(&string(&item["intro"]));
+        book.url = format!("https://www.qimao.com/shuku/{id}/");
+        seen.insert(id.to_owned());
         books.push(book);
     }
     books

@@ -1,6 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { AudioService } from './AudioService';
 import { PlaybackStore } from './PlaybackStore';
+import { AuthService } from './AuthService';
 import { TextToSpeechService } from './text/TextToSpeechService';
 import { PreferenceService } from './PreferenceService';
 import { DataService } from './DataService';
@@ -48,6 +49,8 @@ export class WidgetPlaybackService {
     const snapshot = await PreferenceService.getWidgetPlayerSnapshot();
     if (ticket !== WidgetPlaybackService.generation) return;
     if (snapshot?.playbackKind === 'tts') {
+      await AuthService.instance.restore(context);
+      if (!AuthService.instance.isLoggedIn || ticket !== WidgetPlaybackService.generation) return;
       let book = speech.currentBook();
       if (book?.id !== snapshot.bookId) book = await DataService.getBookById(context, snapshot.bookId) ?? null;
       if (!book || book.contentType !== 'text' || ticket !== WidgetPlaybackService.generation) return;

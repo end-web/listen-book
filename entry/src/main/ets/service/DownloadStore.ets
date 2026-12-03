@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { common } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo } from '@kit.CoreFileKit';
@@ -153,10 +154,10 @@ export class DownloadStore {
             chapter.status = 'failed';
             chapter.failureCode = 'invalid_response';
             chapter.failureReason = probe === 'missing'
-              ? '已下载文件缺失'
+              ? AppLocale.text($r('app.string.localized_download_store_001'))
               : (probe === 'size_mismatch'
-                ? '已下载文件不完整（大小与记录不符）'
-                : '已下载文件过小或不完整');
+                ? AppLocale.text($r('app.string.localized_download_store_002'))
+                : AppLocale.text($r('app.string.localized_download_store_003')));
             chapter.bytes = 0;
             chapter.filePath = '';
             changed = true;
@@ -566,7 +567,7 @@ export class DownloadStore {
   }
 
   private static saveAll(): Promise<void> {
-    if (DownloadStore.persistUnsafe) return Promise.reject(new Error('下载记录文件不可安全写入'));
+    if (DownloadStore.persistUnsafe) return Promise.reject(new Error(AppLocale.text($r('app.string.localized_download_store_004'))));
     const path = DownloadStore.storePath();
     const json = JSON.stringify(DownloadStore.records ?? []);
     const task = DownloadStore.writeChain.then(() => DownloadStore.atomicWrite(path, json));

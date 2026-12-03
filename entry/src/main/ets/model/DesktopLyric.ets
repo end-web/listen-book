@@ -7,44 +7,10 @@ export class DesktopLyricState {
   @Trace visible: boolean = false;
   @Trace busy: boolean = false;
   @Trace locked: boolean = false;
-  @Trace custom: boolean = false;
-  @Trace starting: boolean = false;
-  @Trace title: string = '';
-  @Trace text: string = '';
-  @Trace playing: boolean = false;
-  @Trace settingsOpen: boolean = false;
-  @Trace insetTop: number = 12;
-  @Trace insetRight: number = 44;
-  @Trace insetBottom: number = 12;
-  @Trace insetLeft: number = 12;
-}
-
-@ObservedV2
-export class DesktopLyricAppearance {
-  @Trace textColor: string = '#FFFFFF';
-  @Trace backgroundColor: string = '#222226';
-  @Trace backgroundOpacity: number = 100;
-
-  background(): string {
-    const alpha = Math.round(this.backgroundOpacity * 255 / 100).toString(16).padStart(2, '0');
-    return '#' + alpha + this.backgroundColor.substring(1);
-  }
 }
 
 /** 系统歌词只接受 LRC；字幕使用音频时间，朗读使用实际播放回调更新的当前正文。 */
 export class DesktopLyricText {
-  static current(lyric: string, positionMs: number): string {
-    let text = '';
-    for (const line of lyric.split('\n')) {
-      const match = /^\[(\d+):(\d+)\.(\d{2})\](.*)$/.exec(line);
-      if (match === null) continue;
-      const startMs = Number(match[1]) * 60000 + Number(match[2]) * 1000 + Number(match[3]) * 10;
-      if (startMs > positionMs) break;
-      text = match[4].trim();
-    }
-    return text;
-  }
-
   static clean(text: string): string {
     return Array.from(text.replace(/[\r\n\t]+/g, ' ').replace(/\[/g, '［').replace(/\]/g, '］').trim())
       .slice(0, 160).join('');

@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 import { taskpool, util } from '@kit.ArkTS';
 import { waitRuleHostInterval } from 'libhsda_core.so';
 
@@ -25,10 +26,10 @@ export class LocalRuleQuickJsHostChannel {
   tick(): void {
     if (this.closed) return;
     try {
-      if (Date.now() - this.startedAt >= 16 * 60 * 1000) throw new Error('脚本超过最长运行时间');
+      if (Date.now() - this.startedAt >= 16 * 60 * 1000) throw new Error(AppLocale.text($r('app.string.localized_local_rule_quick_js_host_channel_001')));
       this.check();
     } catch (error) {
-      this.error = error instanceof Error ? error.message : '书源请求已取消';
+      this.error = error instanceof Error ? error.message : AppLocale.text($r('app.string.localized_light_source_sandbox_003'));
       this.close();
     }
   }
@@ -38,7 +39,7 @@ export class LocalRuleQuickJsHostChannel {
     if (this.closed) return;
     if (this.busy || sequence !== Atomics.load(this.control, 3) || name.length > 128 ||
       payload.length > 4 * 1024 * 1024) {
-      this.error = '脚本宿主请求无效';
+      this.error = AppLocale.text($r('app.string.localized_local_rule_quick_js_host_channel_002'));
       this.close();
       return;
     }
@@ -47,14 +48,14 @@ export class LocalRuleQuickJsHostChannel {
     try {
       reply.value = await this.handler(name, payload);
     } catch (error) {
-      reply.error = error instanceof Error ? error.message : '脚本宿主调用失败';
+      reply.error = error instanceof Error ? error.message : AppLocale.text($r('app.string.localized_local_rule_quick_js_host_channel_003'));
     }
     this.busy = false;
     this.tick();
     if (this.closed) return;
     const encoded = new util.TextEncoder().encodeInto(JSON.stringify(reply));
     if (encoded.length > this.response.length) {
-      this.error = '脚本宿主返回超过 8 MiB 限制';
+      this.error = AppLocale.text($r('app.string.localized_local_rule_quick_js_host_channel_004'));
       this.close();
       return;
     }
@@ -70,7 +71,7 @@ export class LocalRuleQuickJsHostChannel {
 
   /** The taskpool worker reads replies after each fixed native polling interval. */
   static call(control: Int32Array, response: Uint8Array, name: string, payload: string): string {
-    if (Atomics.load(control, 0) !== 0) throw new Error('书源请求已取消');
+    if (Atomics.load(control, 0) !== 0) throw new Error('localized_worker_002');
     Atomics.store(control, 1, 0);
     const sequence = Atomics.add(control, 3, 1) + 1;
     taskpool.Task.sendData(sequence, name, payload);
@@ -78,13 +79,13 @@ export class LocalRuleQuickJsHostChannel {
     while (Atomics.load(control, 1) === 0) {
       if (Atomics.load(control, 0) !== 0 || Date.now() - startedAt >= 15 * 60 * 1000) {
         Atomics.store(control, 0, 1);
-        throw new Error('脚本宿主等待已取消或超时');
+        throw new Error('localized_worker_003');
       }
       waitRuleHostInterval();
     }
-    if (Atomics.load(control, 0) !== 0) throw new Error('书源请求已取消');
+    if (Atomics.load(control, 0) !== 0) throw new Error('localized_worker_002');
     const length = Atomics.load(control, 2);
-    if (length < 0 || length > response.length) throw new Error('脚本宿主返回长度无效');
+    if (length < 0 || length > response.length) throw new Error('localized_worker_004');
     return util.TextDecoder.create('utf-8').decodeToString(response.subarray(0, length));
   }
 }

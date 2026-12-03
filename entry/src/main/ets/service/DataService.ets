@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { common } from '@kit.AbilityKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { taskpool } from '@kit.ArkTS';
@@ -508,7 +509,7 @@ export class DataService {
   }
 
   static async addImportedBook(book: Book): Promise<void> {
-    if (!DataService.ctx) throw new Error('本地存储尚未初始化');
+    if (!DataService.ctx) throw new Error(AppLocale.text($r('app.string.localized_data_service_001')));
     const directory = `${DataService.ctx.filesDir}/imported_toc`;
     if (!await fileIo.access(directory)) {
       try { await fileIo.mkdir(directory, true); }
@@ -568,11 +569,11 @@ export class DataService {
 
   static async readImportedText(book: Book, chapterUrl: string): Promise<string> {
     if (!DataService.ctx || !/^import_[A-Za-z0-9_]+$/.test(book.id) || book.sourceUrl.length > 0) {
-      throw new Error('本地电子书不可用');
+      throw new Error(AppLocale.text($r('app.string.localized_data_service_002')));
     }
     const root = `${DataService.ctx.filesDir}/ebooks/${book.id}/`;
     const filename = chapterUrl.substring(root.length);
-    if (!chapterUrl.startsWith(root) || !/^[0-9]+\.txt$/.test(filename)) throw new Error('无效的本地章节路径');
+    if (!chapterUrl.startsWith(root) || !/^[0-9]+\.txt$/.test(filename)) throw new Error(AppLocale.text($r('app.string.localized_data_service_003')));
     return fileIo.readText(chapterUrl);
   }
 

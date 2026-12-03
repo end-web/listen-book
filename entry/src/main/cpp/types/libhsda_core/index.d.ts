@@ -63,6 +63,7 @@ export class NativeRankingBook {
 export class NativeRankingResult {
   books: NativeRankingBook[];
   fetchedAt: number;
+  dataDate: string;
 }
 /** Parses downloaded ranking pages and cached responses on native asynchronous work. */
 export const parseRanking: (platform: string, boardId: string, body: string, glyphs: string,

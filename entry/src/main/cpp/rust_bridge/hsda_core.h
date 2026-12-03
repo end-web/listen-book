@@ -10,7 +10,11 @@ struct HsdaRankingBook {
     double rank, rating;
     uint32_t contentType;
 };
-struct HsdaRankingResult { HsdaBuffer<HsdaRankingBook> books; double fetchedAt; };
+struct HsdaRankingResult {
+    HsdaBuffer<HsdaRankingBook> books;
+    double fetchedAt;
+    HsdaBuffer<uint16_t> dataDate;
+};
 struct HsdaTxtSection {
     HsdaBuffer<uint16_t> title;
     HsdaBuffer<uint16_t> content;

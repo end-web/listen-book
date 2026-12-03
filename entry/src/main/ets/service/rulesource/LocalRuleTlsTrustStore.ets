@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { url } from '@kit.ArkTS';
@@ -61,7 +62,7 @@ export class LocalRuleTlsTrustStore {
     const normalized: string[] = [];
     for (const item of hosts) {
       const host = LocalRuleTlsTrustStore.normalizeHost(item);
-      if (!host) throw new Error('证书主机无效');
+      if (!host) throw new Error(AppLocale.text($r('app.string.localized_local_rule_tls_trust_store_002')));
       if (!normalized.includes(host)) normalized.push(host);
     }
     await LocalRuleTlsTrustStore.change(normalized, '');
@@ -69,7 +70,7 @@ export class LocalRuleTlsTrustStore {
 
   static async revokeHost(host: string): Promise<void> {
     const normalized = LocalRuleTlsTrustStore.normalizeHost(host);
-    if (!normalized) throw new Error('证书主机无效');
+    if (!normalized) throw new Error(AppLocale.text($r('app.string.localized_local_rule_tls_trust_store_002')));
     await LocalRuleTlsTrustStore.change([], normalized);
   }
 
@@ -77,10 +78,10 @@ export class LocalRuleTlsTrustStore {
     if (LocalRuleTlsTrustStore.loading !== undefined) await LocalRuleTlsTrustStore.loading;
     const pending = LocalRuleTlsTrustStore.writes.then(async (): Promise<void> => {
       const store = LocalRuleTlsTrustStore.store;
-      if (store === undefined) throw new Error('证书信任存储尚未初始化');
+      if (store === undefined) throw new Error(AppLocale.text($r('app.string.localized_local_rule_tls_trust_store_003')));
       const next = LocalRuleTlsTrustStore.hosts.filter((host: string): boolean => host !== removed);
       for (const host of additions) if (!next.includes(host)) next.push(host);
-      if (next.length > 256) throw new Error('证书信任主机超过 256 个');
+      if (next.length > 256) throw new Error(AppLocale.text($r('app.string.localized_local_rule_tls_trust_store_004')));
       next.sort();
       await store.put('hosts', JSON.stringify(next));
       await store.flush();
@@ -113,14 +114,14 @@ export class LocalRuleTlsTrustStore {
 
   static certificateErrorHost(reason: string, fallbackUrl: string = ''): string {
     if (!LocalRuleTlsTrustStore.isCertificateError(reason)) return '';
-    const marked = reason.match(/证书主机\s*[：:]\s*([^\s）：)]+)/);
+    const marked = reason.match(/(?:证书主机|certificate host)\s*[：:]\s*([^\s）：)]+)/i);
     return marked !== null ? LocalRuleTlsTrustStore.normalizeHost(marked[1]) :
       LocalRuleTlsTrustStore.hostFromUrl(fallbackUrl);
   }
 
   static describeFailure(reason: string, address: string): string {
-    if (!LocalRuleTlsTrustStore.isCertificateError(reason) || reason.includes('证书主机')) return reason;
+    if (!LocalRuleTlsTrustStore.isCertificateError(reason) || reason.toLowerCase().includes(AppLocale.text($r('app.string.localized_local_rule_tls_trust_store_005')).toLowerCase())) return reason;
     const host = LocalRuleTlsTrustStore.hostFromUrl(address);
-    return host ? `证书校验失败（证书主机：${host}）：${reason}` : reason;
+    return host ? AppLocale.text($r('app.string.localized_local_rule_tls_trust_store_001'), String(host), String(reason)) : reason;
   }
 }

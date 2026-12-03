@@ -1,3 +1,4 @@
+import { AppLocale } from '../../../utils/AppLocale';
 import { LocalRuleSource } from '../../../model/LocalRuleSource';
 import { LightSourceCookies as LocalRuleHttpClient } from '../light/LightSourceCookies';
 import { LocalRuleFetchResult, LocalRuleRequestPlan } from '../LocalRuleRuntimeTypes';
@@ -24,13 +25,13 @@ export class TalebookConnection {
 
 export class TalebookApiClient {
   static check(body: string): void {
-    if (!body.trim().startsWith('{')) throw new Error('NAS 未返回 Talebook 接口数据');
+    if (!body.trim().startsWith('{')) throw new Error(AppLocale.text($r('app.string.localized_talebook_api_client_003')));
     const response: TalebookResponse = JSON.parse(body);
     if (response.err === 'not_invited' || response.err === 'not_login') {
-      throw new Error('Talebook 会话已失效，请在书源的登录入口重新连接');
+      throw new Error(AppLocale.text($r('app.string.localized_talebook_api_client_004')));
     }
     if (response.err && response.err !== 'ok' && response.err !== 'free') {
-      throw new Error(response.msg || `Talebook 请求失败：${response.err}`);
+      throw new Error(response.msg || AppLocale.text($r('app.string.localized_talebook_api_client_001'), String(response.err)));
     }
   }
 
@@ -39,7 +40,7 @@ export class TalebookApiClient {
     let target = LocalRuleUrlAnalyzer.resolveUrl(`${origin}/`, path);
     if (path.endsWith('/') && !target.endsWith('/')) target += '/';
     if (LocalRuleUrlAnalyzer.origin(target) !== origin || target.includes('@')) {
-      throw new Error('Talebook 返回了非本站资源地址');
+      throw new Error(AppLocale.text($r('app.string.localized_talebook_api_client_005')));
     }
     return target;
   }
@@ -47,7 +48,7 @@ export class TalebookApiClient {
   static async request(sourceUrl: string, path: string, json: boolean = true): Promise<string> {
     const source = await LocalRuleSourceRepository.get(sourceUrl);
     if (source === undefined || !TalebookSourceIdentity.isSourceUrl(sourceUrl)) {
-      throw new Error('Talebook 书源已删除，请重新添加');
+      throw new Error(AppLocale.text($r('app.string.localized_talebook_api_client_006')));
     }
     const address = TalebookApiClient.address(sourceUrl, path);
     // 禁止跨站重定向；原生适配只使用同一 NAS 的接口。
@@ -87,7 +88,7 @@ export class TalebookApiClient {
     TalebookApiClient.assertFetch(info);
     TalebookApiClient.check(info.body);
     const details: TalebookResponse = JSON.parse(info.body);
-    if (!details.sys || !details.sys.version) throw new Error('无法识别 Talebook 版本，请检查 NAS 地址');
+    if (!details.sys || !details.sys.version) throw new Error(AppLocale.text($r('app.string.localized_talebook_api_client_007')));
     connection.title = details.sys.title || 'Talebook';
     return connection;
   }
@@ -97,7 +98,7 @@ export class TalebookApiClient {
     if (reconnectSource) {
       const installed = await LocalRuleSourceRepository.get(reconnectSource);
       if (installed === undefined || TalebookSourceIdentity.origin(reconnectSource) !== connection.origin) {
-        throw new Error('重新登录的 NAS 地址与书源不一致');
+        throw new Error(AppLocale.text($r('app.string.localized_talebook_api_client_008')));
       }
       sources.push(installed);
     } else {
@@ -120,7 +121,7 @@ export class TalebookApiClient {
 
   private static assertFetch(result: LocalRuleFetchResult): void {
     if (!result.ok || result.statusCode >= 300) {
-      throw new Error(`Talebook 连接失败：${result.errorMessage || 'HTTP ' + result.statusCode}。仅 IPv6 的 NAS 需要当前网络支持 IPv6。`);
+      throw new Error(AppLocale.text($r('app.string.localized_talebook_api_client_002'), String(result.errorMessage || 'HTTP ' + result.statusCode)));
     }
   }
 }

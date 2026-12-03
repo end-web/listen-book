@@ -1,0 +1,12 @@
+{
+  "string": [
+    {
+      "name": "ranking_data_date",
+      "value": "Ranking date: %s"
+    },
+    {
+      "name": "open_source_rust_ranking",
+      "value": "List Rust parsing uses regex 1.13.2, regex-automata 0.4.19, regex-syntax 0.8.12, aho-corasick 1.1.5, memchr 2.8.3 and json 0.12.4, all used under the MIT license. Copyright and full license are kept with the package in third_party/rust-ranking/LICENSES.txt."
+    }
+  ]
+}

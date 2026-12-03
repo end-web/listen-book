@@ -1,0 +1,140 @@
+{
+  "string": [
+    {
+      "name": "hicar_title",
+      "value": "Car mode"
+    },
+    {
+      "name": "hicar_settings_title",
+      "value": "HiCar vehicle mode"
+    },
+    {
+      "name": "hicar_settings_desc",
+      "value": "Recently listened to, bookshelf and large character broadcast control"
+    },
+    {
+      "name": "hicar_connected",
+      "value": "HiCar is connected"
+    },
+    {
+      "name": "hicar_phone_mode",
+      "value": "Mobile phone car mode"
+    },
+    {
+      "name": "hicar_library",
+      "value": "Library"
+    },
+    {
+      "name": "hicar_now_playing",
+      "value": "Play"
+    },
+    {
+      "name": "hicar_locate_chapter",
+      "value": "Locate the current or last listened chapter"
+    },
+    {
+      "name": "hicar_open_current",
+      "value": "Open the current book directory"
+    },
+    {
+      "name": "hicar_recent",
+      "value": "Recently listened to"
+    },
+    {
+      "name": "hicar_shelf",
+      "value": "Bookshelf"
+    },
+    {
+      "name": "hicar_downloaded",
+      "value": "Downloaded"
+    },
+    {
+      "name": "hicar_back",
+      "value": "Return"
+    },
+    {
+      "name": "hicar_refresh",
+      "value": "Refresh library"
+    },
+    {
+      "name": "hicar_loading",
+      "value": "Loading…"
+    },
+    {
+      "name": "hicar_load_failed",
+      "value": "Library loading failed, please try again"
+    },
+    {
+      "name": "hicar_empty",
+      "value": "There are currently no audiobooks to play."
+    },
+    {
+      "name": "hicar_empty_hint",
+      "value": "Please import the audio to your mobile phone first, or add the audiobook to your bookshelf"
+    },
+    {
+      "name": "hicar_recent_hint",
+      "value": "First play an audiobook on your phone, or switch to the bookshelf or downloaded book to select"
+    },
+    {
+      "name": "hicar_shelf_hint",
+      "value": "First add the audiobook to your bookshelf on your phone, then come back here to refresh it."
+    },
+    {
+      "name": "hicar_downloaded_hint",
+      "value": "First download audiobook chapters on your mobile phone, or import local audio"
+    },
+    {
+      "name": "hicar_retry_hint",
+      "value": "Click Retry to re-read the local library"
+    },
+    {
+      "name": "hicar_action_failed",
+      "value": "Unable to play temporarily, please check the book source or audio file and try again"
+    },
+    {
+      "name": "hicar_choose_book",
+      "value": "Choose an audiobook"
+    },
+    {
+      "name": "hicar_choose_hint",
+      "value": "Start with Recently Listened, Bookshelf, or Downloaded"
+    },
+    {
+      "name": "hicar_resume",
+      "value": "Continue listening"
+    },
+    {
+      "name": "hicar_play",
+      "value": "Play"
+    },
+    {
+      "name": "hicar_pause",
+      "value": "Pause"
+    },
+    {
+      "name": "hicar_previous",
+      "value": "Previous chapter"
+    },
+    {
+      "name": "hicar_next",
+      "value": "Next chapter"
+    },
+    {
+      "name": "hicar_rewind",
+      "value": "Go back 15 seconds"
+    },
+    {
+      "name": "hicar_forward",
+      "value": "Go forward 15 seconds"
+    },
+    {
+      "name": "hicar_speed_value",
+      "value": "%s double speed"
+    },
+    {
+      "name": "hicar_live",
+      "value": "Live broadcast"
+    }
+  ]
+}

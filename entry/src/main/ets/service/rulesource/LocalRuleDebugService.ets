@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 import { BookInfo, SearchResult, TocItem } from '../../model/BookSource';
 import { LocalRuleSource } from '../../model/LocalRuleSource';
 import { LocalRuleDispatcher } from './LocalRuleDispatcher';
@@ -20,9 +21,9 @@ export class LocalRuleDebugService {
         variables['__debugStage'] = 'explore';
         const panel = await LocalRulePanelService.load(source, false, variables);
         const category = panel.entries.find(entry => entry.url.length > 0);
-        if (category === undefined) throw new Error('发现没有可请求的分类');
+        if (category === undefined) throw new Error(AppLocale.text($r('app.string.localized_local_rule_debug_service_008')));
         const explored = await LocalRuleDispatcher.explore(source, category.url, 1, variables);
-        if (explored.books.length === 0) throw new Error('发现请求完成，但未提取到书籍');
+        if (explored.books.length === 0) throw new Error(AppLocale.text($r('app.string.localized_local_rule_debug_service_009')));
         result.data = LocalRuleDebugService.searchPreview(explored.books);
       } else if (stage === 'search' || stage === 'full') {
         const books = stage === 'full'
@@ -36,13 +37,13 @@ export class LocalRuleDebugService {
           const chapters = await LocalRuleDebugService.toc(source, info.tocUrl || book.bookUrl, variables);
           const chapter = chapters.find(item => !item.isVolume && item.url.length > 0 &&
             (!result.warning || (!item.isVip && !item.isPay)));
-          if (chapter === undefined) throw new Error('目录没有可读取的章节');
+          if (chapter === undefined) throw new Error(AppLocale.text($r('app.string.localized_local_rule_debug_service_010')));
           LocalRuleDebugService.merge(variables, chapter.variables);
           result.data = await LocalRuleDebugService.content(source, chapter.url, variables,
             book.contentType === undefined ? source.isAudio() : book.contentType === 'audio');
         }
       } else {
-        if (!address.trim()) throw new Error('请输入测试地址');
+        if (!address.trim()) throw new Error(AppLocale.text($r('app.string.localized_local_rule_debug_service_011')));
         if (stage === 'content') {
           result.data = await LocalRuleDebugService.content(source, address, variables, source.isAudio());
         } else {
@@ -63,12 +64,12 @@ export class LocalRuleDebugService {
       }
       LocalRuleDiagnostics.check(variables);
       result.success = true;
-      if (result.warning) result.data = `部分可用：发现、详情、目录与内容解析完成。\n${result.warning}\n${result.data}`;
-      LocalRuleDiagnostics.record(variables, 'success', '调试完成');
+      if (result.warning) result.data = AppLocale.text($r('app.string.localized_local_rule_debug_service_001'), String(result.warning), String(result.data));
+      LocalRuleDiagnostics.record(variables, 'success', AppLocale.text($r('app.string.localized_local_rule_debug_service_012')));
     } catch (error) {
       result.error = error instanceof Error ? error.message : String(error);
-      if (result.warning) result.error = `${result.warning}；后续链路失败：${result.error}`;
-      LocalRuleDiagnostics.record(variables, 'error', '调试失败', result.error);
+      if (result.warning) result.error = AppLocale.text($r('app.string.localized_local_rule_debug_service_002'), String(result.warning), String(result.error));
+      LocalRuleDiagnostics.record(variables, 'error', AppLocale.text($r('app.string.localized_local_rule_debug_service_013')), result.error);
     }
     result.data = LocalRuleDiagnostics.redact(result.data).substring(0, 16000);
     result.error = LocalRuleDiagnostics.redact(result.error);
@@ -83,31 +84,31 @@ export class LocalRuleDebugService {
     } catch (error) {
       LocalRuleDiagnostics.check(variables);
       const message = error instanceof Error ? error.message : String(error);
-      result.warning = `搜索未通过：${message}`;
-      LocalRuleDiagnostics.record(variables, 'warn', '搜索未通过，继续验证发现链路', message);
+      result.warning = AppLocale.text($r('app.string.localized_local_rule_debug_service_003'), String(message));
+      LocalRuleDiagnostics.record(variables, 'warn', AppLocale.text($r('app.string.localized_local_rule_debug_service_014')), message);
     }
     variables['__debugStage'] = 'explore';
     LocalRuleDiagnostics.check(variables);
     if (!source.enabledExplore || !source.exploreUrl.trim()) {
-      throw new Error('缺少发现地址或发现未启用');
+      throw new Error(AppLocale.text($r('app.string.localized_book_source_service_019')));
     }
     const panel = await LocalRulePanelService.load(source, false, variables);
     const categories = panel.entries.filter(entry => entry.url.trim().length > 0).slice(0, 8);
-    let lastError = '发现没有可请求的分类';
+    let lastError = AppLocale.text($r('app.string.localized_local_rule_debug_service_008'));
     for (const category of categories) {
       LocalRuleDiagnostics.check(variables);
       try {
         const explored = await LocalRuleDispatcher.explore(source, category.url, 1, variables);
         LocalRuleDiagnostics.check(variables);
         if (explored.books.length > 0) {
-          LocalRuleDiagnostics.record(variables, 'success', `发现解析出 ${explored.books.length} 本书`);
+          LocalRuleDiagnostics.record(variables, 'success', AppLocale.text($r('app.string.localized_local_rule_debug_service_004'), String(explored.books.length)));
           return explored.books;
         }
-        lastError = '发现请求完成，但未提取到书籍';
+        lastError = AppLocale.text($r('app.string.localized_local_rule_debug_service_009'));
       } catch (error) {
         LocalRuleDiagnostics.check(variables);
         lastError = error instanceof Error ? error.message : String(error);
-        LocalRuleDiagnostics.record(variables, 'warn', '发现分类失败，尝试下一分类', lastError);
+        LocalRuleDiagnostics.record(variables, 'warn', AppLocale.text($r('app.string.localized_local_rule_debug_service_015')), lastError);
       }
     }
     throw new Error(lastError);
@@ -115,12 +116,12 @@ export class LocalRuleDebugService {
 
   private static async search(source: LocalRuleSource, keyword: string,
     variables: Record<string, string>): Promise<SearchResult[]> {
-    if (!keyword.trim()) throw new Error('请输入搜索关键词');
+    if (!keyword.trim()) throw new Error(AppLocale.text($r('app.string.localized_rule_source_debug_page_011')));
     variables['__debugStage'] = 'search';
     LocalRuleDiagnostics.check(variables);
     const books = await LocalRuleDispatcher.searchForHealthCheck(source, keyword, 1, variables);
-    if (books.length === 0) throw new Error('搜索请求完成，但未提取到书籍');
-    LocalRuleDiagnostics.record(variables, 'success', `搜索解析出 ${books.length} 本书`);
+    if (books.length === 0) throw new Error(AppLocale.text($r('app.string.localized_local_rule_debug_service_016')));
+    LocalRuleDiagnostics.record(variables, 'success', AppLocale.text($r('app.string.localized_local_rule_debug_service_005'), String(books.length)));
     return books;
   }
 
@@ -129,9 +130,9 @@ export class LocalRuleDebugService {
     variables['__debugStage'] = 'detail';
     LocalRuleDiagnostics.check(variables);
     const info = await LocalRuleDispatcher.getBookInfo(source, address, variables);
-    if (info === null || (!info.name && !info.tocUrl)) throw new Error('详情没有解析出有效数据');
+    if (info === null || (!info.name && !info.tocUrl)) throw new Error(AppLocale.text($r('app.string.localized_local_rule_debug_service_017')));
     LocalRuleDebugService.merge(variables, info.variables);
-    LocalRuleDiagnostics.record(variables, 'success', '详情解析完成', info.name);
+    LocalRuleDiagnostics.record(variables, 'success', AppLocale.text($r('app.string.localized_local_rule_debug_service_018')), info.name);
     return info;
   }
 
@@ -140,8 +141,8 @@ export class LocalRuleDebugService {
     variables['__debugStage'] = 'toc';
     LocalRuleDiagnostics.check(variables);
     const chapters = await LocalRuleDispatcher.getBookToc(source, address, variables);
-    if (chapters.length === 0) throw new Error('目录没有解析出章节');
-    LocalRuleDiagnostics.record(variables, 'success', `目录解析出 ${chapters.length} 章`);
+    if (chapters.length === 0) throw new Error(AppLocale.text($r('app.string.localized_local_rule_debug_service_019')));
+    LocalRuleDiagnostics.record(variables, 'success', AppLocale.text($r('app.string.localized_local_rule_debug_service_006'), String(chapters.length)));
     return chapters;
   }
 
@@ -151,10 +152,10 @@ export class LocalRuleDebugService {
     LocalRuleDiagnostics.check(variables);
     const content = await LocalRuleDispatcher.resolveContent(source, address, variables);
     if (audio ? !content.audioUrl : !content.content.trim()) {
-      throw new Error(audio ? '未解析出音频地址' : '未解析出正文');
+      throw new Error(audio ? AppLocale.text($r('app.string.localized_local_rule_debug_service_020')) : AppLocale.text($r('app.string.localized_local_rule_debug_service_021')));
     }
-    LocalRuleDiagnostics.record(variables, 'success', audio ? '音频地址解析完成' :
-      `正文解析完成，共 ${content.content.length} 字符`);
+    LocalRuleDiagnostics.record(variables, 'success', audio ? AppLocale.text($r('app.string.localized_local_rule_debug_service_022')) :
+      AppLocale.text($r('app.string.localized_local_rule_debug_service_007'), String(content.content.length)));
     const preview: Record<string, string> = { 'title': content.title,
       'content': content.content.substring(0, 8000), 'audioUrl': content.audioUrl };
     return JSON.stringify(preview, null, 2);

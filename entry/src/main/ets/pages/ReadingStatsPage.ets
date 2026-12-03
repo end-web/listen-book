@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { PhysicalBookCover, PHYSICAL_BOOK_COVER_RADIUS } from '../components/PhysicalBookCover';
 import { ImmersiveCircleButton } from '../components/ImmersiveCircleButton';
@@ -610,8 +611,8 @@ export struct ReadingStatsPage {
     const view = new ListenRecordView();
     view.bookId = item.bookId;
     view.aliasBookIds = item.aliasBookIds;
-    view.title = book?.title || item.title || '未知书籍';
-    view.author = book?.author || book?.narrator || item.author || '未知作者';
+    view.title = book?.title || item.title || AppLocale.text($r('app.string.localized_reading_stats_page_001'));
+    view.author = book?.author || book?.narrator || item.author || AppLocale.text($r('app.string.localized_download_manager_page_008'));
     view.cover = book?.cover || item.cover || '';
     view.chapterId = chapterId;
     view.chapterTitle = item.chapterTitle || (chapterIndex >= 0 ? book?.chapters[chapterIndex]?.title : '') || '';

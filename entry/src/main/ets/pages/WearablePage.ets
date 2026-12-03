@@ -31,6 +31,7 @@ struct WearablePage {
   @Local private keyword: string = '';
   @Local private sourceAddress: string = '';
   @Local private sourceCount: number = 0;
+  @Local private appLanguage: string = 'default';
   @Local private bookCount: number = 0;
   @Local private selectedBook: Book | null = null;
   @Local private favorite: boolean = false;
@@ -303,6 +304,32 @@ struct WearablePage {
     }, (book: Book): string => book.id);
   }
 
+  private openLanguage(): void {
+    this.run(async (): Promise<void> => {
+      this.appLanguage = await PreferenceService.getAppLanguage();
+      this.navigate('language');
+    });
+  }
+
+  @Builder
+  private languageOption(label: ResourceStr, language: string) {
+    Button() {
+      Row({ space: 8 }) {
+        Text(label).fontSize(14).fontColor('#FFFFFF').layoutWeight(1)
+        if (this.appLanguage === language) {
+          SymbolGlyph($r('sys.symbol.checkmark')).fontSize(16).fontColor([AppColor.Brand])
+        }
+      }.width('100%')
+    }.width('100%').constraintSize({ minHeight: 40 }).backgroundColor('#252525')
+      .onClick((): void => {
+        this.run(async (): Promise<void> => {
+          await PreferenceService.setAppLanguage(language);
+          this.appLanguage = language;
+          this.notice = $r('app.string.language_restart_hint');
+        });
+      })
+  }
+
   build() {
     Stack({ alignContent: Alignment.Center }) {
       // 列表使用完整屏高；首尾避让属于滚动内容，不能缩短视口形成横向裁切。
@@ -339,6 +366,14 @@ struct WearablePage {
             }
             ListItem() { this.action($r('app.string.watch_sources'), (): void => { this.navigate('sources'); }) }
             ListItem() { this.action($r('app.string.watch_account'), (): void => { this.navigate('account'); }) }
+            ListItem() { this.action($r('app.string.language_title'), (): void => { this.openLanguage(); }) }
+          } else if (this.screen === 'language') {
+            ListItem() { this.languageOption($r('app.string.language_system'), 'default') }
+            ListItem() { this.languageOption($r('app.string.language_chinese'), 'zh-Hans') }
+            ListItem() { this.languageOption('English', 'en') }
+            ListItem() {
+              Text($r('app.string.language_apply_hint')).fontSize(13).fontColor('#BBBBBB')
+            }
           } else if (this.screen === 'shelf') {
             if (!this.busy && this.bookCount === 0) {
               ListItem() { Text($r('app.string.watch_empty_shelf')).fontColor('#BBBBBB').fontSize(14) }

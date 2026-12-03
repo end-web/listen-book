@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { ChapterCacheIndicator } from './ChapterCacheIndicator';
 import { Book, Chapter } from '../model/Book';
 /**
@@ -56,7 +57,7 @@ export struct ChapterListItem {
               .fontColor($r('sys.color.font_tertiary'))
           }
           if (this.progressText.length > 0) {
-            Text(`已播 ${this.progressText}`)
+            Text(AppLocale.text($r('app.string.localized_chapter_list_item_001'), String(this.progressText)))
               .fontSize(AppFont.Caption)
               .fontColor(AppColor.BrandDark)
           }

@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { ReaderFloatingLyrics } from '../components/ReaderFloatingLyrics';
 import { ChapterSheet } from '../components/ChapterSheet';
 import { BookSourceService } from '../service/BookSourceService';
@@ -15,7 +16,7 @@ import { ReaderHapticService } from '../service/text/ReaderHapticService';
 import { ReadingSession, SessionLocation } from '../service/ReadingSessionService';
 import { TextToSpeechService } from '../service/text/TextToSpeechService';
 import { TextToSpeechState } from '../model/TextToSpeechState';
-import { CompatibleTabsModifier, HdsCompat } from '../utils/HdsCompat';
+import { HdsCompat } from '../utils/HdsCompat';
 import { PlatformCompat } from '../utils/PlatformCompat';
 import { common } from '@kit.AbilityKit';
 import { AppStorageV2, FrameCallback, SymbolGlyphModifier } from '@kit.ArkUI';
@@ -24,6 +25,7 @@ import { emitter } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { PlayerState, PLAYER_STATE_KEY } from '../model/PlayerState';
 import { HomePage } from './HomePage';
+import { AggregateHomePage } from './AggregateHomePage';
 import { HomeBlockSection } from '../model/BookSource';
 import { FavoritePage } from './FavoritePage';
 import { ReadingStatsPage } from './ReadingStatsPage';
@@ -653,9 +655,11 @@ export struct MainPage {
   }
 
   private shelfRecentGestureUntil: number = 0;
+  private aggregateRankTouching: boolean = false;
 
   private judgeTabSwipe(info: GestureInfo): GestureJudgeResult {
     return info.tag === 'main-tab-swipe' && (!this.generalSettings.swipeSwitchTabs ||
+      (this.currentTab === 0 && this.aggregateRankTouching) ||
       (this.currentTab === 1 && Date.now() < this.shelfRecentGestureUntil)) ?
       GestureJudgeResult.REJECT : GestureJudgeResult.CONTINUE;
   }
@@ -1010,52 +1014,71 @@ export struct MainPage {
   }
 
   @Builder
+  private classicHome(): void {
+    HomePage({
+      visible: this.currentTab === 0,
+      active: this.tabContentActive,
+      bottomTabInset: this.bottomTabInset(),
+      miniPlayerVisible: this.miniPlayerVisible(),
+      onOpenReader: (book: Book, onReturn: () => void, resourceIndex?: number): void => {
+        this.openRankingReader(book, onReturn, resourceIndex);
+      },
+      onOpenHistory: (book: Book): void => {
+        this.navStack.pushPathByName('sessionHistory', new RankingHistoryRouteParams(book.id));
+      },
+      onHistoryJump: (session: ReadingSession, location: SessionLocation): void => {
+        this.jumpToRankingSession(session, location);
+      },
+      onSourceSettings: (sourceUrl: string): void => {
+        this.navStack.pushPathByName('ruleSourceLoginPanel', sourceUrl);
+      },
+      onManageSources: (resume: () => void): void => {
+        this.pendingHomeResume = resume;
+        this.navStack.pushPath({ name: 'ruleSources' });
+      },
+      onRankingBookTap: (id: string, resume: () => void): void => {
+        // 普通返回和侧滑返回不带 result，不能依赖 onPop 恢复匹配弹层。
+        this.pendingHomeResume = resume;
+        this.navStack.pushPath({ name: 'detail', param: id });
+      },
+      onBackHandlerChange: (handler: (() => boolean) | undefined): void => {
+        this.homeBackHandler = handler;
+      },
+      onBookTap: (id: string) => this.navigateToBook(id, '', 0, false),
+      onSearchTap: () => this.navStack.pushPathByName('search', null),
+      onBlockMore: (block: HomeBlockSection) => this.openBlockMore(block),
+      onCategoryTap: (sourceUrl: string, sourceName: string, title: string, url: string) =>
+        this.openCategory(sourceUrl, sourceName, title, url),
+      onScrollerReady: (scroller: Scroller) => { this.registerTabScroller(0, scroller); },
+      onContentScroll: (offset: number, state: ScrollState): void => this.onContentScroll(0, offset, state)
+    })
+  }
+
+  @Builder
   private mainTabContents(): void {
         TabContent() {
-          HomePage({
-            visible: this.currentTab === 0,
-            active: this.tabContentActive,
-            bottomTabInset: this.bottomTabInset(),
-            miniPlayerVisible: this.miniPlayerVisible(),
-            onOpenReader: (book: Book, onReturn: () => void, resourceIndex?: number): void => {
-              this.openRankingReader(book, onReturn, resourceIndex);
-            },
-            onOpenHistory: (book: Book): void => {
-              this.navStack.pushPathByName('sessionHistory', new RankingHistoryRouteParams(book.id));
-            },
-            onHistoryJump: (session: ReadingSession, location: SessionLocation): void => {
-              this.jumpToRankingSession(session, location);
-            },
-            onSourceSettings: (sourceUrl: string): void => {
-              this.navStack.pushPathByName('ruleSourceLoginPanel', sourceUrl);
-            },
-            onManageSources: (resume: () => void): void => {
-              this.pendingHomeResume = resume;
-              this.navStack.pushPath({ name: 'ruleSources' });
-            },
-            onRankingBookTap: (id: string, resume: () => void): void => {
-              // 普通返回和侧滑返回不带 result，不能依赖 onPop 恢复匹配弹层。
-              this.pendingHomeResume = resume;
-              this.navStack.pushPath({ name: 'detail', param: id });
-            },
-            onBackHandlerChange: (handler: (() => boolean) | undefined): void => {
-              this.homeBackHandler = handler;
-            },
-            onBookTap: (id: string) => this.navigateToBook(id, '', 0, false),
-            onSearchTap: () => this.navStack.pushPathByName('search', null),
-            onBlockMore: (block: HomeBlockSection) => this.openBlockMore(block),
-            onCategoryTap: (sourceUrl: string, sourceName: string, title: string, url: string) =>
-              this.openCategory(sourceUrl, sourceName, title, url),
-            onScrollerReady: (scroller: Scroller) => { this.registerTabScroller(0, scroller); },
-            onContentScroll: (offset: number, state: ScrollState): void => this.onContentScroll(0, offset, state)
-          })
+          Stack() {
+            if (this.generalSettings.aggregateHome) {
+              AggregateHomePage({
+                onSearchTap: (): void => { this.navStack.pushPathByName('search', null); },
+                onRankTouch: (touching: boolean): void => { this.aggregateRankTouching = touching; },
+                active: this.currentTab === 0 && this.tabContentActive,
+                bottomInset: this.bottomTabInset() + (this.miniPlayerVisible() ? 64 : 0),
+                onBookTap: (id: string): void => { this.navigateToBook(id, '', 0, true); },
+                onScrollerReady: (scroller: Scroller): void => { this.registerTabScroller(0, scroller); },
+                onContentScroll: (offset: number, state: ScrollState): void => { this.onContentScroll(0, offset, state); }
+              })
+            } else {
+              this.classicHome()
+            }
+          }.width('100%').height('100%')
           // 播控转场只缓存首页底图，避免榜单实时材质随上层动画逐帧重采样。
           .freeze(this.playerTransitionState.active)
           .gesture(PanGesture({ direction: PanDirection.Horizontal, distance: 24 }).tag('main-tab-swipe')
             .onActionEnd((event: GestureEvent): void => this.handleTabSwipe(event)))
           .onGestureJudgeBegin((info: GestureInfo): GestureJudgeResult => this.judgeTabSwipe(info))
         }
-        .tabBar(this.buildTabBar($r('sys.symbol.house_fill'), '首页', ThemeIconRole.Home))
+        .tabBar(this.buildTabBar($r('sys.symbol.house_fill'), AppLocale.text($r('app.string.bottom_tab_icon_home')), ThemeIconRole.Home))
 
         TabContent() {
           FavoritePage({
@@ -1085,7 +1108,7 @@ export struct MainPage {
             .onActionEnd((event: GestureEvent): void => this.handleTabSwipe(event)))
           .onGestureJudgeBegin((info: GestureInfo): GestureJudgeResult => this.judgeTabSwipe(info))
         }
-        .tabBar(this.buildTabBar($r('sys.symbol.bookshelf'), '书架', ThemeIconRole.Shelf))
+        .tabBar(this.buildTabBar($r('sys.symbol.bookshelf'), AppLocale.text($r('app.string.hicar_shelf')), ThemeIconRole.Shelf))
 
         if (this.generalSettings.historyEnabled) {
         TabContent() {
@@ -1104,7 +1127,7 @@ export struct MainPage {
             .onActionEnd((event: GestureEvent): void => this.handleTabSwipe(event)))
           .onGestureJudgeBegin((info: GestureInfo): GestureJudgeResult => this.judgeTabSwipe(info))
         }
-        .tabBar(this.buildTabBar($r('sys.symbol.calendar_fill'), '记录', ThemeIconRole.Record))
+        .tabBar(this.buildTabBar($r('sys.symbol.calendar_fill'), AppLocale.text($r('app.string.guide_group_record')), ThemeIconRole.Record))
         }
 
         TabContent() {
@@ -1119,7 +1142,7 @@ export struct MainPage {
             .onActionEnd((event: GestureEvent): void => this.handleTabSwipe(event)))
           .onGestureJudgeBegin((info: GestureInfo): GestureJudgeResult => this.judgeTabSwipe(info))
         }
-        .tabBar(this.buildTabBar($r('sys.symbol.person_fill'), '我的', ThemeIconRole.Profile))
+        .tabBar(this.buildTabBar($r('sys.symbol.person_fill'), AppLocale.text($r('app.string.bottom_tab_icon_profile')), ThemeIconRole.Profile))
   }
 
   @Builder
@@ -1139,8 +1162,8 @@ export struct MainPage {
       .onTabBarClick((index: number): void => this.handleTabBarClick(index))
       .onChange((index: number): void => this.handleTabChange(index))
       .onAppear((): void => this.scheduleTabPreload())
-      // 主 Tab 内容即时切换，底栏沿用原生选中反馈。
-      .animationDuration(0)
+      // 主 Tab 内容采用原生横向滑动动画，底栏沿用原生选中反馈。
+      .animationDuration(300)
       .width('100%')
       .height('100%')
       .backgroundColor(this.tabsAppearance.background)
@@ -1148,26 +1171,28 @@ export struct MainPage {
   }
 
   @Builder
-  private legacyTabs(): void {
-    HdsTabs({ controller: this.tabController, index: this.nativeTabIndex }) {
-      this.mainTabContents()
-    }
-
+  private singleRowTabs(): void {
+    if (this.useFloatingTabs()) {
+      this.floatingTabs()
+    } else {
+      HdsTabs({ controller: this.tabController, index: this.nativeTabIndex }) {
+        this.mainTabContents()
+      }
       .barOverlap(true)
       .barPosition(BarPosition.End)
       .vertical(false)
-      // 关闭原生跟手横滑，由偏好决定自定义手势切底部 Tab 或页面内类型。
       .scrollable(false)
-      .attributeModifier(new CompatibleTabsModifier(this.floatingBarStyle(), 56 + this.bottomSafeVp))
+      .barHeight(56 + this.bottomSafeVp)
+      .barBackgroundColor(AppTheme.Surface)
       .onTabBarClick((index: number): void => this.handleTabBarClick(index))
       .onChange((index: number): void => this.handleTabChange(index))
       .onAppear((): void => this.scheduleTabPreload())
-      // 主 Tab 内容即时切换，底栏沿用原生选中反馈。
-      .animationDuration(0)
+      .animationDuration(300)
       .width('100%')
       .height('100%')
       .backgroundColor(this.hasAppBackground() ? Color.Transparent : HomeTheme.BgNeutral)
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+    }
   }
 
   build() {
@@ -1182,12 +1207,12 @@ export struct MainPage {
       }
       ReaderFloatingLyrics().zIndex(100).align(Alignment.Center)
       if (this.tabsReady) {
-      // 属性刷新仍读取最新选中页；子页 visible 单独响应 currentTab，不反向重配底栏。
-      if (this.useVerticalTabs()) {
-        this.floatingTabs()
-      } else {
-        this.legacyTabs()
-      }
+        // 两种模式各自挂载，切换时绑定各自的原生控制器。
+        if (this.useVerticalTabs()) {
+          this.floatingTabs()
+        } else {
+          this.singleRowTabs()
+        }
       }
 
       if (this.tabsReady && !this.useFloatingTabs() && this.miniPlayerVisible()) {

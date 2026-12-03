@@ -1,0 +1,12 @@
+{
+  "string": [
+    {
+      "name": "tts_custom_enabled",
+      "value": "Enable %s"
+    },
+    {
+      "name": "tts_custom_enabled_hint",
+      "value": "Turn the tones on and off in the reading engine menu, and only the enabled tones will appear in the e-book reading options. Disabling it will not delete the configuration, and disabling the current sound will switch back to the system voice."
+    }
+  ]
+}

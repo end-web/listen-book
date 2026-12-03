@@ -1,4 +1,5 @@
 import { JSBoundedExecutionResult, JSContext, JSRuntimeOptions } from '@devzeng/quickjs';
+import { AppLocale } from '../../utils/AppLocale';
 import { taskpool } from '@kit.ArkTS';
 import { NativeSourceCrypto } from './light/upstream/core/nativesource/NativeSourceCrypto';
 import { LocalRuleQuickJsHostChannel } from './LocalRuleQuickJsHostChannel';
@@ -16,7 +17,7 @@ function runBoundedHostQuickJs(script: string, sourceUrl: string, timeoutMs: num
       control.subarray(0, 1), (name: string, payload: string): string => {
         return LocalRuleQuickJsHostChannel.call(control, response, name, payload);
       }, runBoundedHtmlCodec);
-    if (result.value.length > 8 * 1024 * 1024) throw new Error('原生 JS 输出超过限制');
+    if (result.value.length > 8 * 1024 * 1024) throw new Error('localized_worker_005');
     return JSON.stringify(result);
   } finally { context.release(); }
 }
@@ -32,8 +33,8 @@ function runBoundedImageQuickJs(script: string, input: Uint8Array, signal: Int32
       (name: string, data: Uint8Array, params: string): Uint8Array => {
         return NativeSourceCrypto.imageOperationSync(name, data, params);
       }, signal);
-    if (!result.success) throw new Error(result.error || '图片脚本执行失败');
-    if (!result.bytes.length || result.bytes.length > 20 * 1024 * 1024) throw new Error('图片脚本输出超过限制');
+    if (!result.success) throw new Error(result.error || 'localized_worker_006');
+    if (!result.bytes.length || result.bytes.length > 20 * 1024 * 1024) throw new Error('localized_worker_007');
     return result.bytes.slice().buffer;
   } finally { context.release(); }
 }
@@ -52,7 +53,7 @@ function runBoundedQuickJs(script: string, sourceUrl: string, timeoutMs: number,
       `"error":${JSON.stringify(nativeResult.error)},"timedOut":${nativeResult.timedOut},` +
       `"elapsedMs":${nativeResult.elapsedMs},"pendingJobs":${nativeResult.pendingJobs}}`;
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error || 'QuickJS 执行失败');
+    const message = error instanceof Error ? error.message : String(error || 'localized_worker_008');
     return `{"success":false,"value":"","error":${JSON.stringify(message)},` +
       `"timedOut":false,"elapsedMs":0,"pendingJobs":0}`;
   } finally {
@@ -86,7 +87,7 @@ export class LocalRuleQuickJsResult {
 
   static failed(message: string): LocalRuleQuickJsResult {
     const result = new LocalRuleQuickJsResult();
-    result.errorMessage = message;
+    result.errorMessage = AppLocale.error(message);
     return result;
   }
 }
@@ -112,10 +113,10 @@ export class LocalRuleQuickJsRuntime {
   static async execute(request: LocalRuleQuickJsRequest): Promise<LocalRuleQuickJsResult> {
     if (request.binaryInput !== undefined) return LocalRuleQuickJsRuntime.executeBinary(request);
     if (request.script.trim().length === 0) {
-      return LocalRuleQuickJsResult.failed('QuickJS 脚本不能为空');
+      return LocalRuleQuickJsResult.failed(AppLocale.text($r('app.string.localized_local_rule_quick_js_runtime_001')));
     }
     if (request.script.length > LocalRuleQuickJsRuntime.MAX_SCRIPT_CHARS) {
-      return LocalRuleQuickJsResult.failed('QuickJS 输入超过 12 MiB 执行预算');
+      return LocalRuleQuickJsResult.failed(AppLocale.text($r('app.string.localized_local_rule_quick_js_runtime_002')));
     }
     if (request.hostHandler) return LocalRuleQuickJsRuntime.executeHost(request);
 
@@ -136,16 +137,16 @@ export class LocalRuleQuickJsRuntime {
       return LocalRuleQuickJsRuntime.parseResult(String(await execution));
     } catch (error) {
       if (error instanceof Error) {
-        return LocalRuleQuickJsResult.failed(error.message || 'QuickJS 执行失败');
+        return LocalRuleQuickJsResult.failed(error.message || AppLocale.text($r('app.string.localized_local_rule_quick_js_runtime_003')));
       }
-      return LocalRuleQuickJsResult.failed(String(error || 'QuickJS 执行失败'));
+      return LocalRuleQuickJsResult.failed(String(error || AppLocale.text($r('app.string.localized_local_rule_quick_js_runtime_003'))));
     }
   }
 
   private static async executeHost(request: LocalRuleQuickJsRequest): Promise<LocalRuleQuickJsResult> {
     const handler = request.hostHandler;
     const check = request.hostCheck;
-    if (!handler || !check) return LocalRuleQuickJsResult.failed('原生 JS 宿主参数无效');
+    if (!handler || !check) return LocalRuleQuickJsResult.failed(AppLocale.text($r('app.string.localized_local_rule_quick_js_runtime_004')));
     const channel = new LocalRuleQuickJsHostChannel(handler, check);
     const task = new taskpool.Task(runBoundedHostQuickJs, request.script,
       LocalRuleQuickJsRuntime.normalizeSourceUrl(request.sourceUrl),
@@ -153,7 +154,7 @@ export class LocalRuleQuickJsRuntime {
     task.setTransferList([]);
     task.onReceiveData((sequence: number, name: string, payload: string): void => {
       channel.answer(sequence, name, payload).catch((error: Error): void => {
-        channel.error = error.message || '原生 JS 宿主返回失败';
+        channel.error = error.message || AppLocale.text($r('app.string.localized_local_rule_quick_js_runtime_005'));
         channel.close();
       });
     });
@@ -165,7 +166,7 @@ export class LocalRuleQuickJsRuntime {
       return channel.error ? LocalRuleQuickJsResult.failed(channel.error) : result;
     } catch (error) {
       return LocalRuleQuickJsResult.failed(channel.error ||
-        (error instanceof Error ? error.message : '原生 JS 执行失败'));
+        (error instanceof Error ? error.message : AppLocale.text($r('app.string.localized_light_source_sandbox_008'))));
     } finally {
       clearInterval(timer);
       channel.close();
@@ -178,20 +179,20 @@ export class LocalRuleQuickJsRuntime {
     const signal = request.cancelSignal;
     if (!input || !input.length || input.length > 20 * 1024 * 1024 || !signal || signal.length !== 1 ||
       !request.script.trim() || request.script.length > 384 * 1024) {
-      return LocalRuleQuickJsResult.failed('图片脚本参数超过执行预算');
+      return LocalRuleQuickJsResult.failed(AppLocale.text($r('app.string.localized_local_rule_quick_js_runtime_006')));
     }
     try {
       const task = new taskpool.Task(runBoundedImageQuickJs, request.script, input, signal);
       task.setTransferList([]);
       const output: Object = await taskpool.execute(task);
-      if (!(output instanceof ArrayBuffer)) return LocalRuleQuickJsResult.failed('图片脚本返回格式无效');
+      if (!(output instanceof ArrayBuffer)) return LocalRuleQuickJsResult.failed(AppLocale.text($r('app.string.localized_local_rule_quick_js_runtime_007')));
       const result = new LocalRuleQuickJsResult();
       result.bytes = new Uint8Array(output);
       result.success = result.bytes.length > 0 && result.bytes.length <= 20 * 1024 * 1024;
-      if (!result.success) result.errorMessage = '图片脚本输出超过限制';
+      if (!result.success) result.errorMessage = AppLocale.text($r('app.string.localized_local_rule_quick_js_runtime_008'));
       return result;
     } catch (error) {
-      return LocalRuleQuickJsResult.failed(error instanceof Error ? error.message : '图片脚本执行失败');
+      return LocalRuleQuickJsResult.failed(error instanceof Error ? error.message : AppLocale.text($r('app.string.localized_light_source_sandbox_007')));
     }
   }
 
@@ -199,19 +200,19 @@ export class LocalRuleQuickJsRuntime {
     try {
       const parsed = JSON.parse(payload) as Object;
       if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return LocalRuleQuickJsResult.failed('QuickJS 返回格式无效');
+        return LocalRuleQuickJsResult.failed(AppLocale.text($r('app.string.localized_local_rule_quick_js_runtime_009')));
       }
       const record = parsed as Record<string, Object>;
       const result = new LocalRuleQuickJsResult();
       result.success = record['success'] === true;
       result.value = String(record['value'] ?? '');
-      result.errorMessage = String(record['error'] ?? '');
+      result.errorMessage = AppLocale.error(String(record['error'] ?? ''));
       result.timedOut = record['timedOut'] === true;
       result.elapsedMs = Number(record['elapsedMs'] ?? 0);
       result.pendingJobs = Number(record['pendingJobs'] ?? 0);
       return result;
     } catch (_error) {
-      return LocalRuleQuickJsResult.failed('QuickJS 返回格式无效');
+      return LocalRuleQuickJsResult.failed(AppLocale.text($r('app.string.localized_local_rule_quick_js_runtime_009')));
     }
   }
 

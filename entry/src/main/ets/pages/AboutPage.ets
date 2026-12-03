@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { AppTheme, AppColor, AppRadius, AppSpace, AppFont } from '../theme/Theme';
@@ -152,7 +153,7 @@ export struct AboutPage {
           Divider().color(AppTheme.Divider).margin({ left: AppSpace.Lg, right: AppSpace.Lg })
 
           Row() {
-            Text('隐私政策')
+            Text(AppLocale.text($r('app.string.localized_about_page_001')))
               .fontSize(AppFont.BodyL)
               .fontColor(AppTheme.TextSecondary)
             Blank()
@@ -185,7 +186,7 @@ export struct AboutPage {
           SymbolGlyph($r('sys.symbol.chevron_left'))
             .fontSize(24).fontColor([AppTheme.TextPrimary])
             .onClick(() => this.navStack.pop())
-          Text('关于').fontSize(AppFont.Title).fontColor(AppTheme.TextPrimary)
+          Text(AppLocale.text($r('app.string.localized_about_page_002'))).fontSize(AppFont.Title).fontColor(AppTheme.TextPrimary)
             .fontWeight(FontWeight.Bold).margin({ left: AppSpace.Sm })
         }.width('100%').padding({
           top: WindowUtils.getStatusBarHeightVp() + AppSpace.Sm,

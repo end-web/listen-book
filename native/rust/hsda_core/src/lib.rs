@@ -162,7 +162,11 @@ pub struct RankingBook {
 }
 
 #[repr(C)]
-pub struct RankingResult { pub books: Buffer<RankingBook>, pub fetched_at: f64 }
+pub struct RankingResult {
+    pub books: Buffer<RankingBook>,
+    pub fetched_at: f64,
+    pub data_date: Buffer<u16>,
+}
 
 #[no_mangle]
 pub unsafe extern "C" fn hsda_ranking(input: *const InputText, cached: bool, now: f64) -> RankingResult {
@@ -171,13 +175,16 @@ pub unsafe extern "C" fn hsda_ranking(input: *const InputText, cached: bool, now
     match hsda_ranking_core::parse(&values[0], &values[1], &values[2], &values[3], cached, now) {
         Ok(result) => RankingResult {
             fetched_at: result.fetched_at,
+            data_date: Buffer::from_vec(result.data_date.encode_utf16().collect()),
             books: Buffer::from_vec(result.books.into_iter().map(|book| RankingBook {
                 fields: [book.id, book.platform, book.title, book.author, book.narrator,
                     book.cover, book.url, book.intro].map(|field| Buffer::from_vec(field.encode_utf16().collect())),
                 rank: book.rank, rating: book.rating, content_type: book.content_type,
             }).collect()),
         },
-        Err(status) => RankingResult { books: Buffer::error(status), fetched_at: 0.0 },
+        Err(status) => RankingResult {
+            books: Buffer::error(status), fetched_at: 0.0, data_date: Buffer::error(status),
+        },
     }
 }
 
@@ -189,6 +196,7 @@ pub unsafe extern "C" fn hsda_ranking_free(result: RankingResult) {
         }
     }
     free(result.books);
+    free(result.data_date);
 }
 
 #[no_mangle]

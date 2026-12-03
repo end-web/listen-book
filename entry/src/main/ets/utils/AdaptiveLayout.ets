@@ -5,6 +5,21 @@ export class AdaptiveLayout {
   static readonly MEDIUM_WIDTH: number = 600;
   static readonly LARGE_WIDTH: number = 840;
 
+  static aggregateGutter(width: number): number {
+    if (width < AdaptiveLayout.MEDIUM_WIDTH) return 12;
+    if (width < AdaptiveLayout.LARGE_WIDTH) return 20;
+    return Math.max(24, (width - 1440) / 2);
+  }
+
+  static aggregateColumns(width: number): number {
+    if (width < 320) return 1;
+    if (width < AdaptiveLayout.MEDIUM_WIDTH) return 2;
+    if (width < AdaptiveLayout.LARGE_WIDTH) return 3;
+    const innerWidth = width - 2 * AdaptiveLayout.aggregateGutter(width);
+    const gap = 16;
+    return Math.max(4, Math.min(6, Math.floor((innerWidth + gap) / (190 + gap))));
+  }
+
   /** 左栏至少 320vp，右栏至少 400vp；窄折叠窗口不强行压缩正文。 */
   static navigationUsesColumns(width: number, paths: string[]): boolean {
     if (!Number.isFinite(width) || width < 720 || paths.length === 0) return false;

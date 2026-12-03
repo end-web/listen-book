@@ -1,0 +1,36 @@
+{
+  "string": [
+    {
+      "name": "reader_comment_title",
+      "value": "Paragraph comments"
+    },
+    {
+      "name": "reader_comment_loading",
+      "value": "Loading comments…"
+    },
+    {
+      "name": "reader_comment_failed",
+      "value": "Comments failed to load. Try again."
+    },
+    {
+      "name": "reader_comment_empty",
+      "value": "No comments yet"
+    },
+    {
+      "name": "reader_comment_avatar",
+      "value": "Comment"
+    },
+    {
+      "name": "reader_comment_guest",
+      "value": "Reader"
+    },
+    {
+      "name": "reader_comment_reply_to",
+      "value": "Reply to %s"
+    },
+    {
+      "name": "reader_comment_likes",
+      "value": "%s likes"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 import { ReaderCommentChapter, ReaderParagraphComment } from '../../model/ReaderComment';
 import { common } from '@kit.AbilityKit';
 import { fileIo } from '@kit.CoreFileKit';
@@ -175,7 +176,7 @@ export class OnlineTextContentCache {
         let offset = 0;
         while (offset < bytes.byteLength) {
           const written = await fileIo.write(file.fd, bytes.slice(offset));
-          if (written <= 0) throw new Error('正文缓存写入未完成');
+          if (written <= 0) throw new Error(AppLocale.text($r('app.string.localized_online_text_content_cache_001')));
           offset += written;
         }
         await fileIo.fsync(file.fd);

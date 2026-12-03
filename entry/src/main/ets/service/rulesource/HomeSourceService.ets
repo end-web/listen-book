@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 import { HomeBlockSection, SearchResult } from '../../model/BookSource';
 import { LocalRuleSource } from '../../model/LocalRuleSource';
 import { LocalRuleControl, LocalRulePanel } from '../../model/LocalRulePanel';
@@ -264,7 +265,7 @@ export class HomeSourceService {
   static async setSelectedSource(sourceUrl: string): Promise<void> {
     const source = await SourceDataService.getSourceByUrl(sourceUrl);
     if (!(source instanceof LocalRuleSource) || !HomeSourceService.isEligible(source)) {
-      throw new Error('首页源必须已启用且支持发现');
+      throw new Error(AppLocale.text($r('app.string.localized_home_source_service_001')));
     }
     await PreferenceService.setHomeSourceUrl(sourceUrl);
   }
@@ -320,7 +321,9 @@ export class HomeSourceService {
 
   static async getHomeBlocks(source: LocalRuleSource,
     categories: HomeSourceCategory[],
-    onUpdate: (blocks: HomeBlockSection[]) => void = (): void => {}): Promise<HomeBlockSection[]> {
+    onUpdate: (blocks: HomeBlockSection[]) => void = (): void => {},
+    loadBooks: (source: LocalRuleSource, url: string) => Promise<SearchResult[]> = HomeSourceService.loadPreviewBooks
+  ): Promise<HomeBlockSection[]> {
     // 总预览预算保持四组、两路并发，各分类独立失败。
     let failureMessage: string = '';
     let failed: boolean = false;
@@ -335,8 +338,7 @@ export class HomeSourceService {
     });
     const loadBlock = async (block: HomeBlockSection): Promise<void> => {
       try {
-        const result = await BookSourceService.getExploreBooksByUrl(source, block.moreUrl, 1, 12);
-        block.books = result.books.slice(0, 12);
+        block.books = await loadBooks(source, block.moreUrl);
         completed++;
         if (block.books.length > 0) {
           onUpdate(blocks.filter((item: HomeBlockSection): boolean => item.books.length > 0));
@@ -357,5 +359,10 @@ export class HomeSourceService {
     await Promise.all([worker(), worker()]);
     if (completed === 0 && failed) throw new Error(failureMessage);
     return blocks.filter((block: HomeBlockSection): boolean => block.books.length > 0);
+  }
+
+  private static async loadPreviewBooks(source: LocalRuleSource, url: string): Promise<SearchResult[]> {
+    const result = await BookSourceService.getExploreBooksByUrl(source, url, 1, 12);
+    return result.books.slice(0, 12);
   }
 }

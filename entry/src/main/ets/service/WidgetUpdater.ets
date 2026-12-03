@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { PlatformCompat } from '../utils/PlatformCompat';
 import { LocalBookCoverService } from './LocalBookCoverService';
 import lazy { formBindingData, formProvider } from '@kit.FormKit';
@@ -37,11 +38,11 @@ export class PlayerFormData {
   wearableLayout: boolean = PlatformCompat.wearable;
   hasBook: boolean = false;
   bookId: string = '';
-  bookTitle: string = '没有正在播放的书';
+  bookTitle: string = AppLocale.text($r('app.string.localized_widget_updater_001'));
   author: string = '';
   cover: string = '';
   imgName: string = '';
-  chapterTitle: string = '点击挑一本';
+  chapterTitle: string = AppLocale.text($r('app.string.localized_widget_updater_002'));
   isPlaying: boolean = false;
   formImages: Record<string, number> = {};
 
@@ -49,10 +50,10 @@ export class PlayerFormData {
     if (snap === undefined) return;
     this.hasBook = snap.bookId.length > 0;
     this.bookId = snap.bookId;
-    this.bookTitle = snap.bookTitle || '没有正在播放的书';
+    this.bookTitle = snap.bookTitle || AppLocale.text($r('app.string.localized_widget_updater_001'));
     this.author = snap.author;
     this.cover = snap.cover;
-    this.chapterTitle = snap.chapterTitle || '点击挑一本';
+    this.chapterTitle = snap.chapterTitle || AppLocale.text($r('app.string.localized_widget_updater_002'));
     this.isPlaying = snap.isPlaying;
   }
 }
@@ -277,11 +278,11 @@ export class WidgetUpdater {
       'wearableLayout': PlatformCompat.wearable,
       'hasBook': snap.bookId.length > 0,
       'bookId': snap.bookId,
-      'bookTitle': snap.bookTitle || '没有正在播放的书',
+      'bookTitle': snap.bookTitle || AppLocale.text($r('app.string.localized_widget_updater_001')),
       'author': snap.author,
       'cover': cover,
       'imgName': '',
-      'chapterTitle': snap.chapterTitle || '点击挑一本',
+      'chapterTitle': snap.chapterTitle || AppLocale.text($r('app.string.localized_widget_updater_002')),
       'isPlaying': snap.isPlaying
     };
     let imgFile: fileIo.File | null = null;

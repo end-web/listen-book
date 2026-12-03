@@ -1,0 +1,44 @@
+{
+  "string": [
+    {
+      "name": "language_title",
+      "value": "语言 / Language"
+    },
+    {
+      "name": "language_app",
+      "value": "应用语言"
+    },
+    {
+      "name": "language_system",
+      "value": "跟随系统"
+    },
+    {
+      "name": "language_chinese",
+      "value": "简体中文"
+    },
+    {
+      "name": "language_restart_hint",
+      "value": "语言设置已保存，重新打开应用后生效。"
+    },
+    {
+      "name": "language_apply_hint",
+      "value": "重新打开应用后使用所选语言。"
+    },
+    {
+      "name": "widget_listen_label",
+      "value": "听"
+    },
+    {
+      "name": "widget_no_book",
+      "value": "暂无正在播放的书籍"
+    },
+    {
+      "name": "language_chapter_count",
+      "value": "%1$s章"
+    },
+    {
+      "name": "language_episode_count",
+      "value": "%1$s集"
+    }
+  ]
+}

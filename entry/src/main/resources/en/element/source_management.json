@@ -1,0 +1,320 @@
+{
+  "string": [
+    {
+      "name": "source_manage_actions",
+      "value": "Book source operation"
+    },
+    {
+      "name": "source_manage_more",
+      "value": "More actions"
+    },
+    {
+      "name": "source_manage_filters",
+      "value": "Filter and sort"
+    },
+    {
+      "name": "source_manage_all_groups",
+      "value": "All groups"
+    },
+    {
+      "name": "source_manage_ungrouped",
+      "value": "Not grouped"
+    },
+    {
+      "name": "source_manage_groups",
+      "value": "Group management"
+    },
+    {
+      "name": "source_manage_group_name",
+      "value": "Group name"
+    },
+    {
+      "name": "source_manage_group_add",
+      "value": "Create new group"
+    },
+    {
+      "name": "source_manage_group_rename",
+      "value": "Rename group"
+    },
+    {
+      "name": "source_manage_group_assign",
+      "value": "Set up groups"
+    },
+    {
+      "name": "source_manage_group_remove",
+      "value": "Delete group"
+    },
+    {
+      "name": "source_manage_group_remove_message",
+      "value": "Delete the \"%s\" group? Unlocked sources will be removed from the group, while other groups and the source itself will remain. Locked book sources will not be changed."
+    },
+    {
+      "name": "source_manage_group_empty",
+      "value": "Clear empty groups"
+    },
+    {
+      "name": "source_manage_group_no_empty",
+      "value": "There are all book sources in the group, so there is no need to clean them up."
+    },
+    {
+      "name": "source_manage_group_exists",
+      "value": "The group name is empty or already exists"
+    },
+    {
+      "name": "source_manage_group_none",
+      "value": "There are no groups yet. Let’s give Shuyuan a home."
+    },
+    {
+      "name": "source_manage_apply",
+      "value": "Application"
+    },
+    {
+      "name": "source_manage_save",
+      "value": "Save"
+    },
+    {
+      "name": "source_manage_edit",
+      "value": "Edit"
+    },
+    {
+      "name": "source_manage_debug",
+      "value": "Debugging"
+    },
+    {
+      "name": "source_manage_new",
+      "value": "Create a new book source"
+    },
+    {
+      "name": "source_manage_export_selected",
+      "value": "Export selected JSON"
+    },
+    {
+      "name": "source_manage_explore_enable",
+      "value": "Enable discovery"
+    },
+    {
+      "name": "source_manage_explore_disable",
+      "value": "Disable discovery"
+    },
+    {
+      "name": "source_manage_lock",
+      "value": "Lock"
+    },
+    {
+      "name": "source_manage_unlock",
+      "value": "Unlock"
+    },
+    {
+      "name": "source_manage_locked",
+      "value": "Locked"
+    },
+    {
+      "name": "source_manage_locked_message",
+      "value": "The book source has been locked, please unlock it first."
+    },
+    {
+      "name": "source_manage_pin",
+      "value": "Pin to top"
+    },
+    {
+      "name": "source_manage_unpin",
+      "value": "Unpin"
+    },
+    {
+      "name": "source_manage_move_bottom",
+      "value": "Move to bottom"
+    },
+    {
+      "name": "source_manage_order",
+      "value": "Book source sorting"
+    },
+    {
+      "name": "source_manage_order_custom",
+      "value": "Custom order"
+    },
+    {
+      "name": "source_manage_order_name",
+      "value": "Name sort"
+    },
+    {
+      "name": "source_manage_order_newest",
+      "value": "Latest first"
+    },
+    {
+      "name": "source_manage_order_oldest",
+      "value": "Oldest first"
+    },
+    {
+      "name": "source_manage_move_up",
+      "value": "Move up"
+    },
+    {
+      "name": "source_manage_move_down",
+      "value": "Move down"
+    },
+    {
+      "name": "source_manage_drag",
+      "value": "Drag to sort"
+    },
+    {
+      "name": "source_manage_all_status",
+      "value": "All status"
+    },
+    {
+      "name": "source_manage_enabled",
+      "value": "Search is enabled"
+    },
+    {
+      "name": "source_manage_disabled",
+      "value": "Search is disabled"
+    },
+    {
+      "name": "source_manage_explore_enabled",
+      "value": "Found enabled"
+    },
+    {
+      "name": "source_manage_explore_disabled",
+      "value": "Found disabled"
+    },
+    {
+      "name": "source_manage_changed",
+      "value": "%d book sources have been updated"
+    },
+    {
+      "name": "source_manage_import_result",
+      "value": "%d book sources have been imported or updated, and %d locked book sources have not been covered."
+    },
+    {
+      "name": "source_manage_test_settings",
+      "value": "Book source verification"
+    },
+    {
+      "name": "source_manage_test_mode",
+      "value": "Calibration range"
+    },
+    {
+      "name": "source_manage_test_search",
+      "value": "Search"
+    },
+    {
+      "name": "source_manage_test_reading",
+      "value": "Discover and read"
+    },
+    {
+      "name": "source_manage_test_keyword",
+      "value": "Search keywords"
+    },
+    {
+      "name": "source_manage_test_all",
+      "value": "All book sources"
+    },
+    {
+      "name": "source_manage_test_visible",
+      "value": "Currently filtering book sources"
+    },
+    {
+      "name": "source_manage_test_selected",
+      "value": "Selected book source"
+    },
+    {
+      "name": "source_manage_test_start",
+      "value": "Start verification"
+    },
+    {
+      "name": "source_manage_test_cancel",
+      "value": "Stop verification"
+    },
+    {
+      "name": "source_manage_test_cancelled",
+      "value": "Verification has stopped"
+    },
+    {
+      "name": "source_manage_test_retry",
+      "value": "Retry failed book source"
+    },
+    {
+      "name": "source_manage_test_failures",
+      "value": "Verification result"
+    },
+    {
+      "name": "source_manage_test_empty",
+      "value": "There are no book sources here yet. Let’s look in another area."
+    },
+    {
+      "name": "source_manage_test_failed_disable",
+      "value": "Disable failed items"
+    },
+    {
+      "name": "source_manage_test_failed_disable_message",
+      "value": "Disable this failed and unlocked book source? Network or login abnormalities may also cause verification to fail, and it can be re-enabled later."
+    },
+    {
+      "name": "source_manage_test_failed_delete",
+      "value": "Delete failed items"
+    },
+    {
+      "name": "source_manage_test_failed_delete_message",
+      "value": "Delete this failed and unlocked book source? Network or login abnormalities may also cause verification failure. This operation will clear the accounts and cookies of these book sources."
+    },
+    {
+      "name": "source_manage_tls",
+      "value": "Book source certificate trust"
+    },
+    {
+      "name": "source_manage_tls_host",
+      "value": "HTTPS hostname"
+    },
+    {
+      "name": "source_manage_tls_trust",
+      "value": "Trust this host"
+    },
+    {
+      "name": "source_manage_tls_retry",
+      "value": "Trust the certificate and try again"
+    },
+    {
+      "name": "source_manage_tls_revoke",
+      "value": "Revoke trust"
+    },
+    {
+      "name": "source_manage_tls_empty",
+      "value": "No trusted host yet"
+    },
+    {
+      "name": "source_manage_tls_invalid",
+      "value": "Please enter a valid HTTPS hostname"
+    },
+    {
+      "name": "source_manage_tls_confirm",
+      "value": "After continuing, the device will skip certificate verification for the following exact host: \n%s\n The connection may be impersonated or eavesdropped, and will only continue if the source and network are confirmed to be trustworthy."
+    },
+    {
+      "name": "source_manage_tls_updated",
+      "value": "Certificate trust updated"
+    },
+    {
+      "name": "source_manage_tls_strict",
+      "value": "Strict certificate verification has been restored"
+    },
+    {
+      "name": "source_import_address_invalid",
+      "value": "The subscription address is invalid, please use an HTTP(S) address or reading source sharing link."
+    },
+    {
+      "name": "source_import_auth_required",
+      "value": "Access is denied by the subscription service, please check whether the subscription credentials or link have expired."
+    },
+    {
+      "name": "source_import_not_found",
+      "value": "The subscription link does not exist or has expired. Please obtain the latest link and try again."
+    },
+    {
+      "name": "source_import_html_response",
+      "value": "The link returns the web page instead of the book source JSON. Please use the subscription direct link, or download the JSON file and import it."
+    },
+    {
+      "name": "source_import_network_failed",
+      "value": "Subscription download failed, please check the network and service status, or download the JSON file and import it."
+    }
+  ]
+}

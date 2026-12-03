@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 export class LocalRuleDiagnosticEvent {
   level: string = 'info';
   stage: string = '';
@@ -38,8 +39,8 @@ export class LocalRuleDiagnostics {
   static check(variables: Record<string, string>): void {
     const session = LocalRuleDiagnostics.sessions.get(variables['__traceId'] ?? '');
     if (session === undefined) return;
-    if (session.cancelled) throw new Error('调试已停止');
-    if (Date.now() - session.startedAt > 180000) throw new Error('调试超过三分钟执行预算');
+    if (session.cancelled) throw new Error(AppLocale.text($r('app.string.localized_local_rule_diagnostics_001')));
+    if (Date.now() - session.startedAt > 180000) throw new Error(AppLocale.text($r('app.string.localized_local_rule_diagnostics_002')));
   }
 
   static record(variables: Record<string, string>, level: string, message: string, detail: string = ''): void {

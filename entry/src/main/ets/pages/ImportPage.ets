@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { LocalBookImportService, LocalImportFile, LocalBookPreview } from '../service/LocalBookImportService';
@@ -269,7 +270,7 @@ export struct ImportPage {
     const outDir = `${extractRoot}/unpacked_${stamp}`;
 
     const compressedSize = await LocalBookImportService.fileSize(pf.uri);
-    if (compressedSize > LocalBookImportService.MAX_ARCHIVE_BYTES) throw new Error('ZIP 超过 32 GiB');
+    if (compressedSize > LocalBookImportService.MAX_ARCHIVE_BYTES) throw new Error(AppLocale.text($r('app.string.localized_import_page_004')));
     await LocalBookImportService.requireSpace(this.context!, compressedSize);
     // 把 content uri 的 zip 复制到沙箱；try/finally 确保异常时也关闭 fd，避免泄漏
     let sf: fileIo.File | null = null;
@@ -280,19 +281,19 @@ export struct ImportPage {
       df = await fileIo.open(cachedZip, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY);
       await fileIo.copyFile(sf.fd, df.fd);
     } catch (e) {
-      throw new Error('准备解压失败: ' + (e as Error).message);
+      throw new Error(AppLocale.text($r('app.string.localized_import_page_005')) + (e as Error).message);
     } finally {
       if (sf) { try { await fileIo.close(sf); } catch (_e) { /* ignore */ } }
       if (df) { try { await fileIo.close(df); } catch (_e) { /* ignore */ } }
     }
 
     const originalSize = await zlib.getOriginalSize(cachedZip);
-    if (originalSize > LocalBookImportService.MAX_EXPANDED_BYTES) throw new Error('ZIP 解压内容超过 64 GiB');
+    if (originalSize > LocalBookImportService.MAX_EXPANDED_BYTES) throw new Error(AppLocale.text($r('app.string.localized_import_page_006')));
     await LocalBookImportService.requireSpace(this.context!, originalSize);
-    this.progressText = `解压 ${pf.name}.zip`;
+    this.progressText = AppLocale.text($r('app.string.localized_import_page_001'), String(pf.name));
     await new Promise<void>((resolve, reject) => {
       zlib.decompressFile(cachedZip, outDir, {}, (err) => {
-        if (err) reject(new Error(err.message || '解压失败'));
+        if (err) reject(new Error(err.message || AppLocale.text($r('app.string.localized_import_page_007'))));
         else resolve();
       });
     });
@@ -314,7 +315,7 @@ export struct ImportPage {
       if (!dir) continue;
       const entries = await fileIo.listFile(dir);
       for (const name of entries) {
-        if (++entriesCount > 100000) throw new Error('ZIP 超过 100000 个文件或目录');
+        if (++entriesCount > 100000) throw new Error(AppLocale.text($r('app.string.localized_import_page_008')));
         const full = `${dir}/${name}`;
         const stat = await fileIo.lstat(full);
         if (stat.isSymbolicLink()) continue;
@@ -323,7 +324,7 @@ export struct ImportPage {
         if (dot <= 0) continue;
         const ext = name.substring(dot).toLowerCase();
         if (this.isAudioExt(ext) || LocalBookImportService.TEXT_EXTS.includes(ext)) {
-          if (out.length >= LocalBookImportService.MAX_CHAPTERS) throw new Error('ZIP 超过 50000 个可导入文件');
+          if (out.length >= LocalBookImportService.MAX_CHAPTERS) throw new Error(AppLocale.text($r('app.string.localized_import_page_009')));
           const file = new PickedFile();
           file.uri = full; file.name = name.substring(0, dot); file.ext = ext;
           out.push(file);
@@ -351,7 +352,7 @@ export struct ImportPage {
       if (!await PreferenceService.isFavorite(book.id)) await PreferenceService.toggleFavorite(book.id);
     } catch (error) {
       DiagnosticLogService.failure('import.favorite', error);
-      this.importFailures.push(`${book.title}: 已保存，加入书架失败`);
+      this.importFailures.push(AppLocale.text($r('app.string.localized_import_page_002'), String(book.title)));
     }
   }
 
@@ -360,7 +361,7 @@ export struct ImportPage {
     files.sort((a: PickedFile, b: PickedFile): number => this.naturalCompare(a.name, b.name));
     let imported = 0;
     const audio = files.filter((file: PickedFile): boolean => this.isAudioExt(file.ext));
-    if (audio.length > LocalBookImportService.MAX_CHAPTERS) throw new Error('单本音频超过 50000 集');
+    if (audio.length > LocalBookImportService.MAX_CHAPTERS) throw new Error(AppLocale.text($r('app.string.localized_import_page_010')));
     if (audio.length > 0) {
       const id = `${batchId}_audio`;
       const directory = `${this.context!.filesDir}/audio/${id}`;
@@ -421,7 +422,7 @@ export struct ImportPage {
         try {
           await fileIo.mkdir(extractRoot, true);
           const files = await this.expandZip(archives[index], extractRoot);
-          if (files.length === 0) throw new Error('压缩包中没有支持的音频或电子书');
+          if (files.length === 0) throw new Error(AppLocale.text($r('app.string.localized_import_page_011')));
           imported += await this.importGroup(files,
             archives.length === 1 && direct.length === 0 ? this.bookTitle || archives[index].name : archives[index].name,
             `${batchId}_zip_${index}`, extractRoot);
@@ -479,9 +480,9 @@ export struct ImportPage {
   private async importAudioBook(bookId: string, sandboxDir: string, files: PickedFile[], extractRoot: string): Promise<Book> {
     const chapters = await LocalBookImportService.importAudioChapters(this.context!, bookId, sandboxDir,
       files, extractRoot, (path: string): Promise<number> => this.probeAudioDuration(path),
-      (completed: number, total: number): void => { this.progressText = `导入音频 ${completed}/${total}`; });
+      (completed: number, total: number): void => { this.progressText = AppLocale.text($r('app.string.localized_import_page_003'), String(completed), String(total)); });
     return {
-      id: bookId, title: this.bookTitle, author: this.bookAuthor || '未知',
+      id: bookId, title: this.bookTitle, author: this.bookAuthor || AppLocale.text($r('app.string.localized_block_more_page_001')),
       narrator: '', cover: this.coverPath, category: 'import', intro: '本地导入',
       totalDuration: 0, chapterCount: chapters.length, rating: 0,
       tags: ['本地导入'], chapters: chapters, bookUrl: '', sourceUrl: ''

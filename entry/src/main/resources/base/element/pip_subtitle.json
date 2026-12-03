@@ -1,0 +1,10 @@
+{
+  "string": [
+    { "name": "pip_subtitle_title", "value": "画中画字幕" },
+    { "name": "pip_subtitle_show", "value": "显示画中画字幕" },
+    { "name": "pip_subtitle_hide", "value": "关闭画中画字幕" },
+    { "name": "pip_subtitle_hint", "value": "以系统画中画展示当前播放字幕，支持拖动、缩放与播放控制；文字和背景样式自动保存。" },
+    { "name": "pip_subtitle_unsupported", "value": "当前设备暂未提供画中画能力，可使用桌面字幕。" },
+    { "name": "pip_subtitle_failed", "value": "画中画字幕开启失败，请回到应用前台重试。" }
+  ]
+}

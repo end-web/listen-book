@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 import { util } from '@kit.ArkTS';
 import { EpubArchive } from './EpubArchive';
 import { EpubXml, EpubXmlNode } from './EpubXml';
@@ -55,7 +56,7 @@ export class EpubParserService {
   }
 
   getResourcePath(index: number, relative: string): string {
-    if (!this.spines[index]) throw new Error('EPUB 正文章节不存在');
+    if (!this.spines[index]) throw new Error(AppLocale.text($r('app.string.localized_epub_parser_service_001')));
     return EpubOriginalDocument.resolve(this.spines[index].href, relative);
   }
 
@@ -107,7 +108,7 @@ export class EpubParserService {
 
   async getSpineItemContent(index: number): Promise<string> {
     const spine = this.spines[index];
-    if (!spine) throw new Error('EPUB 正文章节不存在');
+    if (!spine) throw new Error(AppLocale.text($r('app.string.localized_epub_parser_service_001')));
     if (spine.mediaType.startsWith('image/')) {
       const name = spine.href.substring(spine.href.lastIndexOf('/') + 1);
       return `<html><body><img src="./${encodeURIComponent(name)}"/></body></html>`;
@@ -117,7 +118,7 @@ export class EpubParserService {
 
   /** 四章/512 KiB 以内批量读取；超大单章独占一批，结果按原阅读顺序返回。 */
   async getSpineBatch(start: number): Promise<string[]> {
-    if (!this.spines[start]) throw new Error('EPUB 正文章节不存在');
+    if (!this.spines[start]) throw new Error(AppLocale.text($r('app.string.localized_epub_parser_service_001')));
     const items: EpubSpineItem[] = [];
     const paths: string[] = [];
     let bytes = 0;
@@ -174,7 +175,7 @@ export class EpubParserService {
     const container = await EpubXml.parse(await this.text('META-INF/container.xml'));
     const root = container.all('rootfile')[0];
     const opfPath = EpubOriginalDocument.resolve('', root?.attr('full-path') ?? '');
-    if (!opfPath) throw new Error('EPUB 缺少有效的 OPF 路径');
+    if (!opfPath) throw new Error(AppLocale.text($r('app.string.localized_epub_parser_service_002')));
     const opf = await EpubXml.parse(await this.text(opfPath));
     const metadata = opf.all('metadata')[0];
     this.info.bookTitle = metadata?.all('title')[0]?.text.trim() ?? '';
@@ -186,15 +187,15 @@ export class EpubParserService {
     const spine = opf.all('spine')[0];
     for (const ref of spine?.all('itemref') ?? []) {
       const item = manifest.get(ref.attr('idref'));
-      if (item === undefined) throw new Error('EPUB 阅读顺序引用了不存在的资源');
+      if (item === undefined) throw new Error(AppLocale.text($r('app.string.localized_epub_parser_service_003')));
       const part = new EpubSpineItem();
       part.idRef = ref.attr('idref'); part.href = EpubOriginalDocument.resolve(opfPath, item.attr('href'));
       part.mediaType = item.attr('media-type'); part.linear = ref.attr('linear').toLowerCase() !== 'no';
-      if (!part.href || !this.archive.has(part.href)) throw new Error('EPUB 缺少正文文件');
+      if (!part.href || !this.archive.has(part.href)) throw new Error(AppLocale.text($r('app.string.localized_epub_parser_service_004')));
       this.spines.push(part);
       if (!this.spineIds.has(part.href)) this.spineIds.set(part.href, part.idRef);
     }
-    if (!this.spines.length) throw new Error('EPUB 没有正文阅读顺序');
+    if (!this.spines.length) throw new Error(AppLocale.text($r('app.string.localized_epub_parser_service_005')));
     const nav = items.find((item: EpubXmlNode): boolean => item.attr('properties').split(/\s+/).includes('nav'));
     if (nav !== undefined) {
       const path = EpubOriginalDocument.resolve(opfPath, nav.attr('href'));

@@ -1,3 +1,4 @@
+import { AppLocale } from '../../../utils/AppLocale';
 import { LocalRuleQuickJsRequest, LocalRuleQuickJsRuntime } from '../LocalRuleQuickJsRuntime';
 import { util } from '@kit.ArkTS';
 import { LightSourceTiming } from './LightSourceTiming';
@@ -29,25 +30,25 @@ export class LightSourceSandbox {
 
   static async evaluateImage(script: string, input: Uint8Array, cancelled: () => boolean): Promise<Uint8Array> {
     if (!input.length || input.length > 20 * 1024 * 1024 || script.length > 384 * 1024) {
-      throw new Error('图片脚本输入超过限制');
+      throw new Error(AppLocale.text($r('app.string.localized_light_source_sandbox_001')));
     }
     if (LightSourceSandbox.imageQueue.length + (LightSourceSandbox.imageActive ? 1 : 0) >=
       LightSourceSandbox.MAX_IMAGE_TASKS) {
-      throw new Error('图片脚本队列已满，请稍后重试');
+      throw new Error(AppLocale.text($r('app.string.localized_light_source_sandbox_002')));
     }
     const ticket = ++LightSourceSandbox.imageSequence;
     LightSourceSandbox.imageQueue.push(ticket);
     const queuedAt = Date.now();
     try {
       while (LightSourceSandbox.imageActive || LightSourceSandbox.imageQueue[0] !== ticket) {
-        if (cancelled()) throw new Error('书源请求已取消');
-        if (Date.now() - queuedAt >= 30000) throw new Error('图片脚本排队超时');
+        if (cancelled()) throw new Error(AppLocale.text($r('app.string.localized_light_source_sandbox_003')));
+        if (Date.now() - queuedAt >= 30000) throw new Error(AppLocale.text($r('app.string.localized_light_source_sandbox_004')));
         await new Promise<void>((resolve): void => { setTimeout(resolve, 25); });
       }
-      if (cancelled()) throw new Error('书源请求已取消');
+      if (cancelled()) throw new Error(AppLocale.text($r('app.string.localized_light_source_sandbox_003')));
     } catch (error) {
       LightSourceSandbox.imageQueue = LightSourceSandbox.imageQueue.filter((id: number): boolean => id !== ticket);
-      throw new Error(error instanceof Error ? error.message : '图片脚本排队失败');
+      throw new Error(error instanceof Error ? error.message : AppLocale.text($r('app.string.localized_light_source_sandbox_005')));
     }
     LightSourceSandbox.imageQueue.shift();
     LightSourceSandbox.imageActive = true;
@@ -63,9 +64,9 @@ export class LightSourceSandbox {
       request.binaryInput = input;
       request.cancelSignal = signal;
       const result = await LocalRuleQuickJsRuntime.execute(request);
-      if (cancelled()) throw new Error('书源请求已取消');
-      if (Date.now() - startedAt >= 10000) throw new Error('图片脚本超时');
-      if (!result.success) throw new Error(result.errorMessage || '图片脚本执行失败');
+      if (cancelled()) throw new Error(AppLocale.text($r('app.string.localized_light_source_sandbox_003')));
+      if (Date.now() - startedAt >= 10000) throw new Error(AppLocale.text($r('app.string.localized_light_source_sandbox_006')));
+      if (!result.success) throw new Error(result.errorMessage || AppLocale.text($r('app.string.localized_light_source_sandbox_007')));
       return result.bytes;
     } finally {
       if (timer >= 0) clearInterval(timer);
@@ -80,8 +81,8 @@ export class LightSourceSandbox {
     request.timeoutMs = Math.max(1, Math.min(2000, timeoutMs));
     request.stackLimitBytes = 1024 * 1024;
     const result = await LocalRuleQuickJsRuntime.execute(request);
-    if (!result.success) throw new Error(result.errorMessage || '原生 JS 执行失败');
-    if (result.value.length > 8 * 1024 * 1024) throw new Error('原生 JS 输出超过限制');
+    if (!result.success) throw new Error(result.errorMessage || AppLocale.text($r('app.string.localized_light_source_sandbox_008')));
+    if (result.value.length > 8 * 1024 * 1024) throw new Error(AppLocale.text($r('app.string.localized_light_source_sandbox_009')));
     return JSON.stringify({value:result.value,elapsedMs:result.elapsedMs});
   }
   static async evaluateNativeHost(script: string, sourceUrl: string, timeoutMs: number,
@@ -95,7 +96,7 @@ export class LightSourceSandbox {
     check();
     const result = await LocalRuleQuickJsRuntime.execute(request);
     check();
-    if (!result.success) throw new Error(result.errorMessage || '原生 JS 执行失败');
+    if (!result.success) throw new Error(result.errorMessage || AppLocale.text($r('app.string.localized_light_source_sandbox_008')));
     return result.value;
   }
   static async evaluate(script: string, sourceUrl: string, timingId: number = 0): Promise<string> {
@@ -106,7 +107,7 @@ export class LightSourceSandbox {
       const envelope = await LightSourceSandbox.evaluateStep(script, sourceUrl, responses, deadline, timingId, replay);
       if (!envelope.request) return envelope.value;
       const pending = envelope.request;
-      if (pending.data.length > 4 * 1024 * 1024 || !envelope.key) throw new Error('字符解码输入超过限制');
+      if (pending.data.length > 4 * 1024 * 1024 || !envelope.key) throw new Error(AppLocale.text($r('app.string.localized_light_source_sandbox_010')));
       const response = new LightDecodeValue();
       try {
         let decoder = decoders.get(pending.id);
@@ -115,10 +116,10 @@ export class LightSourceSandbox {
           decoders.set(pending.id, decoder);
         }
         response.value = decoder.decodeToString(new Uint8Array(pending.data), {stream:pending.stream});
-      } catch (error) { response.error = error instanceof Error ? error.message : '字符解码失败'; }
+      } catch (error) { response.error = error instanceof Error ? error.message : AppLocale.text($r('app.string.localized_light_source_sandbox_011')); }
       responses[envelope.key] = response;
     }
-    throw new Error('字符解码超过执行预算');
+    throw new Error(AppLocale.text($r('app.string.localized_light_source_sandbox_012')));
   }
   private static async evaluateStep(script: string, sourceUrl: string,
     responses: Record<string, LightDecodeValue>, deadline: number, timingId: number, replay: number): Promise<LightDecodeEnvelope> {
@@ -134,7 +135,7 @@ export class LightSourceSandbox {
       'globalThis.__lightNextDecoderId=0;globalThis.__lightDecodeBridge=function(id,charset,data,opts,read){' +
       'var bytes=data===undefined?[]:Array.from(data instanceof ArrayBuffer?new Uint8Array(data):' +
       '(ArrayBuffer.isView(data)?new Uint8Array(data.buffer,data.byteOffset,data.byteLength):data));' +
-      'if(bytes.length>4194304)throw Error("字符解码输入超过限制");' +
+      "if(bytes.length>4194304)throw Error(\"localized_worker_001\");" +
       'var req={id:id,charset:String(charset),data:bytes,fatal:!!opts.fatal,ignoreBOM:!!opts.ignoreBOM,stream:!!read.stream};' +
       'return codec(req);};' +
       'try{var value=(0,eval)(' + JSON.stringify(script) + ');' +
@@ -150,7 +151,7 @@ export class LightSourceSandbox {
     const result = await LocalRuleQuickJsRuntime.execute(request);
     LightSourceTiming.end(timingId, 'quickjs-roundtrip', executionStartedAt,
       `nativeMs=${result.elapsedMs} success=${result.success} decodeReplay=${replay}`);
-    if (!result.success) throw new Error(result.errorMessage || '书源脚本执行失败');
+    if (!result.success) throw new Error(result.errorMessage || AppLocale.text($r('app.string.localized_light_source_sandbox_013')));
     const envelope: LightDecodeEnvelope = JSON.parse(result.value);
     return envelope;
   }

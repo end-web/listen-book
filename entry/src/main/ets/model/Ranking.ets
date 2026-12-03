@@ -23,6 +23,7 @@ export class RankingBoard {
   endpoint: string;
   @Trace books: RankingBook[] = [];
   @Trace fetchedAt: number = 0;
+  @Trace dataDate: string = '';
   @Trace unavailable: boolean = false;
   @Trace stale: boolean = false;
 

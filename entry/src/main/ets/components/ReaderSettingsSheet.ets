@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from './InfinityLoadingIndicator';
 import { ReaderMarginSlider, ReaderEdgeTabs } from './ReaderMarginControls';
 import { ReaderRegionStyle } from '../model/ReaderRegionStyle';
@@ -891,7 +892,7 @@ export struct ReaderSettingsSheet {
           .fontColor($r('sys.color.font_primary'))
           .fontWeight(FontWeight.Bold)
         Blank()
-        Text('恢复默认')
+        Text(AppLocale.text($r('app.string.reader_theme_reset')))
           .fontSize(AppFont.Caption)
           .fontColor($r('sys.color.font_secondary'))
           .padding({ left: AppSpace.Sm, right: AppSpace.Sm, top: 6, bottom: 6 })

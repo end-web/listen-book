@@ -760,7 +760,7 @@ export class MembershipService {
     if (MembershipState.current.hasAccess) return;
     LibrarySyncService.instance.suspendForMembership();
     AudioSubtitleService.instance.revokeMembership();
-    AVSessionService.getInstance().closeDesktopLyric();
+    AVSessionService.getInstance().closeSubtitles();
     // 不等待备份任务：该任务可能正在等待本次会员查询，避免互相等待。
     AutoBackupService.instance.resetMembershipDefaults(context).catch((): void => {});
     if (MembershipState.current.confirmedInactive) {

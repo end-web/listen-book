@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { HdsCompat } from '../utils/HdsCompat';
 import { AdaptiveLayout } from '../utils/AdaptiveLayout';
@@ -202,7 +203,7 @@ export struct BlockMorePage {
       r.contentType === 'text' ? BookIdentity.onlineTextBookId(r.sourceUrl, r.bookUrl) :
         BookIdentity.onlineAudioBookId(r.sourceUrl || '', r.bookUrl || r.name),
       title: r.name,
-      author: r.author || '未知',
+      author: r.author || AppLocale.text($r('app.string.localized_block_more_page_001')),
       narrator: r.sourceName,
       cover: r.coverUrl || '',
       category: r.kind || '',

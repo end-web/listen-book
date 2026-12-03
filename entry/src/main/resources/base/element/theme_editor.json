@@ -1,39 +1,141 @@
 {
   "string": [
-    {"name":"theme_editor_reader","value":"阅读"},
-    {"name":"theme_field_background_reader_image","value":"阅读背景图片"},
-    {"name":"theme_editor_reader_hint","value":"图片随阅读配色选择浅色或深色版本，居中铺满并叠加阅读蒙层；个人阅读图片优先，留空沿用现有纸张。预览采用默认纸张与 35% 蒙层，实际效果跟随阅读设置。"},
-    {"name":"theme_editor_preview_reader_chapter","value":"第一章 · 林间微光"},
-    {"name":"theme_editor_preview_reader_body","value":"　　清晨的光落在窗沿，纸页间浮起浅浅的暖意。沿着山间的小路向前，露水映着树梢，风送来草木的清香。\n\n　　翻开随身的书，故事从一行文字慢慢展开。远处的山色与近旁的枝叶相映，每一次停留，都为旅途添上一段温柔的记忆。\n\n　　午后的云影掠过庭院，杯中的茶还留着余温。静静读完这一页，再循着文字，走向下一处风景。"},
-    {"name":"theme_editor_preview_reader_progress","value":"1 / 24"},
-    {"name":"theme_editor_buttons","value":"顶部按钮"},
-    {"name":"theme_editor_buttons_hint","value":"整按钮图片包含图标与底板，透明区域保留页面背景；留空沿用现有按钮"},
-    {"name":"theme_editor_button_page","value":"选择页面后编辑顶部按钮"},
-    {"name":"theme_editor_button_preview","value":"状态预览"},
-    {"name":"theme_field_button_shelf_search","value":"书架搜索"},
-    {"name":"theme_field_button_shelf_searchActive","value":"书架搜索展开或已输入"},
-    {"name":"theme_field_button_shelf_filter","value":"书架状态筛选"},
-    {"name":"theme_field_button_shelf_group","value":"书架分组"},
-    {"name":"theme_field_button_shelf_groupActive","value":"书架已选分组"},
-    {"name":"theme_field_button_shelf_groupManage","value":"书房分组管理"},
-    {"name":"theme_field_button_shelf_import","value":"书架本地导入"},
-    {"name":"theme_field_button_shelf_updates","value":"书架更新"},
-    {"name":"theme_field_button_shelf_viewList","value":"书架切换列表"},
-    {"name":"theme_field_button_shelf_viewCollection","value":"书架切换书房"},
-    {"name":"theme_field_button_shelf_viewGrid","value":"书架切换网格"},
-    {"name":"theme_field_button_shelf_add","value":"书房分组添加书籍"},
-    {"name":"theme_field_button_shelf_expand","value":"书房分组展开"},
-    {"name":"theme_field_button_shelf_collapse","value":"书房分组收起"},
-    {"name":"theme_field_button_shelf_close","value":"书房分组关闭"},
-    {"name":"theme_field_button_record_back","value":"记录页返回"},
-    {"name":"theme_field_button_record_filter","value":"记录内容筛选"},
-    {"name":"theme_field_button_record_filterActive","value":"记录内容已筛选"},
-    {"name":"theme_field_button_record_excerpt","value":"记录摘录"},
-    {"name":"theme_field_button_record_history","value":"记录历史"},
-    {"name":"theme_field_button_record_edit","value":"记录编辑"},
-    {"name":"theme_field_button_record_done","value":"记录编辑完成"},
-    {"name":"theme_field_button_record_locked","value":"记录编辑锁定"},
-    { "name": "theme_editor_file_filter", "value": "简听主题|.jttheme" },
+    {
+      "name": "theme_editor_reader",
+      "value": "阅读"
+    },
+    {
+      "name": "theme_field_background_reader_image",
+      "value": "阅读背景图片"
+    },
+    {
+      "name": "theme_editor_reader_hint",
+      "value": "图片随阅读配色选择浅色或深色版本，居中铺满并叠加阅读蒙层；个人阅读图片优先，留空沿用现有纸张。预览采用默认纸张与 35% 蒙层，实际效果跟随阅读设置。"
+    },
+    {
+      "name": "theme_editor_preview_reader_chapter",
+      "value": "第一章 · 林间微光"
+    },
+    {
+      "name": "theme_editor_preview_reader_body",
+      "value": "　　清晨的光落在窗沿，纸页间浮起浅浅的暖意。沿着山间的小路向前，露水映着树梢，风送来草木的清香。\n\n　　翻开随身的书，故事从一行文字慢慢展开。远处的山色与近旁的枝叶相映，每一次停留，都为旅途添上一段温柔的记忆。\n\n　　午后的云影掠过庭院，杯中的茶还留着余温。静静读完这一页，再循着文字，走向下一处风景。"
+    },
+    {
+      "name": "theme_editor_preview_reader_progress",
+      "value": "1 / 24"
+    },
+    {
+      "name": "theme_editor_buttons",
+      "value": "顶部按钮"
+    },
+    {
+      "name": "theme_editor_buttons_hint",
+      "value": "整按钮图片包含图标与底板，透明区域保留页面背景；留空沿用现有按钮"
+    },
+    {
+      "name": "theme_editor_button_page",
+      "value": "选择页面后编辑顶部按钮"
+    },
+    {
+      "name": "theme_editor_button_preview",
+      "value": "状态预览"
+    },
+    {
+      "name": "theme_field_button_shelf_search",
+      "value": "书架搜索"
+    },
+    {
+      "name": "theme_field_button_shelf_searchActive",
+      "value": "书架搜索展开或已输入"
+    },
+    {
+      "name": "theme_field_button_shelf_filter",
+      "value": "书架状态筛选"
+    },
+    {
+      "name": "theme_field_button_shelf_group",
+      "value": "书架分组"
+    },
+    {
+      "name": "theme_field_button_shelf_groupActive",
+      "value": "书架已选分组"
+    },
+    {
+      "name": "theme_field_button_shelf_groupManage",
+      "value": "书房分组管理"
+    },
+    {
+      "name": "theme_field_button_shelf_import",
+      "value": "书架本地导入"
+    },
+    {
+      "name": "theme_field_button_shelf_updates",
+      "value": "书架更新"
+    },
+    {
+      "name": "theme_field_button_shelf_viewList",
+      "value": "书架切换列表"
+    },
+    {
+      "name": "theme_field_button_shelf_viewCollection",
+      "value": "书架切换书房"
+    },
+    {
+      "name": "theme_field_button_shelf_viewGrid",
+      "value": "书架切换网格"
+    },
+    {
+      "name": "theme_field_button_shelf_add",
+      "value": "书房分组添加书籍"
+    },
+    {
+      "name": "theme_field_button_shelf_expand",
+      "value": "书房分组展开"
+    },
+    {
+      "name": "theme_field_button_shelf_collapse",
+      "value": "书房分组收起"
+    },
+    {
+      "name": "theme_field_button_shelf_close",
+      "value": "书房分组关闭"
+    },
+    {
+      "name": "theme_field_button_record_back",
+      "value": "记录页返回"
+    },
+    {
+      "name": "theme_field_button_record_filter",
+      "value": "记录内容筛选"
+    },
+    {
+      "name": "theme_field_button_record_filterActive",
+      "value": "记录内容已筛选"
+    },
+    {
+      "name": "theme_field_button_record_excerpt",
+      "value": "记录摘录"
+    },
+    {
+      "name": "theme_field_button_record_history",
+      "value": "记录历史"
+    },
+    {
+      "name": "theme_field_button_record_edit",
+      "value": "记录编辑"
+    },
+    {
+      "name": "theme_field_button_record_done",
+      "value": "记录编辑完成"
+    },
+    {
+      "name": "theme_field_button_record_locked",
+      "value": "记录编辑锁定"
+    },
+    {
+      "name": "theme_editor_file_filter",
+      "value": "简听主题|.jttheme"
+    },
     {
       "name": "theme_field_color_background",
       "value": "页面底色"

@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { ImmersiveMenu } from '../utils/ImmersiveMenu';
 import { ImmersiveMenuHeader } from '../components/ImmersiveMenuHeader';
@@ -990,7 +991,7 @@ export struct SearchPage {
     const book: Book = {
       id,
       title: result.name,
-      author: result.author || '未知',
+      author: result.author || AppLocale.text($r('app.string.localized_block_more_page_001')),
       narrator: result.sourceName,
       cover: result.coverUrl || '',
       category: result.kind || '',

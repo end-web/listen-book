@@ -1,0 +1,1700 @@
+{
+  "string": [
+    {
+      "name": "localized_chapter_list_item_001",
+      "value": "Played %1$s"
+    },
+    {
+      "name": "localized_chapter_sheet_001",
+      "value": "%1$s matching %2$s"
+    },
+    {
+      "name": "localized_chapter_sheet_002",
+      "value": "%1$s %2$s · Switch range"
+    },
+    {
+      "name": "localized_chapter_sheet_003",
+      "value": "episodes"
+    },
+    {
+      "name": "localized_chapter_sheet_004",
+      "value": "Loading chapters"
+    },
+    {
+      "name": "localized_chapter_sheet_005",
+      "value": "Search episodes"
+    },
+    {
+      "name": "localized_chapter_sheet_006",
+      "value": "No matching chapters"
+    },
+    {
+      "name": "localized_reader_theme_001",
+      "value": "Night"
+    },
+    {
+      "name": "localized_about_page_001",
+      "value": "Privacy policy"
+    },
+    {
+      "name": "localized_about_page_002",
+      "value": "About"
+    },
+    {
+      "name": "localized_block_more_page_001",
+      "value": "Unknown"
+    },
+    {
+      "name": "localized_book_detail_page_001",
+      "value": "Downloaded %1$s/%2$s"
+    },
+    {
+      "name": "localized_book_detail_page_002",
+      "value": "Downloading %1$s/%2$s · %3$s%"
+    },
+    {
+      "name": "localized_book_detail_page_003",
+      "value": "· Failure %1$s"
+    },
+    {
+      "name": "localized_book_detail_page_004",
+      "value": "Suspended %1$s/%2$s"
+    },
+    {
+      "name": "localized_book_detail_page_005",
+      "value": "Downloaded %1$s/%2$s · Failed %3$s%4$s"
+    },
+    {
+      "name": "localized_book_detail_page_006",
+      "value": "%1$s hr"
+    },
+    {
+      "name": "localized_book_detail_page_007",
+      "value": "%1$s min"
+    },
+    {
+      "name": "localized_book_detail_page_008",
+      "value": "%2$s %1$s"
+    },
+    {
+      "name": "localized_book_detail_page_009",
+      "value": "Not downloaded"
+    },
+    {
+      "name": "localized_book_detail_page_010",
+      "value": "Show more"
+    },
+    {
+      "name": "localized_download_manager_page_001",
+      "value": "Suspended · %1$s/%2$s"
+    },
+    {
+      "name": "localized_download_manager_page_002",
+      "value": "Downloading · %1$s/%2$s · %3$s%"
+    },
+    {
+      "name": "localized_download_manager_page_003",
+      "value": "%1$s/%2$s · Failed %3$s · %4$s"
+    },
+    {
+      "name": "localized_download_manager_page_004",
+      "value": "Completed · %1$s/%2$s"
+    },
+    {
+      "name": "localized_download_manager_page_005",
+      "value": "Delete all offline audio for “%1$s”? The book will stay in your library."
+    },
+    {
+      "name": "localized_download_manager_page_006",
+      "value": "%1$s books · %2$s"
+    },
+    {
+      "name": "localized_download_manager_page_007",
+      "value": "Download failed, please try again"
+    },
+    {
+      "name": "localized_download_manager_page_008",
+      "value": "Unknown author"
+    },
+    {
+      "name": "localized_download_manager_page_009",
+      "value": "Exporting"
+    },
+    {
+      "name": "localized_download_manager_page_010",
+      "value": "Downloads"
+    },
+    {
+      "name": "localized_favorite_page_001",
+      "value": "%1$s/%2$s Chapter"
+    },
+    {
+      "name": "localized_favorite_page_002",
+      "value": "Total %1$s chapters"
+    },
+    {
+      "name": "localized_favorite_page_003",
+      "value": "Total %1$s%2$s"
+    },
+    {
+      "name": "localized_favorite_page_004",
+      "value": "E-book cache missing"
+    },
+    {
+      "name": "localized_favorite_page_005",
+      "value": "Audiobook cache missing"
+    },
+    {
+      "name": "localized_favorite_page_006",
+      "value": "The collection record is still there"
+    },
+    {
+      "name": "localized_favorite_page_007",
+      "value": "Cache missing · Add after searching again"
+    },
+    {
+      "name": "localized_favorite_page_008",
+      "value": "Cache miss"
+    },
+    {
+      "name": "localized_home_page_001",
+      "value": "More"
+    },
+    {
+      "name": "localized_import_page_001",
+      "value": "Unzip %1$s.zip"
+    },
+    {
+      "name": "localized_import_page_002",
+      "value": "%1$s: Saved, failed to add to bookshelf"
+    },
+    {
+      "name": "localized_import_page_003",
+      "value": "Import audio %1$s/%2$s"
+    },
+    {
+      "name": "localized_import_page_004",
+      "value": "ZIP exceeds 32 GiB"
+    },
+    {
+      "name": "localized_import_page_005",
+      "value": "Preparation for decompression failed:"
+    },
+    {
+      "name": "localized_import_page_006",
+      "value": "ZIP decompressed content exceeds 64 GiB"
+    },
+    {
+      "name": "localized_import_page_007",
+      "value": "Decompression failed"
+    },
+    {
+      "name": "localized_import_page_008",
+      "value": "ZIP more than 100000 files or directories"
+    },
+    {
+      "name": "localized_import_page_009",
+      "value": "ZIP over 50,000 importable files"
+    },
+    {
+      "name": "localized_import_page_010",
+      "value": "A single audio book has more than 50,000 episodes"
+    },
+    {
+      "name": "localized_import_page_011",
+      "value": "There are no supported audio or e-books in the archive"
+    },
+    {
+      "name": "localized_player_page_001",
+      "value": "Delete the offline audio of \"%1$s\"?"
+    },
+    {
+      "name": "localized_player_page_002",
+      "value": " hr"
+    },
+    {
+      "name": "localized_player_page_003",
+      "value": " min"
+    },
+    {
+      "name": "localized_player_page_004",
+      "value": " sec"
+    },
+    {
+      "name": "localized_player_page_005",
+      "value": "Delete single chapter download"
+    },
+    {
+      "name": "localized_profile_page_001",
+      "value": "Support and contact"
+    },
+    {
+      "name": "localized_reader_page_001",
+      "value": "Invalid e-book parameter"
+    },
+    {
+      "name": "localized_reader_page_002",
+      "value": "EBook not found"
+    },
+    {
+      "name": "localized_reader_page_003",
+      "value": "There are currently no chapters to read in this book"
+    },
+    {
+      "name": "localized_reader_page_004",
+      "value": "Invalid chapter index"
+    },
+    {
+      "name": "localized_reader_page_005",
+      "value": "This e-book cannot be opened at the moment"
+    },
+    {
+      "name": "localized_reading_stats_page_001",
+      "value": "Unknown books"
+    },
+    {
+      "name": "localized_rule_source_debug_page_001",
+      "value": "Type: %1$s"
+    },
+    {
+      "name": "localized_rule_source_debug_page_002",
+      "value": "Book source does not exist"
+    },
+    {
+      "name": "localized_rule_source_debug_page_003",
+      "value": "Book source debugging has been canceled"
+    },
+    {
+      "name": "localized_rule_source_debug_page_004",
+      "value": "Book source debugging"
+    },
+    {
+      "name": "localized_rule_source_debug_page_005",
+      "value": "Unknown book source"
+    },
+    {
+      "name": "localized_rule_source_debug_page_006",
+      "value": "Text"
+    },
+    {
+      "name": "localized_rule_source_debug_page_007",
+      "value": "Others"
+    },
+    {
+      "name": "localized_rule_source_debug_page_008",
+      "value": "Debugging phase"
+    },
+    {
+      "name": "localized_rule_source_debug_page_009",
+      "value": "Details"
+    },
+    {
+      "name": "localized_rule_source_debug_page_010",
+      "value": "Full link"
+    },
+    {
+      "name": "localized_rule_source_debug_page_011",
+      "value": "Please enter search keywords"
+    },
+    {
+      "name": "localized_rule_source_debug_page_012",
+      "value": "Details page URL"
+    },
+    {
+      "name": "localized_rule_source_debug_page_013",
+      "value": "Book URL"
+    },
+    {
+      "name": "localized_rule_source_debug_page_014",
+      "value": "Chapter URL"
+    },
+    {
+      "name": "localized_rule_source_debug_page_015",
+      "value": "Please enter URL"
+    },
+    {
+      "name": "localized_rule_source_debug_page_016",
+      "value": "Debug log"
+    },
+    {
+      "name": "localized_rule_source_edit_page_001",
+      "value": "Edit source"
+    },
+    {
+      "name": "localized_rule_source_edit_page_002",
+      "value": "Basic"
+    },
+    {
+      "name": "localized_rule_source_edit_page_003",
+      "value": "Book source name"
+    },
+    {
+      "name": "localized_rule_source_edit_page_004",
+      "value": "Please enter the book source address (URL)"
+    },
+    {
+      "name": "localized_rule_source_edit_page_005",
+      "value": "Book source type"
+    },
+    {
+      "name": "localized_rule_source_edit_page_006",
+      "value": "Optional, such as: fantasy, city"
+    },
+    {
+      "name": "localized_rule_source_edit_page_007",
+      "value": "Book source notes"
+    },
+    {
+      "name": "localized_rule_source_edit_page_008",
+      "value": "Optional, remarks"
+    },
+    {
+      "name": "localized_rule_source_edit_page_009",
+      "value": "Login address"
+    },
+    {
+      "name": "localized_rule_source_edit_page_010",
+      "value": "Optional, needs to be filled in when logging in"
+    },
+    {
+      "name": "localized_rule_source_edit_page_011",
+      "value": "JS library"
+    },
+    {
+      "name": "localized_rule_source_edit_page_012",
+      "value": "Optional, custom JS function"
+    },
+    {
+      "name": "localized_rule_source_edit_page_013",
+      "value": "Request header (Header)"
+    },
+    {
+      "name": "localized_rule_source_edit_page_014",
+      "value": "Optional, JSON format"
+    },
+    {
+      "name": "localized_rule_source_edit_page_015",
+      "value": "Variable"
+    },
+    {
+      "name": "localized_rule_source_edit_page_016",
+      "value": "Search rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_017",
+      "value": "Search address"
+    },
+    {
+      "name": "localized_rule_source_edit_page_018",
+      "value": "{{key}} is the keyword placeholder"
+    },
+    {
+      "name": "localized_rule_source_edit_page_019",
+      "value": "Book List Rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_020",
+      "value": "Rules for locating book lists"
+    },
+    {
+      "name": "localized_rule_source_edit_page_021",
+      "value": "Book title rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_022",
+      "value": "Extract book title"
+    },
+    {
+      "name": "localized_rule_source_edit_page_023",
+      "value": "Author rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_024",
+      "value": "Extract author"
+    },
+    {
+      "name": "localized_rule_source_edit_page_025",
+      "value": "Cover rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_026",
+      "value": "Extract cover URL"
+    },
+    {
+      "name": "localized_rule_source_edit_page_027",
+      "value": "Introduction to rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_028",
+      "value": "Extraction introduction"
+    },
+    {
+      "name": "localized_rule_source_edit_page_029",
+      "value": "Classification rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_030",
+      "value": "Extract classification"
+    },
+    {
+      "name": "localized_rule_source_edit_page_031",
+      "value": "Details page address rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_032",
+      "value": "Extract detail page URL"
+    },
+    {
+      "name": "localized_rule_source_edit_page_033",
+      "value": "Latest chapter rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_034",
+      "value": "Optional"
+    },
+    {
+      "name": "localized_rule_source_edit_page_035",
+      "value": "Detailed rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_036",
+      "value": "Initialization rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_037",
+      "value": "Optional, preprocess JS"
+    },
+    {
+      "name": "localized_rule_source_edit_page_038",
+      "value": "Directory page address rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_039",
+      "value": "Extract directory page URL"
+    },
+    {
+      "name": "localized_rule_source_edit_page_040",
+      "value": "Directory rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_041",
+      "value": "Chapter List Rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_042",
+      "value": "Locate chapter list"
+    },
+    {
+      "name": "localized_rule_source_edit_page_043",
+      "value": "Chapter Name Rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_044",
+      "value": "Extract chapter name"
+    },
+    {
+      "name": "localized_rule_source_edit_page_045",
+      "value": "Chapter address rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_046",
+      "value": "Extract chapter URL"
+    },
+    {
+      "name": "localized_rule_source_edit_page_047",
+      "value": "Table of Contents Next Page Rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_048",
+      "value": "Optional, used for multi-page directories"
+    },
+    {
+      "name": "localized_rule_source_edit_page_049",
+      "value": "VIP tag rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_050",
+      "value": "Paid tag rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_051",
+      "value": "Audio duration rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_052",
+      "value": "Optional, extraction duration"
+    },
+    {
+      "name": "localized_rule_source_edit_page_053",
+      "value": "Audio rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_054",
+      "value": "Body rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_055",
+      "value": "Audio address rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_056",
+      "value": "Extract audio URL"
+    },
+    {
+      "name": "localized_rule_source_edit_page_057",
+      "value": "Body content rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_058",
+      "value": "Extract text"
+    },
+    {
+      "name": "localized_rule_source_edit_page_059",
+      "value": "Chapter Title Rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_060",
+      "value": "Optional, re-extract headers"
+    },
+    {
+      "name": "localized_rule_source_edit_page_061",
+      "value": "Text next page rules"
+    },
+    {
+      "name": "localized_rule_source_edit_page_062",
+      "value": "Optional, used when paginating text"
+    },
+    {
+      "name": "localized_rule_source_edit_page_063",
+      "value": "Optional, regular replacement"
+    },
+    {
+      "name": "localized_rule_source_login_page_001",
+      "value": "Web login canceled"
+    },
+    {
+      "name": "localized_rule_source_login_page_002",
+      "value": "The web page login address is invalid"
+    },
+    {
+      "name": "localized_rule_source_login_page_003",
+      "value": "Web page login preparation failed"
+    },
+    {
+      "name": "localized_rule_source_login_page_004",
+      "value": "Web page login and save failed"
+    },
+    {
+      "name": "localized_rule_source_login_page_005",
+      "value": "Web page login content read timeout"
+    },
+    {
+      "name": "localized_rule_source_login_page_006",
+      "value": "The webpage login content exceeds the return size limit"
+    },
+    {
+      "name": "localized_rule_source_login_page_007",
+      "value": "The web page login content format is invalid."
+    },
+    {
+      "name": "localized_rule_source_login_page_008",
+      "value": "Certificate verification failed"
+    },
+    {
+      "name": "localized_rule_source_page_001",
+      "value": "Unable to get context"
+    },
+    {
+      "name": "localized_settings_page_001",
+      "value": "Light"
+    },
+    {
+      "name": "localized_settings_page_002",
+      "value": "Dark"
+    },
+    {
+      "name": "localized_settings_page_003",
+      "value": "Off"
+    },
+    {
+      "name": "localized_settings_page_004",
+      "value": "1 chapter"
+    },
+    {
+      "name": "localized_settings_page_005",
+      "value": "5 chapters"
+    },
+    {
+      "name": "localized_settings_page_006",
+      "value": "10 chapters"
+    },
+    {
+      "name": "localized_settings_page_007",
+      "value": "Open on launch"
+    },
+    {
+      "name": "localized_app_backup_service_001",
+      "value": "The book source contains capabilities that are not supported by the current version."
+    },
+    {
+      "name": "localized_app_backup_service_002",
+      "value": "Wait for retest after recovery"
+    },
+    {
+      "name": "localized_audio_service_001",
+      "value": "Radio connection interrupted, please try again later"
+    },
+    {
+      "name": "localized_audio_service_002",
+      "value": "Unable to obtain audio address, please check the network or try again later"
+    },
+    {
+      "name": "localized_audio_service_003",
+      "value": "Audio source is unavailable, please click to try again"
+    },
+    {
+      "name": "localized_audio_service_004",
+      "value": "timed out"
+    },
+    {
+      "name": "localized_audio_service_005",
+      "value": "Audio URL request timed out. Tap to retry."
+    },
+    {
+      "name": "localized_audio_service_006",
+      "value": "Playback failed, please click to try again"
+    },
+    {
+      "name": "localized_audio_service_007",
+      "value": "The local audio file has been lost and there is no address to retrieve it"
+    },
+    {
+      "name": "localized_audio_service_008",
+      "value": "This book lacks available content sources"
+    },
+    {
+      "name": "localized_audio_service_009",
+      "value": "The content source is no longer available, please re-import and try again"
+    },
+    {
+      "name": "localized_audio_service_010",
+      "value": "The book source did not return the playable audio address."
+    },
+    {
+      "name": "localized_audio_service_011",
+      "value": "Audio address resolution failed"
+    },
+    {
+      "name": "localized_audio_service_012",
+      "value": "Audio URL request timed out"
+    },
+    {
+      "name": "localized_book_source_service_001",
+      "value": "Search normal, total %1$s items"
+    },
+    {
+      "name": "localized_book_source_service_002",
+      "value": "Partially available: %1$s; search link failed: %2$s"
+    },
+    {
+      "name": "localized_book_source_service_003",
+      "value": "The search link failed: %1$s; the discovery/reading failed: %2$s"
+    },
+    {
+      "name": "localized_book_source_service_004",
+      "value": "Search, details, directory and audio parsing are normal: %1$s"
+    },
+    {
+      "name": "localized_book_source_service_005",
+      "value": "Search, details, table of contents and text parsing are normal: %1$s"
+    },
+    {
+      "name": "localized_book_source_service_006",
+      "value": "Discovery, details, catalog and %1$s are parsed normally: %2$s"
+    },
+    {
+      "name": "localized_book_source_service_007",
+      "value": "Details parsing failed: %1$s"
+    },
+    {
+      "name": "localized_book_source_service_008",
+      "value": "Directory parsing failed: %1$s"
+    },
+    {
+      "name": "localized_book_source_service_009",
+      "value": "Cache task canceled"
+    },
+    {
+      "name": "localized_book_source_service_010",
+      "value": "The book source has been updated, please try again"
+    },
+    {
+      "name": "localized_book_source_service_011",
+      "value": "The chapter cannot be found in the current book source directory. Please refresh the book directory."
+    },
+    {
+      "name": "localized_book_source_service_012",
+      "value": "Unable to refresh the book information of the current book source"
+    },
+    {
+      "name": "localized_book_source_service_013",
+      "value": "The book source has been deleted or is unavailable"
+    },
+    {
+      "name": "localized_book_source_service_014",
+      "value": "The book source did not return a valid chapter"
+    },
+    {
+      "name": "localized_book_source_service_015",
+      "value": "Search test keyword cannot be empty"
+    },
+    {
+      "name": "localized_book_source_service_016",
+      "value": "The search request is normal, but there is no match for the current keyword."
+    },
+    {
+      "name": "localized_book_source_service_017",
+      "value": "Full search rules not configured"
+    },
+    {
+      "name": "localized_book_source_service_018",
+      "value": "The search request is normal. There is no match for the current keyword. The book source has been reserved."
+    },
+    {
+      "name": "localized_book_source_service_019",
+      "value": "Discovery address is missing or discovery is not enabled"
+    },
+    {
+      "name": "localized_book_source_service_020",
+      "value": "Book source is not executable"
+    },
+    {
+      "name": "localized_book_source_service_021",
+      "value": "No discovery classification was parsed"
+    },
+    {
+      "name": "localized_book_source_service_022",
+      "value": "Discovery category returned no verifiable books"
+    },
+    {
+      "name": "localized_book_source_service_023",
+      "value": "Found/read link did not obtain valid content"
+    },
+    {
+      "name": "localized_book_source_service_024",
+      "value": "Book source verification has been canceled"
+    },
+    {
+      "name": "localized_book_source_service_025",
+      "value": "The table of contents is normal, but there are no verifiable free chapters."
+    },
+    {
+      "name": "localized_book_source_service_026",
+      "value": "No playable HTTP audio address was resolved"
+    },
+    {
+      "name": "localized_book_source_service_027",
+      "value": "The chapter comic picture is empty"
+    },
+    {
+      "name": "localized_book_source_service_028",
+      "value": "Chapter text is empty"
+    },
+    {
+      "name": "localized_book_source_service_029",
+      "value": "There are no verifiable chapters in the table of contents"
+    },
+    {
+      "name": "localized_book_source_service_030",
+      "value": "Chapter content parsing failed"
+    },
+    {
+      "name": "localized_book_source_service_031",
+      "value": "The local book source is unavailable or has been deleted"
+    },
+    {
+      "name": "localized_book_source_service_032",
+      "value": "Duan Pingshu source is unavailable"
+    },
+    {
+      "name": "localized_download_policy_001",
+      "value": "Network interruption, please try again later"
+    },
+    {
+      "name": "localized_download_policy_002",
+      "value": "Insufficient storage space or unavailable directory"
+    },
+    {
+      "name": "localized_download_policy_003",
+      "value": "Download response is not valid audio"
+    },
+    {
+      "name": "localized_download_policy_004",
+      "value": "HLS audio offline downloading is not currently supported."
+    },
+    {
+      "name": "localized_download_policy_005",
+      "value": "Download canceled"
+    },
+    {
+      "name": "localized_download_service_001",
+      "value": "Downloading %1$s books"
+    },
+    {
+      "name": "localized_download_service_002",
+      "value": "%1$s · Paused"
+    },
+    {
+      "name": "localized_download_service_003",
+      "value": "%1$s/%2$s chapters completed, %3$s failed"
+    },
+    {
+      "name": "localized_download_service_004",
+      "value": "%1$s/%2$s chapters completed"
+    },
+    {
+      "name": "localized_download_service_005",
+      "value": "Content source unavailable"
+    },
+    {
+      "name": "localized_download_service_006",
+      "value": "Download directory is unavailable"
+    },
+    {
+      "name": "localized_download_service_007",
+      "value": "Download paused"
+    },
+    {
+      "name": "localized_download_service_008",
+      "value": "Offline download completed"
+    },
+    {
+      "name": "localized_download_service_009",
+      "value": "Offline download finished"
+    },
+    {
+      "name": "localized_local_book_import_service_001",
+      "value": "%1$s (continued)"
+    },
+    {
+      "name": "localized_local_book_import_service_002",
+      "value": "Insufficient space, please clear the storage and try again (another 256 MiB needs to be reserved)"
+    },
+    {
+      "name": "localized_local_book_import_service_003",
+      "value": "More than 50,000 chapters in a single book"
+    },
+    {
+      "name": "localized_local_book_import_service_004",
+      "value": "HTML needs to be 1 Byte to 32 MiB"
+    },
+    {
+      "name": "localized_local_book_import_service_005",
+      "value": "TXT needs to be 1 Byte to 256 MiB"
+    },
+    {
+      "name": "localized_local_book_import_service_006",
+      "value": "File reading interrupted"
+    },
+    {
+      "name": "localized_local_book_import_service_007",
+      "value": "EPUB over 50,000 sections"
+    },
+    {
+      "name": "localized_local_book_import_service_008",
+      "value": "No text sections available to read"
+    },
+    {
+      "name": "localized_home_source_service_001",
+      "value": "Home page source must be enabled and support discovery"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_001",
+      "value": "Book source task cancellation scope exceeds upper limit"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_002",
+      "value": "The book source task has timed out"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_003",
+      "value": "Book source task has been canceled"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_004",
+      "value": "The web login page is closed"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_005",
+      "value": "Waiting for web login only supports valid HTTPS addresses"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_006",
+      "value": "The webpage login content exceeds the input size limit"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_007",
+      "value": "There is a webpage waiting for login. Please complete or cancel first."
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_008",
+      "value": "Web login navigation is not ready yet"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_009",
+      "value": "Waiting for web page login timeout"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_010",
+      "value": "Unable to open web login page"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_011",
+      "value": "Web login only supports valid HTTPS addresses"
+    },
+    {
+      "name": "localized_local_rule_browser_login_coordinator_012",
+      "value": "Please complete the current web page login first"
+    },
+    {
+      "name": "localized_local_rule_debug_service_001",
+      "value": "Partially available: Discovery, Details, Table of Contents and Content Parsing Complete. \n%1$s\n%2$s"
+    },
+    {
+      "name": "localized_local_rule_debug_service_002",
+      "value": "%1$s; subsequent link failure: %2$s"
+    },
+    {
+      "name": "localized_local_rule_debug_service_003",
+      "value": "Search failed: %1$s"
+    },
+    {
+      "name": "localized_local_rule_debug_service_004",
+      "value": "Found and parsed out %1$s book"
+    },
+    {
+      "name": "localized_local_rule_debug_service_005",
+      "value": "Search and parse the book %1$s"
+    },
+    {
+      "name": "localized_local_rule_debug_service_006",
+      "value": "The directory parses out chapter %1$s"
+    },
+    {
+      "name": "localized_local_rule_debug_service_007",
+      "value": "Text parsing completed, total %1$s characters"
+    },
+    {
+      "name": "localized_local_rule_debug_service_008",
+      "value": "Found no categories to request"
+    },
+    {
+      "name": "localized_local_rule_debug_service_009",
+      "value": "Discovery request completed but no books fetched"
+    },
+    {
+      "name": "localized_local_rule_debug_service_010",
+      "value": "Table of contents has no readable chapters"
+    },
+    {
+      "name": "localized_local_rule_debug_service_011",
+      "value": "Please enter test address"
+    },
+    {
+      "name": "localized_local_rule_debug_service_012",
+      "value": "Debugging completed"
+    },
+    {
+      "name": "localized_local_rule_debug_service_013",
+      "value": "Debugging failed"
+    },
+    {
+      "name": "localized_local_rule_debug_service_014",
+      "value": "The search failed, continue to verify and discover the link"
+    },
+    {
+      "name": "localized_local_rule_debug_service_015",
+      "value": "Found that the classification failed, try the next classification"
+    },
+    {
+      "name": "localized_local_rule_debug_service_016",
+      "value": "Search request completed, but no books were retrieved"
+    },
+    {
+      "name": "localized_local_rule_debug_service_017",
+      "value": "The details did not parse out valid data."
+    },
+    {
+      "name": "localized_local_rule_debug_service_018",
+      "value": "Detailed analysis completed"
+    },
+    {
+      "name": "localized_local_rule_debug_service_019",
+      "value": "The table of contents did not resolve the chapters."
+    },
+    {
+      "name": "localized_local_rule_debug_service_020",
+      "value": "Audio address not resolved"
+    },
+    {
+      "name": "localized_local_rule_debug_service_021",
+      "value": "Text not parsed"
+    },
+    {
+      "name": "localized_local_rule_debug_service_022",
+      "value": "Audio address resolution completed"
+    },
+    {
+      "name": "localized_local_rule_dispatcher_001",
+      "value": "Commentary has been cancelled"
+    },
+    {
+      "name": "localized_local_rule_dispatcher_002",
+      "value": "Book source discovery is not enabled"
+    },
+    {
+      "name": "localized_local_rule_dispatcher_003",
+      "value": "The request was successful, but the search rules did not resolve any valid books."
+    },
+    {
+      "name": "localized_local_rule_dispatcher_004",
+      "value": "This book source format has been disabled. Please import the definition supported by light pages."
+    },
+    {
+      "name": "localized_local_rule_dispatcher_005",
+      "value": "Rule execution failed"
+    },
+    {
+      "name": "localized_local_rule_panel_service_001",
+      "value": "Book source login failed statement check"
+    },
+    {
+      "name": "localized_local_rule_source_bulk_tester_001",
+      "value": "Unsupported source verification mode"
+    },
+    {
+      "name": "localized_local_rule_source_bulk_tester_002",
+      "value": "Book source verification is running"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_001",
+      "value": "The book source download environment has been closed"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_002",
+      "value": "Book source file size is invalid"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_003",
+      "value": "Book source download file is incomplete"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_004",
+      "value": "The book source download environment is not ready"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_005",
+      "value": "Book source webpage download timeout"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_006",
+      "value": "Book source file exceeds 25 MiB"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_007",
+      "value": "Book source web page download failed"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_008",
+      "value": "The download file from the book source webpage is invalid"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_009",
+      "value": "Book source web page download failed to start"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_010",
+      "value": "Book source system download failed"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_011",
+      "value": "Book source system download timeout"
+    },
+    {
+      "name": "localized_local_rule_source_download_service_012",
+      "value": "Book source system download status failed to read"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_001",
+      "value": "JSON format error: %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_002",
+      "value": "No. %1$s book source: %2$s"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_003",
+      "value": "Book source content is empty"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_004",
+      "value": "No book source with valid name and address"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_005",
+      "value": "No source found"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_006",
+      "value": "Waiting for test"
+    },
+    {
+      "name": "localized_local_rule_source_import_parser_007",
+      "value": "Unknown error"
+    },
+    {
+      "name": "localized_local_rule_source_repository_001",
+      "value": "The book source does not exist: %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_002",
+      "value": "Book source session writing failed: %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_003",
+      "value": "Book source cookie writing failed: %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_004",
+      "value": "The book source has been locked, please unlock it first: %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_005",
+      "value": "Book source status update failed: %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_006",
+      "value": "The book source name is empty: %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_007",
+      "value": "Book source data exceeds 25 MiB: %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_008",
+      "value": "The original data of the book source cannot be reconstructed: %1$s%2$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_009",
+      "value": "The persistent book source cannot be parsed: %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_010",
+      "value": "%1$s cannot be empty"
+    },
+    {
+      "name": "localized_local_rule_source_repository_011",
+      "value": "%1$s length cannot exceed %2$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_012",
+      "value": "%1$s contains illegal characters"
+    },
+    {
+      "name": "localized_local_rule_source_repository_013",
+      "value": "The token length cannot exceed %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_014",
+      "value": "Cookie length cannot exceed %1$s"
+    },
+    {
+      "name": "localized_local_rule_source_repository_015",
+      "value": "Book source operating status exceeds 512 KiB"
+    },
+    {
+      "name": "localized_local_rule_source_repository_016",
+      "value": "Batch writing of book sources failed"
+    },
+    {
+      "name": "localized_local_rule_source_repository_017",
+      "value": "The book source has been locked, please unlock it first"
+    },
+    {
+      "name": "localized_local_rule_source_repository_018",
+      "value": "Some book sources do not exist and batch deletion has been cancelled."
+    },
+    {
+      "name": "localized_local_rule_source_repository_019",
+      "value": "LocalRuleSourceRepository has not been initialized yet"
+    },
+    {
+      "name": "localized_local_rule_source_repository_020",
+      "value": "Some book sources do not exist and the operation has been cancelled."
+    },
+    {
+      "name": "localized_local_rule_source_repository_021",
+      "value": "Group name cannot be empty"
+    },
+    {
+      "name": "localized_local_rule_source_repository_022",
+      "value": "Group name cannot exceed 100 characters"
+    },
+    {
+      "name": "localized_local_rule_source_repository_023",
+      "value": "Group name contains illegal characters"
+    },
+    {
+      "name": "localized_local_rule_source_repository_024",
+      "value": "Group name cannot contain delimiters"
+    },
+    {
+      "name": "localized_local_rule_source_repository_025",
+      "value": "Group does not exist"
+    },
+    {
+      "name": "localized_local_rule_source_repository_026",
+      "value": "The persistent book source cannot be parsed"
+    },
+    {
+      "name": "localized_local_rule_source_repository_027",
+      "value": "The compatibility layer has been updated and is waiting for retesting"
+    },
+    {
+      "name": "localized_local_rule_source_repository_028",
+      "value": "Book source address is empty"
+    },
+    {
+      "name": "localized_local_rule_source_repository_029",
+      "value": "Token contains illegal characters"
+    },
+    {
+      "name": "localized_local_rule_source_repository_030",
+      "value": "Cookie origin format is incorrect"
+    },
+    {
+      "name": "localized_local_rule_source_repository_031",
+      "value": "Cookie contains illegal characters"
+    },
+    {
+      "name": "localized_local_rule_tls_trust_store_001",
+      "value": "Certificate verification failed (certificate host: %1$s): %2$s"
+    },
+    {
+      "name": "localized_local_rule_tls_trust_store_002",
+      "value": "Certificate host is invalid"
+    },
+    {
+      "name": "localized_local_rule_tls_trust_store_003",
+      "value": "The certificate trust store has not been initialized"
+    },
+    {
+      "name": "localized_local_rule_tls_trust_store_004",
+      "value": "Certificate trusts more than 256 hosts"
+    },
+    {
+      "name": "localized_local_rule_tls_trust_store_005",
+      "value": "Certificate host"
+    },
+    {
+      "name": "localized_local_rule_web_session_001",
+      "value": "The web session has too many waiting tasks"
+    },
+    {
+      "name": "localized_local_rule_web_session_002",
+      "value": "Web session wait timeout"
+    },
+    {
+      "name": "localized_talebook_api_client_001",
+      "value": "Talebook request failed: %1$s"
+    },
+    {
+      "name": "localized_talebook_api_client_002",
+      "value": "Talebook connection failed: %1$s. IPv6-only NAS requires that the current network supports IPv6."
+    },
+    {
+      "name": "localized_talebook_api_client_003",
+      "value": "NAS not returning Talebook interface data"
+    },
+    {
+      "name": "localized_talebook_api_client_004",
+      "value": "The Talebook session has expired. Please reconnect at the book source login portal."
+    },
+    {
+      "name": "localized_talebook_api_client_005",
+      "value": "Talebook returned a non-site resource address"
+    },
+    {
+      "name": "localized_talebook_api_client_006",
+      "value": "Talebook book source has been deleted, please add it again"
+    },
+    {
+      "name": "localized_talebook_api_client_007",
+      "value": "Talebook version not recognized, please check NAS address"
+    },
+    {
+      "name": "localized_talebook_api_client_008",
+      "value": "The NAS address you log in again is inconsistent with the book source."
+    },
+    {
+      "name": "localized_talebook_source_identity_001",
+      "value": "Please enter the complete NAS address, for example http://nas.example.com:58080，不要附带路径或账号"
+    },
+    {
+      "name": "localized_stats_service_001",
+      "value": "%1$s month"
+    },
+    {
+      "name": "localized_stats_service_002",
+      "value": "Sun"
+    },
+    {
+      "name": "localized_stats_service_003",
+      "value": "Mon"
+    },
+    {
+      "name": "localized_stats_service_004",
+      "value": "Tue"
+    },
+    {
+      "name": "localized_stats_service_005",
+      "value": "Wed"
+    },
+    {
+      "name": "localized_stats_service_006",
+      "value": "Thu"
+    },
+    {
+      "name": "localized_stats_service_007",
+      "value": "Fri"
+    },
+    {
+      "name": "localized_stats_service_008",
+      "value": "Sat"
+    },
+    {
+      "name": "localized_epub_archive_001",
+      "value": "EPUB compressed package data is out of bounds or the file is closed"
+    },
+    {
+      "name": "localized_epub_archive_002",
+      "value": "EPUB compressed package data is incomplete"
+    },
+    {
+      "name": "localized_epub_archive_003",
+      "value": "EPUB ZIP64 data is incomplete"
+    },
+    {
+      "name": "localized_epub_archive_004",
+      "value": "EPUB ZIP64 value out of range"
+    },
+    {
+      "name": "localized_epub_archive_005",
+      "value": "Not a valid EPUB archive"
+    },
+    {
+      "name": "localized_epub_archive_006",
+      "value": "EPUB central directory is missing"
+    },
+    {
+      "name": "localized_epub_archive_007",
+      "value": "Splitting EPUB is not supported"
+    },
+    {
+      "name": "localized_epub_archive_008",
+      "value": "EPUB ZIP64 directory is invalid"
+    },
+    {
+      "name": "localized_epub_archive_009",
+      "value": "EPUB resource directory is too large or damaged"
+    },
+    {
+      "name": "localized_epub_archive_010",
+      "value": "EPUB resource directory is damaged"
+    },
+    {
+      "name": "localized_epub_archive_011",
+      "value": "EPUB resource is corrupted, encrypted or using split volumes"
+    },
+    {
+      "name": "localized_epub_archive_012",
+      "value": "EPUB resource path is invalid"
+    },
+    {
+      "name": "localized_epub_archive_013",
+      "value": "EPUB ZIP extension fields are corrupted"
+    },
+    {
+      "name": "localized_epub_archive_014",
+      "value": "EPUB contains duplicate resources with conflicting content"
+    },
+    {
+      "name": "localized_epub_archive_015",
+      "value": "EPUB file closed"
+    },
+    {
+      "name": "localized_epub_archive_016",
+      "value": "EPUB resource missing"
+    },
+    {
+      "name": "localized_epub_archive_017",
+      "value": "EPUB single resource is too large"
+    },
+    {
+      "name": "localized_epub_archive_018",
+      "value": "EPUB resource integrity check failed"
+    },
+    {
+      "name": "localized_widget_updater_001",
+      "value": "Nothing playing"
+    },
+    {
+      "name": "localized_widget_updater_002",
+      "value": "Tap to choose a book"
+    },
+    {
+      "name": "localized_chapter_cache_service_001",
+      "value": "The audio cache has not been initialized yet"
+    },
+    {
+      "name": "localized_chapter_cache_service_002",
+      "value": "Preloaded book sources are not available"
+    },
+    {
+      "name": "localized_chapter_cache_service_003",
+      "value": "Preparse audio address timeout"
+    },
+    {
+      "name": "localized_chapter_cache_service_004",
+      "value": "Preloading did not obtain a valid audio address"
+    },
+    {
+      "name": "localized_comic_image_plugin_service_001",
+      "value": "Comic picture plug-in|.jtplugin"
+    },
+    {
+      "name": "localized_data_service_001",
+      "value": "Local storage has not been initialized yet"
+    },
+    {
+      "name": "localized_data_service_002",
+      "value": "Local e-books are not available"
+    },
+    {
+      "name": "localized_data_service_003",
+      "value": "Invalid local chapter path"
+    },
+    {
+      "name": "localized_download_store_001",
+      "value": "Downloaded files are missing"
+    },
+    {
+      "name": "localized_download_store_002",
+      "value": "The downloaded file is incomplete (the size does not match the record)"
+    },
+    {
+      "name": "localized_download_store_003",
+      "value": "The downloaded file is too small or incomplete"
+    },
+    {
+      "name": "localized_download_store_004",
+      "value": "Download log file is not safe for writing"
+    },
+    {
+      "name": "localized_light_native_parser_service_001",
+      "value": "Parsing canceled"
+    },
+    {
+      "name": "localized_light_native_parser_service_002",
+      "value": "Parse input exceeds 8 MiB"
+    },
+    {
+      "name": "localized_light_native_parser_service_003",
+      "value": "The parsing queue is full"
+    },
+    {
+      "name": "localized_light_source_app_host_001",
+      "value": "The old web page request portal has been deactivated"
+    },
+    {
+      "name": "localized_light_source_bridge_001",
+      "value": "Book details canceled"
+    },
+    {
+      "name": "localized_light_source_cookies_001",
+      "value": "Web page login cookie scope is invalid"
+    },
+    {
+      "name": "localized_light_source_sandbox_001",
+      "value": "Image script input exceeds limit"
+    },
+    {
+      "name": "localized_light_source_sandbox_002",
+      "value": "The image script queue is full, please try again later."
+    },
+    {
+      "name": "localized_light_source_sandbox_003",
+      "value": "Source request canceled"
+    },
+    {
+      "name": "localized_light_source_sandbox_004",
+      "value": "Image script queue timeout"
+    },
+    {
+      "name": "localized_light_source_sandbox_005",
+      "value": "Image script queuing failed"
+    },
+    {
+      "name": "localized_light_source_sandbox_006",
+      "value": "Image script timeout"
+    },
+    {
+      "name": "localized_light_source_sandbox_007",
+      "value": "Image script execution failed"
+    },
+    {
+      "name": "localized_light_source_sandbox_008",
+      "value": "Native JS execution failed"
+    },
+    {
+      "name": "localized_light_source_sandbox_009",
+      "value": "Native JS output exceeds limit"
+    },
+    {
+      "name": "localized_light_source_sandbox_010",
+      "value": "Character decoding input exceeds limit"
+    },
+    {
+      "name": "localized_light_source_sandbox_011",
+      "value": "Character decoding failed"
+    },
+    {
+      "name": "localized_light_source_sandbox_012",
+      "value": "Character decoding exceeds execution budget"
+    },
+    {
+      "name": "localized_light_source_sandbox_013",
+      "value": "Book source script execution failed"
+    },
+    {
+      "name": "localized_local_rule_diagnostics_001",
+      "value": "Debugging has stopped"
+    },
+    {
+      "name": "localized_local_rule_diagnostics_002",
+      "value": "Debugging exceeds three minute execution budget"
+    },
+    {
+      "name": "localized_local_rule_quick_js_host_channel_001",
+      "value": "Script exceeds maximum run time"
+    },
+    {
+      "name": "localized_local_rule_quick_js_host_channel_002",
+      "value": "Invalid script host request"
+    },
+    {
+      "name": "localized_local_rule_quick_js_host_channel_003",
+      "value": "Script host call failed"
+    },
+    {
+      "name": "localized_local_rule_quick_js_host_channel_004",
+      "value": "Script host returns more than 8 MiB limit"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_001",
+      "value": "QuickJS script cannot be empty"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_002",
+      "value": "QuickJS input exceeds 12 MiB execution budget"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_003",
+      "value": "QuickJS execution failed"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_004",
+      "value": "Native JS host parameter is invalid"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_005",
+      "value": "Native JS host returns failure"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_006",
+      "value": "Image script parameters exceed execution budget"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_007",
+      "value": "Image script return format is invalid"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_008",
+      "value": "Image script output exceeds limit"
+    },
+    {
+      "name": "localized_local_rule_quick_js_runtime_009",
+      "value": "QuickJS return format is invalid"
+    },
+    {
+      "name": "localized_epub_parser_service_001",
+      "value": "EPUB body section does not exist"
+    },
+    {
+      "name": "localized_epub_parser_service_002",
+      "value": "EPUB is missing a valid OPF path"
+    },
+    {
+      "name": "localized_epub_parser_service_003",
+      "value": "EPUB reading order references non-existent resources"
+    },
+    {
+      "name": "localized_epub_parser_service_004",
+      "value": "EPUB missing body file"
+    },
+    {
+      "name": "localized_epub_parser_service_005",
+      "value": "EPUB has no text reading order"
+    },
+    {
+      "name": "localized_online_text_content_cache_001",
+      "value": "Body cache write not completed"
+    },
+    {
+      "name": "localized_worker_001",
+      "value": "Character decoding input exceeds limit"
+    },
+    {
+      "name": "localized_worker_002",
+      "value": "Source request canceled"
+    },
+    {
+      "name": "localized_worker_003",
+      "value": "Script host wait canceled or timed out"
+    },
+    {
+      "name": "localized_worker_004",
+      "value": "Script host return length is invalid"
+    },
+    {
+      "name": "localized_worker_005",
+      "value": "Native JS output exceeds limit"
+    },
+    {
+      "name": "localized_worker_006",
+      "value": "Image script execution failed"
+    },
+    {
+      "name": "localized_worker_007",
+      "value": "Image script output exceeds limit"
+    },
+    {
+      "name": "localized_worker_008",
+      "value": "QuickJS execution failed"
+    },
+    {
+      "name": "localized_worker_009",
+      "value": "HTML codec input is too large"
+    }
+  ]
+}

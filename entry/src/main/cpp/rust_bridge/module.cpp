@@ -588,6 +588,8 @@ void CompleteRanking(napi_env env, napi_status status, void *data) {
             }
             Check(napi_set_named_property(env, output, "books", books) == napi_ok, "rust_core_output");
             RankingNumber(env, output, "fetchedAt", job->result.fetchedAt);
+            Check(napi_set_named_property(env, output, "dataDate", TxtText(env, job->result.dataDate)) == napi_ok,
+                "rust_core_output");
         } catch (const std::exception &error) { job->error = error.what(); }
     }
     if (job->error.empty()) { napi_resolve_deferred(env, job->deferred, output); }

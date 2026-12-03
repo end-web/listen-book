@@ -74,13 +74,13 @@ export class ReaderPalette {
 /** 预设主题定义 */
 export class ReaderThemePreset {
   id: string = ReaderThemeId.Parchment;
-  label: string = '';
+  label: ResourceStr = '';
   background: string = '';
   primary: string = '';
   secondary: string = '';
   isDark: boolean = false;
 
-  static of(id: string, label: string, background: string,
+  static of(id: string, label: ResourceStr, background: string,
     primary: string, secondary: string, isDark: boolean): ReaderThemePreset {
     const value = new ReaderThemePreset();
     value.id = id;
@@ -153,10 +153,10 @@ export function isReaderHexColor(input: string): boolean {
 
 /** 预设主题表；顺序即设置页展示顺序 */
 export const READER_THEME_PRESETS: ReaderThemePreset[] = [
-  ReaderThemePreset.of(ReaderThemeId.Parchment, '羊皮纸', '#F5F2EA', '#2D2925', '#6F675E', false),
-  ReaderThemePreset.of(ReaderThemeId.EyeCare, '护眼绿', '#E3EDDF', '#28322A', '#5C6B5B', false),
+  ReaderThemePreset.of(ReaderThemeId.Parchment, $r('app.string.reader_theme_parchment'), '#F5F2EA', '#2D2925', '#6F675E', false),
+  ReaderThemePreset.of(ReaderThemeId.EyeCare, $r('app.string.comic_background_green'), '#E3EDDF', '#28322A', '#5C6B5B', false),
   ReaderThemePreset.of(ReaderThemeId.Black, '', '#000000', '#D6D3CD', '#8F8B84', true),
-  ReaderThemePreset.of(ReaderThemeId.Night, '夜间', '#1C1F22', '#D6D3CD', '#8F8B84', true)
+  ReaderThemePreset.of(ReaderThemeId.Night, $r('app.string.localized_reader_theme_001'), '#1C1F22', '#D6D3CD', '#8F8B84', true)
 ];
 
 /** 把任意输入规整为 #RRGGBB；非法值回落到羊皮纸底色 */

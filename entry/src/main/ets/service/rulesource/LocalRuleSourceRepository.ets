@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 import { common } from '@kit.AbilityKit';
 import { buffer } from '@kit.ArkTS';
 import { relationalStore } from '@kit.ArkData';
@@ -171,7 +172,7 @@ export class LocalRuleSourceRepository {
 
   static async writeScriptState(sourceUrl: string, stateJson: string): Promise<void> {
     if (buffer.byteLength(stateJson, 'utf-8') > MAX_SCRIPT_STATE_BYTES) {
-      throw new Error('书源运行状态超过 512 KiB');
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_015')));
     }
     const store = await LocalRuleSourceRepository.ensureStore();
     const args: relationalStore.ValueType[] = [sourceUrl, stateJson, sourceUrl];
@@ -325,7 +326,7 @@ export class LocalRuleSourceRepository {
     const deviceId = LocalRuleSourceRepository.requireSessionValue(
       'deviceId', session.deviceId, MAX_SESSION_DEVICE_ID_LENGTH);
     const source = await LocalRuleSourceRepository.get(sourceUrl);
-    if (source === undefined) throw new Error(`书源不存在：${sourceUrl}`);
+    if (source === undefined) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_001'), String(sourceUrl)));
 
     const store = await LocalRuleSourceRepository.ensureStore();
     const updatedAt = Date.now();
@@ -338,7 +339,7 @@ export class LocalRuleSourceRepository {
     };
     const rowId = await store.insert(SESSION_TABLE_NAME, values,
       relationalStore.ConflictResolution.ON_CONFLICT_REPLACE);
-    if (rowId < 0) throw new Error(`书源会话写入失败：${sourceUrl}`);
+    if (rowId < 0) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_002'), String(sourceUrl)));
     session.sourceUrl = sourceUrl;
     session.updatedAt = updatedAt;
     await LocalRuleSourceRepository.setLoginStatus(sourceUrl, token.length > 0 ? 'valid' : 'signedOut');
@@ -384,7 +385,7 @@ export class LocalRuleSourceRepository {
       return;
     }
     const source = await LocalRuleSourceRepository.get(sourceUrl);
-    if (source === undefined) throw new Error(`书源不存在：${sourceUrl}`);
+    if (source === undefined) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_001'), String(sourceUrl)));
 
     const store = await LocalRuleSourceRepository.ensureStore();
     const updatedAt = Date.now();
@@ -396,7 +397,7 @@ export class LocalRuleSourceRepository {
     };
     const rowId = await store.insert(COOKIE_TABLE_NAME, values,
       relationalStore.ConflictResolution.ON_CONFLICT_REPLACE);
-    if (rowId < 0) throw new Error(`书源 Cookie 写入失败：${sourceUrl}`);
+    if (rowId < 0) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_003'), String(sourceUrl)));
     cookie.sourceUrl = sourceUrl;
     cookie.origin = origin;
     cookie.cookieHeader = cookieHeader;
@@ -505,7 +506,7 @@ export class LocalRuleSourceRepository {
         if (previous !== undefined) {
           if (previous.isLocked) {
             if (importing) continue;
-            throw new Error(`书源已锁定，请先解锁：${previous.bookSourceName}`);
+            throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_004'), String(previous.bookSourceName)));
           }
           if (importing) LocalRuleSourceRepository.preserveEnabledStates([item.source], [previous]);
           item.source.isLocked = previous.isLocked;
@@ -592,7 +593,7 @@ export class LocalRuleSourceRepository {
     if (values.length === 0) return 0;
     const count = await transaction.batchInsertWithConflictResolution(TABLE_NAME, values,
       relationalStore.ConflictResolution.ON_CONFLICT_REPLACE);
-    if (count !== values.length) throw new Error('书源批量写入失败');
+    if (count !== values.length) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_016')));
     return count;
   }
 
@@ -612,7 +613,7 @@ export class LocalRuleSourceRepository {
         const predicates = new relationalStore.RdbPredicates(TABLE_NAME);
         predicates.equalTo('source_url', sourceUrl);
         const updated = await transaction.update(values, predicates);
-        if (updated !== 1) throw new Error(`书源状态更新失败：${sourceUrl}`);
+        if (updated !== 1) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_005'), String(sourceUrl)));
       }
       await transaction.commit();
     } catch (error) {
@@ -629,7 +630,7 @@ export class LocalRuleSourceRepository {
   static async setEnabled(sourceUrl: string, enabled: boolean): Promise<void> {
     const normalizedUrl = LocalRuleSourceRepository.requireSourceUrl(sourceUrl);
     const updated = await LocalRuleSourceRepository.setEnabledBatch([normalizedUrl], enabled);
-    if (updated === 0) throw new Error('书源已锁定，请先解锁');
+    if (updated === 0) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_017')));
   }
 
   /** 在同一事务中启用或禁用多条书源，任一书源不存在则整批回滚。 */
@@ -762,7 +763,7 @@ export class LocalRuleSourceRepository {
     const store = await LocalRuleSourceRepository.ensureStore();
     const transaction = await store.createTransaction();
     try {
-      if (await LocalRuleSourceRepository.groupExists(transaction, group)) throw new Error('分组名称已存在');
+      if (await LocalRuleSourceRepository.groupExists(transaction, group)) throw new Error(AppLocale.text($r('app.string.shelf_group_duplicate')));
       const values: relationalStore.ValuesBucket = { 'group_name': group, 'created_at': Date.now() };
       await transaction.insert(GROUP_TABLE_NAME, values);
       await transaction.commit();
@@ -788,7 +789,7 @@ export class LocalRuleSourceRepository {
     const normalizedUrl = LocalRuleSourceRepository.requireSourceUrl(sourceUrl);
     const source = await LocalRuleSourceRepository.get(normalizedUrl);
     if (source === undefined) {
-      throw new Error(`书源不存在：${normalizedUrl}`);
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_001'), String(normalizedUrl)));
     }
     const enabled = !source.enabled;
     await LocalRuleSourceRepository.setEnabled(normalizedUrl, enabled);
@@ -816,7 +817,7 @@ export class LocalRuleSourceRepository {
       const normalizedUrls = await LocalRuleSourceRepository.selectManagedUrls(transaction, requested, false, single);
       if (single && normalizedUrls.length === 0) {
         const existing = await LocalRuleSourceRepository.selectManagedUrls(transaction, requested, true, true);
-        if (existing.length > 0) throw new Error('书源已锁定，请先解锁');
+        if (existing.length > 0) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_017')));
       }
       for (let start = 0; start < normalizedUrls.length; start += BATCH_PREDICATE_LIMIT) {
         const end = Math.min(normalizedUrls.length, start + BATCH_PREDICATE_LIMIT);
@@ -838,7 +839,7 @@ export class LocalRuleSourceRepository {
         await transaction.delete(statePredicates);
         deletedCount += await transaction.delete(sourcePredicates);
       }
-      if (deletedCount !== normalizedUrls.length) throw new Error('部分书源不存在，批量删除已取消');
+      if (deletedCount !== normalizedUrls.length) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_018')));
       await transaction.commit();
       if (deletedCount > 0) LocalRuleSourceRepository.definitionRevision++;
       return deletedCount;
@@ -887,7 +888,7 @@ export class LocalRuleSourceRepository {
       await LocalRuleSourceRepository.initPromise;
     }
     if (LocalRuleSourceRepository.store === null) {
-      throw new Error('LocalRuleSourceRepository 尚未初始化');
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_019')));
     }
     return LocalRuleSourceRepository.store;
   }
@@ -991,7 +992,7 @@ export class LocalRuleSourceRepository {
       } finally {
         rows.close();
       }
-      if (!allowMissing && found !== batch.length) throw new Error('部分书源不存在，操作已取消');
+      if (!allowMissing && found !== batch.length) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_020')));
     }
     return eligible;
   }
@@ -1009,10 +1010,10 @@ export class LocalRuleSourceRepository {
 
   private static normalizeGroup(value: string, allowEmpty: boolean): string {
     const group = value.trim();
-    if (!allowEmpty && group.length === 0) throw new Error('分组名称不能为空');
-    if (group.length > 100) throw new Error('分组名称不能超过 100 个字符');
-    if (/[\r\n\x00-\x1f]/.test(group)) throw new Error('分组名称包含非法字符');
-    if (/[,，·|]/.test(group)) throw new Error('分组名称不能包含分隔符');
+    if (!allowEmpty && group.length === 0) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_021')));
+    if (group.length > 100) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_022')));
+    if (/[\r\n\x00-\x1f]/.test(group)) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_023')));
+    if (/[,，·|]/.test(group)) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_024')));
     return group;
   }
 
@@ -1033,9 +1034,9 @@ export class LocalRuleSourceRepository {
     const store = await LocalRuleSourceRepository.ensureStore();
     const transaction = await store.createTransaction();
     try {
-      if (!await LocalRuleSourceRepository.groupExists(transaction, oldGroup)) throw new Error('分组不存在');
+      if (!await LocalRuleSourceRepository.groupExists(transaction, oldGroup)) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_025')));
       if (newGroup.length > 0 && await LocalRuleSourceRepository.groupExists(transaction, newGroup)) {
-        throw new Error('分组名称已存在');
+        throw new Error(AppLocale.text($r('app.string.shelf_group_duplicate')));
       }
       const sourceRows = await transaction.querySql(`SELECT source_url, source_group FROM ${TABLE_NAME} ` +
         "WHERE is_locked = 0 AND TRIM(source_group) <> ''");
@@ -1111,13 +1112,13 @@ export class LocalRuleSourceRepository {
   private static prepare(source: LocalRuleSource, validate: boolean = true): PreparedRuleSource {
     const sourceUrl = LocalRuleSourceRepository.requireSourceUrl(source.bookSourceUrl);
     if (source.bookSourceName.trim().length === 0) {
-      throw new Error(`书源名称为空：${sourceUrl}`);
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_006'), String(sourceUrl)));
     }
 
     const sourceJson = LocalRuleSourceCodec.stringify(source);
     const sourceBytes = buffer.byteLength(sourceJson, 'utf-8');
     if (sourceBytes > MAX_SOURCE_JSON_BYTES) {
-      throw new Error(`书源数据超过 25 MiB：${source.bookSourceName}`);
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_007'), String(source.bookSourceName)));
     }
 
     if (!validate) return new PreparedRuleSource(source, sourceJson);
@@ -1131,7 +1132,7 @@ export class LocalRuleSourceRepository {
     }
     if (!matched) {
       const detail = report.message.length > 0 ? `，${report.message}` : '';
-      throw new Error(`书源原始数据无法重建：${source.bookSourceName}${detail}`);
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_008'), String(source.bookSourceName), String(detail)));
     }
     return new PreparedRuleSource(source, sourceJson);
   }
@@ -1183,12 +1184,12 @@ export class LocalRuleSourceRepository {
       source.enabled = false;
       source.validationStatus = LocalRuleSourceStatus.UNSUPPORTED;
       source.validationMessage = report.message.length > 0
-        ? `持久化书源无法解析：${report.message}` : '持久化书源无法解析';
+        ? AppLocale.text($r('app.string.localized_local_rule_source_repository_009'), String(report.message)) : AppLocale.text($r('app.string.localized_local_rule_source_repository_026'));
     } else {
       source.enabled = enabled;
       if (validationStatus === LocalRuleSourceStatus.UNSUPPORTED) {
         source.validationStatus = LocalRuleSourceStatus.UNCHECKED;
-        source.validationMessage = '兼容层已更新，等待重新测试';
+        source.validationMessage = AppLocale.text($r('app.string.localized_local_rule_source_repository_027'));
       } else {
         source.validationStatus = validationStatus;
         source.validationMessage = validationMessage;
@@ -1210,25 +1211,25 @@ export class LocalRuleSourceRepository {
 
   private static requireSourceUrl(sourceUrl: string): string {
     const normalizedUrl = sourceUrl.trim();
-    if (normalizedUrl.length === 0) throw new Error('书源地址为空');
+    if (normalizedUrl.length === 0) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_028')));
     return normalizedUrl;
   }
 
   private static requireSessionValue(fieldName: string, value: string, maxLength: number): string {
-    if (value.length === 0) throw new Error(`${fieldName} 不能为空`);
-    if (value.length > maxLength) throw new Error(`${fieldName} 长度不能超过 ${maxLength}`);
+    if (value.length === 0) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_010'), String(fieldName)));
+    if (value.length > maxLength) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_011'), String(fieldName), String(maxLength)));
     if (value.includes('\r') || value.includes('\n') || value.includes(';')) {
-      throw new Error(`${fieldName} 包含非法字符`);
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_012'), String(fieldName)));
     }
     return value;
   }
 
   private static requireSessionToken(value: string): string {
     if (value.length > MAX_SESSION_TOKEN_LENGTH) {
-      throw new Error(`token 长度不能超过 ${MAX_SESSION_TOKEN_LENGTH}`);
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_013'), String(MAX_SESSION_TOKEN_LENGTH)));
     }
     if (value.includes('\r') || value.includes('\n') || value.includes(';')) {
-      throw new Error('token 包含非法字符');
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_029')));
     }
     return value;
   }
@@ -1238,12 +1239,12 @@ export class LocalRuleSourceRepository {
     const schemeEnd = normalized.indexOf('://');
     if (schemeEnd < 0 || (normalized.substring(0, schemeEnd) !== 'https' &&
       normalized.substring(0, schemeEnd) !== 'http')) {
-      throw new Error('Cookie origin 格式不正确');
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_030')));
     }
     const authority = normalized.substring(schemeEnd + 3);
     if (authority.length === 0 || authority.includes('/') || authority.includes('?') ||
       authority.includes('#') || authority.includes(' ') || authority.includes('\t')) {
-      throw new Error('Cookie origin 格式不正确');
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_030')));
     }
     return normalized;
   }
@@ -1251,10 +1252,10 @@ export class LocalRuleSourceRepository {
   private static requireCookieHeader(value: string): string {
     const normalized = value.trim();
     if (normalized.length > MAX_COOKIE_HEADER_LENGTH) {
-      throw new Error(`Cookie 长度不能超过 ${MAX_COOKIE_HEADER_LENGTH}`);
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_014'), String(MAX_COOKIE_HEADER_LENGTH)));
     }
     if (normalized.includes('\r') || normalized.includes('\n')) {
-      throw new Error('Cookie 包含非法字符');
+      throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_repository_031')));
     }
     return normalized;
   }

@@ -11,6 +11,7 @@ import { common } from '@kit.AbilityKit';
 import { PreferenceService, HwAccount } from './PreferenceService';
 import { AccountAvatarService } from './AccountAvatarService';
 import { MedalService } from './MedalService';
+import { PlaybackCoordinator } from './PlaybackCoordinator';
 
 const TAG = 'AuthService';
 const DOMAIN = 0x0000;
@@ -118,6 +119,23 @@ export class AuthService {
     }
   }
 
+  async requestSpeechLogin(context: common.Context, showMessage: (message: Resource) => void): Promise<boolean> {
+    if (this.restoring || !this.isLoggedIn) await this.restore(context);
+    if (this.isLoggedIn) return true;
+    try {
+      await this.login(context);
+      return this.isLoggedIn;
+    } catch (error) {
+      const failure: BusinessError = error;
+      if (failure.code === HwAuthErrorCode.LOGIN_OUT) showMessage($r('app.string.hw_auth_system_login_required'));
+      else if (failure.code === HwAuthErrorCode.NETWORK) showMessage($r('app.string.hw_auth_network_error'));
+      else if (failure.code !== HwAuthErrorCode.USER_CANCEL && failure.code !== HwAuthErrorCode.REQUEST_REFUSE) {
+        showMessage($r('app.string.hw_auth_failed'));
+      }
+      return false;
+    }
+  }
+
   async login(context: common.Context, forceAuthorization: boolean = true): Promise<HwAccount> {
     if (this.logging || this.dataOperation) throw new HwAuthError(HwAuthErrorCode.REQUEST_REFUSE);
     this.logging = true;
@@ -217,6 +235,7 @@ export class AuthService {
   private async resetAccount(): Promise<void> {
     const clearing = MedalService.instance.clearAccount();
     this.isLoggedIn = false;
+    if (PlaybackCoordinator.speechActive) await PlaybackCoordinator.stopSpeech?.();
     this.unionID = '';
     this.openID = '';
     this.loginAt = 0;

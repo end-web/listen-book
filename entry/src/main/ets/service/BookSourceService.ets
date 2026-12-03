@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { BookCoverPolicy } from '../utils/BookCoverPolicy';
 import { DataService } from './DataService';
 /** 用户导入规则源的统一内容门面。 */
@@ -73,10 +74,10 @@ export class BookSourceService {
   /** Reimported rules must use fresh chapter requests while retaining saved chapter identities. */
   static async prepareAudioChapter(source: BookSource, book: Book, chapter: Chapter,
     request?: LightSourceRequest): Promise<void> {
-    if (request?.isCancelled()) throw new Error('缓存任务已取消');
+    if (request?.isCancelled()) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_009')));
     if (!book.bookUrl) return;
     const localSource = await BookSourceService.resolveLocalSource(source);
-    if (request?.isCancelled()) throw new Error('缓存任务已取消');
+    if (request?.isCancelled()) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_009')));
     if (localSource === undefined) return;
     const definition = BookSourceService.audioTocDefinition(localSource);
     const revision = BookSourceService.audioTocRevision.get(book.sourceUrl) ?? 0;
@@ -93,9 +94,9 @@ export class BookSourceService {
       }
     }
     const items = await pending;
-    if (request?.isCancelled()) throw new Error('缓存任务已取消');
+    if (request?.isCancelled()) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_009')));
     if (revision !== (BookSourceService.audioTocRevision.get(book.sourceUrl) ?? 0)) {
-      throw new Error('书源已更新，请重试');
+      throw new Error(AppLocale.text($r('app.string.localized_book_source_service_010')));
     }
     const titleKey = (title: string): string =>
       ChapterTitleFormatter.stripBookPrefix(title, book.title).replace(/\s+/g, '');
@@ -113,7 +114,7 @@ export class BookSourceService {
       const matches = names.get(name);
       return matches?.length === 1 ? matches[0] : undefined;
     };
-    if (find(chapter) === undefined) throw new Error('当前书源目录中找不到该章节，请刷新书籍目录');
+    if (find(chapter) === undefined) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_011')));
     const update = (saved: Chapter): void => {
       const item = find(saved);
       if (item === undefined) return;
@@ -148,8 +149,8 @@ export class BookSourceService {
     const variables = BookSourceService.copyVariables(book.variables);
     variables['__audioTocDefinition'] = '';
     const info = await BookSourceService.getBookInfo(source, book.bookUrl, variables, request);
-    if (request?.isCancelled()) throw new Error('缓存任务已取消');
-    if (info === null) throw new Error('无法刷新当前书源的书籍信息');
+    if (request?.isCancelled()) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_009')));
+    if (info === null) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_012')));
     const scoped = BookSourceService.mergeVariables(variables, info.variables);
     // A batch callback makes incomplete or failed catalogs propagate their error.
     return BookSourceService.getBookToc(source, info.tocUrl || book.bookUrl, scoped, book.title,
@@ -193,7 +194,7 @@ export class BookSourceService {
     const startedAt = Date.now();
     const book = task.book;
     const source = await LocalRuleSourceRepository.getByUrl(book.sourceUrl);
-    if (source === undefined) throw new Error('书源已被删除或不可用');
+    if (source === undefined) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_013')));
     let info: BookInfo | null = null;
     try { info = await BookSourceService.getBookInfo(source, book.bookUrl, book.variables); }
     catch (_) {
@@ -224,7 +225,7 @@ export class BookSourceService {
     book.variables['__audioTocDefinition'] = BookSourceService.audioTocDefinition(source);
     BookSourceService.notifyAudioBook(task);
     const append = (items: TocItem[]): void => {
-      if (task.invalidated) throw new Error('书源已更新，请重试');
+      if (task.invalidated) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_010')));
       const first = book.chapters.length === 0;
       for (const item of items) {
         const index = book.chapters.length;
@@ -243,8 +244,8 @@ export class BookSourceService {
       BookSourceService.notifyAudioBook(task);
     };
     await BookSourceService.getBookToc(source, tocUrl, book.variables, book.title, append);
-    if (task.invalidated) throw new Error('书源已更新，请重试');
-    if (book.chapters.length === 0) throw new Error('书源未返回有效章节');
+    if (task.invalidated) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_010')));
+    if (book.chapters.length === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_014')));
     book.tocComplete = true;
     book.variables = BookSourceService.copyVariables(book.variables);
     book.variables['__audioTocDefinition'] = BookSourceService.audioTocDefinition(source);
@@ -288,14 +289,14 @@ export class BookSourceService {
     const startedAt = Date.now();
     if (!source.canExecute()) {
       health.status = LocalRuleSourceStatus.UNSUPPORTED;
-      health.message = source.validationMessage || '书源包含当前版本不支持的能力';
+      health.message = source.validationMessage || AppLocale.text($r('app.string.localized_app_backup_service_001'));
       return health;
     }
 
     const cleanKeyword = keyword.trim();
     if (cleanKeyword.length === 0) {
       health.status = LocalRuleSourceStatus.FAILED;
-      health.message = '搜索测试关键词不能为空';
+      health.message = AppLocale.text($r('app.string.localized_book_source_service_015'));
       return health;
     }
 
@@ -322,14 +323,14 @@ export class BookSourceService {
     const startedAt = Date.now();
     if (!source.canExecute()) {
       health.status = LocalRuleSourceStatus.UNSUPPORTED;
-      health.message = source.validationMessage || '书源包含当前版本不支持的能力';
+      health.message = source.validationMessage || AppLocale.text($r('app.string.localized_app_backup_service_001'));
       return health;
     }
 
     const cleanKeyword = keyword.trim();
     if (cleanKeyword.length === 0) {
       health.status = LocalRuleSourceStatus.FAILED;
-      health.message = '搜索测试关键词不能为空';
+      health.message = AppLocale.text($r('app.string.localized_book_source_service_015'));
       return health;
     }
 
@@ -338,8 +339,8 @@ export class BookSourceService {
       BookSourceService.requireSearchCapability(source);
       const results = await LocalRuleDispatcher.searchForHealthCheck(source, cleanKeyword, 1);
       health.status = LocalRuleSourceStatus.READY;
-      health.message = results.length > 0 ? `搜索正常，共 ${results.length} 条` :
-        '搜索请求正常，当前关键词暂无匹配';
+      health.message = results.length > 0 ? AppLocale.text($r('app.string.localized_book_source_service_001'), String(results.length)) :
+        AppLocale.text($r('app.string.localized_book_source_service_016'));
     } catch (error) {
       health.status = LocalRuleSourceStatus.FAILED;
       health.message = error instanceof Error ? error.message : String(error);
@@ -351,7 +352,7 @@ export class BookSourceService {
 
   private static requireSearchCapability(source: LocalRuleSource): void {
     if (!source.hasSearchCapability()) {
-      throw new Error('未配置完整搜索规则');
+      throw new Error(AppLocale.text($r('app.string.localized_book_source_service_017')));
     }
   }
 
@@ -366,8 +367,8 @@ export class BookSourceService {
     const searchMessage = health.message;
     health.status = discovery.status;
     health.message = discovery.status === LocalRuleSourceStatus.READY
-      ? `部分可用：${discovery.message}；搜索链路未通过：${searchMessage}`
-      : `搜索链路未通过：${searchMessage}；发现/阅读未通过：${discovery.message}`;
+      ? AppLocale.text($r('app.string.localized_book_source_service_002'), String(discovery.message), String(searchMessage))
+      : AppLocale.text($r('app.string.localized_book_source_service_003'), String(searchMessage), String(discovery.message));
     health.responseTimeMs = Date.now() - health.checkedAt;
     return health;
   }
@@ -377,15 +378,15 @@ export class BookSourceService {
     const results = await LocalRuleDispatcher.searchForHealthCheck(source, keyword, 1);
     BookSourceService.checkHealthCancellation(isCancelled);
     if (results.length === 0) {
-      return '搜索请求正常，当前关键词暂无匹配，已保留书源';
+      return AppLocale.text($r('app.string.localized_book_source_service_018'));
     }
 
     const contentType: 'audio' | 'text' | 'comic' = results[0].contentType ?? (source.isComic() ? 'comic' : source.isAudio() ? 'audio' : 'text');
     await BookSourceService.validateCandidate(source, results[0], contentType, isCancelled);
     const bookName: string = results[0].name;
     return contentType === 'audio'
-      ? `搜索、详情、目录与音频解析正常：${bookName}`
-      : `搜索、详情、目录与正文解析正常：${bookName}`;
+      ? AppLocale.text($r('app.string.localized_book_source_service_004'), String(bookName))
+      : AppLocale.text($r('app.string.localized_book_source_service_005'), String(bookName));
   }
 
   static async testLocalSourceExploreReading(source: LocalRuleSource,
@@ -395,12 +396,12 @@ export class BookSourceService {
     health.checkedAt = Date.now();
     const variables = LocalRuleDiagnostics.open((): void => {});
     try {
-      if (!source.enabledExplore || !source.exploreUrl.trim()) throw new Error('缺少发现地址或发现未启用');
-      if (!source.canExecute()) throw new Error(source.validationMessage || '书源不可执行');
+      if (!source.enabledExplore || !source.exploreUrl.trim()) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_019')));
+      if (!source.canExecute()) throw new Error(source.validationMessage || AppLocale.text($r('app.string.localized_book_source_service_020')));
       BookSourceService.checkHealthCancellation(isCancelled);
       const panel = await LocalRulePanelService.load(source, false, variables);
       const entries = panel.entries.filter((entry): boolean => entry.url.trim().length > 0).slice(0, 8);
-      if (entries.length === 0) throw new Error('没有解析出发现分类');
+      if (entries.length === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_021')));
       const seen = new Set<string>();
       let lastError = '';
       for (const entry of entries) {
@@ -417,7 +418,7 @@ export class BookSourceService {
                 source.isAudio() ? 'audio' : 'text', isCancelled, true);
               BookSourceService.checkHealthCancellation(isCancelled);
               health.status = LocalRuleSourceStatus.READY;
-              health.message = `发现、详情、目录与${(book.contentType ?? (source.isComic() ? 'comic' : source.isAudio() ? 'audio' : 'text')) === 'audio' ? '音频' : '正文'}解析正常：${book.name}`;
+              health.message = AppLocale.text($r('app.string.localized_book_source_service_006'), String((book.contentType ?? (source.isComic() ? 'comic' : source.isAudio() ? 'audio' : 'text')) === 'audio' ? AppLocale.text($r('app.string.rule_source_debug_audio')) : AppLocale.text($r('app.string.rule_source_debug_content'))), String(book.name));
               return health;
             } catch (error) {
               BookSourceService.checkHealthCancellation(isCancelled);
@@ -431,8 +432,8 @@ export class BookSourceService {
         }
         if (seen.size >= 4) break;
       }
-      if (seen.size === 0) throw new Error(lastError || '发现分类未返回可验证的书籍');
-      throw new Error(lastError || '发现/阅读链路未取得有效内容');
+      if (seen.size === 0) throw new Error(lastError || AppLocale.text($r('app.string.localized_book_source_service_022')));
+      throw new Error(lastError || AppLocale.text($r('app.string.localized_book_source_service_023')));
     } catch (error) {
       health.status = LocalRuleSourceStatus.FAILED;
       health.message = error instanceof Error ? error.message : String(error);
@@ -444,7 +445,7 @@ export class BookSourceService {
   }
 
   private static checkHealthCancellation(isCancelled: () => boolean): void {
-    if (isCancelled()) throw new Error('书源校验已取消');
+    if (isCancelled()) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_024')));
   }
 
   private static async validateCandidate(source: LocalRuleSource, result: SearchResult,
@@ -454,7 +455,7 @@ export class BookSourceService {
     const searchVariables = BookSourceService.copyVariables(result.variables);
     const info = await BookSourceService.getBookInfo(source, result.bookUrl, searchVariables);
     BookSourceService.checkHealthCancellation(isCancelled);
-    if (info === null) throw new Error(`详情解析失败：${result.name}`);
+    if (info === null) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_007'), String(result.name)));
 
     const variables = BookSourceService.mergeVariables(searchVariables, info.variables);
     const resolvedType = result.contentType ?? contentType;
@@ -462,10 +463,10 @@ export class BookSourceService {
     const tocUrl = info.tocUrl.trim().length > 0 ? info.tocUrl : result.bookUrl;
     const toc = await BookSourceService.getBookToc(source, tocUrl, variables, result.name);
     BookSourceService.checkHealthCancellation(isCancelled);
-    if (toc.length === 0) throw new Error(`目录解析失败：${result.name}`);
+    if (toc.length === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_008'), String(result.name)));
     const chapters = publicOnly ? toc.filter((chapter: TocItem): boolean =>
       !chapter.isVolume && !chapter.isVip && !chapter.isPay) : toc;
-    if (chapters.length === 0) throw new Error('目录正常，但没有可校验的免费章节');
+    if (chapters.length === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_025')));
     await BookSourceService.validateChapterCandidates(source, chapters, variables, resolvedType, isCancelled);
   }
 
@@ -484,22 +485,22 @@ export class BookSourceService {
           const request = await BookSourceService.resolveAudioRequest(
             source, chapter.url, variables, chapter.variables);
           if (!DownloadPolicy.isResolvedAudioUrl(chapter.url, request.url, request.resolved)) {
-            throw new Error('未解析出可播放的 HTTP 音频地址');
+            throw new Error(AppLocale.text($r('app.string.localized_book_source_service_026')));
           }
         } else {
           const scopedVariables = BookSourceService.mergeVariables(variables, chapter.variables);
           const content = await LocalRuleDispatcher.resolveContent(source, chapter.url, scopedVariables);
           if (contentType === 'comic') {
-            if (content.imageUrls.length === 0) throw new Error('章节漫画图片为空');
-          } else if (content.content.trim().length === 0) throw new Error('章节正文为空');
+            if (content.imageUrls.length === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_027')));
+          } else if (content.content.trim().length === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_028')));
         }
         return;
       } catch (error) {
         lastError = error instanceof Error ? error.message : String(error);
       }
     }
-    if (attempted === 0) throw new Error('目录中没有可验证的章节');
-    throw new Error(lastError || '章节内容解析失败');
+    if (attempted === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_029')));
+    throw new Error(lastError || AppLocale.text($r('app.string.localized_book_source_service_030')));
   }
 
   private static preferredChapterCandidates(toc: TocItem[]): TocItem[] {
@@ -590,10 +591,10 @@ export class BookSourceService {
       const result: LocalRuleContentResult = await LocalRuleDispatcher.resolveContent(
         localSource, chapterUrl, scopedVariables, request);
       const localUrl = result.audioUrl;
-      if (!DownloadPolicy.isHttpUrl(localUrl)) throw new Error('书源未返回可播放的音频地址');
+      if (!DownloadPolicy.isHttpUrl(localUrl)) throw new Error(AppLocale.text($r('app.string.localized_audio_service_010')));
       return { url: localUrl, headers: result.requestHeaders, resolved: true };
     }
-    throw new Error('该内容来源已不可用，请重新导入后重试');
+    throw new Error(AppLocale.text($r('app.string.localized_audio_service_009')));
   }
 
   static async loadTextBook(book: Book, onMetadata?: (book: Book) => void,
@@ -635,7 +636,7 @@ export class BookSourceService {
     const localSource = await LocalRuleSourceRepository.getByUrl(book.sourceUrl);
     if (localSource === undefined || (!localSource.isText() && book.contentType !== 'text') ||
       !localSource.canExecute()) {
-      throw new TextSourceError('SOURCE_NOT_FOUND', '本地书源不可用或已被删除');
+      throw new TextSourceError('SOURCE_NOT_FOUND', AppLocale.text($r('app.string.localized_book_source_service_031')));
     }
 
     const variables = BookSourceService.copyVariables(book.variables);
@@ -666,7 +667,7 @@ export class BookSourceService {
     BookSourceService.notifyTextBook(task);
     await BookSourceService.getBookToc(localSource, tocUrl, resolvedVariables, value.title,
       (items: TocItem[]): void => {
-        if (task.invalidated) throw new Error('书源已更新，请重试');
+        if (task.invalidated) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_010')));
         for (const item of items) {
           const index = value.chapters.length;
           const audioSource: AudioSource = { type: 'url', value: item.url };
@@ -680,7 +681,7 @@ export class BookSourceService {
         value.chapterCount = Math.max(value.chapterCount, value.chapters.length);
         BookSourceService.notifyTextBook(task);
       });
-    if (task.invalidated) throw new Error('书源已更新，请重试');
+    if (task.invalidated) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_010')));
     value.chapterCount = value.chapters.length;
     value.tocComplete = true;
     SearchCache.put(value);
@@ -693,7 +694,7 @@ export class BookSourceService {
     request?: LightSourceRequest): Promise<LocalRuleReaderActionResult> {
     const chapter = book.chapters[chapterIndex];
     const source = await LocalRuleSourceRepository.getByUrl(book.sourceUrl);
-    if (!chapter || !source || !source.canExecute()) throw new Error('段评书源不可用');
+    if (!chapter || !source || !source.canExecute()) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_032')));
     const variables = BookSourceService.mergeVariables(BookSourceService.copyVariables(book.variables), chapter.variables);
     // 与正文请求保持相同变量，避免新增宿主字段改变轻页内联评论的上下文指纹。
     variables['__bookContentType'] = 'text';
@@ -710,7 +711,7 @@ export class BookSourceService {
     const localSource = await LocalRuleSourceRepository.getByUrl(book.sourceUrl);
     if (localSource === undefined || (!localSource.isText() && book.contentType !== 'text') ||
       !localSource.canExecute()) {
-      throw new TextSourceError('SOURCE_NOT_FOUND', '本地书源不可用或已被删除');
+      throw new TextSourceError('SOURCE_NOT_FOUND', AppLocale.text($r('app.string.localized_book_source_service_031')));
     }
     const scopedVariables = BookSourceService.mergeVariables(
       BookSourceService.copyVariables(book.variables), chapterVariables);
@@ -718,7 +719,7 @@ export class BookSourceService {
     const result = await LocalRuleDispatcher.resolveContent(localSource, chapterUrl, scopedVariables);
     const comments = ReaderCommentContent.parse(result.content, result.richContent);
     if (comments.content.trim().length === 0) {
-      throw new TextSourceError('EMPTY_CONTENT', '章节正文为空');
+      throw new TextSourceError('EMPTY_CONTENT', AppLocale.text($r('app.string.localized_book_source_service_028')));
     }
     const value = TextChapterContent.of(result.title || title, comments.content, chapterUrl);
     value.comments = comments.comments;
@@ -729,7 +730,7 @@ export class BookSourceService {
   /** Lossless rule output for media and paragraph actions; existing reader/player contracts remain intact. */
   static async cacheComicImages(book: Book, urls: string[], request?: LightSourceRequest): Promise<string[]> {
     const source = await LocalRuleSourceRepository.getByUrl(book.sourceUrl);
-    if (source === undefined || !source.canExecute()) throw new Error('本地书源不可用或已被删除');
+    if (source === undefined || !source.canExecute()) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_031')));
     return LocalRuleDispatcher.cacheComicImages(source, urls, request);
   }
 
@@ -737,7 +738,7 @@ export class BookSourceService {
     chapterVariables?: Record<string, string>, request?: LightSourceRequest,
     deferReaderImages: boolean = false): Promise<LocalRuleContentResult> {
     const source = await LocalRuleSourceRepository.getByUrl(book.sourceUrl);
-    if (source === undefined || !source.canExecute()) throw new Error('本地书源不可用或已被删除');
+    if (source === undefined || !source.canExecute()) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_031')));
     return LocalRuleDispatcher.resolveContent(source,chapterUrl,
       BookSourceService.mergeVariables(BookSourceService.copyVariables(book.variables),chapterVariables), request,
       deferReaderImages);

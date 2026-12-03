@@ -32,6 +32,7 @@ import { AudioFocusService } from '../AudioFocusService';
 import { AVSessionCallbacks, AVSessionService } from '../AVSessionService';
 import { BackgroundTaskService } from '../BackgroundTaskService';
 import { PlaybackCoordinator } from '../PlaybackCoordinator';
+import { AuthService } from '../AuthService';
 import { PreferenceService } from '../PreferenceService';
 import { TextChapterPreloader } from './TextChapterPreloader';
 import { DataService } from '../DataService';
@@ -722,7 +723,7 @@ export class TextToSpeechService {
 
   async start(book: Book, chapterIndex: number, offset: number, restore: boolean = false): Promise<void> {
     const context = this.context;
-    if (context === null || book.contentType !== 'text' || book.chapters.length === 0) return;
+    if (!AuthService.instance.isLoggedIn || context === null || book.contentType !== 'text' || book.chapters.length === 0) return;
     BackgroundTaskService.resumeAfterUserAction();
     const nextSpeech = !restore && offset === 0 ? this.matchNextChapterSpeech(book, chapterIndex) : null;
     // 手动切入已准备的下一章时，继续使用该章的音频队列。
@@ -739,7 +740,7 @@ export class TextToSpeechService {
     const ticket = ++this.generation;
     if (restore) {
       await LibrarySyncActivity.prepareResume(book.id);
-      if (ticket !== this.generation) return;
+      if (ticket !== this.generation || !AuthService.instance.isLoggedIn) return;
     }
     PlaybackCoordinator.speechActive = true;
     this.state.active = true;
@@ -826,12 +827,12 @@ export class TextToSpeechService {
 
   private async resumePlayback(checkCloud: boolean, fromFocus: boolean): Promise<void> {
     const context = this.context;
-    if (this.state.playing || this.state.loading || this.book === null || context === null) return;
+    if (!AuthService.instance.isLoggedIn || this.state.playing || this.state.loading || this.book === null || context === null) return;
     const resumeBook = this.book;
     const resumeAudio = this.playbackPaused;
     const resumeTicket = ++this.generation;
     if (checkCloud && !resumeAudio) await LibrarySyncActivity.prepareResume(resumeBook.id);
-    if (resumeTicket !== this.generation || this.book !== resumeBook || this.state.playing || this.state.loading) return;
+    if (resumeTicket !== this.generation || !AuthService.instance.isLoggedIn || this.book !== resumeBook || this.state.playing || this.state.loading) return;
     if (!resumeAudio && !fromFocus && LibrarySyncActivity.remoteText.has(resumeBook.id)) {
       const remote = await TextReadingProgressService.get(context, resumeBook.id);
       if (resumeTicket !== this.generation || this.book !== resumeBook) return;
@@ -1247,8 +1248,10 @@ export class TextToSpeechService {
     this.requestId = this.nextId();
     this.pcm.reset();
     this.pcmPlaybackId = '';
-    this.state.playing = false;
-    this.state.loading = true;
+    const continuingSystemSpeech = this.state.playing && !this.state.loading && !voiceId &&
+      this.nextSystemIndex === this.segmentIndex && this.nextSystemId.length > 0 && this.nextSystemAudio !== null;
+    this.state.playing = continuingSystemSpeech;
+    this.state.loading = !continuingSystemSpeech;
     this.syncSession();
     this.savePosition(false);
     this.notify();

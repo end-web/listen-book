@@ -7,6 +7,7 @@ import { FanqieRankingText } from './FanqieRankingText';
 export class RankingParsedResult {
   books: RankingBook[] = [];
   fetchedAt: number = 0;
+  dataDate: string = '';
 }
 
 /** 榜单原文和缓存记录统一由 Rust 后台任务解析。 */
@@ -17,6 +18,7 @@ export class RankingParser {
       FanqieRankingText.GLYPHS, cached, Date.now());
     const result: RankingParsedResult = new RankingParsedResult();
     result.fetchedAt = native.fetchedAt;
+    result.dataDate = native.dataDate;
     result.books = native.books.map((item: NativeRankingBook): RankingBook => {
       const book: RankingBook = new RankingBook();
       book.id = item.id;

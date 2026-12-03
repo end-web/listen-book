@@ -1,0 +1,10 @@
+{
+  "string": [
+    { "name": "pip_subtitle_title", "value": "Picture-in-picture subtitles" },
+    { "name": "pip_subtitle_show", "value": "Show PiP subtitles" },
+    { "name": "pip_subtitle_hide", "value": "Close PiP subtitles" },
+    { "name": "pip_subtitle_hint", "value": "View playback subtitles in system picture-in-picture with dragging, resizing and playback controls. Text and background styles are saved automatically." },
+    { "name": "pip_subtitle_unsupported", "value": "Picture-in-picture is unavailable on this device. Desktop subtitles are available." },
+    { "name": "pip_subtitle_failed", "value": "Opening PiP subtitles failed. Return to the app and try again." }
+  ]
+}

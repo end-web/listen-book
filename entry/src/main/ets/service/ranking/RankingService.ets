@@ -18,6 +18,8 @@ export class RankingService {
   /** 榜单详情页最多展示 99 项，超出部分不解析进内存也不落盘。 */
   static readonly MAX_BOOKS: number = 99;
   private static readonly TTL: number = 6 * 60 * 60 * 1000;
+  private static readonly QIMAO_ENDPOINT: string =
+    'https://raw.githubusercontent.com/JTsuixin/QimaoRankTracker/main/data/latest_ranks.json';
   private static pending: Map<string, Promise<RankingBoard>> = new Map<string, Promise<RankingBoard>>();
 
   static platforms(): RankingPlatform[] {
@@ -86,9 +88,9 @@ export class RankingService {
       new RankingBoard('xm-paid', 'ximalaya', $r('app.string.ranking_ximalaya'), $r('app.string.ranking_paid'),
         'https://www.ximalaya.com/revision/rank/getRankList?rankType=paidAlbum&pageSize=50'),
       new RankingBoard('qm-boy', 'qimao', $r('app.string.ranking_qimao'), $r('app.string.ranking_boy_hot'),
-        'https://www.qimao.com/paihang/boy/hot/'),
+        RankingService.QIMAO_ENDPOINT),
       new RankingBoard('qm-girl', 'qimao', $r('app.string.ranking_qimao'), $r('app.string.ranking_girl_hot'),
-        'https://www.qimao.com/paihang/girl/hot/'),
+        RankingService.QIMAO_ENDPOINT),
       new RankingBoard('jj-total', 'jjwxc', $r('app.string.ranking_jjwxc'), $r('app.string.ranking_total_points'),
         'https://www.jjwxc.net/topten.php?orderstr=7'),
       new RankingBoard('jj-month', 'jjwxc', $r('app.string.ranking_jjwxc'), $r('app.string.ranking_monthly'),
@@ -110,13 +112,13 @@ export class RankingService {
       new RankingBoard('xm-vip', 'ximalaya', $r('app.string.ranking_ximalaya'), $r('app.string.ranking_novel_vip'),
         'https://www.ximalaya.com/revision/rank/v3/element?typeId=25&clusterId=362&pageNum=1&pageSize=30'),
       new RankingBoard('qm-boy-new', 'qimao', $r('app.string.ranking_qimao'), $r('app.string.ranking_boy_new'),
-        'https://www.qimao.com/paihang/boy/new/date/'),
+        RankingService.QIMAO_ENDPOINT),
       new RankingBoard('qm-girl-new', 'qimao', $r('app.string.ranking_qimao'), $r('app.string.ranking_girl_new'),
-        'https://www.qimao.com/paihang/girl/new/date/'),
+        RankingService.QIMAO_ENDPOINT),
       new RankingBoard('qm-boy-finished', 'qimao', $r('app.string.ranking_qimao'), $r('app.string.ranking_boy_finished'),
-        'https://www.qimao.com/paihang/boy/over/date/'),
+        RankingService.QIMAO_ENDPOINT),
       new RankingBoard('qm-girl-finished', 'qimao', $r('app.string.ranking_qimao'), $r('app.string.ranking_girl_finished'),
-        'https://www.qimao.com/paihang/girl/over/date/'),
+        RankingService.QIMAO_ENDPOINT),
       new RankingBoard('jj-season', 'jjwxc', $r('app.string.ranking_jjwxc'), $r('app.string.ranking_season'),
         'https://www.jjwxc.net/topten.php?orderstr=4'),
       new RankingBoard('jj-half-year', 'jjwxc', $r('app.string.ranking_jjwxc'), $r('app.string.ranking_half_year'),
@@ -169,6 +171,7 @@ export class RankingService {
         const cached = new RankingBoard(board.id, board.platformId, board.platformName, board.title, board.endpoint);
         cached.books = books.slice(0, RankingService.MAX_BOOKS);
         cached.fetchedAt = time;
+        cached.dataDate = result.dataDate;
         cached.stale = Date.now() - time >= RankingService.TTL;
         return cached;
       }
@@ -225,6 +228,7 @@ export class RankingService {
     const next = new RankingBoard(board.id, board.platformId, board.platformName, board.title, board.endpoint);
     next.books = board.books;
     next.fetchedAt = board.fetchedAt;
+    next.dataDate = board.dataDate;
     try {
       const response = await HttpClient.request(board.endpoint, { timeout: 12000,
         headers: RankingService.headers(board.platformId),
@@ -235,6 +239,7 @@ export class RankingService {
       if (books.length === 0) throw new Error('Ranking page changed or empty');
       next.books = books.slice(0, RankingService.MAX_BOOKS);
       next.fetchedAt = Date.now();
+      next.dataDate = result.dataDate;
       await RankingStorage.write(context, board.id, JSON.stringify(new RankingCacheRecord(next.fetchedAt, response.body)));
     } catch (_error) {
       next.unavailable = next.books.length === 0;

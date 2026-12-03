@@ -64,6 +64,7 @@ export class BookOneShotPayload {
   snapshot: image.PixelMap | undefined = undefined;
   createdAt: number = 0;
   sourceRadius: number = 12;
+  expandDetailFromCover: boolean = false;
 
   static create(bookId: string, sourceNodeId: string, sourceRect: OneShotRect,
     viewportRect: OneShotRect, snapshot: image.PixelMap): BookOneShotPayload {
@@ -229,6 +230,13 @@ export class OneShotTransitionCoordinator {
       return undefined;
     }
     return payload;
+  }
+
+  expandHomeDetail(bookId: string): void {
+    const payload = this.pending;
+    if (payload !== undefined && payload.bookId === bookId) {
+      payload.expandDetailFromCover = true;
+    }
   }
 
   discardPending(): void {

@@ -150,7 +150,9 @@ struct Index {
   @Local titleBarBridge: DetailTitleBarState = DetailTitleBarState.get();
   @Local detailRefreshing: boolean = false;
   @Local detailRefreshBusy: boolean = true;
-  @Local detailTitleOpacity: number = 1;
+  @Local detailTitlePadding: number = 16;
+  @Local detailTitleOpacity: number = 0;
+  @Local detailTitleDeferred: boolean = false;
   private widgetSubscribed: boolean = false;
   @Local companionCarePulse: number = 0;
   private careTimer: number = -1;
@@ -174,6 +176,7 @@ struct Index {
     this.titleBarBridge.onChanged = (): void => {
       this.detailRefreshing = this.titleBarBridge.refreshing;
       this.detailRefreshBusy = this.titleBarBridge.refreshBusy;
+      this.detailTitlePadding = this.titleBarBridge.horizontalPadding;
     };
     // 首页常驻原生 NavBar；只切换布局，不搬移/重建首页和目的页。
     this.navStack.setInterception({
@@ -673,7 +676,7 @@ struct Index {
       DetailTitleBarActions({
         refreshing: this.detailRefreshing,
         refreshBusy: this.detailRefreshBusy,
-        horizontalPadding: this.titleBarBridge.horizontalPadding
+        horizontalPadding: this.detailTitlePadding
       })
     }
     .width('100%')
@@ -701,11 +704,19 @@ struct Index {
           contentScroller: this.detailScroller,
           allowCoverTransition: this.navigationWidth < 720,
           onContentOpacityChange: (value: number): void => { this.detailTitleOpacity = value; },
-          onTransitionStarted: (isPush: boolean): void => {
-            this.detailOpaqueBackground = isPush;
-            this.homeCoveredByDetail = isPush && !this.parallelNavigation;
+          onTransitionStarted: (isPush: boolean, expandsFromCover: boolean): void => {
+            this.detailTitleDeferred = isPush && expandsFromCover;
+            if (this.detailTitleDeferred) this.detailTitleOpacity = 0;
+            this.detailOpaqueBackground = isPush && !expandsFromCover;
+            this.homeCoveredByDetail = isPush && !expandsFromCover && !this.parallelNavigation;
           },
-          onTransitionFinished: (): void => { this.navigationEnabled = true; }
+          onSurfaceExpanded: (): void => {
+            this.homeCoveredByDetail = !this.parallelNavigation;
+          },
+          onTransitionFinished: (): void => {
+            this.detailTitleDeferred = false;
+            this.navigationEnabled = true;
+          }
         })
       }
       // 顶栏不能用 hideTitleBar 关掉：HDS 标题栏是详情页唯一能出「沉浸光感」的载体。
@@ -741,7 +752,9 @@ struct Index {
       .backgroundColor(this.detailOpaqueBackground ? $r('sys.color.background_primary') : Color.Transparent)
       // 目录/换源弹层打开时，返回键先关弹层而不是退整页
       .onBackPressed((): boolean => DetailBackInterceptor.consume())
-      .onShown((): void => { this.detailTitleOpacity = 1; })
+      .onShown((): void => {
+        if (!this.detailTitleDeferred) this.detailTitleOpacity = 1;
+      })
       .onHidden((): void => { this.detailTitleOpacity = 0; })
       // 所有详情转场只由根 Navigation 接管，无封面时由 wrapper 降级淡入。
       // 不再叠加 NavDestination.customTransition，否则整页淡入会和封面动画同时运行。
@@ -1119,7 +1132,8 @@ struct DetailPageWrapper {
   @Param bookId: string = '';
   /** 由详情 NavDestination 的 bindToScrollable 共用，用来驱动顶栏沉浸渐变模糊。 */
   @Param contentScroller: Scroller = new Scroller();
-  @Event onTransitionStarted: (isPush: boolean) => void = () => {};
+  @Event onTransitionStarted: (isPush: boolean, expandsFromCover: boolean) => void = () => {};
+  @Event onSurfaceExpanded: () => void = () => {};
   @Event onTransitionFinished: () => void = () => {};
   @Event onContentOpacityChange: (value: number) => void = () => {};
   @Local detailOpacity: number = 1;
@@ -1133,6 +1147,20 @@ struct DetailPageWrapper {
   @Local previewBaseHeight: number = 1;
   @Local previewRadius: number = AppRadius.Md;
   @Local entryReady: boolean = true;
+  @Local expandsFromCover: boolean = false;
+  @Local surfaceClipped: boolean = false;
+  @Local surfaceX: number = 0;
+  @Local surfaceY: number = 0;
+  @Local surfaceWidth: number = 1;
+  @Local surfaceHeight: number = 1;
+  @Local surfaceRadius: number = 0;
+  @Local surfaceViewportWidth: number = 1;
+  @Local surfaceViewportHeight: number = 1;
+  @Local heroReveal: number = 1;
+  @Local infoReveal: number = 1;
+  @Local bodyReveal: number = 1;
+  @Local actionReveal: number = 1;
+  @Local backgroundReveal: number = 1;
 
   private payload: BookOneShotPayload | undefined = undefined;
   private snapshot: image.PixelMap | undefined = undefined;
@@ -1143,22 +1171,34 @@ struct DetailPageWrapper {
     (isPush: boolean, proxy: NavigationTransitionProxy): void => this.runTransition(isPush, proxy);
 
   aboutToAppear(): void {
-    this.onTransitionStarted(true);
-    this.setContentOpacity(1);
     OneShotTransitionCoordinator.getInstance().register(this.bookId, this.navigationRunner);
     if (!this.allowCoverTransition) {
       OneShotTransitionCoordinator.getInstance().discardPending();
+      this.onTransitionStarted(true, false);
+      this.setContentOpacity(1);
       return;
     }
     const payload = OneShotTransitionCoordinator.getInstance().claim(this.bookId);
-    if (payload === undefined || payload.snapshot === undefined) return;
+    if (payload === undefined || payload.snapshot === undefined) {
+      this.onTransitionStarted(true, false);
+      this.setContentOpacity(1);
+      return;
+    }
     this.payload = payload;
+    this.expandsFromCover = payload.expandDetailFromCover;
+    this.onTransitionStarted(true, this.expandsFromCover);
     this.entryReady = false;
     this.snapshot = payload.snapshot;
     this.setContentOpacity(0);
     this.coverHidden = true;
     this.previewVisible = false;
     this.applyRect(payload.sourceRect, payload.viewportRect, payload.sourceRadius);
+    if (this.expandsFromCover) {
+      this.prepareSurface(payload.sourceRect, payload.viewportRect, payload.sourceRadius);
+      this.setSectionReveal(0);
+      this.backgroundReveal = 0;
+      this.onContentOpacityChange(0);
+    }
   }
 
   aboutToDisappear(): void {
@@ -1179,8 +1219,8 @@ struct DetailPageWrapper {
 
   private setContentOpacity(value: number): void {
     this.detailOpacity = value;
-    // 在同一个 animateTo 闭包内通知标题栏，不能用 Monitor 延后一帧同步。
-    this.onContentOpacityChange(value);
+    // 首页标题栏在展开完成后显现，其余入口沿用整页透明度。
+    if (!this.expandsFromCover) this.onContentOpacityChange(value);
   }
 
   private restoreSource(): void {
@@ -1198,6 +1238,37 @@ struct DetailPageWrapper {
     this.previewWidth = this.getUIContext().px2vp(rect.widthPx);
     this.previewHeight = this.getUIContext().px2vp(rect.heightPx);
     this.previewRadius = radius;
+  }
+
+  private applySurfaceRect(rect: OneShotRect, viewport: OneShotRect): void {
+    const ui = this.getUIContext();
+    this.surfaceX = ui.px2vp(rect.leftPx - viewport.leftPx);
+    this.surfaceY = ui.px2vp(rect.topPx - viewport.topPx);
+    this.surfaceWidth = ui.px2vp(rect.widthPx);
+    this.surfaceHeight = ui.px2vp(rect.heightPx);
+  }
+
+  private prepareSurface(rect: OneShotRect, viewport: OneShotRect, radius: number): void {
+    this.surfaceViewportWidth = this.getUIContext().px2vp(viewport.widthPx);
+    this.surfaceViewportHeight = this.getUIContext().px2vp(viewport.heightPx);
+    this.updateExpandedTitlePadding(this.surfaceViewportWidth, this.surfaceViewportHeight);
+    this.applySurfaceRect(rect, viewport);
+    this.surfaceRadius = radius;
+    this.surfaceClipped = true;
+  }
+
+  private updateExpandedTitlePadding(width: number, height: number): void {
+    // 顶栏始终按完整详情容器排版，正文裁剪层独立展开。
+    const titleBarState = DetailTitleBarState.get();
+    titleBarState.horizontalPadding = AdaptiveLayout.horizontalPadding(width, height);
+    titleBarState.onChanged();
+  }
+
+  private setSectionReveal(value: number): void {
+    this.heroReveal = value;
+    this.infoReveal = value;
+    this.bodyReveal = value;
+    this.actionReveal = value;
   }
 
   private afterLayout(action: () => void): void {
@@ -1219,6 +1290,13 @@ struct DetailPageWrapper {
     this.coverHidden = false;
     this.previewVisible = false;
     this.setContentOpacity(isPush ? 1 : 0);
+    if (this.expandsFromCover) {
+      this.surfaceClipped = false;
+      this.setSectionReveal(isPush ? 1 : 0);
+      this.backgroundReveal = isPush ? 1 : 0;
+      this.onContentOpacityChange(isPush ? 1 : 0);
+      if (isPush) this.onSurfaceExpanded();
+    }
     proxy.finishTransition();
     if (isPush) this.entryReady = true;
   }
@@ -1230,7 +1308,7 @@ struct DetailPageWrapper {
       return;
     }
     this.running = true;
-    this.onTransitionStarted(isPush);
+    this.onTransitionStarted(isPush, this.expandsFromCover);
     if (isPush && this.payload === undefined) this.setContentOpacity(0);
     // 早于 Navigation 的 timeout 清理，布局未就绪/旋转/离屏也不能留下透明页面。
     this.watchdog = setTimeout((): void => this.finish(proxy, isPush), isPush ? 1800 : 1200);
@@ -1272,6 +1350,17 @@ struct DetailPageWrapper {
     this.previewBaseWidth = Math.max(1, this.previewWidth);
     this.previewBaseHeight = Math.max(1, this.previewHeight);
     this.previewVisible = true;
+    if (this.expandsFromCover) {
+      this.prepareSurface(isPush ? source : viewport, viewport, isPush ? payload.sourceRadius : 0);
+      this.setContentOpacity(1);
+      // 动画封面先在原位完成绘制，再接替当前封面并开始移动。
+      this.afterLayout((): void => {
+        this.coverHidden = true;
+        OneShotTransitionCoordinator.getInstance().coverState.hiddenSourceId = payload.sourceNodeId;
+        this.animateHomeDetail(isPush, source, target, viewport, proxy);
+      });
+      return;
+    }
     this.coverHidden = true;
     OneShotTransitionCoordinator.getInstance().coverState.hiddenSourceId = payload.sourceNodeId;
     // 进入时只绘制详情和运动封面，避免两页材质叠绘和整页离屏合成。
@@ -1304,27 +1393,124 @@ struct DetailPageWrapper {
     this.afterLayout((): void => this.finish(proxy, true));
   }
 
+  private animateHomeDetail(isPush: boolean, source: OneShotRect, target: OneShotRect,
+    viewport: OneShotRect, proxy: NavigationTransitionProxy): void {
+    const ui = this.getUIContext();
+    const sourceRadius: number = this.payload?.sourceRadius ?? AppRadius.Md;
+    if (isPush) {
+      // 轮廓从封面舒展至全页，正文始终使用最终布局尺寸。
+      ui.animateTo({ duration: 460, curve: Curve.FastOutSlowIn,
+        expectedFrameRateRange: { min: 60, max: 120, expected: 120 },
+        onFinish: (): void => {
+          if (this.running && !this.disposed) {
+            ui.animateTo({ duration: 140, curve: Curve.EaseOut }, (): void => {
+              this.onContentOpacityChange(1);
+            });
+          }
+        }
+      }, (): void => {
+        this.applySurfaceRect(viewport, viewport);
+        this.applyRect(target, viewport, AppRadius.Sm);
+      });
+      // 展开中段保持圆润，接近页面边缘时再收拢圆角。
+      ui.animateTo({ duration: 140, curve: Curve.EaseOut,
+        onFinish: (): void => {
+          if (this.running && !this.disposed) {
+            ui.animateTo({ duration: 140, delay: 180, curve: Curve.EaseInOut }, (): void => {
+              this.surfaceRadius = 0;
+            });
+          }
+        }
+      }, (): void => { this.surfaceRadius = AppRadius.Xl; });
+      ui.animateTo({ duration: 440, delay: 60, curve: Curve.EaseInOut }, (): void => {
+        this.backgroundReveal = 1;
+      });
+      ui.animateTo({ duration: 220, delay: 240, curve: Curve.EaseOut }, (): void => {
+        this.heroReveal = 1;
+      });
+      ui.animateTo({ duration: 220, delay: 300, curve: Curve.EaseOut }, (): void => {
+        this.infoReveal = 1;
+      });
+      ui.animateTo({ duration: 240, delay: 350, curve: Curve.EaseOut }, (): void => {
+        this.bodyReveal = 1;
+      });
+      ui.animateTo({ duration: 200, delay: 400, curve: Curve.EaseOut,
+        onFinish: (): void => {
+          if (this.running && !this.disposed) this.handoffCover(proxy);
+        }
+      }, (): void => { this.actionReveal = 1; });
+    } else {
+      // 内容先退场，随后页面轮廓与封面一起收回首页原位。
+      ui.animateTo({ duration: 140, curve: Curve.EaseOut }, (): void => {
+        this.setSectionReveal(0);
+        this.onContentOpacityChange(0);
+      });
+      ui.animateTo({ duration: 110, curve: Curve.EaseOut,
+        onFinish: (): void => {
+          if (this.running && !this.disposed) {
+            ui.animateTo({ duration: 400, curve: Curve.FastOutSlowIn }, (): void => {
+              this.surfaceRadius = sourceRadius;
+            });
+          }
+        }
+      }, (): void => { this.surfaceRadius = AppRadius.Xl; });
+      ui.animateTo({ duration: 400, delay: 110, curve: Curve.EaseInOut }, (): void => {
+        this.backgroundReveal = 0;
+      });
+      ui.animateTo({ duration: 400, delay: 110, curve: Curve.FastOutSlowIn,
+        expectedFrameRateRange: { min: 60, max: 120, expected: 120 },
+        onFinish: (): void => {
+          this.restoreSource();
+          this.afterLayout((): void => this.finish(proxy, false));
+        }
+      }, (): void => {
+        this.applySurfaceRect(source, viewport);
+        this.applyRect(source, viewport, sourceRadius);
+      });
+    }
+  }
+
   private fadeFallback(isPush: boolean, proxy: NavigationTransitionProxy): void {
     this.coverHidden = false;
     this.previewVisible = false;
+    this.surfaceClipped = false;
+    this.setSectionReveal(1);
+    this.backgroundReveal = 1;
     this.restoreSource();
     this.getUIContext().animateTo({
       duration: 200,
       curve: Curve.EaseOut,
       onFinish: (): void => this.finish(proxy, isPush)
-    }, (): void => { this.setContentOpacity(isPush ? 1 : 0); });
+    }, (): void => {
+      this.setContentOpacity(isPush ? 1 : 0);
+      if (this.expandsFromCover) this.onContentOpacityChange(isPush ? 1 : 0);
+    });
   }
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
-      BookDetailPage({ navStack: this.navStack, bookId: this.bookId,
-        contentScroller: this.contentScroller,
-        transitionCoverHidden: this.coverHidden, deferEntry: !this.entryReady })
-        .width('100%')
-        .height('100%')
-        .opacity(this.detailOpacity)
+      Stack({ alignContent: Alignment.TopStart }) {
+        BookDetailPage({ navStack: this.navStack, bookId: this.bookId,
+          contentScroller: this.contentScroller,
+          transitionCoverHidden: this.coverHidden, deferEntry: !this.entryReady,
+          coverExpansion: this.expandsFromCover, backgroundReveal: this.backgroundReveal,
+          heroReveal: this.heroReveal, infoReveal: this.infoReveal,
+          bodyReveal: this.bodyReveal, actionReveal: this.actionReveal })
+          .width(this.surfaceClipped ? this.surfaceViewportWidth : '100%')
+          .height(this.surfaceClipped ? this.surfaceViewportHeight : '100%')
+          .translate({ x: this.surfaceClipped ? -this.surfaceX : 0,
+            y: this.surfaceClipped ? -this.surfaceY : 0 })
+      }
+      .width(this.surfaceClipped ? this.surfaceWidth : '100%')
+      .height(this.surfaceClipped ? this.surfaceHeight : '100%')
+      .translate({ x: this.surfaceClipped ? this.surfaceX : 0,
+        y: this.surfaceClipped ? this.surfaceY : 0 })
+      .borderRadius(this.surfaceClipped ? this.surfaceRadius : 0)
+      .clip(this.surfaceClipped)
+      .opacity(this.detailOpacity)
       if (this.previewVisible && this.snapshot !== undefined) {
         Image(this.snapshot)
+          .syncLoad(this.expandsFromCover)
           // 尺寸固定，只改变绘制变换，避免每帧重新测量详情页。
           .width(this.previewBaseWidth)
           .height(this.previewBaseHeight)
@@ -1341,6 +1527,11 @@ struct DetailPageWrapper {
     .height('100%')
     .clip(true)
     .id(OneShotTransitionIds.DETAIL_SURFACE)
+    .onSizeChange((_oldValue: SizeOptions, newValue: SizeOptions): void => {
+      if (this.expandsFromCover) {
+        this.updateExpandedTitlePadding(Number(newValue.width), Number(newValue.height));
+      }
+    })
   }
 }
 

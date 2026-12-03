@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "daily_quote_attribution",
+      "value": "—— %s"
+    },
+    {
+      "name": "daily_quote_title",
+      "value": "Just listen to a word"
+    },
+    {
+      "name": "daily_quote_initial",
+      "value": "If you want to see a thousand miles away, go to the next level."
+    }
+  ]
+}

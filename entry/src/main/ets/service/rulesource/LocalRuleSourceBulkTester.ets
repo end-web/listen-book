@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 import {
   LocalRuleSource,
   LocalRuleSourceHealth,
@@ -92,7 +93,7 @@ export class LocalRuleSourceBulkTester {
   }
 
   static createDefault(mode: string = 'search'): LocalRuleSourceBulkTester {
-    if (mode !== 'search' && mode !== 'singleSearch' && mode !== 'exploreReading') throw new Error('不支持的书源校验模式');
+    if (mode !== 'search' && mode !== 'singleSearch' && mode !== 'exploreReading') throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_bulk_tester_001')));
     const tester = new LocalRuleSourceBulkTester(
       new DefaultLocalRuleSourceBulkTestExecutor(mode, (): boolean => false),
       new DefaultLocalRuleSourceBulkTestStore());
@@ -104,15 +105,15 @@ export class LocalRuleSourceBulkTester {
   cancel(): void {
     this.cancelled = true;
     for (const scopeId of this.activeBrowserScopes.values()) {
-      LocalRuleBrowserLoginCoordinator.cancelScope(scopeId, '书源校验已取消');
+      LocalRuleBrowserLoginCoordinator.cancelScope(scopeId, AppLocale.text($r('app.string.localized_book_source_service_024')));
     }
   }
 
   async run(sources: LocalRuleSource[], keyword: string,
     onProgress?: LocalRuleSourceBulkTestProgressHandler): Promise<LocalRuleSourceBulkTestReport> {
     const cleanKeyword = keyword.trim();
-    if (this.mode !== 'exploreReading' && cleanKeyword.length === 0) throw new Error('搜索测试关键词不能为空');
-    if (this.running) throw new Error('书源校验正在运行');
+    if (this.mode !== 'exploreReading' && cleanKeyword.length === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_015')));
+    if (this.running) throw new Error(AppLocale.text($r('app.string.localized_local_rule_source_bulk_tester_002')));
     this.running = true;
     this.cancelled = false;
 
@@ -181,7 +182,7 @@ export class LocalRuleSourceBulkTester {
     if (!source.canExecute()) {
       source.validationStatus = LocalRuleSourceStatus.UNSUPPORTED;
       if (source.validationMessage.length === 0) {
-        source.validationMessage = '书源包含当前版本不支持的能力';
+        source.validationMessage = AppLocale.text($r('app.string.localized_app_backup_service_001'));
       }
       return outcome;
     }

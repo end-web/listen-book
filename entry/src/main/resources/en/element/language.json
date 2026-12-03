@@ -1,0 +1,44 @@
+{
+  "string": [
+    {
+      "name": "language_title",
+      "value": "Language"
+    },
+    {
+      "name": "language_app",
+      "value": "App language"
+    },
+    {
+      "name": "language_system",
+      "value": "System default"
+    },
+    {
+      "name": "language_chinese",
+      "value": "简体中文"
+    },
+    {
+      "name": "language_restart_hint",
+      "value": "Language saved. Reopen the app to apply."
+    },
+    {
+      "name": "language_apply_hint",
+      "value": "Reopen the app to use the selected language."
+    },
+    {
+      "name": "widget_listen_label",
+      "value": "Listen"
+    },
+    {
+      "name": "widget_no_book",
+      "value": "Nothing playing"
+    },
+    {
+      "name": "language_chapter_count",
+      "value": "%1$s chapters"
+    },
+    {
+      "name": "language_episode_count",
+      "value": "%1$s episodes"
+    }
+  ]
+}

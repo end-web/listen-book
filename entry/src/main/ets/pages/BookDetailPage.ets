@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { BookCoverPolicy } from '../utils/BookCoverPolicy';
 import { BookMetadataPolicy } from '../utils/BookMetadataPolicy';
@@ -172,6 +173,12 @@ export struct BookDetailPage {
   @Param contentScroller: Scroller = new Scroller();
   @Param transitionCoverHidden: boolean = false;
   @Param deferEntry: boolean = false;
+  @Param coverExpansion: boolean = false;
+  @Param backgroundReveal: number = 1;
+  @Param heroReveal: number = 1;
+  @Param infoReveal: number = 1;
+  @Param bodyReveal: number = 1;
+  @Param actionReveal: number = 1;
   @Event onCoverReady: (url: string) => void = () => {};
   private entryStarted: boolean = false;
   @Local entryMaterialStage: number = 0;
@@ -253,7 +260,7 @@ export struct BookDetailPage {
     titleBarState.onBack = (): void => this.handleTopBarBack();
     titleBarState.onRefresh = (): void => { this.refreshBook(); };
     this.syncTitleBarRefresh();
-    titleBarState.horizontalPadding = this.horizontalPadding();
+    if (!this.coverExpansion) titleBarState.horizontalPadding = this.horizontalPadding();
     titleBarState.onChanged();
     WindowUtils.setStatusBarLight(false);
     this.finishEntering();
@@ -329,7 +336,7 @@ export struct BookDetailPage {
       if (!this.detailActive || this.deferEntry) return;
       this.entryMaterialStage++;
       if (this.entryMaterialStage === 1) this.loadBook();
-      if (this.entryMaterialStage === 2) {
+      if (this.entryMaterialStage === 2 && !this.coverExpansion) {
         this.getUIContext().animateTo({ duration: 320, curve: Curve.EaseInOut }, (): void => {
           this.ambientOpacity = 1;
         });
@@ -400,7 +407,7 @@ export struct BookDetailPage {
       this.viewportHeight = height;
       // 标题栏里的按钮也要跟着断点改左右边距。
       const titleBarState = DetailTitleBarState.get();
-      titleBarState.horizontalPadding = AdaptiveLayout.horizontalPadding(width, height);
+      if (!this.coverExpansion) titleBarState.horizontalPadding = AdaptiveLayout.horizontalPadding(width, height);
       titleBarState.onChanged();
     }, 0);
   }
@@ -817,21 +824,21 @@ export struct BookDetailPage {
 
   private downloadStatusText(): string {
     const record = this.downloadRecord();
-    if (!record || record.chapters.length === 0) return '未下载';
+    if (!record || record.chapters.length === 0) return AppLocale.text($r('app.string.localized_book_detail_page_009'));
     const total = record.chapters.filter((item) => item.status !== 'deleted').length;
-    if (record.status === 'completed') return `已下载 ${record.downloadedCount}/${total}`;
+    if (record.status === 'completed') return AppLocale.text($r('app.string.localized_book_detail_page_001'), String(record.downloadedCount), String(total));
     if (record.status === 'downloading' || record.status === 'queued') {
-      return `下载中 ${record.downloadedCount}/${total} · ${Math.round(this.downloadProgress())}%`
-        + `${record.failedCount > 0 ? ` · 失败 ${record.failedCount}` : ''}`;
+      return AppLocale.text($r('app.string.localized_book_detail_page_002'), String(record.downloadedCount), String(total), String(Math.round(this.downloadProgress())))
+        + `${record.failedCount > 0 ? AppLocale.text($r('app.string.localized_book_detail_page_003'), String(record.failedCount)) : ''}`;
     }
-    if (record.status === 'paused') return `已暂停 ${record.downloadedCount}/${total}`;
+    if (record.status === 'paused') return AppLocale.text($r('app.string.localized_book_detail_page_004'), String(record.downloadedCount), String(total));
     if (record.failedCount > 0) {
       const failed = record.chapters.find((item) => item.status === 'failed');
       const reason = failed ? DownloadPolicy.failureText(failed.failureCode
         ?? DownloadPolicy.classifyFailure(failed.failureReason)) : '';
-      return `已下载 ${record.downloadedCount}/${total} · 失败 ${record.failedCount}${reason ? ` · ${reason}` : ''}`;
+      return AppLocale.text($r('app.string.localized_book_detail_page_005'), String(record.downloadedCount), String(total), String(record.failedCount), String(reason ? ` · ${reason}` : ''));
     }
-    return `已下载 ${record.downloadedCount}/${total}`;
+    return AppLocale.text($r('app.string.localized_book_detail_page_001'), String(record.downloadedCount), String(total));
   }
 
   private currentDownloadStartIndex(): number {
@@ -1014,7 +1021,8 @@ export struct BookDetailPage {
     if (this.book!.cover && this.book!.cover.startsWith('http')) {
       CoverImage({ url: this.book!.cover, imgWidth: '100%',
         imgHeight: this.detailHeroHeight() / 2, useFixedHeight: true,
-        radius: 0, themedDecoration: false })
+        radius: 0, themedDecoration: false,
+        showPlaceholder: !this.coverExpansion, eagerLoad: this.coverExpansion })
         .width('100%').height(this.detailHeroHeight() / 2)
         .blur(55 / 4)
     } else if (this.book!.cover && this.book!.cover.startsWith('file://')) {
@@ -1071,7 +1079,7 @@ export struct BookDetailPage {
     .width('100%')
     .height(this.ambientHeight())
     .clip(true)
-    .opacity(this.ambientOpacity)
+    .opacity(this.coverExpansion ? 1 : this.ambientOpacity)
     .hitTestBehavior(HitTestMode.None)
     .accessibilityLevel('no')
   }
@@ -1179,6 +1187,8 @@ export struct BookDetailPage {
       .width(0)
       .layoutWeight(1)
       .alignItems(HorizontalAlign.Start)
+      .opacity(this.heroReveal)
+      .translate({ y: 12 * (1 - this.heroReveal) })
     }
     .width('100%')
     .alignItems(VerticalAlign.Center)
@@ -1219,14 +1229,15 @@ export struct BookDetailPage {
     if (total > 0) return this.formatTotalDuration(total);
     const count = Math.max(this.book?.chapterCount ?? 0, this.book?.chapters.length ?? 0);
     if (count <= 0) return '';
-    return `${count}${(this.book?.contentType === 'text' || this.book?.contentType === 'comic') ? '章' : '集'}`;
+    return AppLocale.text((this.book?.contentType === 'text' || this.book?.contentType === 'comic')
+      ? $r('app.string.language_chapter_count') : $r('app.string.language_episode_count'), String(count));
   }
 
   private formatTotalDuration(seconds: number): string {
     const hours = Math.floor(seconds / 3600);
-    if (hours > 0) return `${hours}小时`;
+    if (hours > 0) return AppLocale.text($r('app.string.localized_book_detail_page_006'), String(hours));
     const minutes = Math.floor(seconds / 60);
-    return `${minutes > 0 ? minutes : 1}分钟`;
+    return AppLocale.text($r('app.string.localized_book_detail_page_007'), String(minutes > 0 ? minutes : 1));
   }
 
   /** 只读信息使用原生 HDS 沉浸胶囊，横向滑动联动外层 Scroll。 */
@@ -1347,8 +1358,8 @@ export struct BookDetailPage {
     const title = rawTitle.trim();
     const numbered = /^[【\[（(]?\s*(?:第\s*[0-9０-９零〇一二两三四五六七八九十百千万]+\s*[章集回节節話话期]|[0-9０-９]+\s*[章集回节節話话期]|[0-9０-９]+(?:\s|[、.．:：_\-]|$))/;
     if (numbered.test(title)) return title;
-    const unit = (this.book?.contentType === 'text' || this.book?.contentType === 'comic') ? '章' : '集';
-    const prefix = `第${index + 1}${unit}`;
+    const unit = (this.book?.contentType === 'text' || this.book?.contentType === 'comic') ? AppLocale.text($r('app.string.player_sleep_chapter_unit')) : AppLocale.text($r('app.string.localized_chapter_sheet_003'));
+    const prefix = AppLocale.text($r('app.string.localized_book_detail_page_008'), String(index + 1), String(unit));
     return title.length > 0 ? `${prefix} ${title}` : prefix;
   }
 
@@ -1390,7 +1401,7 @@ export struct BookDetailPage {
 
   private countLine(): ResourceStr {
     if (!this.book) return '';
-    const unit = (this.book.contentType === 'text' || this.book.contentType === 'comic') ? '章' : '集';
+    const unit = (this.book.contentType === 'text' || this.book.contentType === 'comic') ? AppLocale.text($r('app.string.player_sleep_chapter_unit')) : AppLocale.text($r('app.string.localized_chapter_sheet_003'));
     const total = Math.max(this.book.chapterCount, this.book.chapters.length);
     if (total <= 0) return '';
     const record = this.downloadRecord();
@@ -1492,7 +1503,7 @@ export struct BookDetailPage {
           Span(' ')
           Span($r('app.string.book_detail_intro_label'))
             .fontSize(16).fontWeight(FontWeight.Medium).fontColor($r('sys.color.font_secondary'))
-          Span(this.displayIntro.length > 0 ? this.displayIntro : '暂无简介')
+          Span(this.displayIntro.length > 0 ? this.displayIntro : AppLocale.text($r('app.string.home_book_intro_empty')))
             .fontColor(this.displayIntro.length > 0
               ? $r('sys.color.font_secondary')
               : $r('sys.color.font_tertiary'))
@@ -1511,7 +1522,7 @@ export struct BookDetailPage {
       .constraintSize({ minHeight: META_INTRO_LINE_HEIGHT * 6 })
       .justifyContent(FlexAlign.Start)
       if (this.displayIntro.length > 60) {
-        Text(this.introExpanded ? '收起' : '查看更多')
+        Text(this.introExpanded ? AppLocale.text($r('app.string.tts_close')) : AppLocale.text($r('app.string.localized_book_detail_page_010')))
           .fontSize(AppFont.Body)
           .fontColor(AppColor.Brand)
           .onClick(() => { this.introExpanded = !this.introExpanded; })
@@ -1563,13 +1574,14 @@ export struct BookDetailPage {
     })
     // 固定右侧布局，仅平移按钮，避免切换对齐方式导致位置突跳。
     .translate({ x: this.holdingHandLeft && this.primaryCtaWidth > 0
-      ? -Math.max(0, this.viewportWidth - this.horizontalPadding() * 2 - this.primaryCtaWidth) : 0 })
+      ? -Math.max(0, this.viewportWidth - this.horizontalPadding() * 2 - this.primaryCtaWidth) : 0,
+      y: 12 * (1 - this.actionReveal) })
     .onSizeChange((_oldValue: SizeOptions, newValue: SizeOptions): void => {
       if (typeof newValue.width === 'number') this.primaryCtaWidth = newValue.width;
     })
     .clickEffect({ level: ClickEffectLevel.LIGHT, scale: 0.97 })
     .enabled(this.book !== null)
-    .opacity(this.book === null ? 0.6 : 1)
+    .opacity((this.book === null ? 0.6 : 1) * this.actionReveal)
     .onClick((): void => { this.openPrimaryAction(); })
   }
 
@@ -1653,9 +1665,20 @@ export struct BookDetailPage {
 
   build() {
     Stack() {
-      if (!AppTheme.ShowCoverBackdrop) {
-        ThemeBackgroundComponent({ scene: ThemeBackgroundScene.Shelf })
+      // 底色与氛围层共用渐变进度，正文和封面保持各自的动效节奏。
+      Stack({ alignContent: Alignment.TopStart }) {
+        if (!AppTheme.ShowCoverBackdrop) {
+          ThemeBackgroundComponent({ scene: ThemeBackgroundScene.Shelf })
+        } else if (this.book !== null && (this.coverExpansion || this.entryMaterialStage >= 1)) {
+          this.buildAmbientBackdrop()
+        }
       }
+      .width('100%')
+      .height('100%')
+      .backgroundColor(AppTheme.Background)
+      .renderGroup(this.coverExpansion)
+      .opacity(this.backgroundReveal)
+      .hitTestBehavior(HitTestMode.None)
       Column() {
         if (this.loadingDetail) {
           Column({ space: AppSpace.Sm }) {
@@ -1689,21 +1712,26 @@ export struct BookDetailPage {
           Stack({ alignContent: Alignment.BottomEnd }) {
             // 内容层：氛围背景 + 固定顶栏 + 可滚动正文
             Stack({ alignContent: Alignment.TopStart }) {
-              // 转场期间保留最终正文布局，封面模糊氛围层在交接后再绘制。
-              if (AppTheme.ShowCoverBackdrop && this.entryMaterialStage >= 1) {
-                this.buildAmbientBackdrop()
-              }
-
               // 顶栏不再占用布局：返回/收藏按钮已经交给 HDS 标题栏（Index.ets），
               // 正文从页面顶端开始铺，滚动时才能钻进标题栏底下被画成沉浸渐变模糊。
               // 使用内容内边距避让顶栏；空 Column 占位会在长正文布局中被压缩。
               Scroll(this.contentScroller) {
                 Column() {
                   this.buildHero()
-                  this.buildInfoPanel()
-                  this.buildBodyInfo()
-                  this.buildTagsBlock()
-                  this.buildIntroBlock()
+                  Column() {
+                    this.buildInfoPanel()
+                  }
+                  .width('100%')
+                  .opacity(this.infoReveal)
+                  .translate({ y: 16 * (1 - this.infoReveal) })
+                  Column() {
+                    this.buildBodyInfo()
+                    this.buildTagsBlock()
+                    this.buildIntroBlock()
+                  }
+                  .width('100%')
+                  .opacity(this.bodyReveal)
+                  .translate({ y: 20 * (1 - this.bodyReveal) })
                   // 给悬浮 CTA 留出呼吸空间，避免最后一段文字被压住
                   Column().width('100%').height(80 + WindowUtils.getBottomSafeVp()).flexShrink(0)
                 }
@@ -1759,7 +1787,7 @@ export struct BookDetailPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(AppTheme.Background)
+    .backgroundColor(Color.Transparent)
     .bindSheet($$this.showGroupSheet, this.buildGroupSheet(), {
       height: '65%', detents: ['65%', '45%', SheetSize.LARGE], preferType: SheetType.BOTTOM, dragBar: true, showClose: true, backgroundColor: AppMaterial.SheetBackground,
       blurStyle: AppMaterial.SheetBlur, systemMaterial: AppMaterial.Sheet,

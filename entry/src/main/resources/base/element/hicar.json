@@ -1,38 +1,140 @@
 {
   "string": [
-    { "name": "hicar_title", "value": "车载模式" },
-    { "name": "hicar_settings_title", "value": "HiCar 车载模式" },
-    { "name": "hicar_settings_desc", "value": "最近收听、书架与大字播控" },
-    { "name": "hicar_connected", "value": "HiCar 已连接" },
-    { "name": "hicar_phone_mode", "value": "手机车载模式" },
-    { "name": "hicar_library", "value": "书库" },
-    { "name": "hicar_now_playing", "value": "播放" },
-    { "name": "hicar_locate_chapter", "value": "定位当前或上次收听章节" },
-    { "name": "hicar_open_current", "value": "打开当前书籍目录" },
-    { "name": "hicar_recent", "value": "最近收听" },
-    { "name": "hicar_shelf", "value": "书架" },
-    { "name": "hicar_downloaded", "value": "已下载" },
-    { "name": "hicar_back", "value": "返回" },
-    { "name": "hicar_refresh", "value": "刷新书库" },
-    { "name": "hicar_loading", "value": "正在加载…" },
-    { "name": "hicar_load_failed", "value": "书库加载失败，请重试" },
-    { "name": "hicar_empty", "value": "暂无可播放的有声书" },
-    { "name": "hicar_empty_hint", "value": "请先在手机导入音频，或将有声书加入书架" },
-    { "name": "hicar_recent_hint", "value": "先在手机播放一本有声书，或切换到书架、已下载选书" },
-    { "name": "hicar_shelf_hint", "value": "先在手机将有声书加入书架，再回到这里刷新" },
-    { "name": "hicar_downloaded_hint", "value": "先在手机下载有声书章节，或导入本地音频" },
-    { "name": "hicar_retry_hint", "value": "点击重试，重新读取本机书库" },
-    { "name": "hicar_action_failed", "value": "暂时无法播放，请检查书源或音频文件后重试" },
-    { "name": "hicar_choose_book", "value": "选择一本有声书" },
-    { "name": "hicar_choose_hint", "value": "从最近收听、书架或已下载开始" },
-    { "name": "hicar_resume", "value": "继续收听" },
-    { "name": "hicar_play", "value": "播放" },
-    { "name": "hicar_pause", "value": "暂停" },
-    { "name": "hicar_previous", "value": "上一章" },
-    { "name": "hicar_next", "value": "下一章" },
-    { "name": "hicar_rewind", "value": "后退 15 秒" },
-    { "name": "hicar_forward", "value": "前进 15 秒" },
-    { "name": "hicar_speed_value", "value": "%s 倍速" },
-    { "name": "hicar_live", "value": "直播" }
+    {
+      "name": "hicar_title",
+      "value": "车载模式"
+    },
+    {
+      "name": "hicar_settings_title",
+      "value": "HiCar 车载模式"
+    },
+    {
+      "name": "hicar_settings_desc",
+      "value": "最近收听、书架与大字播控"
+    },
+    {
+      "name": "hicar_connected",
+      "value": "HiCar 已连接"
+    },
+    {
+      "name": "hicar_phone_mode",
+      "value": "手机车载模式"
+    },
+    {
+      "name": "hicar_library",
+      "value": "书库"
+    },
+    {
+      "name": "hicar_now_playing",
+      "value": "播放"
+    },
+    {
+      "name": "hicar_locate_chapter",
+      "value": "定位当前或上次收听章节"
+    },
+    {
+      "name": "hicar_open_current",
+      "value": "打开当前书籍目录"
+    },
+    {
+      "name": "hicar_recent",
+      "value": "最近收听"
+    },
+    {
+      "name": "hicar_shelf",
+      "value": "书架"
+    },
+    {
+      "name": "hicar_downloaded",
+      "value": "已下载"
+    },
+    {
+      "name": "hicar_back",
+      "value": "返回"
+    },
+    {
+      "name": "hicar_refresh",
+      "value": "刷新书库"
+    },
+    {
+      "name": "hicar_loading",
+      "value": "正在加载…"
+    },
+    {
+      "name": "hicar_load_failed",
+      "value": "书库加载失败，请重试"
+    },
+    {
+      "name": "hicar_empty",
+      "value": "暂无可播放的有声书"
+    },
+    {
+      "name": "hicar_empty_hint",
+      "value": "请先在手机导入音频，或将有声书加入书架"
+    },
+    {
+      "name": "hicar_recent_hint",
+      "value": "先在手机播放一本有声书，或切换到书架、已下载选书"
+    },
+    {
+      "name": "hicar_shelf_hint",
+      "value": "先在手机将有声书加入书架，再回到这里刷新"
+    },
+    {
+      "name": "hicar_downloaded_hint",
+      "value": "先在手机下载有声书章节，或导入本地音频"
+    },
+    {
+      "name": "hicar_retry_hint",
+      "value": "点击重试，重新读取本机书库"
+    },
+    {
+      "name": "hicar_action_failed",
+      "value": "暂时无法播放，请检查书源或音频文件后重试"
+    },
+    {
+      "name": "hicar_choose_book",
+      "value": "选择一本有声书"
+    },
+    {
+      "name": "hicar_choose_hint",
+      "value": "从最近收听、书架或已下载开始"
+    },
+    {
+      "name": "hicar_resume",
+      "value": "继续收听"
+    },
+    {
+      "name": "hicar_play",
+      "value": "播放"
+    },
+    {
+      "name": "hicar_pause",
+      "value": "暂停"
+    },
+    {
+      "name": "hicar_previous",
+      "value": "上一章"
+    },
+    {
+      "name": "hicar_next",
+      "value": "下一章"
+    },
+    {
+      "name": "hicar_rewind",
+      "value": "后退 15 秒"
+    },
+    {
+      "name": "hicar_forward",
+      "value": "前进 15 秒"
+    },
+    {
+      "name": "hicar_speed_value",
+      "value": "%s 倍速"
+    },
+    {
+      "name": "hicar_live",
+      "value": "直播"
+    }
   ]
 }

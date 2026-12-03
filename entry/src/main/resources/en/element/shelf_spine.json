@@ -1,0 +1,12 @@
+{
+  "string": [
+    {
+      "name": "shelf_view_spine",
+      "value": "Spine view"
+    },
+    {
+      "name": "shelf_spine_accessibility",
+      "value": "Click to open, long press to manage, and slide horizontally to browse the spine"
+    }
+  ]
+}

@@ -1,0 +1,876 @@
+{
+  "string": [
+    {
+      "name": "theme_editor_reader",
+      "value": "Read"
+    },
+    {
+      "name": "theme_field_background_reader_image",
+      "value": "Reading background image"
+    },
+    {
+      "name": "theme_editor_reader_hint",
+      "value": "Choose a light or dark version of the picture according to the reading color scheme, fill it in the center and superimpose the reading mask; personal reading pictures are given priority, leave the space blank and use the existing paper. The preview uses the default paper and 35% mask, and the actual effect follows the reading settings."
+    },
+    {
+      "name": "theme_editor_preview_reader_chapter",
+      "value": "Chapter 1·Glimmer in the forest"
+    },
+    {
+      "name": "theme_editor_preview_reader_body",
+      "value": "The early morning light fell on the window edge, and a slight warmth floated between the pages. Walking along the mountain path, dew reflects on the treetops, and the wind brings the fragrance of vegetation. \n\n Open the book you carry with you, and the story slowly unfolds from a line of text. The scenery of the mountains in the distance contrasts with the branches and leaves nearby. Every time you stop, you will add a tender memory to the journey. \n\n The shadow of the clouds passed over the courtyard in the afternoon, and the tea in the cup was still warm. Read this page quietly, and then follow the text to the next scenery."
+    },
+    {
+      "name": "theme_editor_preview_reader_progress",
+      "value": "1 / 24"
+    },
+    {
+      "name": "theme_editor_buttons",
+      "value": "Top button"
+    },
+    {
+      "name": "theme_editor_buttons_hint",
+      "value": "The entire button image includes the icon and base plate, and the transparent area retains the page background; leave it blank and use the existing button"
+    },
+    {
+      "name": "theme_editor_button_page",
+      "value": "Edit top button after selecting page"
+    },
+    {
+      "name": "theme_editor_button_preview",
+      "value": "Status preview"
+    },
+    {
+      "name": "theme_field_button_shelf_search",
+      "value": "Bookshelf search"
+    },
+    {
+      "name": "theme_field_button_shelf_searchActive",
+      "value": "Bookshelf search expanded or entered"
+    },
+    {
+      "name": "theme_field_button_shelf_filter",
+      "value": "Bookshelf status filter"
+    },
+    {
+      "name": "theme_field_button_shelf_group",
+      "value": "Bookshelf grouping"
+    },
+    {
+      "name": "theme_field_button_shelf_groupActive",
+      "value": "Bookshelf selected group"
+    },
+    {
+      "name": "theme_field_button_shelf_groupManage",
+      "value": "Study room group management"
+    },
+    {
+      "name": "theme_field_button_shelf_import",
+      "value": "Bookshelf local import"
+    },
+    {
+      "name": "theme_field_button_shelf_updates",
+      "value": "Bookshelf update"
+    },
+    {
+      "name": "theme_field_button_shelf_viewList",
+      "value": "Bookshelf switch list"
+    },
+    {
+      "name": "theme_field_button_shelf_viewCollection",
+      "value": "Bookshelf switch study room"
+    },
+    {
+      "name": "theme_field_button_shelf_viewGrid",
+      "value": "Bookshelf switch grid"
+    },
+    {
+      "name": "theme_field_button_shelf_add",
+      "value": "Add books to study group"
+    },
+    {
+      "name": "theme_field_button_shelf_expand",
+      "value": "Study room group expansion"
+    },
+    {
+      "name": "theme_field_button_shelf_collapse",
+      "value": "Study room grouping is closed"
+    },
+    {
+      "name": "theme_field_button_shelf_close",
+      "value": "Study grouping closed"
+    },
+    {
+      "name": "theme_field_button_record_back",
+      "value": "Record page return"
+    },
+    {
+      "name": "theme_field_button_record_filter",
+      "value": "Record content filter"
+    },
+    {
+      "name": "theme_field_button_record_filterActive",
+      "value": "Record content has been filtered"
+    },
+    {
+      "name": "theme_field_button_record_excerpt",
+      "value": "Record excerpt"
+    },
+    {
+      "name": "theme_field_button_record_history",
+      "value": "Record history"
+    },
+    {
+      "name": "theme_field_button_record_edit",
+      "value": "Record editing"
+    },
+    {
+      "name": "theme_field_button_record_done",
+      "value": "Record editing completed"
+    },
+    {
+      "name": "theme_field_button_record_locked",
+      "value": "Record edit lock"
+    },
+    {
+      "name": "theme_editor_file_filter",
+      "value": "Jianting theme|.jttheme"
+    },
+    {
+      "name": "theme_field_color_background",
+      "value": "Page background color"
+    },
+    {
+      "name": "theme_field_color_surface",
+      "value": "Card background color"
+    },
+    {
+      "name": "theme_field_color_settingsBackground",
+      "value": "Set page background color"
+    },
+    {
+      "name": "theme_field_color_profileMenuSurface",
+      "value": "My menu background color"
+    },
+    {
+      "name": "theme_field_color_textPrimary",
+      "value": "Main text"
+    },
+    {
+      "name": "theme_field_color_textSecondary",
+      "value": "Secondary text"
+    },
+    {
+      "name": "theme_field_color_textTertiary",
+      "value": "Auxiliary text"
+    },
+    {
+      "name": "theme_field_color_iconPrimary",
+      "value": "Main icon"
+    },
+    {
+      "name": "theme_field_color_iconSecondary",
+      "value": "Auxiliary icon"
+    },
+    {
+      "name": "theme_field_color_divider",
+      "value": "Divider"
+    },
+    {
+      "name": "theme_field_color_appDivider",
+      "value": "Content separator"
+    },
+    {
+      "name": "theme_field_color_brand",
+      "value": "Theme color"
+    },
+    {
+      "name": "theme_field_color_brandHover",
+      "value": "Theme hover color"
+    },
+    {
+      "name": "theme_field_color_brandPressed",
+      "value": "Theme color"
+    },
+    {
+      "name": "theme_field_color_brandDisabled",
+      "value": "Theme weakening color"
+    },
+    {
+      "name": "theme_field_color_brandSoft",
+      "value": "Theme light background color"
+    },
+    {
+      "name": "theme_field_color_brandDark",
+      "value": "Theme dark"
+    },
+    {
+      "name": "theme_field_color_onBrand",
+      "value": "Text on theme color"
+    },
+    {
+      "name": "theme_field_color_controlFallback",
+      "value": "Control background color"
+    },
+    {
+      "name": "theme_field_color_controlTint",
+      "value": "Control light color"
+    },
+    {
+      "name": "theme_field_color_stroke",
+      "value": "Material Stroke"
+    },
+    {
+      "name": "theme_field_color_shadow",
+      "value": "Shadow color"
+    },
+    {
+      "name": "theme_field_color_homeTop",
+      "value": "Home gradient top"
+    },
+    {
+      "name": "theme_field_color_homeMid",
+      "value": "Home gradient middle"
+    },
+    {
+      "name": "theme_field_color_homeBottom",
+      "value": "Home gradient bottom"
+    },
+    {
+      "name": "theme_field_color_statusScrim",
+      "value": "Status bar mask"
+    },
+    {
+      "name": "theme_field_color_floatingMask",
+      "value": "Fading color at bottom"
+    },
+    {
+      "name": "theme_field_color_homeAccent",
+      "value": "Home accent color"
+    },
+    {
+      "name": "theme_field_color_homeAccentSoft",
+      "value": "Home page emphasizes light colors"
+    },
+    {
+      "name": "theme_field_color_homeControl",
+      "value": "Home page control background color"
+    },
+    {
+      "name": "theme_field_color_homeSurface",
+      "value": "Home page card background color"
+    },
+    {
+      "name": "theme_field_color_homeShadow",
+      "value": "Home Shadow"
+    },
+    {
+      "name": "theme_field_color_progressTrack",
+      "value": "Progress track"
+    },
+    {
+      "name": "theme_field_color_detailTop",
+      "value": "Details top mask"
+    },
+    {
+      "name": "theme_field_color_detailMid",
+      "value": "Details of the central layer"
+    },
+    {
+      "name": "theme_field_color_detailBottom",
+      "value": "Details bottom"
+    },
+    {
+      "name": "theme_field_background_common_mode_theme",
+      "value": "Follow the basic set"
+    },
+    {
+      "name": "theme_field_background_common_mode_solid",
+      "value": "Solid color"
+    },
+    {
+      "name": "theme_field_background_common_mode_image",
+      "value": "Pictures"
+    },
+    {
+      "name": "theme_field_background_common_mode",
+      "value": "Universal background"
+    },
+    {
+      "name": "theme_field_background_common_image",
+      "value": "Universal picture"
+    },
+    {
+      "name": "theme_field_background_common_color",
+      "value": "Universal base color"
+    },
+    {
+      "name": "theme_field_background_common_veil",
+      "value": "Universal mask"
+    },
+    {
+      "name": "theme_field_background_common_blur",
+      "value": "Universal blur"
+    },
+    {
+      "name": "theme_field_background_common_positionX",
+      "value": "Universal horizontal position"
+    },
+    {
+      "name": "theme_field_background_common_positionY",
+      "value": "Universal vertical position"
+    },
+    {
+      "name": "theme_field_background_common_scale",
+      "value": "Universal scaling"
+    },
+    {
+      "name": "theme_field_background_home_mode_common",
+      "value": "Follow universal"
+    },
+    {
+      "name": "theme_field_background_home_mode_theme",
+      "value": "Follow the basic set"
+    },
+    {
+      "name": "theme_field_background_home_mode_solid",
+      "value": "Solid color"
+    },
+    {
+      "name": "theme_field_background_home_mode_image",
+      "value": "Pictures"
+    },
+    {
+      "name": "theme_field_background_home_mode",
+      "value": "Home page background"
+    },
+    {
+      "name": "theme_field_background_home_image",
+      "value": "Home page picture"
+    },
+    {
+      "name": "theme_field_background_home_color",
+      "value": "Home page background color"
+    },
+    {
+      "name": "theme_field_background_home_veil",
+      "value": "Home page mask"
+    },
+    {
+      "name": "theme_field_background_home_blur",
+      "value": "Home page blurry"
+    },
+    {
+      "name": "theme_field_background_home_positionX",
+      "value": "Home page horizontal position"
+    },
+    {
+      "name": "theme_field_background_home_positionY",
+      "value": "Home vertical position"
+    },
+    {
+      "name": "theme_field_background_home_scale",
+      "value": "Home zoom"
+    },
+    {
+      "name": "theme_field_background_shelf_mode_common",
+      "value": "Follow universal"
+    },
+    {
+      "name": "theme_field_background_shelf_mode_theme",
+      "value": "Follow the basic set"
+    },
+    {
+      "name": "theme_field_background_shelf_mode_solid",
+      "value": "Solid color"
+    },
+    {
+      "name": "theme_field_background_shelf_mode_image",
+      "value": "Pictures"
+    },
+    {
+      "name": "theme_field_background_shelf_mode",
+      "value": "Bookshelf background"
+    },
+    {
+      "name": "theme_field_background_shelf_image",
+      "value": "Bookshelf pictures"
+    },
+    {
+      "name": "theme_field_background_shelf_color",
+      "value": "Bookshelf background color"
+    },
+    {
+      "name": "theme_field_background_shelf_veil",
+      "value": "Bookshelf cladding"
+    },
+    {
+      "name": "theme_field_background_shelf_blur",
+      "value": "Blurred bookshelf"
+    },
+    {
+      "name": "theme_field_background_shelf_positionX",
+      "value": "Bookshelf horizontal position"
+    },
+    {
+      "name": "theme_field_background_shelf_positionY",
+      "value": "Bookshelf vertical position"
+    },
+    {
+      "name": "theme_field_background_shelf_scale",
+      "value": "Bookshelf zoom"
+    },
+    {
+      "name": "theme_field_background_record_mode_common",
+      "value": "Follow universal"
+    },
+    {
+      "name": "theme_field_background_record_mode_theme",
+      "value": "Follow the basic set"
+    },
+    {
+      "name": "theme_field_background_record_mode_solid",
+      "value": "Solid color"
+    },
+    {
+      "name": "theme_field_background_record_mode_image",
+      "value": "Pictures"
+    },
+    {
+      "name": "theme_field_background_record_mode",
+      "value": "Record background"
+    },
+    {
+      "name": "theme_field_background_record_image",
+      "value": "Record pictures"
+    },
+    {
+      "name": "theme_field_background_record_color",
+      "value": "Record background color"
+    },
+    {
+      "name": "theme_field_background_record_veil",
+      "value": "Record mask"
+    },
+    {
+      "name": "theme_field_background_record_blur",
+      "value": "Records are vague"
+    },
+    {
+      "name": "theme_field_background_record_positionX",
+      "value": "Record horizontal position"
+    },
+    {
+      "name": "theme_field_background_record_positionY",
+      "value": "Record vertical position"
+    },
+    {
+      "name": "theme_field_background_record_scale",
+      "value": "Record zoom"
+    },
+    {
+      "name": "theme_field_background_profile_mode_common",
+      "value": "Follow universal"
+    },
+    {
+      "name": "theme_field_background_profile_mode_theme",
+      "value": "Follow the basic set"
+    },
+    {
+      "name": "theme_field_background_profile_mode_solid",
+      "value": "Solid color"
+    },
+    {
+      "name": "theme_field_background_profile_mode_image",
+      "value": "Pictures"
+    },
+    {
+      "name": "theme_field_background_profile_mode",
+      "value": "My background"
+    },
+    {
+      "name": "theme_field_background_profile_image",
+      "value": "My pictures"
+    },
+    {
+      "name": "theme_field_background_profile_color",
+      "value": "My base color"
+    },
+    {
+      "name": "theme_field_background_profile_veil",
+      "value": "My mask"
+    },
+    {
+      "name": "theme_field_background_profile_blur",
+      "value": "My blur"
+    },
+    {
+      "name": "theme_field_background_profile_positionX",
+      "value": "My horizontal position"
+    },
+    {
+      "name": "theme_field_background_profile_positionY",
+      "value": "My vertical position"
+    },
+    {
+      "name": "theme_field_background_profile_scale",
+      "value": "My zoom"
+    },
+    {
+      "name": "theme_field_background_player_mode_cover",
+      "value": "Follow book cover"
+    },
+    {
+      "name": "theme_field_background_player_mode_solid",
+      "value": "Solid color"
+    },
+    {
+      "name": "theme_field_background_player_mode_image",
+      "value": "Pictures"
+    },
+    {
+      "name": "theme_field_background_player_mode",
+      "value": "Player background"
+    },
+    {
+      "name": "theme_field_background_player_image",
+      "value": "Player image"
+    },
+    {
+      "name": "theme_field_background_player_color",
+      "value": "Player background color"
+    },
+    {
+      "name": "theme_field_background_player_veil",
+      "value": "Player mask"
+    },
+    {
+      "name": "theme_field_background_player_blur",
+      "value": "Player blurry"
+    },
+    {
+      "name": "theme_field_background_player_positionX",
+      "value": "Player horizontal position"
+    },
+    {
+      "name": "theme_field_background_player_positionY",
+      "value": "Player vertical position"
+    },
+    {
+      "name": "theme_field_background_player_scale",
+      "value": "Player zoom"
+    },
+    {
+      "name": "theme_field_background_profileCard",
+      "value": "My account card picture"
+    },
+    {
+      "name": "theme_field_background_coverBackdrop",
+      "value": "Book cover atmosphere background"
+    },
+    {
+      "name": "theme_field_tab_home_normal",
+      "value": "Home normal icon"
+    },
+    {
+      "name": "theme_field_tab_home_selected",
+      "value": "Home page selection icon"
+    },
+    {
+      "name": "theme_field_tab_shelf_normal",
+      "value": "Bookshelf normal icon"
+    },
+    {
+      "name": "theme_field_tab_shelf_selected",
+      "value": "Bookshelf selected icon"
+    },
+    {
+      "name": "theme_field_tab_record_normal",
+      "value": "Record normality icon"
+    },
+    {
+      "name": "theme_field_tab_record_selected",
+      "value": "Record selected icon"
+    },
+    {
+      "name": "theme_field_tab_profile_normal",
+      "value": "My normal icon"
+    },
+    {
+      "name": "theme_field_tab_profile_selected",
+      "value": "My check icon"
+    },
+    {
+      "name": "theme_field_tab_normalColor",
+      "value": "Tab normal color"
+    },
+    {
+      "name": "theme_field_tab_selectedColor",
+      "value": "Tab select color"
+    },
+    {
+      "name": "theme_field_icon_Search",
+      "value": "Search icon"
+    },
+    {
+      "name": "theme_field_icon_Filter",
+      "value": "Filter icon"
+    },
+    {
+      "name": "theme_field_icon_Grid",
+      "value": "Grid icon"
+    },
+    {
+      "name": "theme_field_icon_List",
+      "value": "List icon"
+    },
+    {
+      "name": "theme_field_cover_placeholder",
+      "value": "Default book cover"
+    },
+    {
+      "name": "theme_field_cover_localPlaceholder",
+      "value": "Local default book cover"
+    },
+    {
+      "name": "theme_field_cover_playerPlaceholder",
+      "value": "Play default book cover"
+    },
+    {
+      "name": "theme_field_cover_title",
+      "value": "Book title color"
+    },
+    {
+      "name": "theme_field_cover_localTitle",
+      "value": "Local book title color"
+    },
+    {
+      "name": "theme_field_cover_author",
+      "value": "Author color"
+    },
+    {
+      "name": "theme_field_cover_authorBackground",
+      "value": "Author background"
+    },
+    {
+      "name": "theme_field_cover_label",
+      "value": "Label background color"
+    },
+    {
+      "name": "theme_field_cover_edge",
+      "value": "Book cover edge"
+    },
+    {
+      "name": "theme_field_cover_decoration_0",
+      "value": "Concise"
+    },
+    {
+      "name": "theme_field_cover_decoration_1",
+      "value": "Border"
+    },
+    {
+      "name": "theme_field_cover_decoration_2",
+      "value": "Spine"
+    },
+    {
+      "name": "theme_field_cover_decoration",
+      "value": "Book cover decoration"
+    },
+    {
+      "name": "theme_field_cover_illustratedPlaceholder",
+      "value": "Default book cover displays book title"
+    },
+    {
+      "name": "theme_editor_title",
+      "value": "Theme maker"
+    },
+    {
+      "name": "theme_editor_create",
+      "value": "Make a theme"
+    },
+    {
+      "name": "theme_editor_edit",
+      "value": "Edit topic"
+    },
+    {
+      "name": "theme_editor_import",
+      "value": "Import theme"
+    },
+    {
+      "name": "theme_editor_delete",
+      "value": "Delete topic"
+    },
+    {
+      "name": "theme_editor_deleted",
+      "value": "Topic deleted"
+    },
+    {
+      "name": "theme_editor_export",
+      "value": "Export"
+    },
+    {
+      "name": "theme_editor_apply",
+      "value": "Save and apply"
+    },
+    {
+      "name": "theme_editor_name",
+      "value": "Topic name"
+    },
+    {
+      "name": "theme_editor_description",
+      "value": "Topic introduction"
+    },
+    {
+      "name": "theme_editor_light",
+      "value": "Light color"
+    },
+    {
+      "name": "theme_editor_dark",
+      "value": "Dark"
+    },
+    {
+      "name": "theme_editor_preview",
+      "value": "Live preview"
+    },
+    {
+      "name": "theme_editor_colors",
+      "value": "Color matching"
+    },
+    {
+      "name": "theme_editor_backgrounds",
+      "value": "Page background"
+    },
+    {
+      "name": "theme_editor_tabs",
+      "value": "Bottom Tab"
+    },
+    {
+      "name": "theme_editor_icons",
+      "value": "Function icon"
+    },
+    {
+      "name": "theme_editor_covers",
+      "value": "Book cover decoration"
+    },
+    {
+      "name": "theme_editor_player",
+      "value": "Player"
+    },
+    {
+      "name": "theme_editor_basic",
+      "value": "Topic information"
+    },
+    {
+      "name": "theme_editor_pick",
+      "value": "Select picture"
+    },
+    {
+      "name": "theme_editor_clear",
+      "value": "Use default"
+    },
+    {
+      "name": "theme_editor_saved",
+      "value": "Theme saved and applied"
+    },
+    {
+      "name": "theme_editor_exported",
+      "value": "Theme has been exported"
+    },
+    {
+      "name": "theme_editor_failed",
+      "value": "Operation encountered a problem, please try again"
+    },
+    {
+      "name": "theme_editor_color_hint",
+      "value": "#RRGGBB or #AARRGGBB"
+    },
+    {
+      "name": "theme_editor_invalid_color",
+      "value": "Please fill in a valid color value"
+    },
+    {
+      "name": "theme_editor_home",
+      "value": "Home page"
+    },
+    {
+      "name": "theme_editor_shelf",
+      "value": "Bookshelf"
+    },
+    {
+      "name": "theme_editor_record",
+      "value": "Record"
+    },
+    {
+      "name": "theme_editor_profile",
+      "value": "Mine"
+    },
+    {
+      "name": "theme_editor_common",
+      "value": "Universal"
+    },
+    {
+      "name": "theme_editor_new_name",
+      "value": "My topic"
+    },
+    {
+      "name": "theme_editor_preview_book",
+      "value": "Between mountains and sea"
+    },
+    {
+      "name": "theme_editor_preview_author",
+      "value": "Jianting Reader"
+    },
+    {
+      "name": "theme_editor_preview_hint",
+      "value": "Give reading a little color of your own"
+    },
+    {
+      "name": "theme_editor_preview_progress",
+      "value": "Chapter 12 · Light on the Journey"
+    },
+    {
+      "name": "theme_editor_preview_record",
+      "value": "Cumulative reading and listening"
+    },
+    {
+      "name": "theme_editor_preview_record_value",
+      "value": "128 hours"
+    },
+    {
+      "name": "theme_editor_my_themes",
+      "value": "My topic"
+    },
+    {
+      "name": "theme_editor_builtin_themes",
+      "value": "Built-in package"
+    },
+    {
+      "name": "theme_editor_toolbar_hint",
+      "value": "Colors, backgrounds and tabs switch with the set"
+    },
+    {
+      "name": "theme_editor_empty_name",
+      "value": "Please fill in the topic name"
+    },
+    {
+      "name": "theme_editor_background_hint",
+      "value": "Edit the corresponding background after selecting the page"
+    },
+    {
+      "name": "theme_editor_web_title",
+      "value": "Jianting·Theme Studio"
+    },
+    {
+      "name": "theme_editor_web_subtitle",
+      "value": "Let every time you open it, have your style"
+    },
+    {
+      "name": "theme_editor_web_note",
+      "value": "App · Web · Windows Shared Theme Pack"
+    },
+    {
+      "name": "theme_editor_copy_mode",
+      "value": "Copy to another schema"
+    }
+  ]
+}

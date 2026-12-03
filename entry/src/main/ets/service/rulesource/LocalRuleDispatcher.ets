@@ -1,3 +1,4 @@
+import { AppLocale } from '../../utils/AppLocale';
 import { BookInfo, SearchResult, TocItem } from '../../model/BookSource';
 import {
   LocalRuleSource,
@@ -14,7 +15,7 @@ export class LocalRuleDispatcher {
   static async readerAction(source: LocalRuleSource, address: string, variables: Record<string, string>,
     request?: LightSourceRequest, chapterUrl: string = ''): Promise<LocalRuleReaderActionResult> {
     LocalRuleDispatcher.requireSource(source);
-    if (request?.isCancelled()) throw new Error('段评已取消');
+    if (request?.isCancelled()) throw new Error(AppLocale.text($r('app.string.localized_local_rule_dispatcher_001')));
     return LightSourceBridge.readerAction(source, address, variables, request, chapterUrl);
   }
 
@@ -27,7 +28,7 @@ export class LocalRuleDispatcher {
     variables: Record<string, string> = {},
     resultLimit: number = LocalRuleExecutionLimits.MAX_SEARCH_RESULTS): Promise<LocalRuleExploreResult> {
     LocalRuleDispatcher.requireSource(source);
-    if (!source.enabledExplore) throw new Error('书源未启用发现');
+    if (!source.enabledExplore) throw new Error(AppLocale.text($r('app.string.localized_local_rule_dispatcher_002')));
     return LightSourceBridge.explore(source, address, page, resultLimit);
   }
 
@@ -58,7 +59,7 @@ export class LocalRuleDispatcher {
     const startedAt = Date.now();
     if (!source.canExecute()) {
       health.status = LocalRuleSourceStatus.UNSUPPORTED;
-      health.message = source.validationMessage || '书源包含当前版本不支持的能力';
+      health.message = source.validationMessage || AppLocale.text($r('app.string.localized_app_backup_service_001'));
       return health;
     }
     try {
@@ -66,10 +67,10 @@ export class LocalRuleDispatcher {
       health.responseTimeMs = Date.now() - startedAt;
       if (results.length === 0) {
         health.status = LocalRuleSourceStatus.FAILED;
-        health.message = '请求成功，但搜索规则没有解析出有效书籍';
+        health.message = AppLocale.text($r('app.string.localized_local_rule_dispatcher_003'));
       } else {
         health.status = LocalRuleSourceStatus.READY;
-        health.message = `搜索正常，共 ${results.length} 条`;
+        health.message = AppLocale.text($r('app.string.localized_book_source_service_001'), String(results.length));
       }
     } catch (error) {
       health.responseTimeMs = Date.now() - startedAt;
@@ -123,7 +124,7 @@ export class LocalRuleDispatcher {
   }
 
   private static requireSource(source: LocalRuleSource): void {
-    if (!source.canExecute()) throw new Error('此书源格式已停用，请导入轻页支持的定义');
+    if (!source.canExecute()) throw new Error(AppLocale.text($r('app.string.localized_local_rule_dispatcher_004')));
   }
 
   private static logFailure(source: LocalRuleSource, stage: string, error: Object): void {
@@ -132,7 +133,7 @@ export class LocalRuleDispatcher {
   }
 
   private static errorMessage(error: Object): string {
-    if (error instanceof Error) return error.message || '规则执行失败';
-    return String(error || '规则执行失败');
+    if (error instanceof Error) return error.message || AppLocale.text($r('app.string.localized_local_rule_dispatcher_005'));
+    return String(error || AppLocale.text($r('app.string.localized_local_rule_dispatcher_005')));
   }
 }

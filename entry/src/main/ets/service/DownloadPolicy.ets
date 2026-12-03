@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { Chapter } from '../model/Book';
 
 export interface DownloadGenerationSnapshot {
@@ -172,7 +173,8 @@ export class DownloadPolicy {
     if (lower.includes('取消') || lower.includes('cancel')) return 'cancelled';
     if (lower.includes('hls') || lower.includes('m3u8') || lower.includes('mpegurl')) return 'unsupported_hls';
     if (lower.includes('空间') || lower.includes('目录') || lower.includes('存储')
-      || lower.includes('enospc') || lower.includes('no space')) return 'storage';
+      || lower.includes('enospc') || lower.includes('no space')
+      || lower.includes(AppLocale.text($r('app.string.localized_download_service_006')).toLowerCase())) return 'storage';
     if (lower.includes('响应不是音频') || lower.includes('文本错误页') || lower.includes('有效音频')
       || lower.includes('文件过小') || lower.includes('文件头')
       || lower.includes('下载不完整') || lower.includes('写入不完整') || lower.includes('落盘不完整')
@@ -185,12 +187,12 @@ export class DownloadPolicy {
   }
 
   static failureText(code: DownloadFailureCode): string {
-    if (code === 'network') return '网络中断，请稍后重试';
-    if (code === 'storage') return '存储空间不足或目录不可用';
-    if (code === 'invalid_response') return '下载响应不是有效音频';
-    if (code === 'unsupported_hls') return '暂不支持 HLS 音频离线下载';
-    if (code === 'cancelled') return '下载已取消';
-    return '下载失败，请重试';
+    if (code === 'network') return AppLocale.text($r('app.string.localized_download_policy_001'));
+    if (code === 'storage') return AppLocale.text($r('app.string.localized_download_policy_002'));
+    if (code === 'invalid_response') return AppLocale.text($r('app.string.localized_download_policy_003'));
+    if (code === 'unsupported_hls') return AppLocale.text($r('app.string.localized_download_policy_004'));
+    if (code === 'cancelled') return AppLocale.text($r('app.string.localized_download_policy_005'));
+    return AppLocale.text($r('app.string.localized_download_manager_page_007'));
   }
 
   private static matchesAscii(bytes: Uint8Array, offset: number, value: string): boolean {

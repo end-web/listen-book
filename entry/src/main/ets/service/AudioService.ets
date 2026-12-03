@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { PlaybackCoordinator } from './PlaybackCoordinator';
 import { LibrarySyncActivity } from './sync/LibrarySyncModel';
 import { ChapterRuleContext } from './rulesource/ChapterRuleContext';
@@ -91,7 +92,7 @@ export class AudioService {
     if (Date.now() - this.liveLastReconnectAt > 120000) this.liveReconnectAttempts = 0;
     if (this.liveReconnectAttempts >= 3) {
       this.pause('live-buffer-timeout');
-      this.emitPlayFailed(book.id, chapter.id, '电台连接中断，请稍后重试');
+      this.emitPlayFailed(book.id, chapter.id, AppLocale.text($r('app.string.localized_audio_service_001')));
       return;
     }
     this.liveReconnectAttempts++;
@@ -259,7 +260,10 @@ export class AudioService {
       this.foregroundPositionUntil = 0;
       this.foregroundResume = null;
     }
-    this.updateSleepTimer();
+    if (this.state && this.state.sleepMode !== SleepMode.Off) {
+      this.traceSleep(foreground ? 'foreground' : 'background');
+    }
+    this.updateSleepTimer(false, foreground ? 'foreground' : 'background');
     this.scheduleSleepTimer();
     this.tracePlayback(foreground ? 'foreground' : 'background');
   }
@@ -583,6 +587,11 @@ export class AudioService {
     });
     p.on('timeUpdate', (ms: number) => {
       if (!this.state || this.player !== p || this.playerSourceGeneration !== this.playGen || this.state.isLive) return;
+      if (this.state.sleepMode === SleepMode.Duration && !this.state.sleepWaitingForChapter &&
+        systemDateTime.getUptime(systemDateTime.TimeType.STARTUP) >= this.sleepEndTime) {
+        this.updateSleepTimer(false, 'time-update');
+        if (this.sleepPausePending) return;
+      }
       // 切换章节/书的过程中（reset 之后、新音源 prepared 之前），AVPlayer 偶尔会回调
       // 一些残留的旧位置 timeUpdate；isLoading=true 期间一律不写 progressMs，
       // 避免把进度条来回打回。
@@ -1243,7 +1252,7 @@ export class AudioService {
         this.state.isLoading = false;
         this.state.isPlaying = false;
         const message = this.lastResolveFailure.length > 0
-          ? this.lastResolveFailure : '无法获取音频地址，请检查网络或稍后重试';
+          ? this.lastResolveFailure : AppLocale.text($r('app.string.localized_audio_service_002'));
         this.emitPlayFailed(book.id, chapter.id, message);
         return;
       }
@@ -1272,7 +1281,7 @@ export class AudioService {
         if (myGen === this.playGen && this.state) {
           this.state.isLoading = false;
           this.state.isPlaying = false;
-          this.emitPlayFailed(book.id, chapter.id, '音频源不可用，请点击重试');
+          this.emitPlayFailed(book.id, chapter.id, AppLocale.text($r('app.string.localized_audio_service_003')));
         }
         return;
       }
@@ -1281,7 +1290,7 @@ export class AudioService {
         this.state.isLoading = false;
         this.state.isPlaying = false;
         const e = err as Error;
-        const message = e?.message?.includes('超时') ? '音频地址获取超时，请点击重试' : '播放失败，请点击重试';
+        const message = e?.message?.toLowerCase().includes(AppLocale.text($r('app.string.localized_audio_service_004')).toLowerCase()) ? AppLocale.text($r('app.string.localized_audio_service_005')) : AppLocale.text($r('app.string.localized_audio_service_006'));
         this.emitPlayFailed(book.id, chapter.id, message);
       }
       throw err as Error;
@@ -1336,13 +1345,13 @@ export class AudioService {
       } else {
         hilog.error(DOMAIN, TAG, 'file source missing and no originSourceValue: %{public}s',
           chapter.source.value);
-        this.lastResolveFailure = '本地音频文件已丢失，且没有可重新获取的地址';
+        this.lastResolveFailure = AppLocale.text($r('app.string.localized_audio_service_007'));
         const r: AudioResolveResult = { headers: {}, success: false };
         return r;
       }
     }
     if (!book.sourceUrl) {
-      this.lastResolveFailure = '该书籍缺少可用的内容来源';
+      this.lastResolveFailure = AppLocale.text($r('app.string.localized_audio_service_008'));
       const r: AudioResolveResult = { headers: {}, success: false };
       return r;
     }
@@ -1389,7 +1398,7 @@ export class AudioService {
     try {
       const source = await SourceDataService.getSourceByUrl(book.sourceUrl);
       if (!source) {
-        this.lastResolveFailure = '该内容来源已不可用，请重新导入后重试';
+        this.lastResolveFailure = AppLocale.text($r('app.string.localized_audio_service_009'));
         const r: AudioResolveResult = { headers: {}, success: false };
         return r;
       }
@@ -1414,12 +1423,12 @@ export class AudioService {
         const r: AudioResolveResult = { headers: requestInfo.headers, success: true };
         return r;
       }
-      this.lastResolveFailure = '书源未返回可播放的音频地址';
+      this.lastResolveFailure = AppLocale.text($r('app.string.localized_audio_service_010'));
       const r: AudioResolveResult = { headers: {}, success: false };
       return r;
     } catch (err) {
       const e = err as Error;
-      this.lastResolveFailure = e && e.message ? e.message : '音频地址解析失败';
+      this.lastResolveFailure = e && e.message ? e.message : AppLocale.text($r('app.string.localized_audio_service_011'));
       hilog.error(DOMAIN, TAG, 'resolveAudioUrl failed: %{public}s',
         e && e.message ? e.message : JSON.stringify(err));
       const r: AudioResolveResult = { headers: {}, success: false };
@@ -1437,7 +1446,7 @@ export class AudioService {
     const timeout = new Promise<AudioRequestInfo>((_resolve, reject) => {
       timerId = setTimeout((): void => {
         request.cancel();
-        reject(new Error('音频地址获取超时'));
+        reject(new Error(AppLocale.text($r('app.string.localized_audio_service_012'))));
       }, timeoutMs);
     });
     try {
@@ -1723,14 +1732,18 @@ export class AudioService {
     // 连续倍速使用 setPlaybackRate，API 26 起最高 5 倍速，早期系统最高 4 倍速。
     // 旧实现用 media.PlaybackSpeed 离散枚举,只能 0.75/1/1.25/1.75/2,无法无级调节。
     const rate = this.normalizeSpeed(speed);
+    this.tracePlayback(`speed-request:${rate}`);
     try {
       p.setPlaybackRate(rate);
+      DiagnosticLogService.info('audio.speed', `requested=${speed}; applied=${rate}; state=${p.state}`);
     } catch (e) {
       // setPlaybackRate 仅在 prepared/playing/paused/completed 合法,其它状态会抛异常;
       // 忽略即可,prepared 时会在 stateChange 里重新应用 state.speed。
       hilog.warn(DOMAIN, TAG, 'setPlaybackRate failed: %{public}s', JSON.stringify(e));
+      DiagnosticLogService.failure('audio.speed', e, `requested=${speed}; rate=${rate}; state=${p.state}`);
     }
     if (this.state) this.state.speed = rate;
+    if (this.state && this.state.sleepMode !== SleepMode.Off) this.traceSleep('speed-change');
     this.syncPlaybackState();
     // 立即落盘该书倍速:slider 松手才调用,频率低;避免「改完没暂停就杀进程」丢记忆
     try { await this.persistHistory(); } catch (_e) { /* ignore */ }
@@ -1764,6 +1777,7 @@ export class AudioService {
     await PreferenceService.setAutoSleepEnabled(enabled);
     if (!this.state) return;
     this.state.autoSleepEnabled = enabled;
+    this.traceSleep(`auto-enabled:${enabled}`);
     if (enabled && this.state.isPlaying) {
       this.autoSleepRequested = true;
       this.startAutoSleepIfNeeded();
@@ -1774,6 +1788,7 @@ export class AudioService {
     if (!this.autoSleepRequested) return;
     this.autoSleepRequested = false;
     if (!this.state?.autoSleepEnabled || this.state.sleepMode !== SleepMode.Off) return;
+    this.traceSleep('auto-start');
     if (this.state.lastSleepMode === SleepMode.Chapters) {
       const count = Math.min(this.state.lastSleepChapters, this.getAvailableSleepChapters());
       // 当前书剩余不足时只播放剩余章节，不覆盖用户记住的原始章数。
@@ -1790,7 +1805,7 @@ export class AudioService {
       return true;
     }
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) return false;
-    this.cancelSleepTimer();
+    this.cancelSleepTimer('replace-duration');
     this.state.sleepMode = SleepMode.Duration;
     this.state.sleepMinutes = minutes;
     this.state.lastSleepMode = SleepMode.Duration;
@@ -1802,6 +1817,7 @@ export class AudioService {
     this.state.sleepFadeOut = fadeOut;
     this.sleepEndTime = systemDateTime.getUptime(systemDateTime.TimeType.STARTUP) + minutes * 60 * 1000;
     this.state.sleepRemainingMs = minutes * 60 * 1000;
+    this.traceSleep('set-duration');
     this.scheduleSleepTimer();
     return true;
   }
@@ -1819,7 +1835,7 @@ export class AudioService {
     if (!Number.isInteger(count) || count < 1 || count > available) return false;
     const book = this.state.currentBook;
     const index = this.findChapterIndex(book, this.state.currentChapter);
-    this.cancelSleepTimer();
+    this.cancelSleepTimer('replace-chapters');
     this.state.sleepMode = SleepMode.Chapters;
     if (remember) {
       this.state.lastSleepMode = SleepMode.Chapters;
@@ -1831,6 +1847,7 @@ export class AudioService {
     this.state.sleepChapterCount = count;
     this.state.sleepChaptersRemaining = count;
     this.state.sleepTargetTitle = book.chapters[index + count - 1].title;
+    this.traceSleep('set-chapters');
     return true;
   }
 
@@ -1838,7 +1855,25 @@ export class AudioService {
   setSleepSmartStop(enabled: boolean): void {
     if (!this.state || this.state.sleepMode !== SleepMode.Duration) return;
     this.state.sleepSmartStop = enabled;
-    if (!enabled && this.state.sleepWaitingForChapter) this.finishSleep(false);
+    this.traceSleep('smart-stop-change');
+    if (!enabled && this.state.sleepWaitingForChapter) this.finishSleep(false, 'smart-stop-disabled');
+  }
+
+  private traceSleep(event: string, trigger: string = 'command'): void {
+    const uptime = systemDateTime.getUptime(systemDateTime.TimeType.STARTUP);
+    const remainingMs = this.sleepEndTime > 0 ? Math.max(0, this.sleepEndTime - uptime) : 0;
+    const overdueMs = this.sleepEndTime > 0 ? Math.max(0, uptime - this.sleepEndTime) : 0;
+    const detail = `event=${event}; trigger=${trigger}; uptimeMs=${uptime}; deadlineUptimeMs=${this.sleepEndTime}; ` +
+      `remainingMs=${remainingMs}; overdueMs=${overdueMs}; mode=${this.state?.sleepMode ?? SleepMode.Off}; ` +
+      `minutes=${this.state?.sleepMinutes ?? 0}; chapters=${this.state?.sleepChapterCount ?? 0}; ` +
+      `chaptersRemaining=${this.state?.sleepChaptersRemaining ?? 0}; smartStop=${this.state?.sleepSmartStop ?? false}; ` +
+      `waitingForChapter=${this.state?.sleepWaitingForChapter ?? false}; auto=${this.state?.autoSleepEnabled ?? false}; ` +
+      `speed=${this.state?.speed ?? 1}; positionMs=${this.state?.progressMs ?? 0}; ` +
+      `durationMs=${this.state?.durationMs ?? 0}; state=${this.player?.state ?? 'none'}; ` +
+      `foreground=${this.foreground}; loading=${this.state?.isLoading ?? false}; ` +
+      `sleepPausePending=${this.sleepPausePending}; generation=${this.playGen}; bg=${BackgroundTaskService.isRunning()}`;
+    DiagnosticLogService.info('audio.sleep', detail);
+    hilog.info(DOMAIN, TAG, 'sleep %{public}s', detail);
   }
 
   private scheduleSleepTimer(): void {
@@ -1849,18 +1884,19 @@ export class AudioService {
     // 后台仅等待到期；前台保持秒级显示，切换前后台不会重置截止时间。
     this.sleepTimer = setTimeout((): void => {
       this.sleepTimer = -1;
-      this.updateSleepTimer();
+      this.updateSleepTimer(false, 'timer');
       this.scheduleSleepTimer();
     }, this.foreground ? Math.min(1000, remaining) : remaining);
   }
 
-  private updateSleepTimer(atChapterEnd: boolean = false): void {
+  private updateSleepTimer(atChapterEnd: boolean = false, trigger: string = 'timer'): void {
     if (!this.state || this.state.sleepMode !== SleepMode.Duration || this.state.sleepWaitingForChapter) return;
     const remaining = Math.max(0, this.sleepEndTime - systemDateTime.getUptime(systemDateTime.TimeType.STARTUP));
     this.state.sleepRemainingMs = remaining;
     if (remaining > 0) return;
+    this.traceSleep('deadline-reached', trigger);
     if (atChapterEnd) {
-      this.finishSleep(true);
+      this.finishSleep(true, `deadline:${trigger}`);
       return;
     }
     this.capturePlayerPosition();
@@ -1868,12 +1904,14 @@ export class AudioService {
     if (this.state.sleepSmartStop && this.player?.state === 'playing'
       && !this.state.isLoading && chapterRemaining > 0 && chapterRemaining <= 10 * 60 * 1000) {
       this.state.sleepWaitingForChapter = true;
+      this.traceSleep('wait-chapter', trigger);
       return;
     }
-    this.finishSleep(false);
+    this.finishSleep(false, `deadline:${trigger}`);
   }
 
-  cancelSleepTimer(): void {
+  cancelSleepTimer(reason: string = 'cancel'): void {
+    if (this.state && this.state.sleepMode !== SleepMode.Off) this.traceSleep('cancel', reason);
     this.autoSleepRequested = false;
     if (this.sleepTimer >= 0) {
       clearTimeout(this.sleepTimer);
@@ -1918,16 +1956,17 @@ export class AudioService {
     this.tracePlayback('chapter-end');
     if (!this.state || this.state.isLoading || this.isApplying || this.chapterEndHandled || this.pauseRequested) return;
     this.chapterEndHandled = true;
-    this.updateSleepTimer(true);
+    this.updateSleepTimer(true, 'chapter-end');
     if (this.sleepPausePending) return;
     if (this.state.sleepWaitingForChapter) {
-      this.finishSleep(true);
+      this.finishSleep(true, 'smart-chapter-end');
       return;
     }
     if (this.state.sleepMode === SleepMode.Chapters) {
       this.state.sleepChaptersRemaining = Math.max(0, this.state.sleepChaptersRemaining - 1);
+      this.traceSleep('chapter-counted', 'chapter-end');
       if (this.state.sleepChaptersRemaining === 0) {
-        this.finishSleep(true);
+        this.finishSleep(true, 'chapter-count-complete');
         return;
       }
     }
@@ -1950,9 +1989,10 @@ export class AudioService {
     });
   }
 
-  private finishSleep(atChapterEnd: boolean): void {
+  private finishSleep(atChapterEnd: boolean, reason: string): void {
+    this.traceSleep('stop-request', reason);
     this.tracePlayback(`sleep-stop:chapterEnd=${atChapterEnd}`);
-    this.cancelSleepTimer();
+    this.cancelSleepTimer('completed');
     this.cancelPlaybackBufferRecovery();
     this.sleepPausePending = true;
     AudioFocusService.getInstance().release('audio');
@@ -1961,6 +2001,7 @@ export class AudioService {
     this.cancelFocusRecovery();
     this.pauseForSleep().catch((err: Error): void => {
       hilog.warn(DOMAIN, TAG, 'Sleep stop failed: %{public}s', err.message);
+      DiagnosticLogService.failure('audio.sleep.pause', err, `reason=${reason}; state=${this.player?.state ?? 'none'}`);
     });
   }
 
@@ -1971,6 +2012,7 @@ export class AudioService {
       this.triggerPreload(this.state.currentBook, this.state.currentChapter, true);
     }
     if (p?.state === 'playing') await p.pause();
+    this.traceSleep('pause-complete', 'player');
     await this.persistHistory();
     PlaybackStore.getInstance().setPlaying(this.state?.isPlaying ?? false);
     this.syncPlaybackState();
@@ -2056,7 +2098,7 @@ export class AudioService {
   }
 
   async stopForClear(): Promise<void> {
-    await AVSessionService.getInstance().closeDesktopLyric();
+    await AVSessionService.getInstance().closeSubtitles();
     this.playGen++;
     this.cancelPreloadStart();
     this.playerSourceGeneration = -1;

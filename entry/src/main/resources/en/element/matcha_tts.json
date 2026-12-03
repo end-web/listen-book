@@ -1,0 +1,84 @@
+{
+  "string": [
+    {
+      "name": "matcha_title",
+      "value": "Emotional voice"
+    },
+    {
+      "name": "matcha_model_name",
+      "value": "%s"
+    },
+    {
+      "name": "matcha_voice_vivian",
+      "value": "Vivian Emotions"
+    },
+    {
+      "name": "matcha_voice_unclefu",
+      "value": "Uncle Fu's emotions"
+    },
+    {
+      "name": "matcha_voice_m04",
+      "value": "Gentle and gentle emotions"
+    },
+    {
+      "name": "matcha_voice_m03",
+      "value": "Mellow uncle emotions"
+    },
+    {
+      "name": "matcha_voice_m01",
+      "value": "Late night speaker emotions"
+    },
+    {
+      "name": "matcha_voice_f03",
+      "value": "Leng Yanyu sister's emotion"
+    },
+    {
+      "name": "matcha_voice_f02",
+      "value": "Soft cute girl emotions"
+    },
+    {
+      "name": "matcha_voice_f01",
+      "value": "Gentle neighbor sister emotion"
+    },
+    {
+      "name": "matcha_description",
+      "value": "Choose the 8-in-1 total package to import all 8 sounds at once, or choose a single original model package.分组开关统一启用或禁用全部音色，分组删除一次移除全部模型；每个音色也可独立启停和删除。开启后显示在音色管理，可用于试听、朗读及多角色配音；关闭后隐藏音色，模型文件继续保留。"
+    },
+    {
+      "name": "matcha_empty",
+      "value": "Click on the folder to select the 8-in-1 package and import all 8 sounds at once"
+    },
+    {
+      "name": "matcha_installed",
+      "value": "%d sounds installed · %d mega"
+    },
+    {
+      "name": "matcha_model_info",
+      "value": "%s\n is installed %d Mega \n local synthesis · 22.05 kHz \n voice effect can be auditioned in the voice management."
+    },
+    {
+      "name": "matcha_importing",
+      "value": "Importing %d / %d"
+    },
+    {
+      "name": "matcha_import_result",
+      "value": "%d voices have been imported, and the import of %d packages failed."
+    },
+    {
+      "name": "matcha_remove_hint",
+      "value": "Uninstall local models and sounds of \"%s\"? Other installed sounds will remain."
+    },
+    {
+      "name": "matcha_remove_all_hint",
+      "value": "Delete all %d emotion sounds and their model files? It can then be re-imported through the 8-in-1 turnkey package."
+    },
+    {
+      "name": "matcha_operation_failed",
+      "value": "The local tone operation failed, please select the corresponding model compressed package again."
+    },
+    {
+      "name": "matcha_synthesis_failed",
+      "value": "Local voice synthesis failed, please check the model or re-import it"
+    }
+  ]
+}

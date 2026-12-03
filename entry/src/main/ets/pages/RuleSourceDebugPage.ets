@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { SecondaryPageTheme } from '../theme/SecondaryPageTheme';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { ProfileMenuDestination } from '../components/ProfileMenuDestination';
@@ -70,7 +71,7 @@ export struct RuleSourceDebugPage {
       const loaded = await LocalRuleSourceRepository.findByUrl(this.sourceUrl);
       this.source = loaded || null;
       if (!this.source) {
-        promptAction.showToast({ message: '书源不存在' });
+        promptAction.showToast({ message: AppLocale.text($r('app.string.localized_rule_source_debug_page_002')) });
         this.navStack.pop();
       }
     } catch (error) {
@@ -119,7 +120,7 @@ export struct RuleSourceDebugPage {
 
   private cancelDebug(): void {
     LocalRuleDiagnostics.cancel(this.debugVariables);
-    LocalRuleBrowserLoginCoordinator.cancelScope(this.browserLoginScope, '书源调试已取消');
+    LocalRuleBrowserLoginCoordinator.cancelScope(this.browserLoginScope, AppLocale.text($r('app.string.localized_rule_source_debug_page_003')));
   }
 
   private async exportReport(): Promise<void> {
@@ -178,7 +179,7 @@ export struct RuleSourceDebugPage {
             .accessibilityText($r('app.string.common_back'))
             .onClick(() => { this.cancelDebug(); this.navStack.pop(); })
 
-          Text('书源调试')
+          Text(AppLocale.text($r('app.string.localized_rule_source_debug_page_004')))
             .fontSize(AppFont.TitleL)
             .fontWeight(FontWeight.Bold)
             .fontColor(AppTheme.TextPrimary)
@@ -290,7 +291,7 @@ export struct RuleSourceDebugPage {
   @Builder
   SourceInfoCard() {
     Column({ space: 6 }) {
-      Text(this.source?.bookSourceName || '未知书源')
+      Text(this.source?.bookSourceName || AppLocale.text($r('app.string.localized_rule_source_debug_page_005')))
         .fontSize(AppFont.BodyL)
         .fontWeight(FontWeight.Medium)
         .fontColor(AppTheme.TextPrimary)
@@ -305,7 +306,7 @@ export struct RuleSourceDebugPage {
         .maxLines(2)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
 
-      Text(`类型: ${this.source?.bookSourceType === 1 ? '音频' : this.source?.bookSourceType === 0 ? '文本' : '其他'}`)
+      Text(AppLocale.text($r('app.string.localized_rule_source_debug_page_001'), String(this.source?.bookSourceType === 1 ? AppLocale.text($r('app.string.rule_source_debug_audio')) : this.source?.bookSourceType === 0 ? AppLocale.text($r('app.string.localized_rule_source_debug_page_006')) : AppLocale.text($r('app.string.localized_rule_source_debug_page_007')))))
         .fontSize(AppFont.Caption)
         .fontColor(AppTheme.TextTertiary)
         .width('100%')
@@ -320,19 +321,19 @@ export struct RuleSourceDebugPage {
   @Builder
   StageSelector() {
     Column({ space: AppSpace.Xs }) {
-      Text('调试阶段')
+      Text(AppLocale.text($r('app.string.localized_rule_source_debug_page_008')))
         .fontSize(AppFont.Caption)
         .fontColor(AppTheme.TextSecondary)
         .width('100%')
 
       Row() {
-        this.StageButton('搜索', 'search')
+        this.StageButton(AppLocale.text($r('app.string.source_manage_test_search')), 'search')
         this.StageButton($r('app.string.rule_source_explore'), 'explore')
-        this.StageButton('详情', 'detail')
-        this.StageButton('目录', 'toc')
+        this.StageButton(AppLocale.text($r('app.string.localized_rule_source_debug_page_009')), 'detail')
+        this.StageButton(AppLocale.text($r('app.string.reader_catalog')), 'toc')
         this.StageButton(this.source?.bookSourceType === 1 ?
           $r('app.string.rule_source_debug_audio') : $r('app.string.rule_source_debug_content'), 'content')
-        this.StageButton('全链路', 'full')
+        this.StageButton(AppLocale.text($r('app.string.localized_rule_source_debug_page_010')), 'full')
       }
       .width('100%')
       .padding(4)
@@ -370,12 +371,12 @@ export struct RuleSourceDebugPage {
     Column({ space: AppSpace.Sm }) {
       if (this.currentStage === 'search' || this.currentStage === 'full') {
         Column({ space: 4 }) {
-          Text('搜索关键词')
+          Text(AppLocale.text($r('app.string.source_manage_test_keyword')))
             .fontSize(AppFont.Caption)
             .fontColor(AppTheme.TextSecondary)
             .width('100%')
 
-          TextInput({ text: this.keyword, placeholder: '请输入搜索关键词' })
+          TextInput({ text: this.keyword, placeholder: AppLocale.text($r('app.string.localized_rule_source_debug_page_011')) })
             .width('100%')
             .height(48)
             .fontSize(AppFont.Body)
@@ -391,13 +392,13 @@ export struct RuleSourceDebugPage {
 
       if (this.currentStage === 'detail' || this.currentStage === 'toc' || this.currentStage === 'content') {
         Column({ space: 4 }) {
-          Text(this.currentStage === 'detail' ? '详情页URL' :
-            this.currentStage === 'toc' ? '书籍URL' : '章节URL')
+          Text(this.currentStage === 'detail' ? AppLocale.text($r('app.string.localized_rule_source_debug_page_012')) :
+            this.currentStage === 'toc' ? AppLocale.text($r('app.string.localized_rule_source_debug_page_013')) : AppLocale.text($r('app.string.localized_rule_source_debug_page_014')))
             .fontSize(AppFont.Caption)
             .fontColor(AppTheme.TextSecondary)
             .width('100%')
 
-          TextInput({ text: this.testUrl, placeholder: '请输入URL' })
+          TextInput({ text: this.testUrl, placeholder: AppLocale.text($r('app.string.localized_rule_source_debug_page_015')) })
             .width('100%')
             .height(48)
             .fontSize(AppFont.Body)
@@ -418,7 +419,7 @@ export struct RuleSourceDebugPage {
   LogsCard() {
     Column({ space: 0 }) {
       Row() {
-        Text('调试日志')
+        Text(AppLocale.text($r('app.string.localized_rule_source_debug_page_016')))
           .fontSize(AppFont.Caption)
           .fontWeight(FontWeight.Medium)
           .fontColor(AppTheme.TextPrimary)
@@ -484,7 +485,7 @@ export struct RuleSourceDebugPage {
   @Builder
   ResultCard() {
     Column({ space: AppSpace.Xs }) {
-      Text('调试结果')
+      Text(AppLocale.text($r('app.string.shengqiao_debug_result')))
         .fontSize(AppFont.Caption)
         .fontWeight(FontWeight.Medium)
         .fontColor(AppTheme.TextPrimary)

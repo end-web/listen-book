@@ -35,7 +35,8 @@ import { RankingCardActions, rankingCardStore } from '../utils/RankingCardStore'
 import { RankingCardStyle, RankingCardClip } from '../components/RankingCardStyle';
 
 /** 使用本机时区展示真实获取时间，避免系统区域设置改变年月日顺序或省略秒。 */
-function rankingUpdateTime(timestamp: number): Resource {
+function rankingUpdateTime(timestamp: number, dataDate: string): Resource {
+  if (dataDate.length > 0) return $r('app.string.ranking_data_date', dataDate);
   const date = new Date(timestamp);
   return $r('app.string.ranking_updated', date.getFullYear().toString(),
     (date.getMonth() + 1).toString().padStart(2, '0'), date.getDate().toString().padStart(2, '0'),
@@ -1938,7 +1939,7 @@ struct RankingSection {
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .id('rankingSectionTitle-' + this.board.id)
           if (this.board.fetchedAt > 0) {
-            Text(rankingUpdateTime(this.board.fetchedAt)).fontSize(11).fontColor(AppTheme.TextSecondary)
+            Text(rankingUpdateTime(this.board.fetchedAt, this.board.dataDate)).fontSize(11).fontColor(AppTheme.TextSecondary)
           }
         }.alignItems(HorizontalAlign.Start).layoutWeight(1)
         Button($r('app.string.ranking_more'), { buttonStyle: ButtonStyleMode.TEXTUAL })
@@ -2507,6 +2508,7 @@ export struct RankingHomePage {
       if (current === undefined || current === incoming) continue;
       current.books = incoming.books;
       current.fetchedAt = incoming.fetchedAt;
+      current.dataDate = incoming.dataDate;
       current.stale = incoming.stale;
       current.unavailable = incoming.unavailable;
       visible[index] = current;
@@ -4977,7 +4979,7 @@ export struct RankingHomePage {
       }.width('100%').alignItems(VerticalAlign.Center)
       Row() {
         Text(board.fetchedAt > 0
-          ? rankingUpdateTime(board.fetchedAt)
+          ? rankingUpdateTime(board.fetchedAt, board.dataDate)
           : $r('app.string.ranking_unavailable')).fontSize(11).fontColor(AppTheme.TextSecondary)
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).layoutWeight(1)
         if (board.books.length > 0) {

@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { ContentTypeColor } from '../theme/ContentTypeColor';
 import { ShelfCollectionView } from '../components/ShelfCollectionView';
@@ -1025,11 +1026,11 @@ export struct FavoritePage {
     return {
       id,
       contentType: isText ? 'text' : 'audio',
-      title: inferredTitle || (isText ? '电子书缓存缺失' : '有声书缓存缺失'),
-      author: '收藏记录仍在',
+      title: inferredTitle || (isText ? AppLocale.text($r('app.string.localized_favorite_page_004')) : AppLocale.text($r('app.string.localized_favorite_page_005'))),
+      author: AppLocale.text($r('app.string.localized_favorite_page_006')),
       narrator: '',
       cover: '',
-      category: isText ? '电子书' : '有声书',
+      category: isText ? AppLocale.text($r('app.string.import_epub_text')) : AppLocale.text($r('app.string.search_type_audio')),
       intro: '',
       totalDuration: 0,
       chapterCount: 0,
@@ -1291,24 +1292,24 @@ export struct FavoritePage {
 
   private getProgressText(book: Book): string {
     if (this.isMissingCachedBook(book)) {
-      return '缓存缺失 · 重新搜索后加入';
+      return AppLocale.text($r('app.string.localized_favorite_page_007'));
     }
     if (book.contentType === 'text' || book.contentType === 'comic') {
       const position = this.textProgressMap.get(book.id);
       const chapterCount = this.getChapterCount(book);
       if (position && chapterCount > 0) {
-        return `${Math.min(position.resourceIndex + 1, chapterCount)}/${chapterCount} 章`;
+        return AppLocale.text($r('app.string.localized_favorite_page_001'), String(Math.min(position.resourceIndex + 1, chapterCount)), String(chapterCount));
       }
-      return chapterCount > 0 ? `共${chapterCount}章` : '未开始阅读';
+      return chapterCount > 0 ? AppLocale.text($r('app.string.localized_favorite_page_002'), String(chapterCount)) : AppLocale.text($r('app.string.shelf_read_not_started'));
     }
-    const unit = '集';
+    const unit = AppLocale.text($r('app.string.localized_chapter_sheet_003'));
     const chapterCount = this.getChapterCount(book);
     if (chapterCount > 0) {
       const idx = this.chapterIdxMap[book.id];
       if (idx !== undefined && idx >= 0) {
         return `${idx + 1}/${chapterCount} ${unit}`;
       }
-      return `共${chapterCount}${unit}`;
+      return AppLocale.text($r('app.string.localized_favorite_page_003'), String(chapterCount), String(unit));
     }
     return book.author || '';
   }
@@ -2917,7 +2918,7 @@ export struct FavoritePage {
     Stack() {
       Column().width('100%').height('100%').backgroundColor('#FFE8D6D6')
       SymbolGlyph($r('sys.symbol.exclamationmark_circle')).fontSize(34).fontColor(['#B3261E'])
-      Text('缓存缺失').fontSize(AppFont.Caption).fontColor('#B3261E')
+      Text(AppLocale.text($r('app.string.localized_favorite_page_008'))).fontSize(AppFont.Caption).fontColor('#B3261E')
         .fontWeight(FontWeight.Medium).margin({ top: 48 })
     }.width('100%').height('100%')
   }

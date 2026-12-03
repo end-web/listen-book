@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { PreferenceService } from './PreferenceService';
 import { ChapterRuleContext } from './rulesource/ChapterRuleContext';
 import { common } from '@kit.AbilityKit';
@@ -534,7 +535,7 @@ export class DownloadService {
       if (!this.isItemCurrent(item)) return this.discardStaleItem(item);
       const source = await SourceDataService.getSourceByUrl(item.book.sourceUrl);
       if (!source) {
-        await this.markFailed(item, '内容来源不可用');
+        await this.markFailed(item, AppLocale.text($r('app.string.localized_download_service_005')));
         return;
       }
       if (!AudioCacheNetworkPolicy.getInstance().canTransfer()) {
@@ -549,7 +550,7 @@ export class DownloadService {
         ChapterRuleContext.create(item.chapter.title, item.chapter.index - 1, item.chapter.variables), request);
       if (!this.isItemCurrent(item)) return this.discardStaleItem(item);
       if (!DownloadPolicy.isResolvedAudioUrl(pageUrl, requestInfo.url, requestInfo.resolved)) {
-        await this.markFailed(item, '音频地址解析失败');
+        await this.markFailed(item, AppLocale.text($r('app.string.localized_audio_service_011')));
         await this.recordResolveFailure(item);
         return;
       }
@@ -601,7 +602,7 @@ export class DownloadService {
       const audioUrl = item.requestInfo?.url || record?.audioUrl || item.chapter.source.value;
       filePath = DownloadStore.getAudioFilePath(item.book.id, pageUrl) || '';
       if (!filePath) {
-        await this.markFailed(item, '下载目录不可用');
+        await this.markFailed(item, AppLocale.text($r('app.string.localized_download_service_006')));
         return;
       }
       await DownloadStore.ensureBookDir(item.book.id);
@@ -1041,13 +1042,13 @@ export class DownloadService {
       weightedProgress += progress.progressPercent * progress.totalCount;
     }
     const progressPercent = totalCount > 0 ? weightedProgress / totalCount : 0;
-    let title = records.length === 1 ? records[0].title : `正在下载 ${records.length} 本书`;
-    if (status === 'paused') title = records.length === 1 ? `${records[0].title} · 已暂停` : '下载已暂停';
-    if (status === 'completed') title = '离线下载完成';
-    if (status === 'failed') title = '离线下载结束';
+    let title = records.length === 1 ? records[0].title : AppLocale.text($r('app.string.localized_download_service_001'), String(records.length));
+    if (status === 'paused') title = records.length === 1 ? AppLocale.text($r('app.string.localized_download_service_002'), String(records[0].title)) : AppLocale.text($r('app.string.localized_download_service_007'));
+    if (status === 'completed') title = AppLocale.text($r('app.string.localized_download_service_008'));
+    if (status === 'failed') title = AppLocale.text($r('app.string.localized_download_service_009'));
     const failedCount = records.reduce((sum: number, item: DownloadBookRecord) => sum + item.failedCount, 0);
-    const detail = status === 'failed' ? `已完成 ${downloadedCount}/${totalCount} 章，失败 ${failedCount} 章`
-      : `已完成 ${downloadedCount}/${totalCount} 章`;
+    const detail = status === 'failed' ? AppLocale.text($r('app.string.localized_download_service_003'), String(downloadedCount), String(totalCount), String(failedCount))
+      : AppLocale.text($r('app.string.localized_download_service_004'), String(downloadedCount), String(totalCount));
     return { title, detail, progressPercent, status };
   }
 

@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from './InfinityLoadingIndicator';
 import { emitter } from '@kit.BasicServicesKit';
 import { curves } from '@kit.ArkUI';
@@ -83,7 +84,7 @@ export struct ChapterSheet {
   }
 
   private unit(): string {
-    return this.isReadingBook() ? '章' : '集';
+    return this.isReadingBook() ? AppLocale.text($r('app.string.player_sleep_chapter_unit')) : AppLocale.text($r('app.string.localized_chapter_sheet_003'));
   }
 
   private total(): number {
@@ -92,9 +93,9 @@ export struct ChapterSheet {
 
   /** 头部计数：搜索时显示匹配数，否则显示总数并提示可切换分段目录。 */
   private headerCountText(): ResourceStr {
-    if (this.query.trim().length > 0) return `匹配 ${this.displayed.length} ${this.unit()}`;
-    if (this.loading && (this.book?.chapters.length ?? 0) === 0) return '目录加载中';
-    return `共 ${this.total()} ${this.unit()} · 切换`;
+    if (this.query.trim().length > 0) return AppLocale.text($r('app.string.localized_chapter_sheet_001'), String(this.displayed.length), String(this.unit()));
+    if (this.loading && (this.book?.chapters.length ?? 0) === 0) return AppLocale.text($r('app.string.localized_chapter_sheet_004'));
+    return AppLocale.text($r('app.string.localized_chapter_sheet_002'), String(this.total()), String(this.unit()));
   }
 
   private chapters(): Chapter[] {
@@ -266,7 +267,7 @@ export struct ChapterSheet {
         this.buildHeader()
 
         if (this.chapters().length > 0) {
-          Search({ value: this.query, placeholder: this.isReadingBook() ? $r('app.string.reader_search_chapters') : '搜索节目' })
+          Search({ value: this.query, placeholder: this.isReadingBook() ? $r('app.string.reader_search_chapters') : AppLocale.text($r('app.string.localized_chapter_sheet_005')) })
             .onChange((value: string): void => this.applyQuery(value))
             .fontColor($r('sys.color.font_primary'))
             .placeholderColor($r('sys.color.font_tertiary'))
@@ -301,7 +302,7 @@ export struct ChapterSheet {
           .justifyContent(FlexAlign.Center)
         } else if (this.query.trim().length > 0 && this.displayed.length === 0) {
           Column() {
-            Text('无匹配章节')
+            Text(AppLocale.text($r('app.string.localized_chapter_sheet_006')))
               .fontSize(AppFont.Body)
               .fontColor($r('sys.color.font_tertiary'))
           }

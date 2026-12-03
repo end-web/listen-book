@@ -1,3 +1,4 @@
+import { AppLocale } from '../utils/AppLocale';
 import { MedalSnapshot } from '../model/Medal';
 import { MedalService } from './MedalService';
 import { common } from '@kit.AbilityKit';
@@ -507,11 +508,11 @@ export class AppBackupService {
     const savedStatus = AppBackupService.validStatus(backup.validationStatus);
     if (savedStatus === LocalRuleSourceStatus.UNSUPPORTED) {
       source.validationStatus = LocalRuleSourceStatus.UNSUPPORTED;
-      source.validationMessage = backup.validationMessage || '书源包含当前版本不支持的能力';
+      source.validationMessage = backup.validationMessage || AppLocale.text($r('app.string.localized_app_backup_service_001'));
       source.enabled = false;
     } else {
       source.validationStatus = LocalRuleSourceStatus.UNCHECKED;
-      source.validationMessage = '恢复后等待重新测试';
+      source.validationMessage = AppLocale.text($r('app.string.localized_app_backup_service_002'));
     }
 
     if (backup.ruleSearch !== undefined) {

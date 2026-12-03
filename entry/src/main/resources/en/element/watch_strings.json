@@ -1,0 +1,204 @@
+{
+  "string": [
+    {
+      "name": "watch_title",
+      "value": "Jianting Reader"
+    },
+    {
+      "name": "watch_back",
+      "value": "Back"
+    },
+    {
+      "name": "watch_retry_init",
+      "value": "Initialization failed, click here to try again"
+    },
+    {
+      "name": "watch_shelf",
+      "value": "My library"
+    },
+    {
+      "name": "watch_search",
+      "value": "Search audiobooks"
+    },
+    {
+      "name": "watch_now_playing",
+      "value": "Now playing"
+    },
+    {
+      "name": "watch_sources",
+      "value": "Import book sources"
+    },
+    {
+      "name": "watch_account",
+      "value": "My account"
+    },
+    {
+      "name": "watch_empty_shelf",
+      "value": "The bookshelf is still empty, so import the audio book source first, and then search for books to collect."
+    },
+    {
+      "name": "watch_keyword",
+      "value": "Book title / author"
+    },
+    {
+      "name": "watch_more",
+      "value": "Load next page"
+    },
+    {
+      "name": "watch_favorite",
+      "value": "Add to bookshelf"
+    },
+    {
+      "name": "watch_unfavorite",
+      "value": "Remove from library"
+    },
+    {
+      "name": "watch_download_five",
+      "value": "Download next 5 episodes"
+    },
+    {
+      "name": "watch_pause_download",
+      "value": "Pause downloads"
+    },
+    {
+      "name": "watch_resume_download",
+      "value": "Resume / retry"
+    },
+    {
+      "name": "watch_confirm_delete",
+      "value": "Confirm deletion"
+    },
+    {
+      "name": "watch_delete_download",
+      "value": "Delete book downloads"
+    },
+    {
+      "name": "watch_offline",
+      "value": "Downloaded and available for offline playback"
+    },
+    {
+      "name": "watch_pause",
+      "value": "Pause"
+    },
+    {
+      "name": "watch_play",
+      "value": "Play"
+    },
+    {
+      "name": "watch_rewind",
+      "value": "Go back 15 seconds"
+    },
+    {
+      "name": "watch_forward",
+      "value": "Go forward 15 seconds"
+    },
+    {
+      "name": "watch_previous",
+      "value": "Previous episode"
+    },
+    {
+      "name": "watch_next",
+      "value": "Next episode"
+    },
+    {
+      "name": "watch_download_current",
+      "value": "Download this episode"
+    },
+    {
+      "name": "watch_import_hint",
+      "value": "Enter audiobook source HTTPS link to import (up to 2 MB). The book source is saved locally on the watch."
+    },
+    {
+      "name": "watch_import",
+      "value": "Import"
+    },
+    {
+      "name": "watch_source_count",
+      "value": "%d book sources have been enabled"
+    },
+    {
+      "name": "watch_account_pending",
+      "value": "The authorized account has not been identified yet"
+    },
+    {
+      "name": "watch_account_hint",
+      "value": "Priority will be given to trying to restore Huawei account authorization in the watch system. Please use the same Huawei account on your phone and watch; you can authorize it here if it cannot be restored. Account recognition will not automatically copy files on your phone."
+    },
+    {
+      "name": "watch_account_retry",
+      "value": "Re-identify account"
+    },
+    {
+      "name": "watch_account_login",
+      "value": "Sign in with Huawei ID"
+    },
+    {
+      "name": "watch_account_ready",
+      "value": "Account identified"
+    },
+    {
+      "name": "watch_operation_failed",
+      "value": "The operation failed. Please check the network, book source or device authorization and try again."
+    },
+    {
+      "name": "watch_play_failed",
+      "value": "Playback failed, please check the source, network or local files and try again."
+    },
+    {
+      "name": "watch_no_sources",
+      "value": "First import the audiobook source, then Jianjian can find the book."
+    },
+    {
+      "name": "watch_search_partial",
+      "value": "The search for %d book sources failed, and other results have been reserved."
+    },
+    {
+      "name": "watch_no_results",
+      "value": "No book found for this page."
+    },
+    {
+      "name": "watch_no_chapters",
+      "value": "There are currently no chapters available for playback."
+    },
+    {
+      "name": "watch_book_failed",
+      "value": "Directory loading failed, please go back and try again. Book sources that require website login do not currently support login on the watch."
+    },
+    {
+      "name": "watch_download_queued",
+      "value": "%d episodes queued for download"
+    },
+    {
+      "name": "watch_not_downloaded",
+      "value": "Not downloaded yet"
+    },
+    {
+      "name": "watch_download_status",
+      "value": "%d / %d episodes downloaded · %d failed"
+    },
+    {
+      "name": "watch_imported",
+      "value": "%d book sources have been imported"
+    },
+    {
+      "name": "watch_cloud_confirm",
+      "value": "Cloud backup includes %d book and %d book sources. Restore replaces the watch's online bookshelf, progress, and settings; local audio is not copied from the phone. Restore?"
+    },
+    {
+      "name": "watch_cloud_apply",
+      "value": "Confirm restore to watch"
+    },
+    {
+      "name": "watch_cloud_hint",
+      "value": "First complete the cloud backup in \"My Account\" on the phone, and then restore it to the watch. Both ends need to use the same Huawei account. The audio needs to be downloaded again on the watch."
+    },
+    {
+      "name": "watch_cloud_restore",
+      "value": "Restore from mobile cloud backup"
+    },
+    {
+      "name": "watch_cloud_restored",
+      "value": "The bookshelf and book source are restored, let's go pick a book."
+    }
+  ]
+}

@@ -1,83 +1,320 @@
 {
   "string": [
-    { "name": "source_manage_actions", "value": "书源操作" },
-    { "name": "source_manage_more", "value": "更多操作" },
-    { "name": "source_manage_filters", "value": "筛选与排序" },
-    { "name": "source_manage_all_groups", "value": "全部分组" },
-    { "name": "source_manage_ungrouped", "value": "未分组" },
-    { "name": "source_manage_groups", "value": "分组管理" },
-    { "name": "source_manage_group_name", "value": "分组名称" },
-    { "name": "source_manage_group_add", "value": "新建分组" },
-    { "name": "source_manage_group_rename", "value": "重命名分组" },
-    { "name": "source_manage_group_assign", "value": "设置分组" },
-    { "name": "source_manage_group_remove", "value": "删除分组" },
-    { "name": "source_manage_group_remove_message", "value": "删除“%s”分组？未锁定书源将移出该分组，其他分组与书源本身会保留。已锁定书源不会变更。" },
-    { "name": "source_manage_group_empty", "value": "清除空分组" },
-    { "name": "source_manage_group_no_empty", "value": "分组里都有书源，不用清理啦" },
-    { "name": "source_manage_group_exists", "value": "分组名称为空或已存在" },
-    { "name": "source_manage_group_none", "value": "还没有分组，给书源分个家吧" },
-    { "name": "source_manage_apply", "value": "应用" },
-    { "name": "source_manage_save", "value": "保存" },
-    { "name": "source_manage_edit", "value": "编辑" },
-    { "name": "source_manage_debug", "value": "调试" },
-    { "name": "source_manage_new", "value": "新建书源" },
-    { "name": "source_manage_export_selected", "value": "导出所选 JSON" },
-    { "name": "source_manage_explore_enable", "value": "启用发现" },
-    { "name": "source_manage_explore_disable", "value": "禁用发现" },
-    { "name": "source_manage_lock", "value": "锁定" },
-    { "name": "source_manage_unlock", "value": "解锁" },
-    { "name": "source_manage_locked", "value": "已锁定" },
-    { "name": "source_manage_locked_message", "value": "书源已锁定，请先解锁。" },
-    { "name": "source_manage_pin", "value": "置顶" },
-    { "name": "source_manage_unpin", "value": "取消置顶" },
-    { "name": "source_manage_move_bottom", "value": "移至底部" },
-    { "name": "source_manage_order", "value": "书源排序" },
-    { "name": "source_manage_order_custom", "value": "自定义顺序" },
-    { "name": "source_manage_order_name", "value": "名称排序" },
-    { "name": "source_manage_order_newest", "value": "最新在前" },
-    { "name": "source_manage_order_oldest", "value": "最旧在前" },
-    { "name": "source_manage_move_up", "value": "上移" },
-    { "name": "source_manage_move_down", "value": "下移" },
-    { "name": "source_manage_drag", "value": "拖动排序" },
-    { "name": "source_manage_all_status", "value": "全部状态" },
-    { "name": "source_manage_enabled", "value": "搜索已启用" },
-    { "name": "source_manage_disabled", "value": "搜索已禁用" },
-    { "name": "source_manage_explore_enabled", "value": "发现已启用" },
-    { "name": "source_manage_explore_disabled", "value": "发现已禁用" },
-    { "name": "source_manage_changed", "value": "%d 个书源更新好啦" },
-    { "name": "source_manage_import_result", "value": "已导入或更新 %d 个书源，%d 个锁定书源未覆盖" },
-    { "name": "source_manage_test_settings", "value": "书源校验" },
-    { "name": "source_manage_test_mode", "value": "校验范围" },
-    { "name": "source_manage_test_search", "value": "搜索" },
-    { "name": "source_manage_test_reading", "value": "发现与阅读" },
-    { "name": "source_manage_test_keyword", "value": "搜索关键词" },
-    { "name": "source_manage_test_all", "value": "全部书源" },
-    { "name": "source_manage_test_visible", "value": "当前筛选书源" },
-    { "name": "source_manage_test_selected", "value": "所选书源" },
-    { "name": "source_manage_test_start", "value": "开始校验" },
-    { "name": "source_manage_test_cancel", "value": "停止校验" },
-    { "name": "source_manage_test_cancelled", "value": "校验已停止" },
-    { "name": "source_manage_test_retry", "value": "重试失败书源" },
-    { "name": "source_manage_test_failures", "value": "校验结果" },
-    { "name": "source_manage_test_empty", "value": "这里还没有书源，换个范围看看吧" },
-    { "name": "source_manage_test_failed_disable", "value": "禁用失败项" },
-    { "name": "source_manage_test_failed_disable_message", "value": "禁用本次失败且未锁定的书源？网络或登录异常也可能导致校验失败，之后可以重新启用。" },
-    { "name": "source_manage_test_failed_delete", "value": "删除失败项" },
-    { "name": "source_manage_test_failed_delete_message", "value": "删除本次失败且未锁定的书源？网络或登录异常也可能导致校验失败，此操作会清除这些书源的账号与 Cookie。" },
-    { "name": "source_manage_tls", "value": "书源证书信任" },
-    { "name": "source_manage_tls_host", "value": "HTTPS 主机名" },
-    { "name": "source_manage_tls_trust", "value": "信任此主机" },
-    { "name": "source_manage_tls_retry", "value": "信任证书并重试" },
-    { "name": "source_manage_tls_revoke", "value": "撤销信任" },
-    { "name": "source_manage_tls_empty", "value": "暂无信任的主机" },
-    { "name": "source_manage_tls_invalid", "value": "请输入有效的 HTTPS 主机名" },
-    { "name": "source_manage_tls_confirm", "value": "继续后，本设备将跳过以下精确主机的证书校验：\n%s\n连接可能被冒充或监听，仅在确认书源和网络可信时继续。" },
-    { "name": "source_manage_tls_updated", "value": "证书信任已更新" },
-    { "name": "source_manage_tls_strict", "value": "已恢复严格证书校验" },
-    { "name": "source_import_address_invalid", "value": "订阅地址无效，请使用 HTTP(S) 地址或阅读书源分享链接。" },
-    { "name": "source_import_auth_required", "value": "订阅服务拒绝访问，请检查订阅凭据或链接是否已过期。" },
-    { "name": "source_import_not_found", "value": "订阅链接不存在或已失效，请获取最新链接后重试。" },
-    { "name": "source_import_html_response", "value": "链接返回了网页而非书源 JSON，请使用订阅直链，或下载 JSON 文件后导入。" },
-    { "name": "source_import_network_failed", "value": "订阅下载失败，请检查网络和服务状态，或下载 JSON 文件后导入。" }
+    {
+      "name": "source_manage_actions",
+      "value": "书源操作"
+    },
+    {
+      "name": "source_manage_more",
+      "value": "更多操作"
+    },
+    {
+      "name": "source_manage_filters",
+      "value": "筛选与排序"
+    },
+    {
+      "name": "source_manage_all_groups",
+      "value": "全部分组"
+    },
+    {
+      "name": "source_manage_ungrouped",
+      "value": "未分组"
+    },
+    {
+      "name": "source_manage_groups",
+      "value": "分组管理"
+    },
+    {
+      "name": "source_manage_group_name",
+      "value": "分组名称"
+    },
+    {
+      "name": "source_manage_group_add",
+      "value": "新建分组"
+    },
+    {
+      "name": "source_manage_group_rename",
+      "value": "重命名分组"
+    },
+    {
+      "name": "source_manage_group_assign",
+      "value": "设置分组"
+    },
+    {
+      "name": "source_manage_group_remove",
+      "value": "删除分组"
+    },
+    {
+      "name": "source_manage_group_remove_message",
+      "value": "删除“%s”分组？未锁定书源将移出该分组，其他分组与书源本身会保留。已锁定书源不会变更。"
+    },
+    {
+      "name": "source_manage_group_empty",
+      "value": "清除空分组"
+    },
+    {
+      "name": "source_manage_group_no_empty",
+      "value": "分组里都有书源，不用清理啦"
+    },
+    {
+      "name": "source_manage_group_exists",
+      "value": "分组名称为空或已存在"
+    },
+    {
+      "name": "source_manage_group_none",
+      "value": "还没有分组，给书源分个家吧"
+    },
+    {
+      "name": "source_manage_apply",
+      "value": "应用"
+    },
+    {
+      "name": "source_manage_save",
+      "value": "保存"
+    },
+    {
+      "name": "source_manage_edit",
+      "value": "编辑"
+    },
+    {
+      "name": "source_manage_debug",
+      "value": "调试"
+    },
+    {
+      "name": "source_manage_new",
+      "value": "新建书源"
+    },
+    {
+      "name": "source_manage_export_selected",
+      "value": "导出所选 JSON"
+    },
+    {
+      "name": "source_manage_explore_enable",
+      "value": "启用发现"
+    },
+    {
+      "name": "source_manage_explore_disable",
+      "value": "禁用发现"
+    },
+    {
+      "name": "source_manage_lock",
+      "value": "锁定"
+    },
+    {
+      "name": "source_manage_unlock",
+      "value": "解锁"
+    },
+    {
+      "name": "source_manage_locked",
+      "value": "已锁定"
+    },
+    {
+      "name": "source_manage_locked_message",
+      "value": "书源已锁定，请先解锁。"
+    },
+    {
+      "name": "source_manage_pin",
+      "value": "置顶"
+    },
+    {
+      "name": "source_manage_unpin",
+      "value": "取消置顶"
+    },
+    {
+      "name": "source_manage_move_bottom",
+      "value": "移至底部"
+    },
+    {
+      "name": "source_manage_order",
+      "value": "书源排序"
+    },
+    {
+      "name": "source_manage_order_custom",
+      "value": "自定义顺序"
+    },
+    {
+      "name": "source_manage_order_name",
+      "value": "名称排序"
+    },
+    {
+      "name": "source_manage_order_newest",
+      "value": "最新在前"
+    },
+    {
+      "name": "source_manage_order_oldest",
+      "value": "最旧在前"
+    },
+    {
+      "name": "source_manage_move_up",
+      "value": "上移"
+    },
+    {
+      "name": "source_manage_move_down",
+      "value": "下移"
+    },
+    {
+      "name": "source_manage_drag",
+      "value": "拖动排序"
+    },
+    {
+      "name": "source_manage_all_status",
+      "value": "全部状态"
+    },
+    {
+      "name": "source_manage_enabled",
+      "value": "搜索已启用"
+    },
+    {
+      "name": "source_manage_disabled",
+      "value": "搜索已禁用"
+    },
+    {
+      "name": "source_manage_explore_enabled",
+      "value": "发现已启用"
+    },
+    {
+      "name": "source_manage_explore_disabled",
+      "value": "发现已禁用"
+    },
+    {
+      "name": "source_manage_changed",
+      "value": "%d 个书源更新好啦"
+    },
+    {
+      "name": "source_manage_import_result",
+      "value": "已导入或更新 %d 个书源，%d 个锁定书源未覆盖"
+    },
+    {
+      "name": "source_manage_test_settings",
+      "value": "书源校验"
+    },
+    {
+      "name": "source_manage_test_mode",
+      "value": "校验范围"
+    },
+    {
+      "name": "source_manage_test_search",
+      "value": "搜索"
+    },
+    {
+      "name": "source_manage_test_reading",
+      "value": "发现与阅读"
+    },
+    {
+      "name": "source_manage_test_keyword",
+      "value": "搜索关键词"
+    },
+    {
+      "name": "source_manage_test_all",
+      "value": "全部书源"
+    },
+    {
+      "name": "source_manage_test_visible",
+      "value": "当前筛选书源"
+    },
+    {
+      "name": "source_manage_test_selected",
+      "value": "所选书源"
+    },
+    {
+      "name": "source_manage_test_start",
+      "value": "开始校验"
+    },
+    {
+      "name": "source_manage_test_cancel",
+      "value": "停止校验"
+    },
+    {
+      "name": "source_manage_test_cancelled",
+      "value": "校验已停止"
+    },
+    {
+      "name": "source_manage_test_retry",
+      "value": "重试失败书源"
+    },
+    {
+      "name": "source_manage_test_failures",
+      "value": "校验结果"
+    },
+    {
+      "name": "source_manage_test_empty",
+      "value": "这里还没有书源，换个范围看看吧"
+    },
+    {
+      "name": "source_manage_test_failed_disable",
+      "value": "禁用失败项"
+    },
+    {
+      "name": "source_manage_test_failed_disable_message",
+      "value": "禁用本次失败且未锁定的书源？网络或登录异常也可能导致校验失败，之后可以重新启用。"
+    },
+    {
+      "name": "source_manage_test_failed_delete",
+      "value": "删除失败项"
+    },
+    {
+      "name": "source_manage_test_failed_delete_message",
+      "value": "删除本次失败且未锁定的书源？网络或登录异常也可能导致校验失败，此操作会清除这些书源的账号与 Cookie。"
+    },
+    {
+      "name": "source_manage_tls",
+      "value": "书源证书信任"
+    },
+    {
+      "name": "source_manage_tls_host",
+      "value": "HTTPS 主机名"
+    },
+    {
+      "name": "source_manage_tls_trust",
+      "value": "信任此主机"
+    },
+    {
+      "name": "source_manage_tls_retry",
+      "value": "信任证书并重试"
+    },
+    {
+      "name": "source_manage_tls_revoke",
+      "value": "撤销信任"
+    },
+    {
+      "name": "source_manage_tls_empty",
+      "value": "暂无信任的主机"
+    },
+    {
+      "name": "source_manage_tls_invalid",
+      "value": "请输入有效的 HTTPS 主机名"
+    },
+    {
+      "name": "source_manage_tls_confirm",
+      "value": "继续后，本设备将跳过以下精确主机的证书校验：\n%s\n连接可能被冒充或监听，仅在确认书源和网络可信时继续。"
+    },
+    {
+      "name": "source_manage_tls_updated",
+      "value": "证书信任已更新"
+    },
+    {
+      "name": "source_manage_tls_strict",
+      "value": "已恢复严格证书校验"
+    },
+    {
+      "name": "source_import_address_invalid",
+      "value": "订阅地址无效，请使用 HTTP(S) 地址或阅读书源分享链接。"
+    },
+    {
+      "name": "source_import_auth_required",
+      "value": "订阅服务拒绝访问，请检查订阅凭据或链接是否已过期。"
+    },
+    {
+      "name": "source_import_not_found",
+      "value": "订阅链接不存在或已失效，请获取最新链接后重试。"
+    },
+    {
+      "name": "source_import_html_response",
+      "value": "链接返回了网页而非书源 JSON，请使用订阅直链，或下载 JSON 文件后导入。"
+    },
+    {
+      "name": "source_import_network_failed",
+      "value": "订阅下载失败，请检查网络和服务状态，或下载 JSON 文件后导入。"
+    }
   ]
 }

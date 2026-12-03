@@ -47,8 +47,8 @@ export class ReaderCommentLayout {
         Math.max(0, Math.min(page.layoutWidth - anchor.size, box.rect.right + 2 * density));
       anchor.y = Math.max(0, Math.min(page.layoutHeight - anchor.size,
         extra > 0 ? metric.baseline + metric.descent - page.layoutTop + (page.lineShifts[line] ?? 0) :
-          metric.baseline - metric.ascent - page.layoutTop + (page.lineShifts[line] ?? 0) +
-            (metric.ascent + metric.descent - anchor.size) / 2));
+          (box.rect.top + box.rect.bottom - anchor.size) / 2 -
+            page.layoutTop + (page.lineShifts[line] ?? 0)));
       result.push(anchor);
     }
     return result;

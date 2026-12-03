@@ -8,7 +8,7 @@ struct PlayerCard {
   @LocalStorageProp('wearableLayout') wearableLayout: boolean = false;
   @LocalStorageProp('hasBook') hasBook: boolean = false;
   @LocalStorageProp('bookId') bookId: string = '';
-  @LocalStorageProp('bookTitle') bookTitle: string = '没有正在播放';
+  @LocalStorageProp('bookTitle') bookTitle: string = '';
   @LocalStorageProp('author') author: string = '';
   @LocalStorageProp('cover') cover: string = '';
   @LocalStorageProp('imgName') imgName: string = '';
@@ -100,7 +100,7 @@ struct PlayerCard {
               }
             } else {
               Column() {
-                Text('听')
+                Text($r('app.string.widget_listen_label'))
                   .fontSize(22)
                   .fontColor(Color.White)
                   .fontWeight(FontWeight.Bold)
@@ -120,7 +120,7 @@ struct PlayerCard {
 
           Column() {
             // 书名:最多 2 行,超过才省略
-            Text(this.bookTitle)
+            Text(this.bookTitle.length > 0 ? this.bookTitle : $r('app.string.widget_no_book'))
               .fontSize(13)
               .fontWeight(FontWeight.Bold)
               .fontColor(Color.White)

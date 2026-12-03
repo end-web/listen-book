@@ -2,7 +2,7 @@ import { transformText, transformHtmlBounded, searchOffsets } from 'libhsda_core
 
 export function runBoundedHtmlCodec(kind: string, input: string, remainingMs: number): string {
   const text: string = JSON.parse(input);
-  if (text.length > 4 * 1024 * 1024) throw new Error('HTML 编解码输入过大');
+  if (text.length > 4 * 1024 * 1024) throw new Error('localized_worker_009');
   return JSON.stringify(transformHtmlBounded(text, kind === 'encode', remainingMs));
 }
 
