@@ -1,6 +1,4 @@
 import { AppFont, AppMaterial, AppRadius, AppSpace, AppTheme } from '../theme/Theme';
-import { ThemeIconRole } from '../theme/ThemeIcons';
-import { ThemeIconComponent } from './ThemeIconComponent';
 
 @ComponentV2
 export struct HomeSearchEntry {
@@ -8,8 +6,13 @@ export struct HomeSearchEntry {
 
   build() {
     Row({ space: AppSpace.Xs }) {
-      ThemeIconComponent({ role: ThemeIconRole.Search, symbol: $r('sys.symbol.magnifyingglass'),
-        iconSize: 17, tint: AppTheme.IconSecondary })
+      SymbolGlyph($r('sys.symbol.magnifyingglass'))
+        .fontSize(17)
+        .fontColor([AppTheme.IconSecondary])
+        .width(17)
+        .height(17)
+        .hitTestBehavior(HitTestMode.None)
+        .accessibilityLevel('no')
       Text($r('app.string.search_placeholder'))
         .fontSize(AppFont.Body)
         .fontColor(AppTheme.TextTertiary)

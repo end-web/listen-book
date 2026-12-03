@@ -801,14 +801,6 @@ export struct SettingsPage {
       this.buildGroupTitle($r('app.string.settings_interaction_group'))
       Column() {
         LayoutInteractionSwitch({
-          title: $r('app.string.settings_aggregate_home'),
-          hint: $r('app.string.settings_aggregate_home_hint'),
-          isOn: this.generalSettings.aggregateHome,
-          controlId: 'settings-aggregate-home',
-          onSave: PreferenceService.setAggregateHome
-        })
-        this.buildDivider()
-        LayoutInteractionSwitch({
           title: $r('app.string.appearance_floating_bottom_tabs'),
           isOn: this.appearance.verticalBottomTabs,
           available: PlatformCompat.supports(24),

@@ -2,7 +2,7 @@
   "string": [
     {
       "name": "settings_aggregate_home",
-      "value": "使用聚合首页"
+      "value": "聚合首页"
     },
     {
       "name": "settings_aggregate_home_hint",
