@@ -13,6 +13,7 @@ import { CustomTtsConfig } from '../../model/CustomTtsConfig';
 import { CustomTtsConfigParser } from './CustomTtsConfigParser';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { SpeechAudioStream, SpeechPcmOutput } from './SpeechStreamAudio';
+import { DiagnosticLogService } from '../DiagnosticLogService';
 
 class TtsErrorDetail {
   code: string = '';
@@ -185,12 +186,15 @@ export class HttpTtsAudioOutput {
   }
 
   handleInterrupt(event: audio.InterruptEvent): boolean {
+    DiagnosticLogService.info('tts.output.interrupt',
+      `event=${event.eventType}; force=${event.forceType}; hint=${event.hintType}`);
     if (this.onInterrupt === null) return false;
     this.onInterrupt(event);
     return true;
   }
 
   handleDeviceChange(info: audio.AudioStreamDeviceChangeInfo): void {
+    DiagnosticLogService.info('tts.output.change', `reason=${info.changeReason}`);
     if (info.changeReason === audio.AudioStreamDeviceChangeReason.REASON_OLD_DEVICE_UNAVAILABLE) {
       this.onDeviceUnavailable?.();
     }
@@ -339,6 +343,12 @@ export class HttpTtsPlayer {
         return;
       }
       catch (error) {
+        if (!this.cancelled) {
+          DiagnosticLogService.failure('tts.synthesis.failed', error,
+            `task=${this.taskId}; provider=${config.provider || 'http'}; stage=${this.stage}; ` +
+            `attempt=${attempt + 1}; retries=${this.retries}; timeoutSeconds=${this.timeoutSeconds}; ` +
+            `streamReady=${this.streamReady}; streamConsumed=${this.streamConsumed}`);
+        }
         this.trace('failed:' + (error instanceof HttpTtsFailure ? error.kind : 'preparation'));
         this.check();
         if (!(error instanceof HttpTtsFailure)) throw new HttpTtsFailure('config', false);
@@ -424,8 +434,13 @@ export class HttpTtsPlayer {
         if (!audioBody && status < 200) return;
         while (streamed < chunks.length) this.acceptAudio(chunks[streamed++], 0);
       };
-      const fail = (error: Error | HttpTtsFailure): void => {
+      const fail = (error: Error | HttpTtsFailure, reason: string = 'request', cause?: Error): void => {
         if (settled) return;
+        if (!this.cancelled) {
+          DiagnosticLogService.failure('tts.http.transfer', cause ?? error,
+            `task=${this.taskId}; reason=${reason}; bytes=${bytes}; ended=${ended}; status=${status}; ` +
+            `timeoutSeconds=${this.timeoutSeconds}; streamReady=${this.streamReady}; streamConsumed=${this.streamConsumed}`);
+        }
         hilog.info(0x0000, 'SpeechQueue', 'task=%{public}d transfer-failed bytes=%{public}d ended=%{public}s status=%{public}d',
           this.taskId, bytes, String(ended), status);
         settled = true;
@@ -433,7 +448,7 @@ export class HttpTtsPlayer {
       };
       const resetIdle = (): void => {
         if (idleTimer >= 0) clearTimeout(idleTimer);
-        idleTimer = setTimeout((): void => fail(new HttpTtsFailure('network', true)), this.timeoutSeconds * 1000);
+        idleTimer = setTimeout((): void => fail(new HttpTtsFailure('network', true), 'idle-timeout'), this.timeoutSeconds * 1000);
       };
       const finish = (): void => {
         if (settled || !ended || status < 0) return;
@@ -452,22 +467,22 @@ export class HttpTtsPlayer {
       };
       this.rejectPlayback = fail;
       resetIdle();
-      totalTimer = setTimeout((): void => fail(new HttpTtsFailure('network', true)),
+      totalTimer = setTimeout((): void => fail(new HttpTtsFailure('network', true), 'transfer-timeout'),
         Math.min(480000, this.timeoutSeconds * 4000));
       request.on('dataReceive', (chunk: ArrayBuffer): void => {
         if (settled || this.cancelled || chunk.byteLength === 0) return;
         bytes += chunk.byteLength;
-        if (bytes > 8 * 1024 * 1024) { fail(new HttpTtsFailure('audio', false)); return; }
+        if (bytes > 8 * 1024 * 1024) { fail(new HttpTtsFailure('audio', false), 'audio-limit'); return; }
         chunks.push(chunk);
-        try { deliver(); } catch (_error) { fail(new HttpTtsFailure('audio', false)); }
+        try { deliver(); } catch (error) { fail(new HttpTtsFailure('audio', false), 'stream-feed', error); }
         resetIdle();
       });
       request.on('dataEnd', (): void => { ended = true; finish(); });
       request.requestInStream(url, options).then((code: number): void => {
         status = code;
-        try { deliver(); } catch (_error) { fail(new HttpTtsFailure('audio', false)); }
+        try { deliver(); } catch (error) { fail(new HttpTtsFailure('audio', false), 'stream-feed', error); }
         finish();
-      }, (): void => fail(new HttpTtsFailure('network', true)));
+      }, (error: Error): void => fail(new HttpTtsFailure('network', true), 'request-error', error));
     }).finally((): void => {
       settled = true;
       if (idleTimer >= 0) clearTimeout(idleTimer);
@@ -567,7 +582,10 @@ export class HttpTtsPlayer {
           if (!this.cancelled && player.state === 'playing') onProgress(position, player.duration);
         });
       }
-      player.on('error', (): void => reject(new Error('TTS audio playback failed')));
+      player.on('error', (error: Error): void => {
+        DiagnosticLogService.failure('tts.player.failed', error, `task=${this.taskId}; state=${player.state}`);
+        reject(new Error('TTS audio playback failed'));
+      });
       player.on('audioInterrupt', (event: audio.InterruptEvent): void => {
         if (this.cancelled) return;
         if (output.handleInterrupt(event)) return;

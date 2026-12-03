@@ -6,6 +6,7 @@ import { ShengqiaoVoice } from '../../model/ShengqiaoPlugin';
 import { ShengqiaoPluginService } from './ShengqiaoPluginService';
 import { concatPcm, parseContainerInfo, shengqiaoWave, splitForTts } from './ShengqiaoPcm';
 import { ShengqiaoCeliaApp, ShengqiaoCeliaBody, ShengqiaoCeliaProtocol } from './ShengqiaoCeliaProtocol';
+import { DiagnosticLogService } from '../DiagnosticLogService';
 
 class ShengqiaoTokenReply {
   access_token: string = '';
@@ -60,6 +61,8 @@ export class ShengqiaoSynthesis {
       throw new ShengqiaoFailure('shengqiao_audio');
     } catch (error) {
       this.check();
+      DiagnosticLogService.failure('tts.shengqiao.request', error,
+        `binary=${binary}; timeoutSeconds=${this.timeoutSeconds}; status=${error instanceof ShengqiaoFailure ? error.status : 0}`);
       if (error instanceof ShengqiaoFailure) throw error;
       throw new ShengqiaoFailure('shengqiao_network');
     } finally { this.requests.delete(request); request.destroy(); }
@@ -220,8 +223,13 @@ export class ShengqiaoSynthesis {
         const pending: ArrayBuffer[] = [];
         const head = new Uint8Array(3);
         let headLength = 0;
-        const fail = (error: ShengqiaoFailure): void => {
+        const fail = (error: ShengqiaoFailure, reason: string = 'request', cause?: Error): void => {
           if (settled) return;
+          if (!this.cancelled) {
+            DiagnosticLogService.failure('tts.shengqiao.transfer', cause ?? error,
+              `reason=${reason}; failure=${error.reason}; status=${status}; bytes=${bytes}; ended=${ended}; ` +
+              `timeoutSeconds=${this.timeoutSeconds}`);
+          }
           settled = true;
           reject(error);
         };
@@ -236,31 +244,31 @@ export class ShengqiaoSynthesis {
         };
         const finish = (): void => {
           if (settled || !ended || status < 0) return;
-          if (status !== 200) { fail(new ShengqiaoFailure('shengqiao_http', status)); return; }
-          if (bytes === 0) { fail(new ShengqiaoFailure('shengqiao_audio')); return; }
-          try { deliver(); } catch (_error) { fail(new ShengqiaoFailure('shengqiao_audio')); return; }
+          if (status !== 200) { fail(new ShengqiaoFailure('shengqiao_http', status), 'http-status'); return; }
+          if (bytes === 0) { fail(new ShengqiaoFailure('shengqiao_audio'), 'empty-audio'); return; }
+          try { deliver(); } catch (error) { fail(new ShengqiaoFailure('shengqiao_audio'), 'stream-feed', error); return; }
           settled = true;
           resolve();
         };
         const resetIdle = (): void => {
           if (idleTimer >= 0) clearTimeout(idleTimer);
-          idleTimer = setTimeout((): void => fail(new ShengqiaoFailure('shengqiao_network')), this.timeoutSeconds * 1000);
+          idleTimer = setTimeout((): void => fail(new ShengqiaoFailure('shengqiao_network'), 'idle-timeout'), this.timeoutSeconds * 1000);
         };
         this.rejectStream = fail;
         resetIdle();
-        totalTimer = setTimeout((): void => fail(new ShengqiaoFailure('shengqiao_network')),
+        totalTimer = setTimeout((): void => fail(new ShengqiaoFailure('shengqiao_network'), 'transfer-timeout'),
           Math.min(480000, this.timeoutSeconds * 4000));
         request.on('dataReceive', (chunk: ArrayBuffer): void => {
           if (settled || chunk.byteLength === 0) return;
           bytes += chunk.byteLength;
-          if (bytes > 8 * 1024 * 1024) { fail(new ShengqiaoFailure('shengqiao_audio')); return; }
+          if (bytes > 8 * 1024 * 1024) { fail(new ShengqiaoFailure('shengqiao_audio'), 'audio-limit'); return; }
           const count = Math.min(3 - headLength, chunk.byteLength);
           head.set(new Uint8Array(chunk, 0, count), headLength);
           headLength += count;
           if (headLength === 3) audioBody = (head[0] === 73 && head[1] === 68 && head[2] === 51) ||
             (head[0] === 255 && (head[1] & 224) === 224);
           pending.push(chunk);
-          try { deliver(); } catch (_error) { fail(new ShengqiaoFailure('shengqiao_audio')); return; }
+          try { deliver(); } catch (error) { fail(new ShengqiaoFailure('shengqiao_audio'), 'stream-feed', error); return; }
           resetIdle();
         });
         request.on('dataEnd', (): void => { ended = true; finish(); });
@@ -270,7 +278,7 @@ export class ShengqiaoSynthesis {
         request.requestInStream(url, options).then((code: number): void => {
           status = code;
           finish();
-        }, (): void => fail(new ShengqiaoFailure('shengqiao_network')));
+        }, (error: Error): void => fail(new ShengqiaoFailure('shengqiao_network'), 'request-error', error));
       });
       this.check();
     } finally {
