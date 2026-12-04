@@ -45,6 +45,7 @@ export interface SourceRateWaiter {
  * 优先级只改变排队顺序，不会额外放出额度。
  */
 export interface SourceRequestScheduler {
+  isHealthCheck?(source: BookSource): boolean;
   isCancelled(source: BookSource | null): boolean;
   priority(source: BookSource | null): number;
   enqueue(key: string, source: BookSource, cancelCheck?: () => boolean): SourceRateWaiter;
@@ -210,6 +211,10 @@ export class SourceEngineHost {
   static isCancelled(source: BookSource | null): boolean {
     const requests = SourceEngineHost.adapter.requests;
     return requests ? requests.isCancelled(source) : false;
+  }
+
+  static isHealthCheck(source: BookSource): boolean {
+    return SourceEngineHost.adapter.requests?.isHealthCheck?.(source) === true;
   }
 
   static priority(source: BookSource | null): number {

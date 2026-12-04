@@ -15,6 +15,7 @@ export class GeneralSettings {
   @Trace audioCacheWifiOnly: boolean = false;
   @Trace shelfCollectionOrder: string = '[]';
   @Trace shelfCollectionExpanded: boolean = true;
+  @Trace shelfCollectionOverviewVisible: boolean = true;
   @Trace searchRecommendations: boolean = true;
   @Trace showShelfSource: boolean = true;
   @Trace showAllShelfGroup: boolean = true;

@@ -184,7 +184,7 @@ export struct ReaderPage {
   @Local fontSize: number = TextReadingSettings.FONT_SIZE_DEFAULT;
   @Local lineHeight: number = TextReadingSettings.LINE_HEIGHT_DEFAULT;
   @Local letterSpacing: number = 0;
-  @Local previewLetterSpacing: number = -1;
+  @Local previewLetterSpacing: number | undefined = undefined;
   @Local dialogueHighlight: boolean = false;
   @Local dialogueHighlightColor: string = '';
   @Local dialogueQuotePairs: string = ReaderDialogueRules.DEFAULT;
@@ -3102,7 +3102,7 @@ export struct ReaderPage {
     this.previewParagraphSpacing = -1;
     this.previewFontWeight = 0;
     this.previewChapterHeadingSize = 0;
-    this.previewLetterSpacing = -1;
+    this.previewLetterSpacing = undefined;
     if (!this.leaving) this.saveReadingSettings();
   }
 
@@ -4158,12 +4158,13 @@ export struct ReaderPage {
         this.cancelReaderSettingsRefresh();
         this.applyAppTypography(); this.saveReadingSettings();
       },
-      letterSpacing: this.previewLetterSpacing >= 0 ? this.previewLetterSpacing : this.letterSpacing,
+      letterSpacing: this.previewLetterSpacing ?? this.letterSpacing,
       onLetterSpacingChange: (value: number, commit: boolean): void => {
-        this.previewLetterSpacing = TextReadingSettings.normalizeLetterSpacing(value);
+        const spacing = TextReadingSettings.normalizeLetterSpacing(value);
+        this.previewLetterSpacing = spacing;
         if (!commit) return;
-        this.letterSpacing = this.previewLetterSpacing;
-        this.previewLetterSpacing = -1;
+        this.letterSpacing = spacing;
+        this.previewLetterSpacing = undefined;
         this.cancelReaderSettingsRefresh();
         this.applyAppTypography();
         this.saveReadingSettings();

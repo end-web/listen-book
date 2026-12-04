@@ -3,6 +3,7 @@ export class LightSourceRequest {
   priority: number = 1;
   cancelCheck?: () => boolean;
   diagnosticContext: string = '';
+  healthCheck: boolean = false;
   private cancelled: boolean = false;
   constructor(priority: number = 1) { this.priority = priority; }
   isCancelled(): boolean { return this.cancelled || !!this.cancelCheck?.(); }
@@ -39,6 +40,7 @@ export class LightSourceRequestPolicy {
   static copy(source: Object, target: Object): void { this.bind(target, this.contexts.get(source)); }
   static isCancelled(source: Object | null): boolean { return !!(source && this.contexts.get(source)?.isCancelled()); }
   static priority(source: Object | null): number { return source ? this.contexts.get(source)?.priority ?? 1 : 1; }
+  static isHealthCheck(source: Object): boolean { return this.contexts.get(source)?.healthCheck === true; }
   static enqueue(key: string, source: Object, cancelCheck?: () => boolean): LightSourceRateWaiter {
     const waiter = new LightSourceRateWaiter();
     waiter.request = this.contexts.get(source);

@@ -75,9 +75,9 @@ export class LightSourceBridge {
     if (LightSourceRuntime.host === undefined) LightSourceRuntime.host = new LightSourceAppHost();
     return LightSourceAppHost.serialize(source, keepWebSession);
   }
-  static async panel(source: LocalRuleSource, login: boolean): Promise<LocalRulePanel> {
+  static async panel(source: LocalRuleSource, login: boolean, request?: LightSourceRequest): Promise<LocalRulePanel> {
     const raw: LocalRulePanel = JSON.parse(await LightSourceCore.panel(LightSourceBridge.prepare(source), login,
-      AppStorage.get<string>('lightSourceSaveLabel') ?? '', AppStorage.get<string>('lightSourceLoginLabel') ?? ''));
+      AppStorage.get<string>('lightSourceSaveLabel') ?? '', AppStorage.get<string>('lightSourceLoginLabel') ?? '', request));
     const panel = new LocalRulePanel();
     panel.controls = raw.controls.map((item: LocalRuleControl): LocalRuleControl => LightSourceBridge.panelControl(item));
     panel.entries = raw.entries.map((item: LocalRuleControl): LocalRuleControl => LightSourceBridge.panelControl(item));
@@ -125,7 +125,8 @@ export class LightSourceBridge {
     return LightSourceCore.clearLogin(LightSourceBridge.prepare(source, true));
   }
   static async search(source: LocalRuleSource, keyword: string, page: number,
-    request?: LightSourceRequest, searchSimplifiedTraditional: boolean = false): Promise<SearchResult[]> {
+    request?: LightSourceRequest, searchSimplifiedTraditional: boolean = false,
+    validationOnly: boolean = false): Promise<SearchResult[]> {
     if (request?.isCancelled()) return [];
     const id = DiagnosticLogService.isEnabled() ? LightSourceTiming.next() : 0;
     const context = `source=${source.bookSourceName}; page=${page}; ${request?.diagnosticContext ?? ''}`;
@@ -137,15 +138,16 @@ export class LightSourceBridge {
       DiagnosticLogService.info('search.engine.prepare', `${context}; id=${id}`);
       const definition = LightSourceBridge.prepare(source);
       LightSourceTiming.end(id, 'definition-ready', startedAt, `characters=${definition.length}`);
-      const raw = await LightSourceCore.search(definition, keyword, page, request, searchSimplifiedTraditional, id);
+      const raw = await LightSourceCore.search(definition, keyword, page, request, searchSimplifiedTraditional, id, validationOnly);
       LightSourceTiming.end(id, 'result-decode-start', startedAt, `characters=${raw.length}`);
       const values: SearchResult[] = JSON.parse(raw);
       LightSourceTiming.end(id, 'result-decode-complete', startedAt, `results=${values.length}`);
       return values;
     } finally { LightSourceTiming.close(id); }
   }
-  static async explore(source: LocalRuleSource, address: string, page: number, limit: number): Promise<LocalRuleExploreResult> {
-    const result: LocalRuleExploreResult = JSON.parse(await LightSourceCore.explore(LightSourceBridge.prepare(source), address, page, limit));
+  static async explore(source: LocalRuleSource, address: string, page: number, limit: number,
+    request?: LightSourceRequest): Promise<LocalRuleExploreResult> {
+    const result: LocalRuleExploreResult = JSON.parse(await LightSourceCore.explore(LightSourceBridge.prepare(source), address, page, limit, request));
     return result;
   }
   static async detail(source: LocalRuleSource, url: string, variables: Record<string, string>,

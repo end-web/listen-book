@@ -326,6 +326,12 @@ export class HttpClient {
       expired = true;
       try { client.destroy(); } catch (_) { }
     }, Math.max(1, req.deadlineAt - Date.now())) : -1;
+    const cancelTimer = req.cancelCheck ? setInterval((): void => {
+      if (req.cancelCheck?.()) {
+        clearInterval(cancelTimer);
+        try { client.destroy(); } catch (_) { }
+      }
+    }, 50) : -1;
     try {
       const method = this.resolveMethod(req.method);
       const headers: Record<string, string> = this.requestHeaders(req.headers);
@@ -396,7 +402,8 @@ export class HttpClient {
           client.off('headersReceive', onHeadersReceive);
           client.off('dataReceive', onDataReceive);
         }
-        if (expired || (req.deadlineAt && Date.now() >= req.deadlineAt)) return HttpClient.timeoutResponse(req);
+        if (req.cancelCheck?.()) return this.cancelledResponse(req);
+      if (expired || (req.deadlineAt && Date.now() >= req.deadlineAt)) return HttpClient.timeoutResponse(req);
         if (responseTooLarge) {
           return {
             url: req.url,
@@ -432,6 +439,7 @@ export class HttpClient {
       if (forceHttp1) options.usingProtocol = http.HttpProtocol.HTTP1_1;
       const transportStartedAt = Date.now();
       const resp = await client.request(req.url, options);
+      if (req.cancelCheck?.()) return this.cancelledResponse(req);
       if (expired || (req.deadlineAt && Date.now() >= req.deadlineAt)) return HttpClient.timeoutResponse(req);
       this.endTransportTiming(req, transportStartedAt, forceHttp1, resp);
       const responseHeaders = (resp.header || {}) as Record<string, string>;
@@ -454,6 +462,7 @@ export class HttpClient {
       response.finalUrl = destination.url;
       return response;
     } catch (e) {
+      if (req.cancelCheck?.()) return this.cancelledResponse(req);
       if (expired || (req.deadlineAt && Date.now() >= req.deadlineAt)) return HttpClient.timeoutResponse(req);
       return {
         url: req.url,
@@ -467,6 +476,7 @@ export class HttpClient {
       };
     } finally {
       if (deadlineTimer >= 0) clearTimeout(deadlineTimer);
+      if (cancelTimer >= 0) clearInterval(cancelTimer);
       this.activeClients.delete(client);
       try { client.destroy(); } catch (_) { }
     }

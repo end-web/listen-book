@@ -7,6 +7,7 @@ import {
 import { BookSourceService } from '../BookSourceService';
 import { LocalRuleSourceRepository } from './LocalRuleSourceRepository';
 import { LocalRuleBrowserLoginCoordinator } from './LocalRuleBrowserLoginCoordinator';
+import { LightSourceRequestPolicy } from './light/LightSourceRequestPolicy';
 
 const BULK_TEST_BATCH_SIZE: number = 6;
 
@@ -16,6 +17,7 @@ export class LocalRuleSourceBulkTestProgress {
   passed: number = 0;
   failed: number = 0;
   testedSource: LocalRuleSource | undefined = undefined;
+  testedSources: LocalRuleSource[] = [];
 
   static copy(report: LocalRuleSourceBulkTestReport,
     testedSource?: LocalRuleSource): LocalRuleSourceBulkTestProgress {
@@ -104,6 +106,7 @@ export class LocalRuleSourceBulkTester {
 
   cancel(): void {
     this.cancelled = true;
+    LightSourceRequestPolicy.notify();
     for (const scopeId of this.activeBrowserScopes.values()) {
       LocalRuleBrowserLoginCoordinator.cancelScope(scopeId, AppLocale.text($r('app.string.localized_book_source_service_024')));
     }

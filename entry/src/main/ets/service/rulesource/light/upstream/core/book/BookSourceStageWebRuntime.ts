@@ -882,7 +882,8 @@ export class BookSourceStageWebRuntime {
   }
 
   private ensureNotCancelled(request: StageWebRuntimeRequest): void {
-    if (request.ownerId && this.cancelledOwners.has(request.ownerId)) {
+    if (SourceEngineHost.isCancelled(request.source) ||
+      (request.ownerId && this.cancelledOwners.has(request.ownerId))) {
       throw new Error('书源脚本任务已取消');
     }
   }

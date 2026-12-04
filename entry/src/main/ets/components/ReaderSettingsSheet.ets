@@ -407,7 +407,8 @@ export struct ReaderSettingsSheet {
   @Builder
   buildLetterSpacingSection() {
     ReaderTypographySetting({ label: $r('app.string.reader_letter_spacing'), settingValue: this.letterSpacing,
-      min: 0, max: 10, step: 0.5, buttonStep: 0.5, fractionDigits: 1, idPrefix: 'reader-letter-spacing',
+      min: TextReadingSettings.LETTER_SPACING_MIN, max: TextReadingSettings.LETTER_SPACING_MAX,
+      step: 0.5, buttonStep: 0.5, fractionDigits: 1, idPrefix: 'reader-letter-spacing',
       onChange: (value: number, commit: boolean): void =>
         this.onLetterSpacingChange(TextReadingSettings.normalizeLetterSpacing(value), commit) })
   }

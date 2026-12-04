@@ -1,3 +1,4 @@
+import { SourceEngineHost } from '../host/SourceEngineHost';
 import { NativeSourceService } from '../nativesource/NativeSourceService';
 import { BookSource, ExploreRule, SearchBook } from '../../model/data/Book';
 import { HttpClient } from '../http/HttpClient';
@@ -157,11 +158,12 @@ export class ExploreCoordinator {
   }
 
   async getEntries(platform: string = '', sourceUrl: string = '',
-    debugContext: BookSourceDebugContext | null = null): Promise<ExploreEntry[]> {
+    debugContext: BookSourceDebugContext | null = null,
+    providedSource: BookSource | null = null): Promise<ExploreEntry[]> {
     const generation = this.loadGeneration;
-    const cancelled = (): boolean => generation !== this.loadGeneration;
+    const cancelled = (): boolean => generation !== this.loadGeneration || SourceEngineHost.isCancelled(providedSource);
     this.noticeMessage = '';
-    const sources = await appDb.getEnabledBookSourcesForExplore();
+    const sources = providedSource ? [providedSource] : await appDb.getEnabledBookSourcesForExplore();
     const entries: ExploreEntry[] = [];
     for (const source of sources) {
       if (cancelled()) return [];
@@ -189,11 +191,12 @@ export class ExploreCoordinator {
   }
 
   async explore(entry: ExploreEntry, page: number = 1, maxItems: number = 0,
-    debugContext: BookSourceDebugContext | null = null): Promise<SearchBook[]> {
+    debugContext: BookSourceDebugContext | null = null,
+    providedSource: BookSource | null = null): Promise<SearchBook[]> {
     const generation = this.loadGeneration;
-    const cancelled = (): boolean => generation !== this.loadGeneration;
     this.noticeMessage = '';
-    const source = await appDb.getBookSource(entry.sourceUrl);
+    const source = providedSource || await appDb.getBookSource(entry.sourceUrl);
+    const cancelled = (): boolean => generation !== this.loadGeneration || SourceEngineHost.isCancelled(source);
     if (!source || cancelled()) return [];
     if (NativeSourceService.isNative(source)) {
       return await this.exploreNative(source, entry, page, maxItems, debugContext, cancelled);
@@ -292,6 +295,7 @@ export class ExploreCoordinator {
         new RuleFieldRequest('wordCount', exploreRule.wordCount || ''),
         new RuleFieldRequest('updateTime', exploreRule.updateTime || '')
       ];
+      if (SourceEngineHost.isHealthCheck(source)) fieldRequest.fields = fieldRequest.fields.slice(0, 3);
       if (sourceBackendHost) {
         fieldRequest.contextValues['host'] = sourceBackendHost;
         fieldRequest.contextValues['backend'] = sourceBackendHost;
@@ -317,6 +321,7 @@ export class ExploreCoordinator {
       const parsingSlice = CooperativeScheduler.createTimeSlice();
 
       for (let itemIndex = 0; itemIndex < parseItems.length; itemIndex++) {
+        if (cancelled()) return [];
         if (itemIndex > 0) await parsingSlice.checkpoint();
         const item = parseItems[itemIndex];
         const ir = new AnalyzeRule(item, baseUrl);
@@ -748,6 +753,8 @@ export class ExploreCoordinator {
       .filter(line => line.length > 0);
 
     for (const line of lines) {
+      if (SourceEngineHost.isCancelled(source) ||
+        (SourceEngineHost.isHealthCheck(source) && entries.length >= 8)) return entries;
       const idx = line.indexOf('::');
       const title = idx > 0 ? line.substring(0, idx).trim() : source.bookSourceName;
       const url = idx > 0 ? line.substring(idx + 2).trim() : line;
@@ -858,6 +865,8 @@ export class ExploreCoordinator {
   private appendExploreItems(entries: ExploreEntry[], items: ExploreUrlItem[], source: BookSource): void {
     let groupTitle = '';
     for (const item of items) {
+      if (SourceEngineHost.isCancelled(source) ||
+        (SourceEngineHost.isHealthCheck(source) && entries.length >= 8)) return;
       const title = String(item.title || '').trim();
       const url = String(item.url || '').trim();
       if (!url) {

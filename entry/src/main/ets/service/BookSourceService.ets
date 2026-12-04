@@ -11,6 +11,7 @@ import { ChapterTitleFormatter } from '../utils/ChapterTitleFormatter';
 import { DownloadPolicy } from './DownloadPolicy';
 import { LocalRuleContentResult, LocalRuleReaderActionResult } from './rulesource/LocalRuleRuntimeTypes';
 import { LocalRuleDispatcher } from './rulesource/LocalRuleDispatcher';
+import { LocalRuleBrowserLoginCoordinator } from './rulesource/LocalRuleBrowserLoginCoordinator';
 import { LightSourceRequest } from './rulesource/light/LightSourceRequestPolicy';
 import { LocalRuleSourceRepository } from './rulesource/LocalRuleSourceRepository';
 import { LocalRulePanelService } from './rulesource/LocalRulePanelService';
@@ -42,8 +43,10 @@ export interface AudioRequestInfo {
   resolved?: boolean;
 }
 
-const HEALTH_MAX_BOOK_CANDIDATES: number = 3;
+const HEALTH_MAX_BOOK_CANDIDATES: number = 4;
 const HEALTH_MAX_CHAPTER_CANDIDATES: number = 3;
+const HEALTH_TIMEOUT_MS: number = 30000;
+const HEALTH_RATE_WAIT_MS: number = 20000;
 export class BookSourceService {
   private static audioLoads: Map<string, BookCatalogLoad> = new Map();
   private static textLoads: Map<string, BookCatalogLoad> = new Map();
@@ -277,12 +280,16 @@ export class BookSourceService {
 
   static async testLocalSource(source: LocalRuleSource, keyword: string,
     isCancelled: () => boolean = (): boolean => false): Promise<LocalRuleSourceHealth> {
-    const health = await BookSourceService.testLocalSourceSearchChain(source, keyword, isCancelled);
-    return BookSourceService.completeSourceHealth(source, health, isCancelled);
+    return BookSourceService.runHealthCheck(source, isCancelled,
+      async (request: LightSourceRequest): Promise<LocalRuleSourceHealth> => {
+        const health = await BookSourceService.testLocalSourceSearchChain(source, keyword, request);
+        return BookSourceService.completeSourceHealth(source, health, request);
+      });
   }
 
   private static async testLocalSourceSearchChain(source: LocalRuleSource,
-    keyword: string, isCancelled: () => boolean): Promise<LocalRuleSourceHealth> {
+    keyword: string, request: LightSourceRequest): Promise<LocalRuleSourceHealth> {
+    const isCancelled = (): boolean => request.isCancelled();
     const health = new LocalRuleSourceHealth();
     health.sourceUrl = source.bookSourceUrl;
     health.checkedAt = Date.now();
@@ -303,7 +310,7 @@ export class BookSourceService {
     try {
       BookSourceService.requireSearchCapability(source);
       BookSourceService.checkHealthCancellation(isCancelled);
-      health.message = await BookSourceService.testRuleSource(source, cleanKeyword, isCancelled);
+      health.message = await BookSourceService.testRuleSource(source, cleanKeyword, isCancelled, request);
       health.status = LocalRuleSourceStatus.READY;
     } catch (error) {
       health.status = LocalRuleSourceStatus.FAILED;
@@ -317,6 +324,14 @@ export class BookSourceService {
   /** 搜索校验允许无匹配结果；发现/阅读校验必须取得实际内容。 */
   static async testLocalSourceAvailability(source: LocalRuleSource,
     keyword: string, isCancelled: () => boolean = (): boolean => false): Promise<LocalRuleSourceHealth> {
+    return BookSourceService.runHealthCheck(source, isCancelled,
+      (request: LightSourceRequest): Promise<LocalRuleSourceHealth> =>
+        BookSourceService.testLocalSourceAvailabilityChain(source, keyword, request));
+  }
+
+  private static async testLocalSourceAvailabilityChain(source: LocalRuleSource,
+    keyword: string, request: LightSourceRequest): Promise<LocalRuleSourceHealth> {
+    const isCancelled = (): boolean => request.isCancelled();
     const health = new LocalRuleSourceHealth();
     health.sourceUrl = source.bookSourceUrl;
     health.checkedAt = Date.now();
@@ -337,7 +352,8 @@ export class BookSourceService {
     try {
       BookSourceService.checkHealthCancellation(isCancelled);
       BookSourceService.requireSearchCapability(source);
-      const results = await LocalRuleDispatcher.searchForHealthCheck(source, cleanKeyword, 1);
+      const results = await LocalRuleDispatcher.searchForHealthCheck(source, cleanKeyword, 1, {}, request, true);
+      BookSourceService.checkHealthCancellation(isCancelled);
       health.status = LocalRuleSourceStatus.READY;
       health.message = results.length > 0 ? AppLocale.text($r('app.string.localized_book_source_service_001'), String(results.length)) :
         AppLocale.text($r('app.string.localized_book_source_service_016'));
@@ -347,7 +363,7 @@ export class BookSourceService {
       console.warn(`[BookSourceService] availability ${source.bookSourceName} failed: ${health.message}`);
     }
     health.responseTimeMs = Date.now() - startedAt;
-    return BookSourceService.completeSourceHealth(source, health, isCancelled);
+    return BookSourceService.completeSourceHealth(source, health, request);
   }
 
   private static requireSearchCapability(source: LocalRuleSource): void {
@@ -358,11 +374,12 @@ export class BookSourceService {
 
   /** 搜索链路失败只说明该入口不可用；发现取得实际内容后仍可判定部分可用。 */
   private static async completeSourceHealth(source: LocalRuleSource, health: LocalRuleSourceHealth,
-    isCancelled: () => boolean = (): boolean => false): Promise<LocalRuleSourceHealth> {
+    request: LightSourceRequest): Promise<LocalRuleSourceHealth> {
+    const isCancelled = (): boolean => request.isCancelled();
     BookSourceService.checkHealthCancellation(isCancelled);
     if (health.status !== LocalRuleSourceStatus.FAILED || !source.canExecute() ||
       !source.enabledExplore || !source.exploreUrl.trim()) return health;
-    const discovery = await BookSourceService.testLocalSourceExploreReading(source, isCancelled);
+    const discovery = await BookSourceService.testLocalSourceExploreChain(source, request);
     BookSourceService.checkHealthCancellation(isCancelled);
     const searchMessage = health.message;
     health.status = discovery.status;
@@ -374,15 +391,15 @@ export class BookSourceService {
   }
 
   private static async testRuleSource(source: LocalRuleSource, keyword: string,
-    isCancelled: () => boolean): Promise<string> {
-    const results = await LocalRuleDispatcher.searchForHealthCheck(source, keyword, 1);
+    isCancelled: () => boolean, request: LightSourceRequest): Promise<string> {
+    const results = await LocalRuleDispatcher.searchForHealthCheck(source, keyword, 1, {}, request, true);
     BookSourceService.checkHealthCancellation(isCancelled);
     if (results.length === 0) {
       return AppLocale.text($r('app.string.localized_book_source_service_018'));
     }
 
     const contentType: 'audio' | 'text' | 'comic' = results[0].contentType ?? (source.isComic() ? 'comic' : source.isAudio() ? 'audio' : 'text');
-    await BookSourceService.validateCandidate(source, results[0], contentType, isCancelled);
+    await BookSourceService.validateCandidate(source, results[0], contentType, isCancelled, false, request);
     const bookName: string = results[0].name;
     return contentType === 'audio'
       ? AppLocale.text($r('app.string.localized_book_source_service_004'), String(bookName))
@@ -391,6 +408,14 @@ export class BookSourceService {
 
   static async testLocalSourceExploreReading(source: LocalRuleSource,
     isCancelled: () => boolean = (): boolean => false): Promise<LocalRuleSourceHealth> {
+    return BookSourceService.runHealthCheck(source, isCancelled,
+      (request: LightSourceRequest): Promise<LocalRuleSourceHealth> =>
+        BookSourceService.testLocalSourceExploreChain(source, request));
+  }
+
+  private static async testLocalSourceExploreChain(source: LocalRuleSource,
+    request: LightSourceRequest): Promise<LocalRuleSourceHealth> {
+    const isCancelled = (): boolean => request.isCancelled();
     const health = new LocalRuleSourceHealth();
     health.sourceUrl = source.bookSourceUrl;
     health.checkedAt = Date.now();
@@ -399,7 +424,7 @@ export class BookSourceService {
       if (!source.enabledExplore || !source.exploreUrl.trim()) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_019')));
       if (!source.canExecute()) throw new Error(source.validationMessage || AppLocale.text($r('app.string.localized_book_source_service_020')));
       BookSourceService.checkHealthCancellation(isCancelled);
-      const panel = await LocalRulePanelService.load(source, false, variables);
+      const panel = await LocalRulePanelService.load(source, false, variables, request);
       const entries = panel.entries.filter((entry): boolean => entry.url.trim().length > 0).slice(0, 8);
       if (entries.length === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_021')));
       const seen = new Set<string>();
@@ -407,7 +432,8 @@ export class BookSourceService {
       for (const entry of entries) {
         BookSourceService.checkHealthCancellation(isCancelled);
         try {
-          const result = await LocalRuleDispatcher.explore(source, entry.url, 1, variables);
+          const result = await LocalRuleDispatcher.explore(source, entry.url, 1, variables,
+            HEALTH_MAX_BOOK_CANDIDATES, request);
           for (const book of result.books) {
             if (seen.has(book.bookUrl)) continue;
             seen.add(book.bookUrl);
@@ -415,7 +441,7 @@ export class BookSourceService {
             try {
               // 验证通过即结束，避免先收集候选而等待其他分类请求。
               await BookSourceService.validateCandidate(source, book,
-                source.isAudio() ? 'audio' : 'text', isCancelled, true);
+                source.isAudio() ? 'audio' : 'text', isCancelled, true, request);
               BookSourceService.checkHealthCancellation(isCancelled);
               health.status = LocalRuleSourceStatus.READY;
               health.message = AppLocale.text($r('app.string.localized_book_source_service_006'), String((book.contentType ?? (source.isComic() ? 'comic' : source.isAudio() ? 'audio' : 'text')) === 'audio' ? AppLocale.text($r('app.string.rule_source_debug_audio')) : AppLocale.text($r('app.string.rule_source_debug_content'))), String(book.name));
@@ -424,13 +450,13 @@ export class BookSourceService {
               BookSourceService.checkHealthCancellation(isCancelled);
               lastError = error instanceof Error ? error.message : String(error);
             }
-            if (seen.size >= 4) break;
+            if (seen.size >= HEALTH_MAX_BOOK_CANDIDATES) break;
           }
         } catch (error) {
           BookSourceService.checkHealthCancellation(isCancelled);
           lastError = error instanceof Error ? error.message : String(error);
         }
-        if (seen.size >= 4) break;
+        if (seen.size >= HEALTH_MAX_BOOK_CANDIDATES) break;
       }
       if (seen.size === 0) throw new Error(lastError || AppLocale.text($r('app.string.localized_book_source_service_022')));
       throw new Error(lastError || AppLocale.text($r('app.string.localized_book_source_service_023')));
@@ -448,12 +474,47 @@ export class BookSourceService {
     if (isCancelled()) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_024')));
   }
 
+  private static healthRequest(isCancelled: () => boolean): LightSourceRequest {
+    const request = new LightSourceRequest(0);
+    request.cancelCheck = isCancelled;
+    request.healthCheck = true;
+    return request;
+  }
+
+  /** 各阶段共用单源时限，到期同时停止请求、脚本和浏览器等待。 */
+  private static async runHealthCheck(source: LocalRuleSource, isCancelled: () => boolean,
+    execute: (request: LightSourceRequest) => Promise<LocalRuleSourceHealth>): Promise<LocalRuleSourceHealth> {
+    const request = BookSourceService.healthRequest(isCancelled);
+    const startedAt = Date.now();
+    const budgetMs = HEALTH_TIMEOUT_MS + (source.concurrentRate.trim() ? HEALTH_RATE_WAIT_MS : 0);
+    let timer: number = -1;
+    const timeout = new Promise<LocalRuleSourceHealth>((resolve: (health: LocalRuleSourceHealth) => void): void => {
+      timer = setTimeout((): void => {
+        request.cancel();
+        const health = new LocalRuleSourceHealth();
+        health.sourceUrl = source.bookSourceUrl;
+        health.checkedAt = startedAt;
+        health.responseTimeMs = Date.now() - startedAt;
+        health.status = LocalRuleSourceStatus.FAILED;
+        health.message = AppLocale.text($r('app.string.rule_source_test_timeout'), String(budgetMs / 1000));
+        LocalRuleBrowserLoginCoordinator.cancelForSource(source.bookSourceUrl, health.message);
+        console.warn(`[BookSourceService] health deadline ${source.bookSourceName}: elapsedMs=${health.responseTimeMs}`);
+        resolve(health);
+      }, budgetMs);
+    });
+    try {
+      return await Promise.race<LocalRuleSourceHealth>([execute(request), timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   private static async validateCandidate(source: LocalRuleSource, result: SearchResult,
-    contentType: 'audio' | 'text' | 'comic', isCancelled: () => boolean = (): boolean => false,
-    publicOnly: boolean = false): Promise<void> {
+    contentType: 'audio' | 'text' | 'comic', isCancelled: () => boolean,
+    publicOnly: boolean, request: LightSourceRequest): Promise<void> {
     BookSourceService.checkHealthCancellation(isCancelled);
     const searchVariables = BookSourceService.copyVariables(result.variables);
-    const info = await BookSourceService.getBookInfo(source, result.bookUrl, searchVariables);
+    const info = await BookSourceService.getBookInfo(source, result.bookUrl, searchVariables, request);
     BookSourceService.checkHealthCancellation(isCancelled);
     if (info === null) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_007'), String(result.name)));
 
@@ -461,18 +522,18 @@ export class BookSourceService {
     const resolvedType = result.contentType ?? contentType;
     variables['__bookContentType'] = resolvedType;
     const tocUrl = info.tocUrl.trim().length > 0 ? info.tocUrl : result.bookUrl;
-    const toc = await BookSourceService.getBookToc(source, tocUrl, variables, result.name);
+    const toc = await BookSourceService.getBookToc(source, tocUrl, variables, result.name, undefined, request);
     BookSourceService.checkHealthCancellation(isCancelled);
     if (toc.length === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_008'), String(result.name)));
     const chapters = publicOnly ? toc.filter((chapter: TocItem): boolean =>
       !chapter.isVolume && !chapter.isVip && !chapter.isPay) : toc;
     if (chapters.length === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_025')));
-    await BookSourceService.validateChapterCandidates(source, chapters, variables, resolvedType, isCancelled);
+    await BookSourceService.validateChapterCandidates(source, chapters, variables, resolvedType, isCancelled, request);
   }
 
   private static async validateChapterCandidates(source: LocalRuleSource, toc: TocItem[],
     variables: Record<string, string>, contentType: 'audio' | 'text' | 'comic',
-    isCancelled: () => boolean = (): boolean => false): Promise<void> {
+    isCancelled: () => boolean, request: LightSourceRequest): Promise<void> {
     const candidates = BookSourceService.preferredChapterCandidates(toc);
     let attempted = 0;
     let lastError = '';
@@ -482,20 +543,22 @@ export class BookSourceService {
       attempted++;
       try {
         if (contentType === 'audio') {
-          const request = await BookSourceService.resolveAudioRequest(
-            source, chapter.url, variables, chapter.variables);
-          if (!DownloadPolicy.isResolvedAudioUrl(chapter.url, request.url, request.resolved)) {
+          const audioRequest = await BookSourceService.resolveAudioRequest(
+            source, chapter.url, variables, chapter.variables, request);
+          if (!DownloadPolicy.isResolvedAudioUrl(chapter.url, audioRequest.url, audioRequest.resolved)) {
             throw new Error(AppLocale.text($r('app.string.localized_book_source_service_026')));
           }
         } else {
           const scopedVariables = BookSourceService.mergeVariables(variables, chapter.variables);
-          const content = await LocalRuleDispatcher.resolveContent(source, chapter.url, scopedVariables);
+          const content = await LocalRuleDispatcher.resolveContent(source, chapter.url, scopedVariables, request);
           if (contentType === 'comic') {
             if (content.imageUrls.length === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_027')));
           } else if (content.content.trim().length === 0) throw new Error(AppLocale.text($r('app.string.localized_book_source_service_028')));
         }
+        BookSourceService.checkHealthCancellation(isCancelled);
         return;
       } catch (error) {
+        BookSourceService.checkHealthCancellation(isCancelled);
         lastError = error instanceof Error ? error.message : String(error);
       }
     }

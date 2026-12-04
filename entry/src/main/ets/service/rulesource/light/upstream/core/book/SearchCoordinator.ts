@@ -204,6 +204,7 @@ export interface SearchOptions {
   targetSources?: BookSource[];
   onSourceComplete?: (source: BookSource, result: SearchSourceResult) => Promise<void>;
   validationOnly?: boolean;
+  healthCheck?: boolean;
   leanResult?: boolean;
   excludeSourceUrls?: string[];
   maxResultsPerSource?: number;
@@ -321,7 +322,7 @@ export class SearchCoordinator {
     let lastProgressEmitAt = 0;
     let currentSourceLabel = '';
     let pendingDeltaResults: SearchBook[] = [];
-    const validationOnly = options.validationOnly === true;
+    const validationOnly = options.validationOnly === true || options.healthCheck === true;
     const totalResultLimit = validationOnly ? 0 : this.normalizedLimit(options.maxTotalResults,
       MAX_TOTAL_SEARCH_RESULTS, 1, MAX_TOTAL_SEARCH_RESULTS);
     const stopAfterResults = validationOnly ? 0 : this.normalizedLimit(options.stopAfterResults,
@@ -509,7 +510,7 @@ export class SearchCoordinator {
     onPartial: ((books: SearchBook[]) => void) | null = null): Promise<SearchSourceResult> {
     const abort = new SearchSourceAbort();
     // Time spent queueing behind the source's own rate limit is capped separately and comes on top.
-    const validation = options.validationOnly === true;
+    const validation = options.validationOnly === true || options.healthCheck === true;
     const deadlineMs = (validation ? VALIDATION_SOURCE_TIMEOUT_MS : SEARCH_SOURCE_TIMEOUT_MS) +
       (source.concurrentRate ? this.rateLimitMaxWaitMs(options) : 0);
     let timerId = -1;
@@ -564,7 +565,7 @@ export class SearchCoordinator {
       }
       const responseLimit = options.validationOnly === true ?
         MAX_VALIDATION_RESPONSE_BYTES : MAX_SEARCH_RESPONSE_BYTES;
-      const budget = options.validationOnly === true ? new SourceResultBudget(1, false) :
+      const budget = (options.validationOnly === true || options.healthCheck === true) ? new SourceResultBudget(1, false) :
         new SourceResultBudget(this.normalizedLimit(options.maxResultsPerSource, MAX_RESULTS_PER_SOURCE, 1,
           MAX_RESULTS_PER_SOURCE), options.maxResultsPerCategory !== undefined);
       if (stopped()) {
@@ -749,7 +750,7 @@ export class SearchCoordinator {
       return parsed;
     }
     // A per-type search reads further down the list, so an aggregated source's later types are reached at all.
-    const validation = options.validationOnly === true;
+    const validation = options.validationOnly === true || options.healthCheck === true;
     const candidateLimit = this.normalizedLimit(options.maxCandidatesPerSource,
       validation ? VALIDATION_CANDIDATES_PER_SOURCE : options.leanResult === true ? 60 :
         options.maxResultsPerCategory !== undefined ? 200 : 120, 1, 200);
@@ -801,7 +802,7 @@ export class SearchCoordinator {
       fieldRequest.contextValues['backend'] = sourceBackendHost;
     }
     for (const key in encodedVariables) fieldRequest.contextValues[key] = encodedVariables[key];
-    fieldRequest.timeoutMs = options.validationOnly === true ? 15000 : 30000;
+    fieldRequest.timeoutMs = validation ? 15000 : 30000;
     fieldRequest.debugContext = debugContext || null;
     const fieldBatch = await RuleExecutionService.get().executeBatch(fieldRequest);
     if (fieldBatch.cancelled || stopped()) {
@@ -963,7 +964,7 @@ export class SearchCoordinator {
         if (!this.matchesMediaCategory(book, options)) continue;
         // 聚合书源一次交回几百条、其中不少只是沾边：每源上限只数与关键词相关的，
         // 否则排在后面的子站（哪怕书名完全一致）会被前面不相关的结果挤掉。校验只看有没有结果，不筛。
-        if (options.validationOnly !== true && this.filterSearchResults([book], keyword, options).length === 0) continue;
+        if (options.validationOnly !== true && options.healthCheck !== true && this.filterSearchResults([book], keyword, options).length === 0) continue;
         if (!budget.take(book)) continue;
         books.push(book);
         if (budget.full) break;
@@ -1007,7 +1008,7 @@ export class SearchCoordinator {
 
   /** 书源自带限速时最多排队多久；超过就记为限速失败，换下一个书源。 */
   private rateLimitMaxWaitMs(options: SearchOptions): number {
-    return options.validationOnly === true ? VALIDATION_RATE_LIMIT_MAX_WAIT_MS : SEARCH_RATE_LIMIT_MAX_WAIT_MS;
+    return (options.validationOnly === true || options.healthCheck === true) ? VALIDATION_RATE_LIMIT_MAX_WAIT_MS : SEARCH_RATE_LIMIT_MAX_WAIT_MS;
   }
 
   private sourceResult(books: SearchBook[], validationStatus: number, reason: string): SearchSourceResult {

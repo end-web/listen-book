@@ -112,6 +112,7 @@ export interface NativeActionEntry {
 }
 
 export interface NativeRunnerHost extends NativeExprHost {
+  healthCheck?: boolean;
   /** 后台纯解析，JSON 进出；返回 null 表示没接手（超限、后台出错），调用方回到本线程解析。 */
   parsePure?(input: string): Promise<string | null>;
   fetch(request: NativeRequest): Promise<NativeResponse>;
@@ -715,12 +716,16 @@ export class NativeSourceRunner {
     const scope = (await this.baseScope('explore'));
     const entries: NativeMenuEntry[] = [];
     const menus = explore.menus || [];
+    let sampleCount = 0;
     for (let i = 0; i < menus.length; i++) {
+      if (this.cancelled()) throw new Error('Source validation cancelled');
       const menu = menus[i];
       if (menu.when && !NativeExpr.isTruthy((await this.value(menu.when, scope)))) continue;
       const title = NativeExpr.toText((await this.template(menu.title || '', scope)));
       if (!title) continue;
       entries.push({ title: title, target: menu.url ? `${MENU_STATIC}${i}` : '' });
+      if (menu.url) sampleCount++;
+      if (this.host.healthCheck === true && sampleCount >= 8) return entries;
     }
     const dynamic = explore.dynamicMenus ? NativeSourceRunner.scriptedMenus(explore.dynamicMenus) : undefined;
     if (dynamic && dynamic.script) {
@@ -755,14 +760,19 @@ export class NativeSourceRunner {
 
   private async readMenuItems(dynamic: NativeDynamicMenuSpec, pageScope: NativeScope, baseUrl: string,
     entries: NativeMenuEntry[]): Promise<void> {
+    let sampleCount = entries.filter(entry => !!entry.target).length;
+    if (this.host.healthCheck === true && sampleCount >= 8) return;
     const items = await this.listItems(dynamic.list || '', pageScope, baseUrl);
     for (const item of items) {
+      if (this.cancelled()) throw new Error('Source validation cancelled');
       const itemScope = pageScope.child().set('item', item);
       const title = NativeExpr.toText(await this.value(dynamic.title || '', itemScope)).trim();
       if (!title) continue;
       // 目标地址里通常带页码，到真正打开分类时再渲染，这里只记下条目本身。
       const hasTarget = NativeExpr.isTruthy(await this.value(dynamic.target || '', itemScope.child().set('page', 1)));
       entries.push({ title: title, target: hasTarget ? MENU_ITEM + JSON.stringify(item) : '' });
+      if (hasTarget) sampleCount++;
+      if (this.host.healthCheck === true && sampleCount >= 8) return;
     }
   }
 
@@ -2136,19 +2146,29 @@ export class NativeSourceRunner {
 
   private async readBooks(stage: NativeStageSpec, loaded: StagePage, prefix: string): Promise<NativeBookRecord[]> {
     const books: NativeBookRecord[] = [];
+    const sample = this.host.healthCheck === true && (prefix === 'search' || prefix === 'explore');
+    const sampleLimit = prefix === 'search' ? 1 : 4;
+    const batchSize = sample ? sampleLimit : 16;
+    const fields: Record<string, NativeValue> = sample ? {} : stage.fields || {};
+    if (sample) for (const name of ['name', 'author', 'bookUrl', 'tocUrl', 'type', 'site']) {
+      const rule = stage.fields?.[name];
+      if (rule !== undefined) fields[name] = rule;
+    }
     const items = (await this.listItems(stage.list || '', loaded.scope, loaded.baseUrl, `${prefix}.list`));
     let scriptValues: Record<string, NativeValue>[] = [];
     let selectorValues: Record<string, NativeValue>[] = [];
-    for (let i = 0; i < items.length; i++) {
-      if (i % 16 === 0) {
-        scriptValues = await this.readScriptFields(stage.fields || {}, loaded.scope, items.slice(i, i + 16), i, prefix);
-        selectorValues = await this.readSelectorFields(stage.fields || {}, BOOK_FIELD_NAMES, loaded.scope,
-          items.slice(i, i + 16), prefix);
+    for (let i = 0; i < (sample ? Math.min(30, items.length) : items.length); i++) {
+      if (this.cancelled()) throw new Error('Source validation cancelled');
+      if (i % batchSize === 0) {
+        scriptValues = await this.readScriptFields(fields, loaded.scope, items.slice(i, sample ? Math.min(i + batchSize, 30) : i + batchSize), i, prefix);
+        selectorValues = await this.readSelectorFields(fields, BOOK_FIELD_NAMES, loaded.scope,
+          items.slice(i, sample ? Math.min(i + batchSize, 30) : i + batchSize), prefix);
       }
       const itemScope = loaded.scope.child().set('item', items[i]).set('index', i);
-      const book = (await this.readBook(stage.fields || {}, itemScope, loaded.baseUrl, prefix,
-        scriptValues[i % 16] || {}, selectorValues[i % 16] || {}));
+      const book = (await this.readBook(fields, itemScope, loaded.baseUrl, prefix,
+        scriptValues[i % batchSize] || {}, selectorValues[i % batchSize] || {}));
       if (book.name && book.bookUrl) books.push(book);
+      if (sample && books.length >= sampleLimit) break;
     }
     return books;
   }
@@ -2203,6 +2223,15 @@ export class NativeSourceRunner {
       (await read(name)))), baseUrl);
     const typeSpec = fields['type'];
     const literalType = typeof typeSpec === 'string' && /^(text|audio|comic|image|video)$/i.test(typeSpec.trim());
+    if (this.host.healthCheck === true && (prefix === 'search' || prefix === 'explore')) {
+      return {
+        name: await text('name'), author: await text('author'), bookUrl: await url('bookUrl'),
+        tocUrl: await url('tocUrl'), site: fields['site'] === undefined ? '' : await text('site'),
+        type: (literalType ? String(typeSpec).trim() : await text('type')).toLowerCase(),
+        kind: '', intro: '', coverUrl: '', wordCount: '', lastChapter: '', updateTime: '',
+        status: '', authorUrl: '', keep: {}
+      };
+    }
     const coverHeaders = Object.assign({},
       SourceCoverUrl.cleanHeaders((await this.renderHeaders(this.definition.headers, scope))),
       SourceCoverUrl.cleanHeaders((await this.renderHeaders(this.definition.coverHeaders, scope))));

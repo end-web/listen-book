@@ -13,6 +13,7 @@ export struct ShelfCollectionView {
   @Param recent: ShelfRecentBook[] = [];
   @Param loading: boolean = false;
   @Param historyEnabled: boolean = true;
+  @Param overviewVisible: boolean = true;
   @Param reorderEnabled: boolean = true;
   @Param visible: boolean = true;
   @Param topInset: number = 100;
@@ -184,9 +185,8 @@ export struct ShelfCollectionView {
   }
 
   @LocalBuilder
-  private header() {
+  private overview() {
     Column() {
-      Row().height(this.topInset).hitTestBehavior(HitTestMode.None)
       Row({ space: 8 }) {
         Column({ space: 6 }) {
           Text(this.dateLine()).fontSize(11).fontColor(AppTheme.TextSecondary).letterSpacing(1)
@@ -246,6 +246,20 @@ export struct ShelfCollectionView {
           }
         }
       }
+    }.width('100%').alignItems(HorizontalAlign.Start)
+  }
+
+  @LocalBuilder
+  private header() {
+    Column() {
+      Row().height(this.topInset).hitTestBehavior(HitTestMode.None)
+      Column() {
+        if (this.overviewVisible) {
+          Column() { this.overview() }
+            .width('100%')
+            .transition(TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: -8 })))
+        }
+      }.width('100%').alignItems(HorizontalAlign.Start)
       Row({ space: 6 }) {
         Text($r('app.string.collection_groups')).fontSize(16).fontWeight(FontWeight.Medium)
           .fontColor(AppTheme.TextPrimary)

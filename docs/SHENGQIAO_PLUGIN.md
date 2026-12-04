@@ -32,6 +32,20 @@
 
 2026-11-28 微软播放修复：MP3 改为完整帧直接解码，试听页展示实际播放异常。Mate 80 试听已出声，用户确认音频正常。随后抓到微软连接复用期间音频传输停滞：一段仅收到 14400 字节，后续同连接请求连续超时。按确认方案将微软合成固定为 HTTP/1.1 + `Connection: close`，流式与完整音频路径同步调整。ArkTS 检查通过，Release SDK 26.0.0.105 Debug HAP 构建、安装和启动成功，包元数据为 Release。用户反馈连续朗读流畅；14:39:25 实机日志显示自然进入下一章，复用 4 段预取音频，首段 `ready=true`，随后正常播放至第 14 段。本轮采集的连续播放日志中失败记录为 0。
 
+## 锁屏连续朗读
+
+- 声桥当前片段合成完成后进入播放，后续片段继续并发预取。传输失败沿用用户设置的重试次数，完整片段进入音频输出后推进正文位置。首段等待包含完整片段的合成时间。
+- 小艺、华为阅读和微软的空音频响应同样进入用户设置的重试次数。每次重试重新合成完整片段，待成功后进入播放；音频预算和格式错误沿用原有错误分类。小艺与华为的空音频日志仅记录通道、段长和响应大小。
+- 声桥 PCM 路径按实际音频时长预取约 15 秒播放内容，目标时长随播放倍率折算；合成并发数沿用用户设置。连续短句可提前准备更多片段，章末按剩余缓存时长衔接下一章。超过 4 倍的 AVPlayer 路径沿用原有按段预取。
+- PCM 输出复用同一个 AudioRenderer，提前接入紧邻片段或下一章首段，按实际已播放帧交接，段末通过帧位置结束当前任务。真实音频按渲染器请求持续写入，合成间隙静音按约 200 ms 领先量写入并最多持续 60 秒；静音帧单独计量，正文进度和听书时长只累计实际语音。已提前接入音频的段落和章节交接保持播放态。
+- 后台长时任务因音频空闲或既有可恢复挂起而中断时，保留朗读意图，重新取得焦点、媒体会话与后台任务后继续。手动暂停、睡眠定时和明确的系统停止沿用现有暂停流程。
+- 微软、华为阅读与小艺遇到 HTTP 401/403 时，针对该次被拒绝的凭据刷新并重试一次，并发合成共享换票请求。华为与小艺每个短段获取有效凭据；微软在选用该通道的朗读会话期间于八分钟缓存到期前一分钟续期，暂停时清除续期定时器。微软继续使用 HTTP/1.1 与 `Connection: close`。
+- 提前入队的音频沿用暂停续播；定位和手动换章时，仅复用仍处于合成队列的任务。章末停止清理下一章预取音频。
+
+2026-12-04 实机记录：Mate 80 的艺柠 2 倍速在 15:10:36 出现片段合成音频错误，15:10:50 切入该段时触发 `http-failed` 暂停，后台任务保持运行。同一段随后重新合成成功，并于 15:17:05 自然进入下一章。另在 15:19:41 观察到下一段合成尚在进行，约 1.2 秒后就绪。本轮据此将空音频响应接入既有重试，并将声桥预取改为按时长准备。修订包已完成构建、安装和连续播放，暂停续播前后字幕区域位置保持一致。字幕手动浏览后 5 秒回位的后续版本也已通过静态检查与 Release SDK 26.0.0.105 构建，并在设备重新连接后成功覆盖安装到 Mate 80、启动 EntryAbility。该版本的字幕交互、最终锁屏长播、微软续期边界和华为阅读实机覆盖仍待继续完成。
+
+实现参考本轮读取的轻页 [TtsPcmAudioPlayer](https://raw.githubusercontent.com/wip3l/qingye-reader/main/entry/src/main/ets/utils/TtsPcmAudioPlayer.ets)、[HttpTtsReader](https://raw.githubusercontent.com/wip3l/qingye-reader/main/entry/src/main/ets/utils/HttpTtsReader.ets)，以及在线 [长时任务技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/sdk/hmos-one-sdk-skill/hmos-sdk-basic-skill/background-tasks-kit/hmos-background-tasks-kit-continuous-task/SUB_SKILL.md)、[音频会话技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/sdk/hmos-one-sdk-skill/hmos-sdk-basic-skill/audio-kit/hmos-audio-kit-session-management/SUB_SKILL.md)与 [ArkTS 编译技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)。`getAudioTimestampInfoSync()` 的倍速和路由切换语义依据本机 Release SDK 26.0.0.105 声明，接口从 API 19 起可用。
+
 ## 来源
 
 - 上游仓库：https://github.com/zyt174/shengqiao-hap

@@ -6,12 +6,13 @@ import { LocalRuleSourceRepository } from './LocalRuleSourceRepository';
 import { SourceDataService } from '../SourceDataService';
 import { EVT_HOME_SOURCE_CHANGED } from '../PreferenceService';
 import { LightSourceBridge } from './light/LightSourceBridge';
+import { LightSourceRequest } from './light/LightSourceRequestPolicy';
 
 export class LocalRulePanelService {
   static async load(source: LocalRuleSource, login: boolean,
-    _variables: Record<string, string> = {}): Promise<LocalRulePanel> {
+    _variables: Record<string, string> = {}, request?: LightSourceRequest): Promise<LocalRulePanel> {
     if (!source.canExecute()) throw new Error(AppLocale.text($r('app.string.localized_local_rule_dispatcher_004')));
-    return LightSourceBridge.panel(source, login);
+    return LightSourceBridge.panel(source, login, request);
   }
   static async act(source: LocalRuleSource, control: LocalRuleControl,
     controls: LocalRuleControl[], _login: boolean): Promise<LocalRulePanelAction> {

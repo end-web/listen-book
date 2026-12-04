@@ -69,6 +69,7 @@ export interface NativeVarItem {
 }
 
 class NativeHost implements NativeRunnerHost {
+  healthCheck: boolean;
   parsePure?: (input: string) => Promise<string | null>;
   evaluateExpression?: NativeRunnerHost['evaluateExpression'];
   private nativeScripts: Pick<NativeRunnerHost, 'scriptEngine' | 'evaluateExpression'> | undefined;
@@ -101,23 +102,25 @@ class NativeHost implements NativeRunnerHost {
     debugContext: BookSourceDebugContext | null = null, interactive: () => boolean = (): boolean => true) {
     this.source = source;
     this.http = http;
-    this.cancelled = cancelled;
+    this.cancelled = (): boolean => cancelled() || SourceEngineHost.isCancelled(source);
+    this.healthCheck = SourceEngineHost.isHealthCheck(source);
     this.interactive = interactive;
     this.maxResponseBytes = maxResponseBytes;
     this.debugContext = debugContext;
     this.nativeScripts = SourceEngineHost.nativeScripts()?.create(source, this);
     this.evaluateExpression = this.nativeScripts?.evaluateExpression;
     const parser = SourceEngineHost.nativeParsing();
-    if (parser && SourceEngineHost.readerImagesDeferred(source)) {
+    if (parser && (this.healthCheck || SourceEngineHost.readerImagesDeferred(source))) {
       const cancelled = (): boolean => this.cancelled() || SourceEngineHost.isCancelled(source);
       // 后台只是优化：超限或出错都交回本线程按原路径解析（规则本身的错误会在那里照常抛出），只有取消直接抛出。
       this.parsePure = async (input: string): Promise<string | null> => {
         if (cancelled()) throw new Error('已取消');
-        if (input.length > NativePureRule.MAX_CHARS) return null;
+        if (input.length > NativePureRule.MAX_CHARS && !this.healthCheck) return null;
         let result: string;
         try {
           result = await parser(input, source);
         } catch (e) {
+          if (this.healthCheck) throw e;
           if (cancelled()) throw new Error('已取消');
           console.warn(`[NativeSource] 后台解析失败，改在本线程解析 source=${source.bookSourceName} ` +
             `error=${e instanceof Error ? e.message : String(e)}`);
@@ -699,7 +702,8 @@ export class NativeSourceService {
     interactive: () => boolean = (): boolean => true): NativeSourceRunner {
     const host = new NativeHost(source, http, cancelled, maxResponseBytes, debugContext, interactive);
     return new NativeSourceRunner(NativeSourceService.definitionOf(source), host,
-      NativeSourceService.storedVars(source)).setCancelCheck(cancelled)
+      NativeSourceService.storedVars(source)).setCancelCheck(
+        (): boolean => cancelled() || SourceEngineHost.isCancelled(source))
       .setCredential(NativeSourceService.credential(source));
   }
 

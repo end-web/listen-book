@@ -1363,6 +1363,15 @@ export struct FavoritePage {
       PreferenceService.setShelfViewMode(mode)).catch((): void => {});
   }
 
+  private toggleCollectionOverview(): void {
+    this.getUIContext().animateTo({ duration: 300, curve: Curve.FastOutSlowIn }, (): void => {
+      PreferenceService.setShelfCollectionOverviewVisible(!this.shelfDisplaySettings.shelfCollectionOverviewVisible)
+        .catch((): void => {
+          this.getUIContext().getPromptAction().showToast({ message: $r('app.string.settings_save_failed') });
+        });
+    });
+  }
+
   private shelfHeaderHeight(): number {
     return (this.viewMode === 3 ? 0 : SHELF_FILTER_ROW_HEIGHT) + (this.showShelfSearch ? SHELF_SEARCH_ROW_HEIGHT : 0);
   }
@@ -2268,6 +2277,7 @@ export struct FavoritePage {
       if (this.viewMode === 3) {
         ShelfCollectionView({ groups: this.collectionGroups, recent: this.collectionRecent,
           loading: this.loading, historyEnabled: this.historyEnabled, visible: this.shelfActive,
+          overviewVisible: this.shelfDisplaySettings.shelfCollectionOverviewVisible,
           reorderEnabled: !this.shelfKeyword.trim(),
           onReorder: async (groups: string[]): Promise<void> => {
             await this.saveCollectionOrder(groups);
@@ -2769,6 +2779,16 @@ export struct FavoritePage {
             .accessibilityText($r('app.string.shelf_search_collapse'))
           }
         }.id('shelf-search-toggle').width(36).height(36).clip(false)
+        if (this.viewMode === 3) {
+          ImmersiveCircleButton({
+            icon: this.shelfDisplaySettings.shelfCollectionOverviewVisible ?
+              $r('sys.symbol.chevron_up') : $r('sys.symbol.chevron_down'),
+            label: this.shelfDisplaySettings.shelfCollectionOverviewVisible ?
+              $r('app.string.collection_overview_hide') : $r('app.string.collection_overview_show'),
+            diameter: 36, iconSize: 20, useMaterial: false,
+            onPress: (): void => this.toggleCollectionOverview()
+          }).id('shelf-collection-overview-toggle')
+        }
         if (this.viewMode !== 3) {
           ImmersiveCircleButton({ icon: $r('sys.symbol.funnel'), label: $r('app.string.shelf_status_filter'),
             themeButtonRole: ThemeButtonRole.ShelfFilter,

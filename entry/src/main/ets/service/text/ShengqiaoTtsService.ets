@@ -22,7 +22,10 @@ class ShengqiaoEdgeToken {
 export class ShengqiaoFailure extends Error {
   readonly reason: string;
   readonly status: number;
-  constructor(reason: string, status: number = 0) { super(reason); this.reason = reason; this.status = status; }
+  readonly retryable: boolean;
+  constructor(reason: string, status: number = 0, retryable: boolean = false) {
+    super(reason); this.reason = reason; this.status = status; this.retryable = retryable;
+  }
 }
 
 /** 单次合成持有自己的 HTTP 请求，停止试听与朗读时同步取消。 */
@@ -108,8 +111,23 @@ export class ShengqiaoSynthesis {
     this.audioBytes += data.byteLength;
   }
 
+  private async authorizedRequest(channel: string,
+    send: (token: string) => Promise<string | ArrayBuffer>): Promise<string | ArrayBuffer> {
+    const service = ShengqiaoTtsService.instance;
+    let token = channel === 'huawei' ? await service.huaweiToken() : await service.celiaToken();
+    try { return await send(token); }
+    catch (error) {
+      this.check();
+      if (!(error instanceof ShengqiaoFailure)) throw new ShengqiaoFailure('shengqiao_network');
+      if (error.status !== 401 && error.status !== 403) throw error;
+      service.rejectToken(channel, token);
+      token = channel === 'huawei' ? await service.huaweiToken() : await service.celiaToken();
+      this.check();
+      return await send(token);
+    }
+  }
+
   private async celia(text: string, voice: ShengqiaoVoice): Promise<ArrayBuffer> {
-    const token = await ShengqiaoTtsService.instance.celiaToken(this);
     const parts: Uint8Array[] = [];
     const chunks = splitForTts(text, 60, 80);
     const total = chunks.reduce((length: number, chunk: string): number => length + chunk.length, 0);
@@ -117,16 +135,22 @@ export class ShengqiaoSynthesis {
     let first = true;
     for (const chunk of chunks) {
       const headers = ShengqiaoCeliaProtocol.headers('startTTS', '10-0');
-      headers['token'] = 'Bearer ' + token;
       headers['language'] = 'zh';
       headers['person'] = voice.sid;
       headers['modelId'] = voice.sid;
       const body = new ShengqiaoCeliaBody(ShengqiaoCeliaProtocol.deviceId, voice.sid, chunk);
-      const response = await this.request(ShengqiaoCeliaProtocol.host + '/hivoice/v3/tts',
-        ShengqiaoCeliaProtocol.multipart(JSON.stringify(body)), headers, true);
+      const response = await this.authorizedRequest('celia', (token: string): Promise<string | ArrayBuffer> => {
+        headers['token'] = 'Bearer ' + token;
+        return this.request(ShengqiaoCeliaProtocol.host + '/hivoice/v3/tts',
+          ShengqiaoCeliaProtocol.multipart(JSON.stringify(body)), headers, true);
+      });
       if (!(response instanceof ArrayBuffer)) throw new ShengqiaoFailure('shengqiao_audio');
       const pcm = ShengqiaoCeliaProtocol.audio(new Uint8Array(response));
-      if (pcm === null || pcm.length === 0) throw new ShengqiaoFailure('shengqiao_audio');
+      if (pcm === null || pcm.length === 0) {
+        DiagnosticLogService.info('tts.shengqiao.audio.empty',
+          `channel=celia; chars=${chunk.length}; completedChars=${completed}; totalChars=${total}; bytes=${response.byteLength}`);
+        throw new ShengqiaoFailure('shengqiao_audio', 200, true);
+      }
       completed += chunk.length;
       if (this.onAudio === null) parts.push(pcm);
       else this.deliverPcm(pcm, voice.sampleRate, first, completed / total);
@@ -136,8 +160,6 @@ export class ShengqiaoSynthesis {
   }
 
   private async huawei(text: string, voice: ShengqiaoVoice): Promise<ArrayBuffer> {
-    const service = ShengqiaoTtsService.instance;
-    const token = await service.huaweiToken();
     this.check();
     const chunks = splitForTts(text, 60, 80);
     const total = chunks.reduce((length: number, chunk: string): number => length + chunk.length, 0);
@@ -145,7 +167,7 @@ export class ShengqiaoSynthesis {
     const parts: Uint8Array[] = [];
     let first = true;
     for (const chunk of chunks) {
-      const pcm = await this.huaweiChunk(chunk, voice, token, 0);
+      const pcm = await this.huaweiChunk(chunk, voice, 0);
       completed += chunk.length;
       if (this.onAudio === null) parts.push(pcm);
       else this.deliverPcm(pcm, voice.sampleRate, first, completed / total);
@@ -154,7 +176,7 @@ export class ShengqiaoSynthesis {
     return this.onAudio === null ? shengqiaoWave(concatPcm(parts, voice.sampleRate, 80), voice.sampleRate) : new ArrayBuffer(0);
   }
 
-  private async huaweiChunk(text: string, voice: ShengqiaoVoice, token: string, depth: number): Promise<Uint8Array> {
+  private async huaweiChunk(text: string, voice: ShengqiaoVoice, depth: number): Promise<Uint8Array> {
     this.check();
     const service = ShengqiaoTtsService.instance;
     const now = new Date();
@@ -164,11 +186,17 @@ export class ShengqiaoSynthesis {
     const headers: Record<string, string> = { 'Content-Type': 'application/json; charset=UTF-8',
       'x-country': 'CN', 'x-traceId': service.deviceId.replace('uuid#', '') + '1', 'x-appId': '101', 'x-support-utc': '1',
       'x-appVer': '90551300', 'timestamp': timestamp, 'User-Agent': 'hwread' };
-    const body = JSON.stringify(new ShengqiaoHuaweiBody(token, text, voice, service.deviceId, timestamp));
-    const response = await this.request(ShengqiaoPluginService.instance.secret(1), body, headers, true);
+    const response = await this.authorizedRequest('huawei', (token: string): Promise<string | ArrayBuffer> => {
+      const body = JSON.stringify(new ShengqiaoHuaweiBody(token, text, voice, service.deviceId, timestamp));
+      return this.request(ShengqiaoPluginService.instance.secret(1), body, headers, true);
+    });
     if (!(response instanceof ArrayBuffer)) throw new ShengqiaoFailure('shengqiao_audio');
     const parsed = parseContainerInfo(new Uint8Array(response), voice.sampleRate);
-    if (parsed.pcm === null || parsed.pcm.length === 0) throw new ShengqiaoFailure('shengqiao_audio');
+    if (parsed.pcm === null || parsed.pcm.length === 0) {
+      DiagnosticLogService.info('tts.shengqiao.audio.empty',
+        `channel=huawei; chars=${text.length}; bytes=${response.byteLength}`);
+      throw new ShengqiaoFailure('shengqiao_audio', 200, true);
+    }
     if (parsed.hasMp3) {
       if (depth >= 2 || text.length < 2) throw new ShengqiaoFailure('shengqiao_audio');
       const middle = Math.floor(text.length / 2);
@@ -178,15 +206,29 @@ export class ShengqiaoSynthesis {
         if (index >= 4 && index < text.length - 4) { cut = index; break; }
       }
       if (cut < 0) cut = middle - 1;
-      const left = await this.huaweiChunk(text.substring(0, cut + 1), voice, token, depth + 1);
-      const right = await this.huaweiChunk(text.substring(cut + 1), voice, token, depth + 1);
+      const left = await this.huaweiChunk(text.substring(0, cut + 1), voice, depth + 1);
+      const right = await this.huaweiChunk(text.substring(cut + 1), voice, depth + 1);
       return concatPcm([left, right], voice.sampleRate, 120);
     }
     return parsed.pcm;
   }
 
   private async edge(text: string, voice: ShengqiaoVoice): Promise<ArrayBuffer> {
-    const token = await ShengqiaoTtsService.instance.edgeToken();
+    const service = ShengqiaoTtsService.instance;
+    let token = await service.edgeToken();
+    try { return await this.edgeRequest(text, voice, token); }
+    catch (error) {
+      this.check();
+      if (!(error instanceof ShengqiaoFailure)) throw new ShengqiaoFailure('shengqiao_network');
+      if ((error.status !== 401 && error.status !== 403) || this.audioBytes > 0) throw error;
+      service.rejectToken('edge', token.t);
+      token = await service.edgeToken();
+      this.check();
+      return await this.edgeRequest(text, voice, token);
+    }
+  }
+
+  private async edgeRequest(text: string, voice: ShengqiaoVoice, token: ShengqiaoEdgeToken): Promise<ArrayBuffer> {
     this.check();
     const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
@@ -203,7 +245,8 @@ export class ShengqiaoSynthesis {
       return new ArrayBuffer(0);
     }
     const response = await this.request(endpoint, ssml, headers, true, http.HttpProtocol.HTTP1_1);
-    if (!(response instanceof ArrayBuffer) || response.byteLength === 0) throw new ShengqiaoFailure('shengqiao_audio');
+    if (!(response instanceof ArrayBuffer)) throw new ShengqiaoFailure('shengqiao_audio');
+    if (response.byteLength === 0) throw new ShengqiaoFailure('shengqiao_audio', 200, true);
     return response;
   }
 
@@ -245,7 +288,7 @@ export class ShengqiaoSynthesis {
         const finish = (): void => {
           if (settled || !ended || status < 0) return;
           if (status !== 200) { fail(new ShengqiaoFailure('shengqiao_http', status), 'http-status'); return; }
-          if (bytes === 0) { fail(new ShengqiaoFailure('shengqiao_audio'), 'empty-audio'); return; }
+          if (bytes === 0) { fail(new ShengqiaoFailure('shengqiao_audio', 200, true), 'empty-audio'); return; }
           try { deliver(); } catch (error) { fail(new ShengqiaoFailure('shengqiao_audio'), 'stream-feed', error); return; }
           settled = true;
           resolve();
@@ -355,6 +398,9 @@ export class ShengqiaoTtsService {
   private edgePending: Promise<ShengqiaoEdgeToken> | null = null;
   private celiaAccess: string = '';
   private celiaExpires: number = 0;
+  private celiaPending: Promise<string> | null = null;
+  private playbackActive: boolean = false;
+  private edgeRefreshTimer: number = -1;
   private oauthState: string = '';
 
   authorizationUrl(): string {
@@ -398,11 +444,17 @@ export class ShengqiaoTtsService {
     finally { this.huaweiPending = null; }
   }
 
-  async celiaToken(synthesis: ShengqiaoSynthesis): Promise<string> {
+  async celiaToken(): Promise<string> {
     if (this.celiaAccess && Date.now() < this.celiaExpires) return this.celiaAccess;
+    if (this.celiaPending === null) this.celiaPending = this.fetchCeliaToken();
+    try { return await this.celiaPending; }
+    finally { this.celiaPending = null; }
+  }
+
+  private async fetchCeliaToken(): Promise<string> {
     const plugin = ShengqiaoPluginService.instance;
     const body = new ShengqiaoCeliaApp(plugin.secret(5), plugin.secret(6));
-    const raw = await synthesis.request(ShengqiaoCeliaProtocol.host + '/auth/v3/generateToken',
+    const raw = await new ShengqiaoSynthesis().request(ShengqiaoCeliaProtocol.host + '/auth/v3/generateToken',
       ShengqiaoCeliaProtocol.multipart(JSON.stringify(body)), ShengqiaoCeliaProtocol.headers('generateToken', ''), false);
     if (typeof raw !== 'string') throw new ShengqiaoFailure('shengqiao_login_failed');
     const token = /"accessToken"\s*:\s*"([^"]+)"/.exec(raw);
@@ -412,11 +464,39 @@ export class ShengqiaoTtsService {
     return this.celiaAccess;
   }
 
-  async edgeToken(): Promise<ShengqiaoEdgeToken> {
-    if (this.edgeAccess !== null && Date.now() < this.edgeExpires) return this.edgeAccess;
+  async edgeToken(refresh: boolean = false): Promise<ShengqiaoEdgeToken> {
+    if (!refresh && this.edgeAccess !== null && Date.now() < this.edgeExpires) return this.edgeAccess;
     if (this.edgePending === null) this.edgePending = this.fetchEdgeToken();
     try { return await this.edgePending; }
     finally { this.edgePending = null; }
+  }
+
+  rejectToken(channel: string, token: string): void {
+    if (channel === 'edge' && this.edgeAccess?.t === token) this.edgeExpires = 0;
+    else if (channel === 'huawei' && this.access === token) this.accessExpires = 0;
+    else if (channel === 'celia' && this.celiaAccess === token) this.celiaExpires = 0;
+    DiagnosticLogService.info('tts.shengqiao.token.reject', `channel=${channel}`);
+  }
+
+  setPlaybackActive(active: boolean, modelId: string = ''): void {
+    this.playbackActive = active && ShengqiaoPluginService.instance.voice(modelId)?.channel === 'edge';
+    if (this.edgeRefreshTimer >= 0) clearTimeout(this.edgeRefreshTimer);
+    this.edgeRefreshTimer = -1;
+    if (this.playbackActive && this.edgeAccess !== null) this.scheduleEdgeRefresh();
+  }
+
+  private scheduleEdgeRefresh(): void {
+    if (!this.playbackActive) return;
+    if (this.edgeRefreshTimer >= 0) clearTimeout(this.edgeRefreshTimer);
+    this.edgeRefreshTimer = setTimeout((): void => {
+      this.edgeRefreshTimer = -1;
+      if (!this.playbackActive) return;
+      this.edgeToken(true).then((): void => {
+        DiagnosticLogService.info('tts.shengqiao.token.renewed', 'channel=edge');
+      }).catch((): void => {
+        DiagnosticLogService.info('tts.shengqiao.token.renew.failed', 'channel=edge');
+      });
+    }, Math.max(1000, this.edgeExpires - Date.now() - 60000));
   }
 
   private async fetchEdgeToken(): Promise<ShengqiaoEdgeToken> {
@@ -439,6 +519,7 @@ export class ShengqiaoTtsService {
     const token: ShengqiaoEdgeToken = JSON.parse(raw);
     if (!token.t || !token.r) throw new ShengqiaoFailure('shengqiao_login_failed');
     this.edgeAccess = token; this.edgeExpires = Date.now() + 8 * 60 * 1000;
+    this.scheduleEdgeRefresh();
     return token;
   }
 

@@ -26,10 +26,11 @@ export class LocalRuleDispatcher {
 
   static async explore(source: LocalRuleSource, address: string, page: number = 1,
     variables: Record<string, string> = {},
-    resultLimit: number = LocalRuleExecutionLimits.MAX_SEARCH_RESULTS): Promise<LocalRuleExploreResult> {
+    resultLimit: number = LocalRuleExecutionLimits.MAX_SEARCH_RESULTS,
+    request?: LightSourceRequest): Promise<LocalRuleExploreResult> {
     LocalRuleDispatcher.requireSource(source);
     if (!source.enabledExplore) throw new Error(AppLocale.text($r('app.string.localized_local_rule_dispatcher_002')));
-    return LightSourceBridge.explore(source, address, page, resultLimit);
+    return LightSourceBridge.explore(source, address, page, resultLimit, request);
   }
 
   static async search(source: LocalRuleSource, keyword: string,
@@ -48,8 +49,10 @@ export class LocalRuleDispatcher {
 
   /** 健康检查需要绕过启用开关，并保留网络或规则异常供上层判定。 */
   static async searchForHealthCheck(source: LocalRuleSource, keyword: string,
-    page: number = 1, variables: Record<string, string> = {}): Promise<SearchResult[]> {
-    return LocalRuleDispatcher.searchStrict(source, keyword, page, variables);
+    page: number = 1, variables: Record<string, string> = {}, request?: LightSourceRequest,
+    validationOnly: boolean = false): Promise<SearchResult[]> {
+    LocalRuleDispatcher.requireSource(source);
+    return LightSourceBridge.search(source, keyword, page, request, false, validationOnly);
   }
 
   static async testSearch(source: LocalRuleSource, keyword: string = '测试'): Promise<LocalRuleSourceHealth> {

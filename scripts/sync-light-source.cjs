@@ -102,6 +102,7 @@ function adapt(name, text) {
   if (name === 'core/nativesource/NativeExpr.ts') text = require('./light-native-library-cache.cjs')(text);
   text = require('./light-native-expression-isolation.cjs')(name, text);
   text = require('./light-native-selector-batch.cjs')(name, text);
+  text = require('./light-source-health.cjs')(name, text);
   if (name === 'core/rule/AnalyzeRule.ts') {
     // Imported scripts own data payload construction; do not synthesize protocol-specific requests.
     for (const method of ['evalEncodedDataUrlJs', 'evalRawEncodedValue', 'parseJsonSafe', 'pickValue', 'extractLiteralAssignment']) {

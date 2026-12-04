@@ -512,6 +512,7 @@ const engineHost: SourceEngineHostAdapter = {
   },
   requests: {
     isCancelled: source => LightSourceRequestPolicy.isCancelled(source),
+    isHealthCheck: source => LightSourceRequestPolicy.isHealthCheck(source),
     priority: source => LightSourceRequestPolicy.priority(source),
     enqueue: (key, source, cancelCheck) => new LightEngineRateWaiter(LightSourceRequestPolicy.enqueue(key, source, cancelCheck)),
     first: (key, waiter) => waiter instanceof LightEngineRateWaiter && LightSourceRequestPolicy.first(key, waiter.waiter),

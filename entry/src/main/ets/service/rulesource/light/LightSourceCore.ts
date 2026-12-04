@@ -11,7 +11,7 @@ import { NativeSourceService } from './upstream/core/nativesource/NativeSourceSe
 import { ChapterRuleContext } from '../ChapterRuleContext';
 import { NativeSourceImport } from './upstream/core/nativesource/NativeSourceImport';
 import { WebBookService } from './upstream/core/book/WebBookService';
-import { SearchCoordinator } from './upstream/core/book/SearchCoordinator';
+import { SearchCoordinator, SearchSourceResult } from './upstream/core/book/SearchCoordinator';
 import { SearchChineseScriptService } from './SearchChineseScriptService';
 import { ExploreCoordinator } from './upstream/core/book/ExploreCoordinator';
 import { NativeCommentPage } from './upstream/core/nativesource/NativeCommentPage';
@@ -191,10 +191,13 @@ export class LightSourceCore {
       updateTime: item.updateTime, sourceName: source.bookSourceName, sourceUrl: source.bookSourceUrl,
       contentType: BookTypeSupport.isImage(item) ? 'comic' : BookTypeSupport.isAudio(item) ? 'audio' : 'text', mediaType: BookTypeSupport.isVideo(item) ? 'video' : BookTypeSupport.isImage(item) ? 'comic' : BookTypeSupport.isAudio(item) ? 'audio' : 'text', variables: {...JSON.parse(item.variable || '{}'), __lightBook:snapshot, __lightBookType:String(item.type || 0)} };
   }
-  static async panel(localJson: string, login: boolean, saveLabel: string, loginLabel: string): Promise<string> {
+  static async panel(localJson: string, login: boolean, saveLabel: string, loginLabel: string,
+    request?: LightSourceRequest): Promise<string> {
     const local = JSON.parse(localJson) as LocalRuleSource;
     const source = this.source(local);
+    LightSourceRequestPolicy.bind(source, request);
     return LightSourceRuntime.run(source, local, async () => {
+      if (request?.isCancelled()) throw new Error('书源校验已取消');
       if (!NativeSourceService.isNative(source)) {
         if (login) {
           let items = BookSourceScriptRunner.loginItems(source);
@@ -217,7 +220,7 @@ export class LightSourceCore {
           return JSON.stringify({controls,entries:[]});
         }
         const coordinator = new ExploreCoordinator();
-        const menus = await coordinator.getEntries('',source.bookSourceUrl);
+        const menus = await coordinator.getEntries('',source.bookSourceUrl,null,source);
         const controls = coordinator.getDiscoveredFilters(source.bookSourceUrl).map(item => ({
           id:`light-filter:${item.title}`,title:item.title,type:'select',options:item.options,optionValues:item.options,
           value:item.selected,action:`light-filter:${item.title}`,discoveryFilter:true}));
@@ -265,7 +268,7 @@ export class LightSourceCore {
       }
       const menuStarted = Date.now();
       const menus = login ? [] : await NativeSourceService.exploreMenus(source, new HttpClient());
-      console.info(`[LightNativeTiming] stage=menus count=${menus.length} elapsedMs=${Date.now() - menuStarted}`);
+      console.info(`[LightNativeTiming] source=${source.bookSourceName} stage=menus count=${menus.length} elapsedMs=${Date.now() - menuStarted}`);
       let group = '';
       const entries = menus.map(menu => {
         if (!menu.target) group = menu.title;
@@ -435,7 +438,8 @@ export class LightSourceCore {
     });
   }
   static async search(localJson: string, keyword: string, page: number, request?: LightSourceRequest,
-    searchSimplifiedTraditional: boolean = false, timingId: number = 0): Promise<string> {
+    searchSimplifiedTraditional: boolean = false, timingId: number = 0,
+    healthCheck: boolean = false): Promise<string> {
     const startedAt = Date.now();
     if (request?.isCancelled()) throw new Error('搜索已取消');
     const local = JSON.parse(localJson) as LocalRuleSource;
@@ -456,30 +460,39 @@ export class LightSourceCore {
         cancellationTimer = undefined;
       }, 50);
       try {
+        let sample: SearchBook[] = [];
         LightSourceTiming.end(timingId, 'search-rule-start', Date.now(), `page=${page}`);
         const items = await coordinator.search(keyword, () => {}, {
           targetSources: [source],
           maxResultsPerSource: 50,
+          healthCheck,
+          onSourceComplete: healthCheck ? async (_source: BookSource, result: SearchSourceResult): Promise<void> => {
+            sample = result.books;
+          } : undefined,
           page,
           chineseScript: searchSimplifiedTraditional ? SearchChineseScriptService.create() : undefined
         });
         if (request?.isCancelled()) throw new Error('搜索已取消');
         if (!items.length && coordinator.getLastFailureReason()) throw new Error(coordinator.getLastFailureReason());
         LightSourceTiming.end(timingId, 'search-rule-complete', startedAt, `results=${items.length}`);
-        return JSON.stringify(items.map(item => this.result(item, source)));
+        return JSON.stringify((healthCheck ? sample : items).map(item => this.result(item, source)));
       } finally {
         if (cancellationTimer !== undefined) clearInterval(cancellationTimer);
       }
     });
   }
-  static async explore(localJson: string, address: string, page: number, limit: number): Promise<string> {
+  static async explore(localJson: string, address: string, page: number, limit: number,
+    request?: LightSourceRequest): Promise<string> {
     const started = Date.now();
     const local = JSON.parse(localJson) as LocalRuleSource;
     const source = this.source(local);
+    LightSourceRequestPolicy.bind(source, request);
     return LightSourceRuntime.run(source, local, async () => {
+      if (request?.isCancelled()) throw new Error('书源校验已取消');
       const coordinator = new ExploreCoordinator();
       const items = await coordinator.explore({ title: '', url: address,
-        sourceUrl: source.bookSourceUrl, sourceName: source.bookSourceName }, page, limit);
+        sourceUrl: source.bookSourceUrl, sourceName: source.bookSourceName }, page, limit, null, source);
+      if (request?.isCancelled()) throw new Error('书源校验已取消');
       const notice = coordinator.getNoticeMessage();
       // 上游用同一提示表示规则未匹配和正常空页；后续分页的空列表表示已到底。
       // 首屏诊断、请求失败及字段解析失败仍交由调用方显示错误。
@@ -500,7 +513,7 @@ export class LightSourceCore {
       const input = this.book(source, url, JSON.parse(context));
       // The clicked detail URL is authoritative; old chapter variables can contain another URL.
       input.bookUrl = url;
-      const book = await new WebBookService().getBookInfo(source, input);
+      const book = await new WebBookService(() => !!request?.isCancelled()).getBookInfo(source, input);
       if (request?.isCancelled()) throw new Error('书籍详情已取消');
       const failure = LightSourceRuntime.getError(source);
       if (failure) throw new Error(failure);
@@ -514,9 +527,11 @@ export class LightSourceCore {
     const source = this.source(local);
     LightSourceRequestPolicy.bind(source, request);
     return LightSourceRuntime.run(source, local, async () => {
+      if (request?.isCancelled()) throw new Error('目录请求已取消');
       const book = this.book(source, url, JSON.parse(context));
       book.tocUrl = url;
-      const items = await new WebBookService().getChapterList(source, book);
+      const items = await new WebBookService(() => !!request?.isCancelled()).getChapterList(source, book);
+      if (request?.isCancelled()) throw new Error('目录请求已取消');
       const failure = LightSourceRuntime.getError(source);
       if (!items.length && failure) throw new Error(failure);
       const bookVariables = JSON.parse(book.variable || '{}') as Record<string, string>;

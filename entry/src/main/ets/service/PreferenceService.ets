@@ -622,6 +622,13 @@ export class PreferenceService {
     GeneralSettings.current.shelfCollectionOrder = order;
   }
 
+  static async setShelfCollectionOverviewVisible(visible: boolean): Promise<void> {
+    GeneralSettings.current.shelfCollectionOverviewVisible = visible;
+    const store = await PreferenceService.ensureStore();
+    store.putSync('shelf_collection_overview_visible', visible);
+    await store.flush();
+  }
+
   private static collectionSizeSave: Promise<void> = Promise.resolve();
   private static collectionSizeRevision: number = 0;
 
@@ -765,6 +772,7 @@ export class PreferenceService {
         const collectionOrder = s.getSync('shelf_collection_order', '[]');
         GeneralSettings.current.shelfCollectionOrder = typeof collectionOrder === 'string' ? collectionOrder : '[]';
         GeneralSettings.current.shelfCollectionExpanded = s.getSync('shelf_collection_expanded', true) !== false;
+        GeneralSettings.current.shelfCollectionOverviewVisible = s.getSync('shelf_collection_overview_visible', true) !== false;
         GeneralSettings.current.showShelfSource = s.getSync('show_shelf_source', true) !== false;
         GeneralSettings.current.showAllShelfGroup = s.getSync('show_all_shelf_group', true) !== false;
         GeneralSettings.current.showUngroupedShelfGroup = s.getSync('show_ungrouped_shelf_group', true) !== false;

@@ -165,30 +165,30 @@ export class ShelfReaderOpenState {
     ui.keyframeAnimateTo({ onFinish: (): void => {
       if (this.isCurrent(generation)) this.complete();
     } }, [
-      { duration: 190, curve: Curve.FastOutSlowIn, event: (): void => {
+      { duration: 250, curve: Curve.FastOutSlowIn, event: (): void => {
         this.setUnfoldedGeometry(0);
         this.coverAngle = -8;
         this.coverShadow = 3;
         this.paperAlpha = 0.85;
         this.spineAlpha = 0.16;
       } },
-      { duration: 180, curve: Curve.EaseIn, event: (): void => {
+      { duration: 235, curve: Curve.EaseIn, event: (): void => {
         this.setUnfoldedGeometry(0.3);
         this.coverAngle = -84;
         this.coverShadow = 2;
         this.paperAlpha = 0.6;
         this.spineAlpha = 0.38;
       } },
-      { duration: 40, curve: Curve.Linear, event: (): void => {
+      { duration: 50, curve: Curve.Linear, event: (): void => {
         this.setUnfoldedGeometry(0.42);
         this.coverAngle = -98;
         this.paperAlpha = 0.4;
         this.spineAlpha = 0.3;
       } },
-      { duration: 240, curve: Curve.EaseOut, event: (): void => { this.setOpenPose(); } }
+      { duration: 315, curve: Curve.EaseOut, event: (): void => { this.setOpenPose(); } }
     ]);
-    // 正反面仅在封面侧向的 40ms 内交接，保留翻开前段的完整封面。
-    ui.animateTo({ duration: 40, delay: 370, curve: Curve.Linear }, (): void => {
+    // 正反面仅在封面侧向的 50ms 内交接，保留翻开前段的完整封面。
+    ui.animateTo({ duration: 50, delay: 485, curve: Curve.Linear }, (): void => {
       this.frontAlpha = 0;
       this.insideAlpha = 1;
     });
@@ -205,20 +205,20 @@ export class ShelfReaderOpenState {
       this.bodyAlpha = 0;
       this.returnToShelf(ui, generation);
     } }, [
-      { duration: 210, curve: Curve.EaseIn, event: (): void => {
+      { duration: 280, curve: Curve.EaseIn, event: (): void => {
         this.setUnfoldedGeometry(0.42);
         this.coverAngle = -98;
         this.coverShadow = 2;
         this.paperAlpha = 0.4;
         this.spineAlpha = 0.3;
       } },
-      { duration: 35, curve: Curve.Linear, event: (): void => {
+      { duration: 45, curve: Curve.Linear, event: (): void => {
         this.setUnfoldedGeometry(0.3);
         this.coverAngle = -84;
         this.paperAlpha = 0.6;
         this.spineAlpha = 0.38;
       } },
-      { duration: 175, curve: Curve.EaseOut, event: (): void => {
+      { duration: 235, curve: Curve.EaseOut, event: (): void => {
         this.setUnfoldedGeometry(0);
         this.coverAngle = 0;
         this.coverShadow = 3;
@@ -226,7 +226,7 @@ export class ShelfReaderOpenState {
         this.spineAlpha = 0;
       } }
     ]);
-    ui.animateTo({ duration: 35, delay: 210, curve: Curve.Linear }, (): void => {
+    ui.animateTo({ duration: 45, delay: 280, curve: Curve.Linear }, (): void => {
       this.frontAlpha = 1;
       this.insideAlpha = 0;
     });
@@ -242,12 +242,12 @@ export class ShelfReaderOpenState {
       target.topPx >= viewport.topPx + viewport.heightPx ||
       target.topPx + target.heightPx <= viewport.topPx) {
       // 来源移出视口时，书本在当前中心位置合拢并淡出。
-      ui.animateTo({ duration: 180, curve: Curve.EaseOut,
+      ui.animateTo({ duration: 240, curve: Curve.EaseOut,
         onFinish: (): void => { if (this.isCurrent(generation)) this.complete(); } },
         (): void => { this.coverAlpha = 0; this.paperAlpha = 0; });
       return;
     }
-    ui.animateTo({ duration: 180, curve: Curve.FastOutSlowIn,
+    ui.animateTo({ duration: 240, curve: Curve.FastOutSlowIn,
       onFinish: (): void => { if (this.isCurrent(generation)) this.complete(); } },
       (): void => {
         this.setOrigin(ui, target, viewport);

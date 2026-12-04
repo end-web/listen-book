@@ -180,6 +180,7 @@ export struct RuleSourcePage {
   private changingSourceUrls: Set<string> = new Set();
   private dataSource: RuleSourceDataSource = new RuleSourceDataSource();
   private allSources: LocalRuleSource[] = [];
+  private sourcesByUrl: Map<string, LocalRuleSource> = new Map<string, LocalRuleSource>();
   @Local loginStatuses: Map<string, string> = new Map();
   private loginRevision: number = -1;
   private loginRefreshPending: boolean = false;
@@ -296,6 +297,8 @@ export struct RuleSourcePage {
       const groups = await LocalRuleSourceRepository.listGroups();
       if (revision !== this.loadRevision) return;
       this.allSources = sources;
+      this.sourcesByUrl.clear();
+      for (const source of sources) this.sourcesByUrl.set(source.bookSourceUrl, source);
       this.sourceGroups = groups;
       this.sourceCount = sources.length;
       this.applyFilters();
@@ -312,6 +315,7 @@ export struct RuleSourcePage {
       this.sourceCount = 0;
       this.filteredSourceCount = 0;
       this.allSources = [];
+      this.sourcesByUrl.clear();
       this.filteredSources = [];
       this.dataSource.setSources([]);
       this.loadFailed = true;
@@ -1371,13 +1375,11 @@ export struct RuleSourcePage {
     this.bulkTestCompleted = progress.completed;
     this.bulkTestPassed = progress.passed;
     this.bulkTestFailed = progress.failed;
-    const testedSource = progress.testedSource;
-    if (testedSource === undefined) return;
-    for (const source of this.allSources) {
-      if (source.bookSourceUrl !== testedSource.bookSourceUrl) continue;
+    for (const testedSource of progress.testedSources) {
+      const source = this.sourcesByUrl.get(testedSource.bookSourceUrl);
+      if (source === undefined) continue;
       source.validationStatus = testedSource.validationStatus;
       source.validationMessage = testedSource.validationMessage;
-      break;
     }
   }
 

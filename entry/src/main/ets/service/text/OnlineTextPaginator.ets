@@ -527,7 +527,7 @@ export class OnlineTextPaginator {
     const safeLineHeight = Math.max(1, lineHeight);
     const textStyle: graphicsText.TextStyle = {
       fontSize: safeFontSize,
-      letterSpacing: Math.max(0, letterSpacingPx),
+      letterSpacing: letterSpacingPx,
       fontWeight: Math.max(0, Math.min(8, Math.round(fontWeight / 100) - 1)),
       // 空列表由全局字体集合匹配用户当前的系统字体。
       fontFamilies: fontFamily.length > 0 ? [fontFamily] : [],

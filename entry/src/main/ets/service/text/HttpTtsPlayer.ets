@@ -97,12 +97,17 @@ export class HttpTtsAudioOutput {
 
   canSetPlaybackSpeed(speed: number): boolean { return (speed <= 4) === (this.playbackSpeed <= 4); }
 
+  queueStream(stream: SpeechAudioStream, speed: number): boolean {
+    return this.playbackSpeed <= 4 && this.playbackSpeed === speed && this.pcmOutput.queue(stream);
+  }
+
   async playStream(stream: SpeechAudioStream, onStart: () => void,
     onProgress: ((position: number, duration: number) => void) | null): Promise<void> {
     this.pcmOutput.setSpeed(this.playbackSpeed);
     await this.pcmOutput.play(stream, onStart, onProgress, (): Promise<boolean> => this.preparePlayback(),
       (event: audio.InterruptEvent): void => { this.handleInterrupt(event); },
-      (event: audio.AudioStreamDeviceChangeInfo): void => { this.handleDeviceChange(event); });
+      (event: audio.AudioStreamDeviceChangeInfo): void => { this.handleDeviceChange(event); },
+      (buffering: boolean): void => { this.onBuffering?.(buffering); });
   }
 
   setPlaybackSpeed(speed: number): void {
@@ -173,12 +178,15 @@ export class HttpTtsAudioOutput {
   private onInterrupt: ((event: audio.InterruptEvent) => void) | null;
   private onDeviceUnavailable: (() => void) | null;
   private beforePlay: (() => Promise<boolean>) | null;
+  private onBuffering: ((buffering: boolean) => void) | null;
 
   constructor(onInterrupt: ((event: audio.InterruptEvent) => void) | null = null,
-    onDeviceUnavailable: (() => void) | null = null, beforePlay: (() => Promise<boolean>) | null = null) {
+    onDeviceUnavailable: (() => void) | null = null, beforePlay: (() => Promise<boolean>) | null = null,
+    onBuffering: ((buffering: boolean) => void) | null = null) {
     this.onInterrupt = onInterrupt;
     this.onDeviceUnavailable = onDeviceUnavailable;
     this.beforePlay = beforePlay;
+    this.onBuffering = onBuffering;
   }
 
   async preparePlayback(): Promise<boolean> {
@@ -270,7 +278,17 @@ export class HttpTtsPlayer {
 
   get ready(): boolean { return (this.preparedAudio !== null || this.streamReady) && !this.cancelled; }
   get complete(): boolean { return this.synthesisComplete; }
-  get durationMs(): number { return this.pcmDurationMs; }
+  get durationMs(): number { return this.stream?.status().duration || this.pcmDurationMs; }
+  get consumed(): boolean { return this.streamConsumed; }
+
+  queue(output: HttpTtsAudioOutput, config: CustomTtsConfig, speed: number): boolean {
+    if (this.cancelled || !this.synthesisComplete || this.synthesisError !== null || this.stream === null) return false;
+    const playbackSpeed = CustomTtsConfigParser.usesSpeed(config)
+      ? speed / CustomTtsConfigParser.synthesisSpeed(config, speed) : speed;
+    if (!output.queueStream(this.stream, playbackSpeed)) return false;
+    this.streamConsumed = true;
+    return true;
+  }
 
   cancel(): void {
     this.trace('cancel:' + this.stage);
@@ -333,7 +351,7 @@ export class HttpTtsPlayer {
             if (error instanceof ShengqiaoFailure) {
               if (error.reason === 'shengqiao_http') throw HttpTtsFailure.response(error.status, '');
               if (error.reason === 'shengqiao_network') throw new HttpTtsFailure('network', true);
-              if (error.reason === 'shengqiao_audio') throw new HttpTtsFailure('audio', false);
+              if (error.reason === 'shengqiao_audio') throw new HttpTtsFailure('audio', error.retryable, error.status);
               throw new HttpTtsFailure(error.reason, false);
             }
             throw new HttpTtsFailure('audio', false);
@@ -506,6 +524,8 @@ export class HttpTtsPlayer {
       ? speed / CustomTtsConfigParser.synthesisSpeed(config, speed) : speed;
     output.setPlaybackSpeed(playbackSpeed);
     const preparation = this.prepare(config, text, speed);
+    // Shengqiao retries finish before this segment enters audible output; following segments synthesize ahead.
+    if (config.provider === SHENGQIAO_PROVIDER) await preparation;
     if (this.stream !== null) {
       preparation.catch((): void => {});
       while (!this.streamReady) {

@@ -4045,6 +4045,10 @@
       "value": "书源测试失败"
     },
     {
+      "name": "rule_source_test_timeout",
+      "value": "书源校验超时（总时限 %s 秒）"
+    },
+    {
       "name": "rule_source_bulk_action",
       "value": "一键测试全部"
     },
@@ -9543,6 +9547,14 @@
     {
       "name": "collection_groups",
       "value": "我的书房"
+    },
+    {
+      "name": "collection_overview_hide",
+      "value": "收起书房概览"
+    },
+    {
+      "name": "collection_overview_show",
+      "value": "展开书房概览"
     },
     {
       "name": "collection_all_books",

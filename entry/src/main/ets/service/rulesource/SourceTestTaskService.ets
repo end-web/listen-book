@@ -19,6 +19,8 @@ export class SourceTestTaskService {
   private static listeners: Set<() => void> = new Set();
   private static notificationChain: Promise<void> = Promise.resolve();
   private static lastNotice: number = 0;
+  private static progressTimer: number = -1;
+  private static pendingSources: LocalRuleSource[] = [];
   private static cancelRequested: boolean = false;
   private static context: common.UIAbilityContext | null = null;
   static setContext(context: common.UIAbilityContext): void { SourceTestTaskService.context = context; }
@@ -27,7 +29,22 @@ export class SourceTestTaskService {
 
   static subscribe(listener: () => void): void { SourceTestTaskService.listeners.add(listener); }
   static unsubscribe(listener: () => void): void { SourceTestTaskService.listeners.delete(listener); }
-  private static emit(): void { for (const listener of SourceTestTaskService.listeners) listener(); }
+  private static emit(): void {
+    if (SourceTestTaskService.progressTimer >= 0) {
+      clearTimeout(SourceTestTaskService.progressTimer);
+      SourceTestTaskService.progressTimer = -1;
+    }
+    SourceTestTaskService.state.progress.testedSources = SourceTestTaskService.pendingSources;
+    SourceTestTaskService.pendingSources = [];
+    for (const listener of SourceTestTaskService.listeners) listener();
+  }
+
+  private static scheduleProgress(): void {
+    if (SourceTestTaskService.progressTimer >= 0) return;
+    SourceTestTaskService.progressTimer = setTimeout((): void => {
+      SourceTestTaskService.emit();
+    }, 100);
+  }
   static cancel(): void { SourceTestTaskService.cancelRequested = true; SourceTestTaskService.tester?.cancel(); }
 
   static async start(sources: LocalRuleSource[], keyword: string, mode: string): Promise<void> {
@@ -63,7 +80,8 @@ export class SourceTestTaskService {
       SourceTestTaskService.tester = tester;
       state.report = await tester.run(sources, keyword, (progress: LocalRuleSourceBulkTestProgress): void => {
         state.progress = progress;
-        SourceTestTaskService.emit();
+        if (progress.testedSource !== undefined) SourceTestTaskService.pendingSources.push(progress.testedSource);
+        SourceTestTaskService.scheduleProgress();
         SourceTestTaskService.notice(context);
       });
     } catch (_error) { state.failed = true; }

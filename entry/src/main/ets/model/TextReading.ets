@@ -212,8 +212,12 @@ export class TextReadingSettings {
   static normalizeSpeechMarkColor(value: string): string {
     return /^#[0-9A-Fa-f]{6}$/.test(value) ? value.toUpperCase() : '';
   }
+  static readonly LETTER_SPACING_MIN: number = -5;
+  static readonly LETTER_SPACING_MAX: number = 10;
+
   static normalizeLetterSpacing(value: number): number {
-    return Number.isFinite(value) ? Math.round(Math.max(0, Math.min(10, value)) * 2) / 2 : 0;
+    return Number.isFinite(value) ? Math.round(Math.max(TextReadingSettings.LETTER_SPACING_MIN,
+      Math.min(TextReadingSettings.LETTER_SPACING_MAX, value)) * 2) / 2 : 0;
   }
   static normalizeSpeechMark(value: string): string {
     return value === 'highlight' || value === 'underline' ? value : 'color';

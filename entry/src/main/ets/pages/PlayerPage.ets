@@ -203,6 +203,9 @@ export struct PlayerPage {
   private speechPositionedChapter: string = '';
   private speechTextControllers: Map<number, TextController> = new Map();
   private speechPositionedLine: string = '';
+  private speechManualBrowsing: boolean = false;
+  private speechTouchActive: boolean = false;
+  private speechFollowTimer: number = -1;
   @Local speechViewportHeight: number = 220;
   @Local speechState: TextToSpeechState = TextToSpeechService.getInstance().state;
   @Local seeking: boolean = false;
@@ -365,6 +368,7 @@ export struct PlayerPage {
   }
 
   aboutToDisappear(): void {
+    this.clearSpeechFollowTimer();
     if (this.previewOnly) {
       this.isLeaving = true;
       this.cancelViewportUpdateTimer();
@@ -2082,6 +2086,14 @@ export struct PlayerPage {
     .height(48)
   }
 
+  private speechHeaderSubtitle(): ResourceStr {
+    if (this.speechMatchesBook() && this.playbackLoading()) {
+      if (this.speechState.identifyingRoles) return $r('app.string.tts_identifying_roles');
+      return this.speechState.contentLength > 0 ? $r('app.string.tts_loading_audio') : $r('app.string.tts_loading_text');
+    }
+    return this.book?.author ?? '';
+  }
+
   @Builder
   buildSpeechBookHeader() {
     Row({ space: AppSpace.Md }) {
@@ -2099,17 +2111,12 @@ export struct PlayerPage {
         Text(this.playbackChapter()?.title ?? this.book!.title)
           .fontSize(20).fontWeight(FontWeight.Bold).fontColor('#FFFFFF')
           .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis }).id('player-chapter-title')
-        Text(this.book!.author).fontSize(AppFont.Caption).fontColor('#CCFFFFFF')
+        Text(this.speechHeaderSubtitle()).fontSize(AppFont.Caption).fontColor('#CCFFFFFF')
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
       this.buildFavoriteButton()
     }.width('100%').alignItems(VerticalAlign.Center)
       .margin({ top: AppSpace.Xxs, bottom: AppSpace.Xxs }).id('player-text-header')
-    if (this.isSpeechBook() && this.playbackLoading()) {
-      Text(this.speechMatchesBook() && this.speechState.identifyingRoles ? $r('app.string.tts_identifying_roles') :
-        this.speechState.contentLength > 0 ? $r('app.string.tts_loading_audio') : $r('app.string.tts_loading_text'))
-        .fontSize(AppFont.Caption).fontColor('#FFFFFF').width('100%').margin({ bottom: AppSpace.Xs })
-    }
     if (this.isSpeechBook() && this.speechMatchesBook() && this.speechState.error) {
       Text(this.speechState.error).fontSize(AppFont.Caption).fontColor('#FFFFFF')
         .width('100%').margin({ bottom: AppSpace.Xs })
@@ -2205,22 +2212,43 @@ export struct PlayerPage {
     return controller;
   }
 
+  private clearSpeechFollowTimer(): void {
+    if (this.speechFollowTimer >= 0) clearTimeout(this.speechFollowTimer);
+    this.speechFollowTimer = -1;
+  }
+
+  private holdSpeechFollow(): void {
+    this.speechManualBrowsing = true;
+    this.speechPositionedLine = '';
+    this.clearSpeechFollowTimer();
+  }
+
+  private scheduleSpeechFollow(): void {
+    this.clearSpeechFollowTimer();
+    if (!this.speechManualBrowsing || this.speechTouchActive) return;
+    this.speechFollowTimer = setTimeout((): void => {
+      this.speechFollowTimer = -1;
+      this.speechManualBrowsing = false;
+      this.positionSpeechParagraph(true);
+    }, 5000);
+  }
+
   private positionSpeechParagraph(animated: boolean, attempt: number = 0): void {
-    if (!this.speechListReady || this.speechPositionQueued || this.speechParagraphs.length === 0) return;
+    if (!this.speechListReady || this.speechManualBrowsing || this.speechPositionQueued || this.speechParagraphs.length === 0) return;
     this.speechPositionQueued = true;
     const generation = this.speechPositionGeneration;
     this.getUIContext().postFrameCallback(new PlayerLayoutReadyFrame((): void => {
       if (generation !== this.speechPositionGeneration) return;
       this.speechPositionQueued = false;
-      if (this.isLeaving || !this.speechListReady || !this.speechMatchesBook()) return;
+      if (this.isLeaving || !this.speechListReady || this.speechManualBrowsing || !this.speechMatchesBook()) return;
       try {
         const index = this.speechParagraphIndex;
         const item = this.speechScroller.getItemRect(index);
         const controller = this.speechTextControllers.get(this.speechParagraphOffsets[index]);
         if (item.height <= 0 || controller === undefined) {
           if (attempt < 2) {
-            this.speechScroller.scrollToIndex(index, false, ScrollAlign.START);
-            this.positionSpeechParagraph(false, attempt + 1);
+            this.speechScroller.scrollToIndex(index, animated, ScrollAlign.CENTER);
+            if (!animated) this.positionSpeechParagraph(false, attempt + 1);
           }
           return;
         }
@@ -2267,6 +2295,23 @@ export struct PlayerPage {
     }.width('100%').height('100%').scrollBar(BarState.Off).cachedCount(2)
       .contentStartOffset(Math.max(0, this.speechViewportHeight / 2 - 21))
       .contentEndOffset(Math.max(0, this.speechViewportHeight / 2 - 21))
+      .onTouch((event: TouchEvent): void => {
+        if (event.type === TouchType.Down) {
+          this.speechTouchActive = true;
+          this.holdSpeechFollow();
+        } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
+          this.speechTouchActive = false;
+          this.scheduleSpeechFollow();
+        }
+      })
+      .onWillScroll((_offset: number, _state: ScrollState, source: ScrollSource): void => {
+        if (source === ScrollSource.DRAG || source === ScrollSource.FLING || source === ScrollSource.OTHER_USER_INPUT ||
+          source === ScrollSource.SCROLL_BAR || source === ScrollSource.SCROLL_BAR_FLING) this.holdSpeechFollow();
+      })
+      .onScrollStop((): void => {
+        if (this.speechManualBrowsing) this.scheduleSpeechFollow();
+        else this.positionSpeechParagraph(true);
+      })
       .onSizeChange((_old: SizeOptions, size: SizeOptions): void => {
         if (typeof size.height !== 'number' || size.height <= 0) return;
         const height = size.height;
@@ -2283,6 +2328,9 @@ export struct PlayerPage {
         this.positionSpeechParagraph(false);
       })
       .onDisAppear((): void => {
+        this.clearSpeechFollowTimer();
+        this.speechManualBrowsing = false;
+        this.speechTouchActive = false;
         this.speechListReady = false;
         this.speechPositionQueued = false;
         this.speechPositionGeneration++;

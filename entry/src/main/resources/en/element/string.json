@@ -4045,6 +4045,10 @@
       "value": "Book source test failed"
     },
     {
+      "name": "rule_source_test_timeout",
+      "value": "Book source check timed out (total limit: %s seconds)"
+    },
+    {
       "name": "rule_source_bulk_action",
       "value": "Test them all with one click"
     },
@@ -9543,6 +9547,14 @@
     {
       "name": "collection_groups",
       "value": "My study"
+    },
+    {
+      "name": "collection_overview_hide",
+      "value": "Collapse study overview"
+    },
+    {
+      "name": "collection_overview_show",
+      "value": "Expand study overview"
     },
     {
       "name": "collection_all_books",
