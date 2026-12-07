@@ -2819,7 +2819,9 @@ export struct FavoritePage {
         }
         ImmersiveCircleButton({ icon: $r('sys.symbol.doc_text_badge_arrow_up'), label: $r('app.string.profile_local_import'),
           themeButtonRole: ThemeButtonRole.ShelfImport,
-          diameter: 36, iconSize: 22, useMaterial: false, onPress: (): void => { this.navStack.pushPathByName('import', ''); } })
+          diameter: 36, iconSize: 22, useMaterial: false, onPress: (): void => {
+            this.navStack.pushPathByName('import', '');
+          } })
           .id('shelf-local-import').enabled(!this.isManaging && !this.removingBook)
         ImmersiveCircleButton({ icon: $r('sys.symbol.arrow_clockwise'), label: $r('app.string.shelf_updates_title'),
           themeButtonRole: ThemeButtonRole.ShelfUpdates,

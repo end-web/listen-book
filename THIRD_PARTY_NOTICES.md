@@ -150,6 +150,15 @@ Apache License 2.0 全文见 `third_party/quickjs/LICENSE-APACHE-2.0`。
 
 旧规则引擎的历史源码及复现材料保留在 `third_party/rulecore/`，当前应用不再依赖或打包仓颉运行时、标准库、tokenizer 及 NAPI 绑定。历史许可全文见 `third_party/rulecore/licenses/CANGJIE-LICENSE`，官方第三方声明原件见同目录 `CANGJIE-Open_Source_Software_Notice.docx`；公共头文件继续保留上游版权和许可头。
 
+## libsmb2
+
+- 上游项目：https://github.com/sahlberg/libsmb2
+- 版本标签：`libsmb2-7.0.0`
+- 许可证：LGPL-2.1，全文见 `third_party/libsmb2/LICENCE-LGPL-2.1.txt`
+- 用途：用户主动添加的 SMB2/3 共享目录与文件读取，作为动态库 `libsmb2.so` 链接。
+
+源代码及版权声明保存在 `third_party/libsmb2/`，HarmonyOS 适配说明见该目录 `HSDA.md`。许可全文随 App 位于 `rawfile/third_party/libsmb2/LICENSE.txt`。
+
 ## Rust ranking dependencies
 
 全网榜单的后台解析使用 regex 1.13.2、regex-automata 0.4.19、regex-syntax 0.8.12、aho-corasick 1.1.5、memchr 2.8.3 及 json 0.12.4，均选择 MIT 许可。各项目版权与完整许可位于 `entry/src/main/resources/rawfile/third_party/rust-ranking/LICENSES.txt`，随应用打包。来源为 crates.io 对应版本源码包。

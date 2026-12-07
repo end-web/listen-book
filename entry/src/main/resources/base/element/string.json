@@ -25,6 +25,18 @@
       "value": "完整榜单"
     },
     {
+      "name": "aggregate_home_rank_title",
+      "value": "精选榜单"
+    },
+    {
+      "name": "aggregate_home_rank_count",
+      "value": "%d 部"
+    },
+    {
+      "name": "aggregate_home_rank_swipe",
+      "value": "横滑浏览"
+    },
+    {
       "name": "aggregate_home_empty",
       "value": "这个频道暂无作品，可下拉刷新或在书源管理中启用带发现内容的书源"
     },

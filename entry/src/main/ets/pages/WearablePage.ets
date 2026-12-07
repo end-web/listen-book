@@ -325,7 +325,6 @@ struct WearablePage {
         this.run(async (): Promise<void> => {
           await PreferenceService.setAppLanguage(language);
           this.appLanguage = language;
-          this.notice = $r('app.string.language_restart_hint');
         });
       })
   }

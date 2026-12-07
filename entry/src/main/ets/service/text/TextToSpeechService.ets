@@ -1,7 +1,6 @@
 import { ReaderFloatingService } from './ReaderFloatingService';
 import { DesktopLyricText } from '../../model/DesktopLyric';
 import { PlatformCompat } from '../../utils/PlatformCompat';
-import { TextReadingPosition } from '../../model/TextReading';
 import { ReaderTextDocument } from '../../model/ReaderTools';
 import { ReaderToolsService } from './ReaderToolsService';
 import { TextReadingProgressService } from './TextReadingProgressService';
@@ -1000,6 +999,7 @@ export class TextToSpeechService {
       PlaybackCoordinator.speechActive = false;
       AVSessionService.getInstance().restoreAudioCallbacks();
     }
+    this.notify();
   }
 
   async removeSavedPositions(context: common.Context, bookIds: string[]): Promise<void> {
@@ -1305,7 +1305,7 @@ export class TextToSpeechService {
     const continuingSystemSpeech = this.state.playing && !this.state.loading && !voiceId &&
       this.nextSystemIndex === this.segmentIndex && this.nextSystemId.length > 0 && this.nextSystemAudio !== null;
     const continuingHttpSpeech = this.state.playing && !this.state.loading && voiceId.length > 0 &&
-      this.httpTasks.get(this.segmentIndex)?.consumed === true;
+      this.httpTasks.get(this.segmentIndex)?.ready === true;
     this.state.playing = continuingSystemSpeech || continuingHttpSpeech;
     this.state.loading = !this.state.playing;
     this.syncSession();
@@ -1885,7 +1885,7 @@ export class TextToSpeechService {
     const index = this.segmentIndex;
     const player = this.httpTasks.get(index);
     if (!player) { this.fail(new Error('TTS task unavailable')); return; }
-    const continuing = this.state.playing && player.consumed;
+    const continuing = this.state.playing && player.ready;
     this.state.loading = !continuing;
     this.state.playing = continuing;
     this.speechBuffering = !continuing;
@@ -2064,11 +2064,6 @@ export class TextToSpeechService {
     value.charOffset = this.currentRawOffset();
     try {
       store.putSync(`position_${book.id}`, JSON.stringify(value));
-      if (this.context !== null) {
-        const position = TextReadingPosition.atChar(book.id, this.state.chapterIndex, '',
-          this.currentRawOffset(), 0, chapter.title);
-        TextReadingProgressService.save(this.context, position).catch((): void => {});
-      }
       this.lastSaveAt = Date.now();
       this.flush();
     } catch (_error) { this.state.error = this.message($r('app.string.tts_save_error')); }

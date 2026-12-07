@@ -8,6 +8,8 @@
 
 ## 识别与播放
 
+DeepSeek 配置提供“关闭 / 低 / 高 / 最高”思考强度 Tab，按配置保存，默认高强度；聊天、阅读分析与角色配音共用所选强度。生成请求等待时限为 5 分钟，模型目录请求沿用 60 秒。角色识别与人物重新选声直接使用各自的 JSON 提示词。参数依据 [DeepSeek 思考模式](https://api-docs.deepseek.com/guides/thinking_mode/)中的 `reasoning_effort`：`none`、`low`、`high`、`max`。
+
 角色编辑页通过当前页面的 `ProfileMenuDestination.onBackRequested` 处理侧滑与系统返回，先结束当前编辑并回到本书角色列表；左上角返回与取消使用同一退出编辑动作，再次返回进入书籍列表。编辑区采用紧凑间距，人物性别与听感年龄上下排列，每行左侧标签、右侧选择框，音色列表持续延伸至底部安全区。“试听”和“使用这个音色”悬浮在透明容器中，列表内部保留按钮避让；试听示例继续用于语音合成，页面直接展示音色选择。返回事件依据已读取的在线 [NavDestination 返回处理](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-knowledge-retriever/references/knowledges/07-navigation/navigation/ts-basic-components-navdestination.md)。
 
 1. `ReaderDialogueHighlighter` 按阅读设置中的引号确定对白原文的 UTF-16 范围。
@@ -71,6 +73,8 @@
 旧版本的有效手动与自动绑定沿用，也可逐个人物重新匹配。旧角色尚无特征且当前章节缺少人物上下文时，页面提示先打开本书并朗读一段。重新配音采用独立 AI 请求，关闭面板或进入后台时取消该请求。新保存的绑定记录人物特征及 AI／手动选择来源，同一人物跨对白、跨章节沿用仍可用的已保存声音。
 
 ## 实现与验证记录
+
+2026-12-07：现有诊断服务增加 AI 请求模型、思考强度、HTTP 状态、传输错误、结束原因与回复长度记录。人物音频已准备就绪时沿用播放按钮状态，实际流式等待继续由音频缓冲回调显示加载。两份 ETS 静态检查仅有警告，Debug HAP 构建成功并安装 Mate 80。DeepSeek 低强度思考的三批请求分别约 14 秒、9 秒、21 秒返回 HTTP 200，结束原因均为 stop；主动重新识别后面板仍显示 deepseek-v4-pro。先前自动切换原因仍待失败现场日志确认，人物切换时按钮的连续视觉效果仍待实机观察。
 
 2026-11-29 并行准备：当前章按窗口连续识别至整章完成，每批完成后推进已确认音色的音频合成；本地首批约 15 秒音频就绪后开播。播放期间完整识别下一章，已有有效音色持续复用，章尾与章首音频按序准备，预读量采用已生成 PCM 的真实时长。五个 ETS 文件静态检查零错误，保留现有建议项；Release SDK 26.0.0.105 下的 Debug HAP 构建成功，已覆盖安装并启动 HUAWEI Mate 80。长时间连续朗读与跨章听感仍待实机试听。调度依据已读取的在线 [ArkTS 异步指南](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/docs/ArkTS-Language-Guide/04-Concurrency/async-concurrency-overview.md)和 [函数回调指南](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/docs/ArkTS-Language-Guide/02-Basic-Syntax/functions.md)。
 

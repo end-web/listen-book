@@ -59,7 +59,7 @@ export class RoleAiService {
     return client.chat(context, messages, prompt, (config: JianjianAiConfig): void => {
       this.config = config;
       this.state.model = config.model;
-    });
+    }, true);
   }
 
   static voiceOptions(configs: CustomTtsConfig[], selected: string): RoleVoiceOption[] {

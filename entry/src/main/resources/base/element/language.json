@@ -17,12 +17,8 @@
       "value": "简体中文"
     },
     {
-      "name": "language_restart_hint",
-      "value": "语言设置已保存，重新打开应用后生效。"
-    },
-    {
       "name": "language_apply_hint",
-      "value": "重新打开应用后使用所选语言。"
+      "value": "选择语言后，应用将自动重启并生效。"
     },
     {
       "name": "widget_listen_label",

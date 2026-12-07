@@ -268,7 +268,6 @@ export struct SettingsPage {
     try {
       await PreferenceService.setAppLanguage(APP_LANGUAGES[index]);
       this.appLanguage = APP_LANGUAGES[index];
-      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.language_restart_hint') });
     } catch (_error) {
       this.getUIContext().getPromptAction().showToast({ message: $r('app.string.settings_save_failed') });
     } finally {

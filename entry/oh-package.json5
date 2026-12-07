@@ -6,6 +6,7 @@
   "author": "ylwang",
   "license": "GPL-3.0",
   "dependencies": {
+    "libcloud_smb.so": "file:./src/main/cpp/types/libcloud_smb",
     "libhsda_core.so": "file:./src/main/cpp/types/libhsda_core",
     "libmodel_pack_crypto.so": "file:./src/main/cpp/types/libmodel_pack_crypto",
     "sherpa_onnx": "1.13.3",

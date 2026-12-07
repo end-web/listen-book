@@ -519,6 +519,8 @@ export class DataService {
     }
     await DataService.atomicWrite(`${directory}/${book.id}.json`, JSON.stringify(book.chapters));
     const list = await DataService.getImportedBooks();
+    const existingIndex = list.findIndex((item: Book): boolean => item.id === book.id);
+    if (existingIndex >= 0) list.splice(existingIndex, 1);
     list.unshift(DataService.slimBook(book));
     await PreferenceService.saveImportedBooks(JSON.stringify(list));
     DataService.cache = list;

@@ -1,0 +1,233 @@
+{
+  "string": [
+    { "name": "drive_smb_endpoint", "value": "SMB 地址，例如 smb://192.168.1.10/books" },
+    { "name": "drive_smb_domain", "value": "域或工作组（可选）" },
+    { "name": "drive_smb_address_hint", "value": "请填写服务器与共享名，例如 smb://192.168.1.10/books" },
+    { "name": "drive_smb_hint", "value": "填写自己的电脑或 NAS 共享地址与账号。挂载目录为共享内的路径；设备需能访问该服务器。" },
+    { "name": "drive_smb_connect_failed", "value": "SMB 连接失败，请确认服务器地址、共享名、账号和网络连接。" },
+    {
+      "name": "drive_title",
+      "value": "网盘"
+    },
+    {
+      "name": "drive_add",
+      "value": "添加网盘"
+    },
+    {
+      "name": "drive_aliyun",
+      "value": "阿里云盘"
+    },
+    {
+      "name": "drive_baidu",
+      "value": "百度网盘"
+    },
+    {
+      "name": "drive_115",
+      "value": "115 网盘"
+    },
+    {
+      "name": "drive_123",
+      "value": "123 云盘"
+    },
+    {
+      "name": "drive_quark",
+      "value": "夸克网盘"
+    },
+    {
+      "name": "drive_189",
+      "value": "天翼云盘"
+    },
+    {
+      "name": "drive_huawei",
+      "value": "华为云空间"
+    },
+    {
+      "name": "drive_guangya",
+      "value": "光鸭云盘"
+    },
+    {
+      "name": "drive_alist",
+      "value": "Alist"
+    },
+    {
+      "name": "drive_openlist",
+      "value": "OpenList"
+    },
+    {
+      "name": "drive_smb",
+      "value": "SMB"
+    },
+    {
+      "name": "drive_webdav",
+      "value": "WebDAV"
+    },
+    {
+      "name": "drive_storage_pending",
+      "value": "网盘存储正在准备"
+    },
+    {
+      "name": "drive_authorize_again",
+      "value": "请重新授权此网盘"
+    },
+    {
+      "name": "drive_permission",
+      "value": "请确认账号的文件访问权限"
+    },
+    {
+      "name": "drive_rate_limit",
+      "value": "请求频率较高，请稍后重试"
+    },
+    {
+      "name": "drive_http_error",
+      "value": "网盘请求失败（%s）"
+    },
+    {
+      "name": "drive_invalid_source",
+      "value": "请刷新资源地址后重试"
+    },
+    {
+      "name": "drive_request_failed",
+      "value": "网盘请求失败，请重试"
+    },
+    {
+      "name": "drive_pagination_failed",
+      "value": "目录分页中断，请刷新重试"
+    },
+    {
+      "name": "drive_app_config_pending",
+      "value": "专用应用参数待配置"
+    },
+    {
+      "name": "drive_service_pending",
+      "value": "待服务接入"
+    },
+    {
+      "name": "drive_auth_failed",
+      "value": "授权失败，请重新发起"
+    },
+    {
+      "name": "drive_auth_expired",
+      "value": "授权已结束，请重新发起"
+    },
+    {
+      "name": "drive_resource_library",
+      "value": "资源库"
+    },
+    {
+      "name": "drive_backup_library",
+      "value": "备份盘"
+    },
+    {
+      "name": "drive_mount_missing",
+      "value": "请先挂载此网盘"
+    },
+    {
+      "name": "drive_downloading",
+      "value": "正在下载并准备阅读资源…"
+    },
+    {
+      "name": "drive_empty",
+      "value": "添加网盘后，即可浏览文件并听读资源"
+    },
+    {
+      "name": "drive_retry",
+      "value": "刷新重试"
+    },
+    {
+      "name": "drive_remove",
+      "value": "移除挂载"
+    },
+    {
+      "name": "drive_remove_hint",
+      "value": "移除后，该挂载的在线音频将停止解析；已导入电子书继续保留。"
+    },
+    {
+      "name": "drive_manage",
+      "value": "管理网盘"
+    },
+    {
+      "name": "drive_reauthorize",
+      "value": "重新授权"
+    },
+    {
+      "name": "drive_name",
+      "value": "显示名称（可选）"
+    },
+    {
+      "name": "drive_endpoint",
+      "value": "服务地址，例如 https://example.com/dav"
+    },
+    {
+      "name": "drive_root_path",
+      "value": "挂载目录，例如 /books"
+    },
+    {
+      "name": "drive_username",
+      "value": "用户名（可选）"
+    },
+    {
+      "name": "drive_password",
+      "value": "密码"
+    },
+    {
+      "name": "drive_token",
+      "value": "访问令牌（与账号密码任选）"
+    },
+    {
+      "name": "drive_server_hint",
+      "value": "填写服务地址，账号密码或访问令牌。连接成功后可选择常用目录。"
+    },
+    {
+      "name": "drive_auth_hint",
+      "value": "通过网盘官方页面或扫码授权，凭据保存在本机加密存储。"
+    },
+    {
+      "name": "drive_scan_hint",
+      "value": "请使用对应网盘扫码并确认授权"
+    },
+    {
+      "name": "drive_confirm_phone",
+      "value": "扫码成功，请在手机端确认"
+    },
+    {
+      "name": "drive_connect",
+      "value": "连接网盘"
+    },
+    {
+      "name": "drive_authorize",
+      "value": "开始授权"
+    },
+    {
+      "name": "drive_connecting",
+      "value": "正在连接并读取目录…"
+    },
+    {
+      "name": "drive_format_hint",
+      "value": "请选择音频、TXT、EPUB、MOBI、CBA、PDF、HTML 或 ZIP 资源"
+    },
+    {
+      "name": "drive_set_root",
+      "value": "将此目录设为挂载入口"
+    },
+    {
+      "name": "drive_show_all",
+      "value": "浏览全部目录"
+    },
+    {
+      "name": "drive_root_saved",
+      "value": "挂载入口已更新"
+    },
+    {
+      "name": "drive_folder",
+      "value": "文件夹"
+    },
+    {
+      "name": "drive_folder_empty",
+      "value": "当前目录为空"
+    },
+    {
+      "name": "drive_import_menu",
+      "value": "导入资源"
+    }
+  ]
+}

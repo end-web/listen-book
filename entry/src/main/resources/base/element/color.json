@@ -1,5 +1,11 @@
 {
   "color": [
+    { "name": "aggregate_rank_gold", "value": "#8A5316" },
+    { "name": "aggregate_rank_gold_soft", "value": "#F4DCAB" },
+    { "name": "aggregate_rank_silver", "value": "#4E6178" },
+    { "name": "aggregate_rank_silver_soft", "value": "#DFE7F0" },
+    { "name": "aggregate_rank_bronze", "value": "#8A4B32" },
+    { "name": "aggregate_rank_bronze_soft", "value": "#EED4C4" },
     { "name": "theme_apricot_background", "value": "#F5F0E6" },
     { "name": "theme_apricot_surface", "value": "#FAF7EF" },
     { "name": "theme_apricot_text_primary", "value": "#514B41" },

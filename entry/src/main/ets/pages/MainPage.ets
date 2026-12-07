@@ -25,7 +25,6 @@ import { emitter } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { PlayerState, PLAYER_STATE_KEY } from '../model/PlayerState';
 import { HomePage } from './HomePage';
-import { AggregateHomePage } from './AggregateHomePage';
 import { HomeBlockSection } from '../model/BookSource';
 import { FavoritePage } from './FavoritePage';
 import { ReadingStatsPage } from './ReadingStatsPage';
@@ -690,10 +689,10 @@ export struct MainPage {
     const themeIcon: ResourceStr | undefined = customIcon === undefined ? ThemeIcons.resolve(role) : undefined;
     // HdsTabs 会复用符号节点，恢复默认时须显式清除自选图片及其尺寸。
     const symbol: TabBarSymbol = {
-      normal: new SymbolGlyphModifier(icon).fontSize(24).width(24).height(24)
+      normal: new SymbolGlyphModifier(icon).fontSize(24).width(28).height(28)
         .fontColor([$r('sys.color.font_primary')]).backgroundImage('', ImageRepeat.NoRepeat)
         .backgroundImageSize(ImageSize.Auto).backgroundImagePosition(Alignment.Center),
-      selected: new SymbolGlyphModifier(icon).fontSize(26).width(26).height(26)
+      selected: new SymbolGlyphModifier(icon).fontSize(26).width(28).height(28)
         .fontColor([AppColor.Brand]).backgroundImage('', ImageRepeat.NoRepeat)
         .backgroundImageSize(ImageSize.Auto).backgroundImagePosition(Alignment.Center)
     };
@@ -729,7 +728,8 @@ export struct MainPage {
       })
       .iconStyle({ selectedColor: selectedColor, unselectedColor: normalColor })
       .layoutMode(LayoutMode.VERTICAL)
-      .verticalAlign(VerticalAlign.Center);
+      .verticalAlign(VerticalAlign.Center)
+      .symmetricExtensible(true);
   }
 
   /**
@@ -1018,6 +1018,8 @@ export struct MainPage {
     HomePage({
       visible: this.currentTab === 0,
       active: this.tabContentActive,
+      onRankTouch: (touching: boolean): void => { this.aggregateRankTouching = touching; },
+      onAggregateBookTap: (id: string): void => { this.navigateToBook(id, '', 0, true); },
       bottomTabInset: this.bottomTabInset(),
       miniPlayerVisible: this.miniPlayerVisible(),
       onOpenReader: (book: Book, onReturn: () => void, resourceIndex?: number): void => {
@@ -1058,19 +1060,7 @@ export struct MainPage {
   private mainTabContents(): void {
         TabContent() {
           Stack() {
-            if (this.generalSettings.aggregateHome) {
-              AggregateHomePage({
-                onSearchTap: (): void => { this.navStack.pushPathByName('search', null); },
-                onRankTouch: (touching: boolean): void => { this.aggregateRankTouching = touching; },
-                active: this.currentTab === 0 && this.tabContentActive,
-                bottomInset: this.bottomTabInset() + (this.miniPlayerVisible() ? 64 : 0),
-                onBookTap: (id: string): void => { this.navigateToBook(id, '', 0, true); },
-                onScrollerReady: (scroller: Scroller): void => { this.registerTabScroller(0, scroller); },
-                onContentScroll: (offset: number, state: ScrollState): void => { this.onContentScroll(0, offset, state); }
-              })
-            } else {
-              this.classicHome()
-            }
+            this.classicHome()
           }.width('100%').height('100%')
           // 播控转场只缓存首页底图，避免榜单实时材质随上层动画逐帧重采样。
           .freeze(this.playerTransitionState.active)
@@ -1151,6 +1141,8 @@ export struct MainPage {
       this.mainTabContents()
     }
 
+      .barMode(BarMode.Fixed)
+      .barHeight(FLOATING_TAB_HEIGHT)
       .barOverlap(true)
       .barPosition(BarPosition.End)
       .vertical(false)

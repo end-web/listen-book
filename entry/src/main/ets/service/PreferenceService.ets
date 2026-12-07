@@ -9,7 +9,7 @@ import { MembershipState } from '../model/MembershipState';
 import { preferences } from '@kit.ArkData';
 import { i18n } from '@kit.LocalizationKit';
 import { ReadingSessionService } from './ReadingSessionService';
-import { common, ConfigurationConstant } from '@kit.AbilityKit';
+import { application, common, ConfigurationConstant, Want } from '@kit.AbilityKit';
 import { emitter } from '@kit.BasicServicesKit';
 import { Book, Chapter } from '../model/Book';
 import { AppAppearance } from '../model/AppAppearance';
@@ -1402,7 +1402,14 @@ export class PreferenceService {
     const store = await PreferenceService.ensureStore();
     await store.put(KEY_APP_LANGUAGE, language);
     await store.flush();
+    // 应用语言切换会更新窗口配置，系统调用保持在主线程。
     i18n.System.setAppPreferredLanguage(language);
+    const restartWant: Want = {
+      bundleName: 'com.huan.listenbook',
+      moduleName: 'entry',
+      abilityName: 'EntryAbility'
+    };
+    application.getApplicationContext().restartApp(restartWant);
   }
 
   static async setColorMode(mode: number): Promise<void> {

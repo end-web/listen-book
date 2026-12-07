@@ -1,5 +1,6 @@
 import { ReaderFloatingService } from '../service/text/ReaderFloatingService';
 import { PlatformCompat } from '../utils/PlatformCompat';
+import { AppLocale } from '../utils/AppLocale';
 import lazy { WearableRuntime } from '../service/wearable/WearableRuntime';
 import lazy { MedalService } from '../service/MedalService';
 import { AVSessionService } from '../service/AVSessionService';
@@ -38,6 +39,7 @@ import { PlayerState, PLAYER_STATE_KEY } from '../model/PlayerState';
 import { configureArkWebSecurity } from '../service/builtin/ArkWebSecurityConfig';
 import lazy { CONTINUATION_PAYLOAD_KEY, ContinuationService } from '../service/ContinuationService';
 import { LocalRuleSourceRepository } from '../service/rulesource/LocalRuleSourceRepository';
+import { CloudDriveStore } from '../service/clouddrive/CloudDriveStore';
 import { LocalRuleTlsTrustStore } from '../service/rulesource/LocalRuleTlsTrustStore';
 import { EVT_READER_TYPOGRAPHY_CHANGED } from '../model/TextReading';
 import { FileOpenRouting } from '../utils/FileOpenRouting';
@@ -83,6 +85,7 @@ export default class EntryAbility extends UIAbility {
   private playbackBound: boolean = false;
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    AppLocale.updateLanguage(this.context.config.language);
     DiagnosticLogService.init(this.context);
     AppFaultService.initialize();
     DiagnosticLogService.lastExit(launchParam.lastExitReason, launchParam.lastExitMessage ?? '');
@@ -114,6 +117,7 @@ export default class EntryAbility extends UIAbility {
     DownloadService.getInstance().setContext(this.context);
     // 书架资源使用持久目录，启动旧缓存迁移
     DataService.setContext(this.context);
+    CloudDriveStore.instance.setContext(this.context);
     SourceTestTaskService.setContext(this.context);
     this.captureContinuation(want, launchParam);
 
@@ -620,6 +624,7 @@ export default class EntryAbility extends UIAbility {
 
   /** 系统深浅色切换时,同步状态栏字色,避免深色模式下黑字看不见 */
   onConfigurationUpdate(newConfig: Configuration): void {
+    AppLocale.updateLanguage(newConfig.language);
     if (PlatformCompat.wearable) return;
     if (newConfig.colorMode !== undefined) {
       AppAppearance.current.darkMode = newConfig.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;

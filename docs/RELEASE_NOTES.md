@@ -1,3 +1,32 @@
+# 1.1.36 更新日志（2026-12-07）
+
+本次更新聚焦 AI 配置、连续朗读与阅读体验。
+
+1. AI 配置新增 DeepSeek、GPT、Claude、Kimi、千问与自定义服务快捷标签，切换时保留各项填写内容和模型列表，配置更便捷。
+2. DeepSeek 新增“关闭、低、高、最高”思考强度选择，聊天、阅读分析与角色配音共用所选设置。
+3. 阅读位置与朗读位置独立保存，退出听书后回到原有阅读位置，优化阅读与收听之间的切换。
+4. 优化声桥华为阅读音色的长句合成、音频处理与重试，改善多角色朗读衔接及播放按钮状态。
+5. 完善 MOBI 混合格式电子书的图片识别与提取，提升正文插图兼容性。
+6. 优化书籍详情首次打开、封面展开与返回动画，改善页面背景衔接及单行底栏布局。
+
+## 发布配置
+
+- 版本代码：1046001，构建号：1；沿用 Release SDK 26.0.0.105、现有发布签名和会员购买配置。
+- 邀请测试覆盖全部现有测试组，开启平台发布通知，关闭上架自检与自检报告通知，选择即刻生效，测试期为 7 天。
+- 发布归档目录：`artifacts/releases/1.1.36-1046001/`。
+
+## 构建与发布记录
+
+- Release APP 构建成功，`product=release`、`buildMode=release`，耗时 6 分 52 秒。构建工具等待达到 300 秒后，后台进程继续编译；本轮 Hvigor 报告记录 `BUILD SUCCESSFUL`，打包与发布签名任务均为 `success`。
+- 文件级 ArkTS 服务返回初始化中；完整 Release 编译已完成代码与资源编译。本轮设备交互效果由测试组继续反馈。
+- 软件包已上传，版本 ID：`2100170412427065600`，软件包 ID：`2100176384621064512`；平台正在解析软件包。
+- 全部测试组已绑定：简听外部体验 356 人、内测组 1 人，共 357 人；两组均为 `bind=1`，版本与测试任务均保存 `needNotify=1`。
+- 已保存 `onshelfSelfDetect=0`、`onshelfSelfDetectNotice=0`，平台查询显示自检任务为空。测试时间为北京时间 2026-12-07 16:35:56 至 2026-12-14 16:35:56。
+- 发布签名 APP、混淆映射与正式更新说明已存入本版本归档目录。
+- 已读取在线 [邀测流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/scene/inviteTest.md)、[版本接口说明](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/commands/test.md)、[构建技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/04-tools/deveco/deveco-studio-hvigor/SKILL.md)与 [ArkTS 检查技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)，使用本机现有工具执行。
+
+---
+
 # 1.1.35 更新日志（2026-12-04）
 
 本次更新聚焦书源校验效率、连续朗读及阅读体验。

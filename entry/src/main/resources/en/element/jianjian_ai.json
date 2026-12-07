@@ -1,5 +1,16 @@
 {
   "string": [
+    { "name": "jianjian_ai_thinking", "value": "Thinking effort" },
+    { "name": "jianjian_ai_thinking_off", "value": "Off" },
+    { "name": "jianjian_ai_thinking_low", "value": "Low" },
+    { "name": "jianjian_ai_thinking_high", "value": "High" },
+    { "name": "jianjian_ai_thinking_max", "value": "Max" },
+    { "name": "jianjian_ai_preset_deepseek", "value": "DeepSeek" },
+    { "name": "jianjian_ai_preset_gpt", "value": "GPT" },
+    { "name": "jianjian_ai_preset_claude", "value": "Claude" },
+    { "name": "jianjian_ai_preset_kimi", "value": "Kimi" },
+    { "name": "jianjian_ai_preset_qwen", "value": "Qwen" },
+    { "name": "jianjian_ai_preset_custom", "value": "Custom" },
     {
       "name": "jianjian_settings_title",
       "value": "Jianjian AI configuration"
@@ -94,7 +105,7 @@
     },
     {
       "name": "jianjian_ai_protocol_hint",
-      "value": "Supports OpenAI compatible interface. You can fill in the basic address or the complete conversation interface address. It is recommended to use HTTPS."
+      "value": "Select a tab to use an official API address. Custom supports OpenAI compatible APIs with a base URL or full chat endpoint. HTTPS is recommended."
     },
     {
       "name": "jianjian_ai_model",

@@ -78,6 +78,16 @@
   process
 
 -keep-property-name
+  # SMB native connection and directory fields.
+  server
+  share
+  username
+  password
+  domain
+  size
+  modified
+  mount
+  unmount
   EpubParserService
   PdfImportService
   CbaImportService

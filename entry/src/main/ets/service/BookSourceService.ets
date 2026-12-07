@@ -1,6 +1,7 @@
 import { AppLocale } from '../utils/AppLocale';
 import { BookCoverPolicy } from '../utils/BookCoverPolicy';
 import { DataService } from './DataService';
+import { CloudDriveService } from './clouddrive/CloudDriveService';
 /** 用户导入规则源的统一内容门面。 */
 import { AudioSource, Book, Chapter } from '../model/Book';
 import { BookInfo, BookSource, SearchResult, TocItem } from '../model/BookSource';
@@ -39,6 +40,7 @@ export interface ExploreFetchResult {
 export interface AudioRequestInfo {
   url: string;
   headers: Record<string, string>;
+  expiresAt?: number;
   /** 由导入源明确解析出的地址，允许与无后缀章节直链相同。 */
   resolved?: boolean;
 }
@@ -166,6 +168,11 @@ export class BookSourceService {
 
   /** 目录任务独立于页面生命周期；重进详情复用任务，播放时继续补全同一份章节数组。 */
   static async loadAudioBook(book: Book, onUpdate: (book: Book) => void): Promise<Book> {
+    if (book.sourceUrl.startsWith(CloudDriveService.scheme)) {
+      const value = await CloudDriveService.instance.reloadAudio(book);
+      onUpdate(value);
+      return value;
+    }
     const active = BookSourceService.audioLoads.get(book.id);
     if (active !== undefined) {
       active.listeners.push(onUpdate);
@@ -602,6 +609,7 @@ export class BookSourceService {
   static async getBookInfo(source: BookSource, bookUrl: string,
     _variables?: Record<string, string>, request?: LightSourceRequest): Promise<BookInfo | null> {
     if (request?.isCancelled()) return null;
+    if (source.bookSourceUrl.startsWith(CloudDriveService.scheme)) return CloudDriveService.instance.bookInfo(source.bookSourceUrl, bookUrl);
     const localSource = await BookSourceService.resolveLocalSource(source);
     if (request?.isCancelled()) return null;
     return localSource === undefined ? null : LocalRuleDispatcher.getBookInfo(
@@ -612,6 +620,11 @@ export class BookSourceService {
     _variables?: Record<string, string>, bookName?: string,
     onBatch?: (items: TocItem[]) => void, request?: LightSourceRequest): Promise<TocItem[]> {
     if (request?.isCancelled()) return [];
+    if (source.bookSourceUrl.startsWith(CloudDriveService.scheme)) {
+      const items = await CloudDriveService.instance.bookToc(source.bookSourceUrl, tocUrl);
+      if (onBatch !== undefined) onBatch(items);
+      return items;
+    }
     const seen = new Set<string>();
     const unique: TocItem[] = [];
     const append = (batch: TocItem[]): void => {
@@ -635,6 +648,9 @@ export class BookSourceService {
 
   static async getAudioUrl(source: BookSource, chapterUrl: string,
     _variables?: Record<string, string>): Promise<string> {
+    if (source.bookSourceUrl.startsWith(CloudDriveService.scheme)) {
+      return (await CloudDriveService.instance.resolve(source.bookSourceUrl, chapterUrl)).url;
+    }
     const localSource = await BookSourceService.resolveLocalSource(source);
     return localSource === undefined
       ? chapterUrl : LocalRuleDispatcher.getAudioUrl(
@@ -644,6 +660,10 @@ export class BookSourceService {
   static async resolveAudioRequest(source: BookSource, chapterUrl: string,
     variables?: Record<string, string>, chapterVariables?: Record<string, string>,
     request?: LightSourceRequest): Promise<AudioRequestInfo> {
+    if (source.bookSourceUrl.startsWith(CloudDriveService.scheme)) {
+      const result = await CloudDriveService.instance.resolve(source.bookSourceUrl, chapterUrl);
+      return { url: result.url, headers: result.headers, expiresAt: result.expiresAt, resolved: true };
+    }
     const localSource = await BookSourceService.resolveLocalSource(source);
     if (localSource !== undefined) {
       const scopedVariables = BookSourceService.mergeVariables(

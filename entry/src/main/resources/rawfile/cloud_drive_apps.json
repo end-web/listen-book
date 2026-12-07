@@ -1,0 +1,7 @@
+{
+  "huaweiClientId": "120163577",
+  "huaweiRedirectUri": "https://hos-book.github.io/HarmonyOS-book/",
+  "huaweiScope": "openid profile https://www.huawei.com/auth/drive.readonly",
+  "guangyaClientId": "aMe-8VSlkrbQXpUR",
+  "guangyaProjectId": "356jld6jjlbjvygi5v9"
+}

@@ -191,14 +191,20 @@ export class ShengqiaoSynthesis {
       return this.request(ShengqiaoPluginService.instance.secret(1), body, headers, true);
     });
     if (!(response instanceof ArrayBuffer)) throw new ShengqiaoFailure('shengqiao_audio');
-    const parsed = parseContainerInfo(new Uint8Array(response), voice.sampleRate);
-    if (parsed.pcm === null || parsed.pcm.length === 0) {
-      DiagnosticLogService.info('tts.shengqiao.audio.empty',
-        `channel=huawei; chars=${text.length}; bytes=${response.byteLength}`);
+    const data = new Uint8Array(response);
+    if (data[0] === 0x7B) {
+      const json = util.TextDecoder.create('utf-8').decodeToString(data);
+      const code = /"(?:resultCode|errorCode|rtnCode|code)"\s*:\s*"?([A-Za-z0-9_.-]+)"?/.exec(json);
+      DiagnosticLogService.info('tts.shengqiao.business.failed',
+        `channel=huawei; code=${code === null ? 'unreported' : code[1]}; chars=${text.length}; bytes=${response.byteLength}`);
       throw new ShengqiaoFailure('shengqiao_audio', 200, true);
     }
-    if (parsed.hasMp3) {
-      if (depth >= 2 || text.length < 2) throw new ShengqiaoFailure('shengqiao_audio');
+    const parsed = parseContainerInfo(data, voice.sampleRate);
+    const expectedBytes = text.length * voice.sampleRate * 0.12 * 2;
+    if (parsed.hasMp3 && (parsed.pcm === null || parsed.pcm.length < expectedBytes)) {
+      DiagnosticLogService.info('tts.shengqiao.audio.mixed',
+        `channel=huawei; chars=${text.length}; depth=${depth}; pcmBytes=${parsed.pcm?.length ?? 0}; bytes=${response.byteLength}`);
+      if (depth >= 2 || text.length < 2) throw new ShengqiaoFailure('shengqiao_audio', 200, true);
       const middle = Math.floor(text.length / 2);
       let cut = -1;
       for (const punctuation of '。！？；，、') {
@@ -209,6 +215,11 @@ export class ShengqiaoSynthesis {
       const left = await this.huaweiChunk(text.substring(0, cut + 1), voice, depth + 1);
       const right = await this.huaweiChunk(text.substring(cut + 1), voice, depth + 1);
       return concatPcm([left, right], voice.sampleRate, 120);
+    }
+    if (parsed.pcm === null || parsed.pcm.length === 0) {
+      DiagnosticLogService.info('tts.shengqiao.audio.empty',
+        `channel=huawei; chars=${text.length}; bytes=${response.byteLength}`);
+      throw new ShengqiaoFailure('shengqiao_audio', 200, true);
     }
     return parsed.pcm;
   }

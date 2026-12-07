@@ -1,0 +1,233 @@
+{
+  "string": [
+    { "name": "drive_smb_endpoint", "value": "SMB address, e.g. smb://192.168.1.10/books" },
+    { "name": "drive_smb_domain", "value": "Domain or workgroup (optional)" },
+    { "name": "drive_smb_address_hint", "value": "Enter a server and share, e.g. smb://192.168.1.10/books" },
+    { "name": "drive_smb_hint", "value": "Enter your computer or NAS share address and account. The mount folder is a path inside the share. Your device needs network access to the server." },
+    { "name": "drive_smb_connect_failed", "value": "SMB connection failed. Check the server, share name, account and network connection." },
+    {
+      "name": "drive_title",
+      "value": "Cloud drives"
+    },
+    {
+      "name": "drive_add",
+      "value": "Add cloud drive"
+    },
+    {
+      "name": "drive_aliyun",
+      "value": "Aliyun Drive"
+    },
+    {
+      "name": "drive_baidu",
+      "value": "Baidu Netdisk"
+    },
+    {
+      "name": "drive_115",
+      "value": "115 Drive"
+    },
+    {
+      "name": "drive_123",
+      "value": "123 Drive"
+    },
+    {
+      "name": "drive_quark",
+      "value": "Quark Drive"
+    },
+    {
+      "name": "drive_189",
+      "value": "Tianyi Drive"
+    },
+    {
+      "name": "drive_huawei",
+      "value": "Huawei Drive"
+    },
+    {
+      "name": "drive_guangya",
+      "value": "Guangya Drive"
+    },
+    {
+      "name": "drive_alist",
+      "value": "Alist"
+    },
+    {
+      "name": "drive_openlist",
+      "value": "OpenList"
+    },
+    {
+      "name": "drive_smb",
+      "value": "SMB"
+    },
+    {
+      "name": "drive_webdav",
+      "value": "WebDAV"
+    },
+    {
+      "name": "drive_storage_pending",
+      "value": "Cloud drive storage is preparing"
+    },
+    {
+      "name": "drive_authorize_again",
+      "value": "Please authorize this drive again"
+    },
+    {
+      "name": "drive_permission",
+      "value": "Check the account file permissions"
+    },
+    {
+      "name": "drive_rate_limit",
+      "value": "Too many requests. Try again shortly"
+    },
+    {
+      "name": "drive_http_error",
+      "value": "Drive request failed (%s)"
+    },
+    {
+      "name": "drive_invalid_source",
+      "value": "Refresh the resource address and try again"
+    },
+    {
+      "name": "drive_request_failed",
+      "value": "Drive request failed. Try again"
+    },
+    {
+      "name": "drive_pagination_failed",
+      "value": "Directory pagination interrupted. Refresh to retry"
+    },
+    {
+      "name": "drive_app_config_pending",
+      "value": "Dedicated app configuration is pending"
+    },
+    {
+      "name": "drive_service_pending",
+      "value": "Service integration pending"
+    },
+    {
+      "name": "drive_auth_failed",
+      "value": "Authorization failed. Start again"
+    },
+    {
+      "name": "drive_auth_expired",
+      "value": "Authorization ended. Start again"
+    },
+    {
+      "name": "drive_resource_library",
+      "value": "Resource library"
+    },
+    {
+      "name": "drive_backup_library",
+      "value": "Backup drive"
+    },
+    {
+      "name": "drive_mount_missing",
+      "value": "Mount this drive first"
+    },
+    {
+      "name": "drive_downloading",
+      "value": "Downloading and preparing the resource…"
+    },
+    {
+      "name": "drive_empty",
+      "value": "Add a drive to browse files, listen and read"
+    },
+    {
+      "name": "drive_retry",
+      "value": "Refresh"
+    },
+    {
+      "name": "drive_remove",
+      "value": "Remove mount"
+    },
+    {
+      "name": "drive_remove_hint",
+      "value": "Online audio linked to this mount will stop resolving. Imported books stay on this device."
+    },
+    {
+      "name": "drive_manage",
+      "value": "Manage drive"
+    },
+    {
+      "name": "drive_reauthorize",
+      "value": "Authorize again"
+    },
+    {
+      "name": "drive_name",
+      "value": "Display name (optional)"
+    },
+    {
+      "name": "drive_endpoint",
+      "value": "Server URL, e.g. https://example.com/dav"
+    },
+    {
+      "name": "drive_root_path",
+      "value": "Root path, e.g. /books"
+    },
+    {
+      "name": "drive_username",
+      "value": "Username (optional)"
+    },
+    {
+      "name": "drive_password",
+      "value": "Password"
+    },
+    {
+      "name": "drive_token",
+      "value": "Access token (alternative to username and password)"
+    },
+    {
+      "name": "drive_server_hint",
+      "value": "Enter the server address and credentials. Select a preferred folder after connecting."
+    },
+    {
+      "name": "drive_auth_hint",
+      "value": "Authorize through the drive sign-in page or QR code. Credentials are stored encrypted on this device."
+    },
+    {
+      "name": "drive_scan_hint",
+      "value": "Scan with the drive app and confirm authorization"
+    },
+    {
+      "name": "drive_confirm_phone",
+      "value": "Scanned. Confirm on your phone"
+    },
+    {
+      "name": "drive_connect",
+      "value": "Connect"
+    },
+    {
+      "name": "drive_authorize",
+      "value": "Authorize"
+    },
+    {
+      "name": "drive_connecting",
+      "value": "Connecting and reading the directory…"
+    },
+    {
+      "name": "drive_format_hint",
+      "value": "Select audio, TXT, EPUB, MOBI, CBA, PDF, HTML or ZIP files"
+    },
+    {
+      "name": "drive_set_root",
+      "value": "Use this folder as the mount root"
+    },
+    {
+      "name": "drive_show_all",
+      "value": "Browse all folders"
+    },
+    {
+      "name": "drive_root_saved",
+      "value": "Mount root updated"
+    },
+    {
+      "name": "drive_folder",
+      "value": "Folder"
+    },
+    {
+      "name": "drive_folder_empty",
+      "value": "This folder is empty"
+    },
+    {
+      "name": "drive_import_menu",
+      "value": "Import resources"
+    }
+  ]
+}

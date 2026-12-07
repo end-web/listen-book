@@ -1,5 +1,21 @@
 # 简听阅读当前交互说明
 
+2026-12-07：冷启动首次打开书籍详情时，导航容器从首帧保持透明，页面底色由详情背景层统一绘制。首页封面展开复用已缓存的原图，以等比缩放和居中裁切衔接榜单窄封面与详情原图；运动结束后以 120ms 淡出交接到详情封面，交接与原有正文、顶栏显现并行。返回首页同样采用等比缩放和裁切。
+
+验证：修改的 Index.ets 通过 ArkTS 检查，零错误，现有 HDS 能力与异常处理警告仍由工具报告。API 26 Release SDK 26.0.0.105 的 entry debug HAP 增量构建通过，已覆盖安装到 HUAWEI Mate 80；启动请求由系统以设备锁屏错误 10106102 拦下，设备动态复核待解锁后进行。
+
+本轮参考已读取的在线 [Navigation 转场技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-navigation-transition/SKILL.md)、[转场 API](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-navigation-transition/references/navigation-transition-api.md)与 [ArkUI 图片加载规则](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-performance-analysis/references/startup/image-loading.md)。用户原录屏已逐帧确认首次打开的整页白色闪帧和封面末段图像切换；修复后的冷启动首次打开、连续再次打开及返回首页的设备动态观感待实机复核。
+
+2026-12-07：按用户要求暂时隐藏“我的”和书架导入菜单中的网盘入口；书架导入按钮直接打开本地导入页，网盘页面、路由和接入实现继续保留。网盘页展示挂载名称、提供方与常用目录，可添加、重新授权和移除。添加页提供十二类入口，115、天翼、123 显示“待服务接入”；光鸭使用网页扫码模式，开放模式等待合作申请回复。阿里、夸克、光鸭通过二维码授权；百度、华为通过持有全局 Web 租约的隐私页面授权。华为专用 Web 应用、Drive Kit、官网回调及授权云函数版本 `1` 已配置，App 通过云函数交换和刷新令牌。Alist、OpenList、WebDAV 使用服务地址、挂载目录和账号凭据。SMB 使用每位用户自己的 `smb://服务器/共享名`、共享内目录、账号密码和可选域，App 原生直连 SMB2/3；音频读取经本机回环通道接入既有播放器与下载器，电子书沿用本地导入流程。
+
+目录按文件夹优先及自然文件名排序，长列表使用稳定 ID 的 `LazyForEach`。右上角菜单可设置当前目录为挂载入口、浏览全部目录和刷新。同目录音频组成章节，点击文件进入相应章节播放器；电子书首次下载解析后进入阅读器或漫画阅读器，并加入书架，再次打开复用本地书籍。ZIP 转入既有导入流程。移除挂载只移除连接配置与凭据，已导入电子书继续保留。页面沿用当前主题卡片、磨砂顶栏、圆形操作按钮、品牌色加载反馈与宽屏内容边距；底部安全区由滚动内容内部承担。
+
+本轮依据用户提供的 Word 接入说明，并读取在线 [ArkUI 开发指南](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)、[ArkTS 语法修复指南](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)、[废弃接口检查指南](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-deprecated-interface-checker/SKILL.md)及 [SDK 网络能力指南](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/sdk/hmos-one-sdk-skill/hmos-sdk-basic-skill/remote-communication-kit/hmos-remote-communication-kit-http/SUB_SKILL.md)。API 26 Release SDK 26.0.0.105 的 entry debug HAP 已构建通过，涵盖新增 SMB 的 arm64-v8a / x86_64 原生库与 ArkTS 接入；华为接入修改的独立 ArkTS 检查零错误，既有 URL 弃用提示继续保留。真实账号授权、SMB 服务器访问、资源播放与阅读、下载导出、续播及手机/折叠屏/平板/电脑视觉效果待设备与账号联调。115 于 2026-12-07 回复新增入驻申请已暂停审核；天翼、123 咨询邮件已发送，光鸭合作申请由用户确认已提交，后三个平台等待官方回复。
+
+2026-12-07：简简 AI 配置通过 DeepSeek、GPT、Claude、Kimi、千问及自定义标签切换服务地址，页面内各标签保留各自填写内容与模型列表。官方标签使用官方地址，自定义标签可编辑地址；Claude 使用官方 OpenAI 兼容对话接口及官方模型目录认证。阅读页保存实际显示的章节与字符位置，听书单独保存朗读位置；播放页与阅读浮动条的现有退出按钮完整释放听书状态，返回已有阅读页时保留阅读位置。单行底栏统一图标占位尺寸，显式固定栏高与等宽布局。
+
+本次依据已读取的在线 [ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)、[ArkTS 语法检索技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/SKILL.md)、[Claude 官方兼容接口](https://docs.anthropic.com/en/api/openai-sdk)与本机 Release SDK 26 声明实现。ArkTS 检查与构建完成，调试版已安装至手机；实机确认 DeepSeek 地址显示及 GPT 地址切换，其余标签、听书退出与重启续读、单行底栏视觉效果待后续核对。
+
 2026-12-04：HTTP 朗读的相邻音频已提前入队时，段落和章节交接保持播放态；暂停后沿用已有音频续播时直接切换为播放态。朗读准备提示复用标题副行，正文字幕区域保持原有高度和定位，避免加载状态切换引起上下跳动。朗读字幕支持手动浏览，触摸及惯性滚动期间暂停自动跟随；滚动停止 5 秒后平滑回到当前朗读句，再次触摸重新计时。
 
 2026-12-03：顶部搜索框左侧固定使用系统放大镜，图标形状独立于主题搜索素材，保留 17vp 尺寸、原有配色、布局与搜索点击行为。普通首页、榜单首页和聚合首页通过 `HomeSearchEntry` 共用此表现。ArkTS 检查通过；构建工具调用超时后，构建报告确认编译、打包和签名成功，Debug HAP 使用 Release SDK 26.0.0.105，最低 API 20、目标 API 26。设备主题切换效果待确认。
@@ -12,7 +28,11 @@
 
 本次沿用项目 Navigation 自定义转场与 ArkUI V2，参考已读取的在线 [封面展开指引](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-longtake-transition/SKILL.md)、[导航转场技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-navigation-transition/SKILL.md)及其 [API 参考](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-navigation-transition/references/navigation-transition-api.md)。
 
-2026-12-03：新增应用语言选择，提供跟随系统、简体中文和 English。手机、平板及电脑入口为“我的 → 设置 → 语言 / Language”，手表入口在首页；保存后提示重新打开应用。应用自有界面、阅读器、播放器、提示和桌面卡片使用英文资源，书籍正文、书源内容、用户输入与专有名称保留原文。英文长文案、折叠屏／平板／电脑窗口、桌面卡片及手表显示效果待设备验证。
+应用语言选择提供跟随系统、简体中文和 English。手机、平板及电脑入口为“我的 → 设置 → 语言 / Language”，手表入口在首页；保存后自动重启应用，以所选语言进入。应用自有界面、阅读器、播放器、提示和桌面卡片使用英文资源，书籍正文、书源内容、用户输入与专有名称保留原文。英文长文案、折叠屏／平板／电脑窗口、桌面卡片及手表显示效果待设备验证。
+
+2026-12-07：语言偏好异步持久化后，系统语言调用保持在主线程，随后通过 `ApplicationContext.restartApp` 自动重启 `EntryAbility`；手机和手表入口共用此流程，已移除手动重开的提示。该重启接口自 API 12 提供，已核对本机 API 26 Release SDK 声明，覆盖项目最低 API 20。固定业务文案首次解析后复用，带参数文案继续调用系统格式化；应用启动及语言配置变化时刷新缓存。Mate 80 的切换日志显示 `OS_TaskWorker` 触发 `CheckThread` 并终止进程，现已移除该语言后台任务。修复参考已读取的在线 [CppCrash 分析技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/06-solutions/stability/hmos-cppcrash-analysis/SKILL.md)、[多线程调用指南](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/06-solutions/stability/hmos-cppcrash-analysis/references/multithreading.md)及 [ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)。本轮已读取当前在线索引与根目录元数据。
+
+2026-12-07 验证结果：相关 ETS 文件的 ArkTS 检查零错误；API 26 Release SDK 26.0.0.105 的 entry debug HAP 增量构建与签名通过，已覆盖安装到 HUAWEI Mate 80。实机已执行 English → 简体中文、简体中文 → English，两个方向均自动重启并保留所选语言；重启后的首页、我的和设置页可继续操作，原跨线程闪退在本轮操作中零复现。手表入口已同步代码，硬件运行及交互耗时尚待专项验证。
 
 实现依据已读取的在线 [ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)、[应用本地化指南](https://gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/blob/main/02-development/sdk/hmos-one-sdk-skill/hmos-sdk-basic-skill/localization-kit/hmos-localization-kit-localization/SUB_SKILL.md)和 [应用首选语言指南](https://gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/blob/main/02-development/sdk/hmos-one-sdk-skill/hmos-sdk-basic-skill/localization-kit/hmos-localization-kit-internationalization/references/i18n-preferred-language.md)。`setAppPreferredLanguage` 已核对本机 API 26 Release SDK 声明，覆盖项目最低 API 20。
 
@@ -84,7 +104,15 @@
 
 ## 首页与搜索弹框
 
-聚合首页设置项当前隐藏，已保存的聚合首页状态继续由现有偏好和首页路由读取。顶部搜索与推荐、小说、听书、漫画四个频道共用沉浸光感标题栏。上滑时书卡从标题栏下方经过，频道持续可点。切换频道后，圆角榜单和瀑布流同步展示该频道作品并回顶，推荐频道穿插三类作品。榜单每列四本，横滑最多浏览二十本。瀑布流书卡展示封面、类型、书名，以及书源提供的作者和简介，简介最多三行。按容器宽度排版，低于 320 vp 用一列，320 至 599 vp 用两列，600 至 839 vp 用三列，840 vp 起用四至六列。点作品进入详情，下拉刷新已启用书源的发现内容。
+聚合首页顶部榜单使用紧凑的“精选榜单”标题行，右侧展示当前榜单作品数量与横滑提示。卡片背景叠加浅主题色渐变和柔和光晕，前三名使用金、银、铜小徽章，其余名次使用简洁数字；徽章配有深浅色资源。每列四本与右侧 24vp 原生渐隐沿用现有布局，渐隐贴齐卡片右边缘。
+
+聚合首页下拉刷新指示器在频道 Tab 与精选榜单之间随手势展开，刷新结束后收起；沿用品牌色与现有沉浸滚动布局。
+
+聚合首页频道 Tab 保留文字样式，选中项展示 30×6vp 的直角色条，文字底部叠在色条上方，左侧实色、右侧渐隐。切换时色条通过共享元素动画在 240ms 内平滑移动，文字大小与颜色同步过渡；榜单及瀑布流先用 80ms 淡出，再更新当前频道内容并回顶，用 160ms 淡入。“横滑浏览”提示仅展示文字。
+
+聚合首页的精选榜单与瀑布流书卡共用现有首页封面转场：从实际点击的封面展开详情，返回时收回原封面位置；两处出现的同一本书分别绑定各自封面。首页来源弹框的“全网榜单／聚合首页”入口与下方书源条目统一使用 48vp 高度。
+
+首页右上角来源弹框将“全网榜单”和“聚合首页”并排展示，选中后保存首页模式；聚合首页共用来源选择入口，可切回全网榜单或书源首页。设置页移除聚合首页开关。聚合首页沿用首页主题背景，导航状态栏文字与首页深浅色状态同步。书源卡片的勾选与右箭头靠右排列，为名称留出更多空间。顶部搜索与推荐、小说、听书、漫画四个频道共用沉浸光感标题栏。上滑时书卡从标题栏下方经过，频道持续可点。切换频道后，圆角榜单和瀑布流同步展示该频道作品并回顶，推荐频道穿插三类作品。榜单每列四本，横滑最多浏览二十本；列宽保留右侧内容露出，书名采用裁切，左侧清晰，右侧沿用原生 fadingEdge 效果，淡出宽度与首页 Tab 统一为 24vp，并贴齐卡片右边缘，左侧淡出位于卡片可见区域之外。搜索与频道使用原生沉浸光感标题，滚动内容经过标题背后；瀑布流采用滑动窗口布局、相邻行缓存和增量数据更新。瀑布流书卡展示封面、类型、书名，以及书源提供的作者和简介，简介最多三行。按容器宽度排版，低于 320 vp 用一列，320 至 599 vp 用两列，600 至 839 vp 用三列，840 vp 起用四至六列。点作品进入详情，下拉刷新已启用书源的发现内容。
 
 首页的发现筛选、筛选分组、全部分类，以及榜单排序和书源匹配，搜索页的筛选、指定书源和同书多源结果，通过原生 `bindMenu` 展示；首页书源选择与内嵌类型筛选使用同材质原生 `bindPopup`，以支持与底栏等宽的自适应内容。`ImmersiveMenu` 与设置页“默认打开”的 Select 共用 `AppMaterial.Sheet` 及旧系统磨砂回退；由系统决定圆角、阴影和展开/收起动效，书源浮层直接使用单层 Popup，其余菜单不嵌套额外 Menu 或底部 Sheet 转场。选项使用系统文字色，选中背景为 `sys.color.comp_background_tertiary`，跟随深浅模式；书源、类型、发现分组、发现选项及已选分类同时使用品牌色对勾，保留原有书源设置箭头。
 
@@ -1446,6 +1474,8 @@ EPUB 发布包保留动态模块导出名 `EpubParserService`、`createEpubReade
 本次依据已读取的 [ArkTS 语法技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/04-tools/deveco/deveco-native-flow/references/lang-syntax/SKILL.md)、[ArkUI 知识检索技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-knowledge-retriever/SKILL.md)，以及 [TextArea](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-knowledge-retriever/references/knowledges/04-components/basic/ts-basic-components-textarea.md)、[菜单绑定](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-knowledge-retriever/references/knowledges/08-dialog-menu/menu/ts-universal-attributes-menu.md)说明实现，保持 ArkUI V2，复用 `SettingsHintButton` 的版本守卫。
 
 AI 接入兼容 `GET /models` 与 `POST /chat/completions` 的服务，当前为文本聊天；模型能否用于聊天由对应服务支持情况决定。Key 随配置保存在本机独立加密数据库，不随应用导出备份。聊天页以简简头像和气泡居左、用户头像和气泡居右，气泡随文字收缩、最大宽度按当前容器约束，双方使用卡片色和主题浅色区分。输入框使用主题浅色，发送按钮始终显示主题实色，空内容点击提示输入；未配置时点击进入 AI 配置，回复中点击取消。移除大块阅听概况及阅听记录按钮，空会话只显示简短问候和发送范围说明。本地阅听反馈及空书架引导仍由浮动简简提供。只有主动发送消息才调用 AI；闲聊不附带正文或阅听数据，从文字阅读页提问则只发送当前已读边界内的本机片段，发送范围在页面说明。回复可复制，通用闲聊与每本书/书源会话分别在本机加密保存；退出可恢复，右上角垃圾桶确认后只清除当前会话。配置变化保留历史，退后台或页面隐藏取消请求并恢复待发送文字；取消和失败的半条问答不落盘。网络、鉴权、接口、限流和响应异常有对应提示，失败可重试。
+
+DeepSeek 配置在模型选择下方提供“关闭 / 低 / 高 / 最高”思考强度 Tab，随当前配置保存，默认高强度。AI 生成请求等待时限延长至 5 分钟，角色识别使用专属 JSON 提示词。详见 [ROLE_SPEECH.md](ROLE_SPEECH.md)。
 
 发送后立即在左侧显示简简头像、名称和等待气泡；等待气泡沿用回复气泡的颜色、圆角与对齐，内部显示主题色进度和“简简正在回复…”。收到回复后替换为正文；取消或失败时移除等待气泡并恢复待发送文字。
 

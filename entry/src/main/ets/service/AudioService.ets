@@ -1418,7 +1418,7 @@ export class AudioService {
       // 还会跳过 doPlayChapter 的解析重试。
       if (DownloadPolicy.isResolvedAudioUrl(pageUrl, audioUrl, requestInfo.resolved)) {
         // 前台首次解析也进入共享缓存，快速回听无需再次请求书源。
-        if (!this.state?.isLive) cache.rememberAudioRequest(chapter.id, audioUrl, requestInfo.headers);
+        if (!this.state?.isLive) cache.rememberAudioRequest(chapter.id, audioUrl, requestInfo.headers, requestInfo.expiresAt);
         chapter.source = { type: 'url', value: audioUrl };
         const r: AudioResolveResult = { headers: requestInfo.headers, success: true };
         return r;

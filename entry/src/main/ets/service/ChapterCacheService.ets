@@ -57,6 +57,7 @@ interface CacheEntry {
   resolvedUrl: string;
   headers: Record<string, string>;
   timestamp: number;
+  expiresAt: number;
 }
 
 interface FileCacheEntry {
@@ -351,16 +352,17 @@ export class ChapterCacheService {
     return task.promise;
   }
 
-  rememberAudioRequest(chapterId: string, resolvedUrl: string, headers: Record<string, string>): void {
+  rememberAudioRequest(chapterId: string, resolvedUrl: string, headers: Record<string, string>, expiresAt: number = 0): void {
     if (!this.isPreloadEnabled() || !resolvedUrl.startsWith('http')) return;
     if (!this.audioCache.has(chapterId)) this.evictUrlCache();
-    const entry: CacheEntry = { resolvedUrl: resolvedUrl, headers: headers, timestamp: Date.now() };
+    const entry: CacheEntry = { resolvedUrl: resolvedUrl, headers: headers, timestamp: Date.now(), expiresAt: expiresAt };
     this.audioCache.set(chapterId, entry);
   }
 
   private getFreshAudioEntry(chapterId: string): CacheEntry | undefined {
     const entry = this.audioCache.get(chapterId);
-    if (entry && (!Number.isFinite(entry.timestamp) || Date.now() - entry.timestamp >= AUDIO_URL_TTL_MS)) {
+    if (entry && (!Number.isFinite(entry.timestamp) || Date.now() - entry.timestamp >= AUDIO_URL_TTL_MS ||
+      (entry.expiresAt > 0 && Date.now() >= entry.expiresAt))) {
       this.audioCache.delete(chapterId);
       return undefined;
     }
@@ -624,7 +626,7 @@ export class ChapterCacheService {
         throw new Error(AppLocale.text($r('app.string.localized_chapter_cache_service_004')));
       }
       this.preloadFailureAt.delete(chapter.id);
-      this.rememberAudioRequest(chapter.id, requestInfo.url, requestInfo.headers);
+      this.rememberAudioRequest(chapter.id, requestInfo.url, requestInfo.headers, requestInfo.expiresAt);
     } catch (err) {
       if (this.isResolveCurrent(chapter.id, myClearGen, myPreloadGen)) this.markPreloadFailure(chapter.id);
       const message = err instanceof Error ? err.message : String(err);

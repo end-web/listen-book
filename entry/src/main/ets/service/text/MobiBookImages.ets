@@ -10,6 +10,23 @@ import { EpubContentProfile } from './EpubContentProfile';
 export class MobiBookImages {
   private saved: Map<number, string> = new Map<number, string>();
   private imageBytes: number = 0;
+  private hybridReferences: Map<string, number> | null = null;
+
+  private async recordIndex(fd: number, info: MobiBookInfo, tag: string): Promise<number> {
+    const attribute = /\srecindex\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+)(?=[\s/>]))/i.exec(tag);
+    if (attribute !== null) return Number(attribute[1] || attribute[2] || attribute[3]);
+    const embedded = /\s(?:src|(?:xlink:)?href)\s*=\s*["']kindle:embed:([0-9a-v]+)(?:\?[^"']*)?["']/i.exec(tag);
+    if (embedded !== null) return parseInt(embedded[1], 32);
+    const source = /\samzn-src-id\s*=\s*["']([^"']+)["']/i.exec(tag);
+    if (source !== null && info.hybridHeaderRecord > 0 && !info.kf8) {
+      if (this.hybridReferences === null) {
+        this.hybridReferences = await MobiBookParser.readHybridImageReferences(fd, info);
+      }
+      const record = this.hybridReferences.get(source[1]);
+      if (record !== undefined) return record;
+    }
+    throw new Error('import_mobi_image_missing');
+  }
 
   async body(context: common.Context, fd: number, info: MobiBookInfo,
     html: string, directory: string): Promise<string> {
@@ -22,11 +39,7 @@ export class MobiBookImages {
     let tag = pattern.exec(html);
     while (tag !== null) {
       output += html.substring(start, tag.index);
-      const attribute = /\srecindex\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+)(?=[\s/>]))/i.exec(tag[0]);
-      const embedded = /\s(?:src|(?:xlink:)?href)\s*=\s*["']kindle:embed:([0-9a-v]+)(?:\?[^"']*)?["']/i.exec(tag[0]);
-      if (attribute === null && embedded === null) throw new Error('import_mobi_image_missing');
-      const index = attribute !== null ? Number(attribute[1] || attribute[2] || attribute[3]) :
-        parseInt(embedded?.[1] ?? '', 32);
+      const index = await this.recordIndex(fd, info, tag[0]);
       let path = this.saved.get(index) ?? '';
       if (!path) {
         const bytes = await MobiBookParser.readImage(fd, info, index);

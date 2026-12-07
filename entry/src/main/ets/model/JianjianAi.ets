@@ -4,6 +4,7 @@ export class JianjianAiConfig {
   address: string = '';
   apiKey: string = '';
   model: string = '';
+  reasoningEffort: string = 'high';
 }
 
 export class JianjianAiSettings {

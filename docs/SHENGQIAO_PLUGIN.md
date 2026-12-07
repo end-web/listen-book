@@ -46,6 +46,10 @@
 
 实现参考本轮读取的轻页 [TtsPcmAudioPlayer](https://raw.githubusercontent.com/wip3l/qingye-reader/main/entry/src/main/ets/utils/TtsPcmAudioPlayer.ets)、[HttpTtsReader](https://raw.githubusercontent.com/wip3l/qingye-reader/main/entry/src/main/ets/utils/HttpTtsReader.ets)，以及在线 [长时任务技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/sdk/hmos-one-sdk-skill/hmos-sdk-basic-skill/background-tasks-kit/hmos-background-tasks-kit-continuous-task/SUB_SKILL.md)、[音频会话技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/sdk/hmos-one-sdk-skill/hmos-sdk-basic-skill/audio-kit/hmos-audio-kit-session-management/SUB_SKILL.md)与 [ArkTS 编译技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)。`getAudioTimestampInfoSync()` 的倍速和路由切换语义依据本机 Release SDK 26.0.0.105 声明，接口从 API 19 起可用。
 
+2026-12-07 华为阅读音色合成调整：混合 PCM/MP3 响应沿用上游按文字长度估算 PCM 时长的条件，PCM 足量时直接使用；PCM 缺失或偏短时先执行既有切句流程，再检查空音频。达到两层切分上限或单字切分终点时，将错误交给既有音频重试流程。HTTP 200 的 JSON 业务响应单独记录业务错误码，混合格式记录 PCM 字节数与切分深度，便于定位书馆先生连续朗读中的合成失败。记录仅包含错误码、字符数、音频大小与切分深度。修改文件的 ArkTS 静态检查通过，保留现有异常处理建议项；Release SDK 26.0.0.105 的 Debug HAP 构建成功，签名 HAP 的元数据为 Release、最低 API 20、目标 API 26。实机书馆先生连续朗读及原失败段落验证待完成。
+
+实现依据已读取的上游 `TtsServer.ets` 中 `synthHuawei` 采用的 `text.length * sampleRate * 0.12 * 2` PCM 长度估算，以及在线 [ArkTS 错误处理指引](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/docs/ArkTS-Language-Guide/02-Basic-Syntax/error-handling.md)。
+
 ## 来源
 
 - 上游仓库：https://github.com/zyt174/shengqiao-hap

@@ -2,8 +2,7 @@ import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { SliderGestureModifier } from '../utils/SliderGestureModifier';
 import { PlayerProgressSlider } from '../components/PlayerProgressSlider';
-import { TextReaderRouteParams, TextReadingPosition, ReaderJumpChapterEvent, EVT_READER_JUMP_CHAPTER } from '../model/TextReading';
-import { TextReadingProgressService } from '../service/text/TextReadingProgressService';
+import { TextReaderRouteParams } from '../model/TextReading';
 import { ChapterSheetActions } from '../components/ChapterSheetActions';
 import { ReaderSettingsPopup } from '../components/ReaderSettingsPopup';
 import { PlaybackWaveIcon } from '../components/PlaybackWaveIcon';
@@ -552,28 +551,14 @@ export struct PlayerPage {
     if (!book || this.isLeaving) return;
     this.isLeaving = true;
     const matches = this.speechState.bookId === book.id;
-    const chapterIndex = matches ? this.speechState.chapterIndex : -1;
-    const offset = matches ? this.speechState.charOffset : 0;
-    if (matches && !keepSpeaking) TextToSpeechService.getInstance().stop();
+    if (matches && !keepSpeaking) TextToSpeechService.getInstance().stop(false, true);
     SearchCache.put(book);
-    const context = this.getUIContext().getHostContext();
-    if (context && chapterIndex >= 0) {
-      await TextReadingProgressService.save(context, TextReadingPosition.atChar(book.id, chapterIndex, '',
-        offset, 0, book.chapters[chapterIndex]?.title ?? '')).catch((): void => {});
-    }
     const names = this.navStack.getAllPathName();
     for (let index = names.length - 2; index >= 0; index--) {
       if (names[index] !== 'reader') continue;
       const param: TextReaderRouteParams | null = JSON.parse(JSON.stringify(this.navStack.getParamByIndex(index)) || 'null');
       if (param !== null && param.bookId === book.id) {
         this.navStack.popToIndex(index);
-        if (chapterIndex >= 0 && !keepSpeaking) {
-          const event = new ReaderJumpChapterEvent();
-          event.bookId = book.id;
-          event.resourceIndex = chapterIndex;
-          event.charOffset = offset;
-          emitter.emit(EVT_READER_JUMP_CHAPTER, { data: event });
-        }
         return;
       }
     }

@@ -9,6 +9,18 @@ import { AdaptiveLayout } from '../utils/AdaptiveLayout';
 import { ListDataSource } from '../utils/ListDataSource';
 import { WindowUtils } from '../utils/WindowUtils';
 
+class JianjianAiPreset {
+  id: string;
+  label: Resource;
+  address: string;
+
+  constructor(id: string, label: Resource, address: string) {
+    this.id = id;
+    this.label = label;
+    this.address = address;
+  }
+}
+
 @ComponentV2
 export struct JianjianAiConfigPage {
   @Param navStack: NavPathStack = new NavPathStack();
@@ -21,6 +33,7 @@ export struct JianjianAiConfigPage {
   @Local address: string = '';
   @Local apiKey: string = '';
   @Local model: string = '';
+  @Local reasoningEffort: string = 'high';
   @Local ready: boolean = false;
   @Local busy: boolean = false;
   @Local saving: boolean = false;
@@ -28,6 +41,21 @@ export struct JianjianAiConfigPage {
   @Local showModels: boolean = false;
   @Local modelCount: number = 0;
   @Local filter: string = '';
+  @Local presetIndex: number = 0;
+  private presets: JianjianAiPreset[] = [
+    new JianjianAiPreset('custom', $r('app.string.jianjian_ai_preset_custom'), ''),
+    new JianjianAiPreset('deepseek', $r('app.string.jianjian_ai_preset_deepseek'), 'https://api.deepseek.com'),
+    new JianjianAiPreset('gpt', $r('app.string.jianjian_ai_preset_gpt'), 'https://api.openai.com/v1'),
+    new JianjianAiPreset('claude', $r('app.string.jianjian_ai_preset_claude'), 'https://api.anthropic.com/v1'),
+    new JianjianAiPreset('kimi', $r('app.string.jianjian_ai_preset_kimi'), 'https://api.moonshot.cn/v1'),
+    new JianjianAiPreset('qwen', $r('app.string.jianjian_ai_preset_qwen'), 'https://dashscope.aliyuncs.com/compatible-mode/v1')
+  ];
+  private presetDrafts: Map<number, JianjianAiConfig> = new Map<number, JianjianAiConfig>();
+  private presetModels: Map<number, string[]> = new Map<number, string[]>();
+  private readonly reasoningOptions: string[] = ['none', 'low', 'high', 'max'];
+  private readonly reasoningLabels: Resource[] = [$r('app.string.jianjian_ai_thinking_off'),
+    $r('app.string.jianjian_ai_thinking_low'), $r('app.string.jianjian_ai_thinking_high'),
+    $r('app.string.jianjian_ai_thinking_max')];
   private models: string[] = [];
   private modelSource: ListDataSource<string> = new ListDataSource<string>();
   private client: JianjianAiService = new JianjianAiService();
@@ -56,6 +84,10 @@ export struct JianjianAiConfigPage {
       let models: string[] = [];
       try { models = await JianjianAiService.loadCachedModels(context, config); } catch (_error) { /* 缓存失败仍可编辑配置 */ }
       if (!this.alive) return false;
+      const address = config.address.trim().replace(/\/+$/, '');
+      const presetIndex = this.presets.findIndex((preset: JianjianAiPreset): boolean => preset.address === address);
+      this.presetIndex = presetIndex >= 0 ? presetIndex : 0;
+      if (!address) config.address = this.presets[this.presetIndex].address;
       this.applyConfig(config, models);
       this.ready = true;
       return true;
@@ -69,6 +101,7 @@ export struct JianjianAiConfigPage {
     this.address = config.address;
     this.apiKey = config.apiKey;
     this.model = config.model;
+    this.reasoningEffort = config.reasoningEffort;
     this.models = models;
     this.modelCount = models.length;
     this.filter = '';
@@ -82,7 +115,44 @@ export struct JianjianAiConfigPage {
     config.address = this.address;
     config.apiKey = this.apiKey;
     config.model = this.model;
+    config.reasoningEffort = this.reasoningEffort;
     return config;
+  }
+
+  private selectPreset(index: number): void {
+    if (index === this.presetIndex) return;
+    this.presetDrafts.set(this.presetIndex, this.config());
+    this.presetModels.set(this.presetIndex, this.models);
+    this.invalidateModels();
+    this.presetIndex = index;
+    let config = this.presetDrafts.get(index);
+    if (!config) {
+      config = new JianjianAiConfig();
+      config.id = this.editingId;
+      config.address = this.presets[index].address;
+      config.name = this.presets[index].id === 'custom' ? '' : this.getUIContext().getHostContext()?.resourceManager
+        .getStringSync(this.presets[index].label.id) ?? '';
+    }
+    this.applyConfig(config, this.presetModels.get(index) ?? []);
+  }
+
+  @Builder
+  private presetTabs() {
+    Scroll() {
+      Row({ space: AppSpace.Xs }) {
+        ForEach(this.presets, (preset: JianjianAiPreset, index: number) => {
+          Button(preset.label, { type: ButtonType.Capsule })
+            .height(40).fontSize(AppFont.Body).fontWeight(FontWeight.Medium)
+            .fontColor(this.presetIndex === index ? AppColor.OnBrand : AppTheme.TextSecondary)
+            .backgroundColor(this.presetIndex === index ? AppColor.Brand : SecondaryPageTheme.surface())
+            .padding({ left: AppSpace.Md, right: AppSpace.Md })
+            .enabled(!this.saving && !this.busy)
+            .accessibilitySelected(this.presetIndex === index)
+            .id('jianjian-ai-preset-' + preset.id)
+            .onClick((): void => this.selectPreset(index))
+        }, (preset: JianjianAiPreset): string => preset.id)
+      }
+    }.width('100%').scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off)
   }
 
   private invalidateModels(): void {
@@ -249,6 +319,27 @@ export struct JianjianAiConfigPage {
   }
 
   @Builder
+  private reasoningTabs() {
+    Column({ space: AppSpace.Xs }) {
+      Text($r('app.string.jianjian_ai_thinking')).fontSize(AppFont.Body)
+        .fontWeight(FontWeight.Medium).fontColor(AppTheme.TextSecondary)
+      Row({ space: AppSpace.Xxs }) {
+        ForEach(this.reasoningOptions, (effort: string, index: number) => {
+          Button(this.reasoningLabels[index], { type: ButtonType.Capsule })
+            .layoutWeight(1).height(36).fontSize(AppFont.Body).fontWeight(FontWeight.Medium)
+            .fontColor(this.reasoningEffort === effort ? AppColor.OnBrand : AppTheme.TextSecondary)
+            .backgroundColor(this.reasoningEffort === effort ? AppColor.Brand : Color.Transparent)
+            .padding({ left: AppSpace.Xxs, right: AppSpace.Xxs })
+            .enabled(!this.saving && !this.busy).accessibilitySelected(this.reasoningEffort === effort)
+            .id('jianjian-ai-thinking-' + effort)
+            .onClick((): void => { this.reasoningEffort = effort; })
+        }, (effort: string): string => effort)
+      }.width('100%').padding(4).borderRadius(AppRadius.Lg)
+        .backgroundColor(SecondaryPageTheme.surface(AppTheme.SettingsBackground))
+    }.width('100%').alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
   private configForm() {
     Column({ space: AppSpace.Md }) {
       Column({ space: AppSpace.Sm }) {
@@ -271,6 +362,7 @@ export struct JianjianAiConfigPage {
           }.width('100%').height(32)
           TextInput({ text: this.address, placeholder: $r('app.string.jianjian_ai_address_hint') })
             .id('jianjian-ai-address').type(InputType.URL).maxLength(2048).height(48)
+            .enabled(this.presets[this.presetIndex].id === 'custom')
             .fontSize(AppFont.BodyL).fontColor(AppTheme.TextPrimary)
             .placeholderColor(AppTheme.TextTertiary).placeholderFont({ size: AppFont.Body })
             .caretColor(AppColor.Brand).padding({ left: AppSpace.Sm, right: AppSpace.Sm })
@@ -295,6 +387,9 @@ export struct JianjianAiConfigPage {
       }.width('100%').enabled(!this.saving && !this.busy)
       Divider().strokeWidth(0.5).color(AppTheme.Divider)
       this.modelField()
+      if (JianjianAiService.isDeepSeek(this.address)) {
+        this.reasoningTabs()
+      }
     }.width('100%').padding(AppSpace.Md).alignItems(HorizontalAlign.Start)
       .backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Lg)
   }
@@ -323,6 +418,7 @@ export struct JianjianAiConfigPage {
       Scroll() {
         Column({ space: AppSpace.Md }) {
           if (this.ready) {
+            this.presetTabs()
             this.configForm()
           } else if (!this.message) { InfinityLoadingIndicator({ indicatorSize: 32 }) }
           if (this.message) {

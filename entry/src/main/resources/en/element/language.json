@@ -17,12 +17,8 @@
       "value": "简体中文"
     },
     {
-      "name": "language_restart_hint",
-      "value": "Language saved. Reopen the app to apply."
-    },
-    {
       "name": "language_apply_hint",
-      "value": "Reopen the app to use the selected language."
+      "value": "The app restarts automatically to apply your language selection."
     },
     {
       "name": "widget_listen_label",

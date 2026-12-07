@@ -1,5 +1,6 @@
 /** 用户导入规则源的只读聚合入口。 */
 import { BookSource } from '../model/BookSource';
+import { CloudDriveService } from './clouddrive/CloudDriveService';
 import { LocalRuleSource } from '../model/LocalRuleSource';
 import { LocalRuleSourceRepository } from './rulesource/LocalRuleSourceRepository';
 import { emitter } from '@kit.BasicServicesKit';
@@ -56,6 +57,7 @@ export class SourceDataService {
 
   /** 单源热路径优先使用导入源缓存，未命中时查询独立数据库。 */
   static async getSourceByUrl(sourceUrl: string): Promise<BookSource | undefined> {
+    if (sourceUrl.startsWith(CloudDriveService.scheme)) return CloudDriveService.instance.sourceDescriptor(sourceUrl);
     const cached = SourceDataService.localSourcesByUrl.get(sourceUrl);
     if (cached !== undefined) return cached;
     const loading = SourceDataService.sourceLoads.get(sourceUrl);

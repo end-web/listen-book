@@ -1,5 +1,16 @@
 {
   "string": [
+    { "name": "jianjian_ai_thinking", "value": "思考强度" },
+    { "name": "jianjian_ai_thinking_off", "value": "关闭" },
+    { "name": "jianjian_ai_thinking_low", "value": "低" },
+    { "name": "jianjian_ai_thinking_high", "value": "高" },
+    { "name": "jianjian_ai_thinking_max", "value": "最高" },
+    { "name": "jianjian_ai_preset_deepseek", "value": "DeepSeek" },
+    { "name": "jianjian_ai_preset_gpt", "value": "GPT" },
+    { "name": "jianjian_ai_preset_claude", "value": "Claude" },
+    { "name": "jianjian_ai_preset_kimi", "value": "Kimi" },
+    { "name": "jianjian_ai_preset_qwen", "value": "千问" },
+    { "name": "jianjian_ai_preset_custom", "value": "自定义" },
     {
       "name": "jianjian_settings_title",
       "value": "简简AI配置"
@@ -94,7 +105,7 @@
     },
     {
       "name": "jianjian_ai_protocol_hint",
-      "value": "支持 OpenAI 兼容接口。可填写基础地址或完整对话接口地址，建议使用 HTTPS。"
+      "value": "切换上方标签可使用各家官方地址；自定义支持 OpenAI 兼容接口，可填写基础地址或完整对话接口地址，建议使用 HTTPS。"
     },
     {
       "name": "jianjian_ai_model",

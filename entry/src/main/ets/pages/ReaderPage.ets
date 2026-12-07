@@ -677,13 +677,13 @@ export struct ReaderPage {
 
   private async resolveStartPosition(book: Book): Promise<TextReadingPosition> {
     if (!this.context) return TextReadingPosition.of(book.id, 0, '', 0, this.chapterTitle(0));
-    if (this.speechState.active && this.speechState.bookId === book.id &&
-      !LibrarySyncActivity.remoteText.has(book.id)) {
-      return TextReadingPosition.atChar(book.id, this.speechState.chapterIndex, '', TextToSpeechService.getInstance().currentRawOffset(), 0, this.speechState.chapterTitle);
-    }
     if (this.targetResourceIndex >= 0) {
       const target = this.clampResourceIndex(this.targetResourceIndex, book.chapters.length);
       return TextReadingPosition.atChar(book.id, target, this.targetDomPos, 0, 0, this.chapterTitle(target));
+    }
+    if (this.speechState.playing && this.speechState.bookId === book.id &&
+      !LibrarySyncActivity.remoteText.has(book.id)) {
+      return TextReadingPosition.atChar(book.id, this.speechState.chapterIndex, '', TextToSpeechService.getInstance().currentRawOffset(), 0, this.speechState.chapterTitle);
     }
     const saved = await TextReadingProgressService.get(this.context, book.id);
     if (saved) {
@@ -1561,8 +1561,6 @@ export struct ReaderPage {
     this.readingTime.checkpoint(this.book, this.readerVisible && this.readingForeground && !this.leaving &&
       !this.loading && !this.onlineTextLoading && !this.speechState.playing);
     if (!this.context || !this.currentPosition) return;
-    if (this.speechState.active && this.speechState.bookId === this.bookId &&
-      (this.speechState.playing || !this.readerVisible)) return;
     const position = this.persistedPosition();
     if (!position) return;
     if (this.book && !this.loading && !TextToSpeechService.getInstance().state.playing) {
@@ -3532,7 +3530,7 @@ export struct ReaderPage {
             SymbolGlyph($r('sys.symbol.xmark')).fontSize(17).fontColor([this.palette.primary])
           }.width(40).height(40).padding(0).backgroundColor(Color.Transparent)
             .accessibilityText($r('app.string.tts_stop')).id('reader-speech-stop')
-            .onClick((): void => { TextToSpeechService.getInstance().stop(); })
+            .onClick((): void => { TextToSpeechService.getInstance().stop(false, true); this.saveProgress(); })
         }.width(140).height(48).padding(4)
       }.width(140).height(48).attributeModifier(new ReaderControlClip())
         // 内层统一淡化材质与控件，外层位置继续响应握持弹簧与实时拖动。

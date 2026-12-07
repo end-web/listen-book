@@ -2,18 +2,21 @@ import { common } from '@kit.AbilityKit';
 import { relationalStore } from '@kit.ArkData';
 import { util, url } from '@kit.ArkTS';
 import { rcp } from '@kit.RemoteCommunicationKit';
+import { DiagnosticLogService } from './DiagnosticLogService';
 import { JianjianAiConfig, JianjianAiSettings, JianjianAiMessage, JianjianAiError, JianjianAiErrorCode,
   JianjianAiPrompts, JIANJIAN_PROMPT_MAX_LENGTH } from '../model/JianjianAi';
 
 class ModelEntry { id: string = ''; }
 class ModelsResponse { data: ModelEntry[] = []; }
 class ReplyMessage { content: string = ''; refusal: string = ''; }
-class ReplyChoice { message: ReplyMessage = new ReplyMessage(); }
+class ReplyChoice { message: ReplyMessage = new ReplyMessage(); finish_reason: string = ''; }
 class ChatResponse { choices: ReplyChoice[] = []; }
 class ChatRequest {
   model: string = '';
   messages: JianjianAiMessage[] = [];
   stream: boolean = false;
+  max_tokens?: number;
+  reasoning_effort?: string;
 }
 
 /** Each page owns its cancellable connection. Credentials are excluded from exported backups. */
@@ -26,6 +29,7 @@ export class JianjianAiService {
       securityLevel: relationalStore.SecurityLevel.S2, encrypt: true, allowRebuild: false });
     await store.executeSql('CREATE TABLE IF NOT EXISTS config (id INTEGER PRIMARY KEY, address TEXT, api_key TEXT, model TEXT)');
     await store.executeSql('CREATE TABLE IF NOT EXISTS config_names (id INTEGER PRIMARY KEY, name TEXT)');
+    await store.executeSql('CREATE TABLE IF NOT EXISTS config_reasoning (id INTEGER PRIMARY KEY, effort TEXT)');
     await store.executeSql('CREATE TABLE IF NOT EXISTS config_selection (id INTEGER PRIMARY KEY, config_id INTEGER)');
     await store.executeSql('CREATE TABLE IF NOT EXISTS model_cache (id INTEGER PRIMARY KEY, address TEXT, api_key TEXT, models TEXT)');
     await store.executeSql('CREATE TABLE IF NOT EXISTS prompts (id INTEGER PRIMARY KEY, chat_prompt TEXT, book_prompt TEXT)');
@@ -84,8 +88,9 @@ export class JianjianAiService {
   static async loadSettings(context: common.Context): Promise<JianjianAiSettings> {
     const store = await JianjianAiService.store(context);
     const rows = await store.querySql('SELECT c.id, COALESCE(n.name, c.model), c.address, c.api_key, c.model, ' +
-      'CASE WHEN c.id = s.config_id THEN 1 ELSE 0 END FROM config c ' +
-      'LEFT JOIN config_names n ON c.id = n.id LEFT JOIN config_selection s ON s.id = 1 ORDER BY c.id');
+      'CASE WHEN c.id = s.config_id THEN 1 ELSE 0 END, COALESCE(r.effort, \'high\') FROM config c ' +
+      'LEFT JOIN config_names n ON c.id = n.id LEFT JOIN config_selection s ON s.id = 1 ' +
+      'LEFT JOIN config_reasoning r ON c.id = r.id ORDER BY c.id');
     try {
       const settings = new JianjianAiSettings();
       while (rows.goToNextRow()) {
@@ -95,6 +100,7 @@ export class JianjianAiService {
         config.address = rows.getString(2);
         config.apiKey = rows.getString(3);
         config.model = rows.getString(4);
+        config.reasoningEffort = rows.getString(6);
         settings.configs.push(config);
         if (rows.getLong(5) === 1) settings.selectedId = config.id;
       }
@@ -114,6 +120,8 @@ export class JianjianAiService {
         [valid.address, valid.apiKey, valid.model, valid.id]);
     }
     await store.executeSql('INSERT OR REPLACE INTO config_names (id, name) VALUES (?, ?)', [valid.id, valid.name]);
+    await store.executeSql('INSERT OR REPLACE INTO config_reasoning (id, effort) VALUES (?, ?)',
+      [valid.id, valid.reasoningEffort]);
     await store.executeSql('INSERT OR IGNORE INTO config_selection (id, config_id) SELECT 1, id FROM config ORDER BY id LIMIT 1');
     return valid;
   }
@@ -127,6 +135,7 @@ export class JianjianAiService {
     const store = await JianjianAiService.store(context);
     await store.executeSql('DELETE FROM model_cache WHERE id = ?', [id]);
     await store.executeSql('DELETE FROM config_names WHERE id = ?', [id]);
+    await store.executeSql('DELETE FROM config_reasoning WHERE id = ?', [id]);
     await store.executeSql('DELETE FROM config WHERE id = ?', [id]);
     await store.executeSql('DELETE FROM config_selection WHERE config_id = ?', [id]);
     await store.executeSql('INSERT OR IGNORE INTO config_selection (id, config_id) SELECT 1, id FROM config ORDER BY id LIMIT 1');
@@ -166,6 +175,7 @@ export class JianjianAiService {
     const valid = new JianjianAiConfig();
     valid.id = config.id;
     valid.name = config.name.trim() || config.model.trim();
+    valid.reasoningEffort = config.reasoningEffort;
     try {
       const parsed = url.URL.parseURL(config.address.trim());
       if (!['https:', 'http:'].includes(parsed.protocol) || !parsed.hostname || parsed.username || parsed.password ||
@@ -173,7 +183,6 @@ export class JianjianAiService {
       let path = parsed.pathname.replace(/\/+$/, '');
       // Accept an API base or a pasted endpoint, preserving provider-specific prefixes.
       path = path.replace(/\/(chat\/completions|models)$/, '');
-      if (!path) path = '/v1';
       valid.address = parsed.origin + path;
       valid.apiKey = config.apiKey.trim();
       valid.model = config.model.trim();
@@ -183,6 +192,10 @@ export class JianjianAiService {
       throw new JianjianAiError(JianjianAiErrorCode.MODEL);
     }
     return valid;
+  }
+
+  static isDeepSeek(address: string): boolean {
+    return ['https://api.deepseek.com', 'https://api.deepseek.com/v1'].includes(address.replace(/\/+$/, ''));
   }
 
   static parseModels(body: string): string[] {
@@ -204,6 +217,8 @@ export class JianjianAiService {
       const message = response.choices[0]?.message;
       const text = message && typeof message.content === 'string' ? message.content.trim() : '';
       const refusal = message && typeof message.refusal === 'string' ? message.refusal.trim() : '';
+      DiagnosticLogService.info('ai.reply', `choices=${response.choices.length}; ` +
+        `finish=${response.choices[0]?.finish_reason}; contentLength=${text.length}; refusalLength=${refusal.length}`);
       if (!text && !refusal) throw new Error('Empty reply');
       if ((text || refusal).length > 32000) throw new JianjianAiError(JianjianAiErrorCode.TOO_LARGE);
       return text || refusal;
@@ -220,16 +235,16 @@ export class JianjianAiService {
   }
 
   async chat(context: common.Context, messages: JianjianAiMessage[], prompt: string,
-    onSelected: (config: JianjianAiConfig) => void = (): void => {}): Promise<string> {
+    onSelected: (config: JianjianAiConfig) => void = (): void => {}, structured: boolean = false): Promise<string> {
     this.cancel();
     const generation = this.generation;
     const settings = await JianjianAiService.loadSettings(context);
     this.checkGeneration(generation);
     if (settings.configs.length === 0) throw new JianjianAiError(JianjianAiErrorCode.CONFIG);
     const request = new ChatRequest();
-    request.messages = [new JianjianAiMessage('system', prompt + '\n\n' +
+    request.messages = [new JianjianAiMessage('system', structured ? prompt : prompt + '\n\n' +
       '回复使用纯文本，保留段落和引用编号；标题单独成行，要点使用普通编号或短横线。' +
-      '不要输出 Markdown 标题、加粗、斜体或代码围栏标记。')];
+      '正文直接呈现段落、标题和引用，使用普通文字排版。')];
     // Bound conversation independently of displayed history. Book mode supplies only its bounded, user-invoked evidence.
     let characters = 0;
     const recent: JianjianAiMessage[] = [];
@@ -249,12 +264,17 @@ export class JianjianAiService {
       this.checkGeneration(generation);
       const config = JianjianAiService.normalize(settings.configs[(start + offset) % settings.configs.length], true);
       request.model = config.model;
+      request.max_tokens = config.address === 'https://api.anthropic.com/v1' ? 4096 : undefined;
+      request.reasoning_effort = JianjianAiService.isDeepSeek(config.address) ? config.reasoningEffort : undefined;
       let reply: string;
+      DiagnosticLogService.info('ai.chat.start', `model=${config.model}; effort=${request.reasoning_effort ?? 'default'}; structured=${structured}`);
       try {
         reply = JianjianAiService.parseReply(await this.send(config, '/chat/completions', 'POST',
-          JSON.stringify(request), generation));
+          JSON.stringify(request), generation, 300000));
       } catch (error) {
         this.checkGeneration(generation);
+        DiagnosticLogService.failure('ai.chat.failed', error,
+          `model=${config.model}; fallback=${offset + 1 < settings.configs.length}`);
         if (error instanceof JianjianAiError && [JianjianAiErrorCode.AUTH, JianjianAiErrorCode.ENDPOINT,
           JianjianAiErrorCode.LIMIT, JianjianAiErrorCode.NETWORK, JianjianAiErrorCode.SERVER,
           JianjianAiErrorCode.INVALID, JianjianAiErrorCode.TOO_LARGE].includes(error.code)) {
@@ -269,6 +289,7 @@ export class JianjianAiService {
         this.checkGeneration(generation);
       }
       onSelected(config);
+      DiagnosticLogService.info('ai.chat.complete', `model=${config.model}; replyLength=${reply.length}`);
       return reply;
     }
     throw lastError;
@@ -284,13 +305,18 @@ export class JianjianAiService {
     this.session = undefined;
   }
 
-  private async send(config: JianjianAiConfig, path: string, method: string, body: string, generation: number): Promise<string> {
+  private async send(config: JianjianAiConfig, path: string, method: string, body: string, generation: number,
+    transferMs: number = 60000): Promise<string> {
     const session = rcp.createSession();
     this.session = session;
     const headers: Record<string, string> = { 'Authorization': `Bearer ${config.apiKey}`,
       'Content-Type': 'application/json', 'Accept': 'application/json' };
+    if (config.address === 'https://api.anthropic.com/v1') {
+      headers['x-api-key'] = config.apiKey;
+      headers['anthropic-version'] = '2023-06-01';
+    }
     const request = new rcp.Request(config.address + path, method, headers, body || undefined);
-    request.configuration = { transfer: { autoRedirect: false, timeout: { connectMs: 15000, transferMs: 60000 } },
+    request.configuration = { transfer: { autoRedirect: false, timeout: { connectMs: 15000, transferMs: transferMs } },
       security: { remoteValidation: 'system' } };
     const chunks: Uint8Array[] = [];
     let total: number = 0;
@@ -305,6 +331,7 @@ export class JianjianAiService {
       if (generation !== this.generation) throw new JianjianAiError(JianjianAiErrorCode.CANCELLED);
       if (oversized) throw new JianjianAiError(JianjianAiErrorCode.TOO_LARGE);
       const status = response.statusCode;
+      DiagnosticLogService.info('ai.http.response', `model=${config.model}; status=${status}; bytes=${total}`);
       if (status === 401 || status === 403) throw new JianjianAiError(JianjianAiErrorCode.AUTH, status);
       if (status === 404 || status === 405) throw new JianjianAiError(JianjianAiErrorCode.ENDPOINT, status);
       if (status === 429) throw new JianjianAiError(JianjianAiErrorCode.LIMIT, status);
@@ -317,6 +344,7 @@ export class JianjianAiService {
       if (generation !== this.generation) throw new JianjianAiError(JianjianAiErrorCode.CANCELLED);
       if (oversized) throw new JianjianAiError(JianjianAiErrorCode.TOO_LARGE);
       if (error instanceof JianjianAiError) throw error;
+      DiagnosticLogService.failure('ai.http.transport', error, `model=${config.model}; bytes=${total}`);
       throw new JianjianAiError(JianjianAiErrorCode.NETWORK);
     } finally {
       session.close();

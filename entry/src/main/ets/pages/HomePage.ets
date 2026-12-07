@@ -50,6 +50,7 @@ import { LocalRuleSource } from '../model/LocalRuleSource';
 import { EVT_HOME_SOURCE_CHANGED, EVT_FAVORITES_CHANGED, PreferenceService } from '../service/PreferenceService';
 import { HomeSourceCategory, HomeSourceContent, HomeSourceService } from '../service/rulesource/HomeSourceService';
 import { RankingHomePage } from './RankingHomePage';
+import { AggregateHomePage } from './AggregateHomePage';
 import { RankingService } from '../service/ranking/RankingService';
 import { ReadingSession, SessionLocation } from '../service/ReadingSessionService';
 
@@ -119,6 +120,7 @@ class HomeLayoutReadyFrame extends FrameCallback {
 
 const SEARCH_FIELD_HEIGHT: number = 40;
 const SEARCH_FIELD_ROW_HEIGHT: number = 56;
+const HOME_SOURCE_MENU_ITEM_HEIGHT: number = 48;
 const CATEGORY_NAV_HEIGHT: number = 34;
 const CATEGORY_NAV_FADE_LENGTH: number = 24;
 const CATEGORY_NAV_ROW_HEIGHT: number = 48;
@@ -305,6 +307,9 @@ struct HomeLoadingSkeleton {
 export struct HomePage {
   @Param visible: boolean = true;
   @Param active: boolean = true;
+  @Local generalSettings: GeneralSettings = GeneralSettings.current;
+  @Event onRankTouch: (touching: boolean) => void = () => {};
+  @Event onAggregateBookTap: (id: string) => void = () => {};
   private homeAlive: boolean = false;
   private sourceReloadPending: boolean = false;
   private pendingHomeContent: HomeSourceContent | undefined = undefined;
@@ -441,6 +446,7 @@ export struct HomePage {
     WindowUtils.addReaderColorListener(this.statusBarColorListener);
     WindowUtils.addSafeAreaListener(this.safeAreaChangeHandler);
     this.onBackHandlerChange((): boolean => {
+      if (this.generalSettings.aggregateHome) return false;
       if (this.rankingMode) return this.rankingBackHandler?.() ?? false;
       if (this.selectedCategoryIndex === -1) return false;
       this.switchCategory(-1);
@@ -570,9 +576,13 @@ export struct HomePage {
     if (this.savingHomeSource || source === undefined) return;
     this.homeSourceIndex = index;
     this.homeSourceName = source.bookSourceName;
-    if (source.bookSourceUrl === this.currentSource?.bookSourceUrl) return;
     this.savingHomeSource = true;
     try {
+      await PreferenceService.setAggregateHome(false);
+      if (source.bookSourceUrl === this.currentSource?.bookSourceUrl) {
+        this.onScrollerReady(this.headerScroller);
+        return;
+      }
       // 与书源管理共用保存入口，由现有源变更事件刷新推荐和分类。
       await HomeSourceService.setSelectedSource(source.bookSourceUrl);
       this.showHomeSourceToast($r('app.string.home_source_saved'));
@@ -1312,7 +1322,7 @@ export struct HomePage {
   }
 
   private isHomeSourceSelected(source: LocalRuleSource): boolean {
-    return !this.rankingMode && source.bookSourceUrl === this.currentSource?.bookSourceUrl;
+    return !this.generalSettings.aggregateHome && !this.rankingMode && source.bookSourceUrl === this.currentSource?.bookSourceUrl;
   }
 
   private openHomeSourceSettings(sourceUrl: string): void {
@@ -1341,8 +1351,9 @@ export struct HomePage {
   @Computed
   get homeSourceMenuListMaxHeight(): number {
     const rows = Math.ceil(this.homeSourceMatchCount / this.homeSourceMenuColumns);
-    const contentHeight = rows * 48 + Math.max(0, rows - 1) * AppSpace.Sm;
-    return Math.min(contentHeight, Math.max(48, this.homeSourceMenuHeight - 88 - AppSpace.Xs * 4));
+    const contentHeight = rows * HOME_SOURCE_MENU_ITEM_HEIGHT + Math.max(0, rows - 1) * AppSpace.Sm;
+    return Math.min(contentHeight, Math.max(HOME_SOURCE_MENU_ITEM_HEIGHT,
+      this.homeSourceMenuHeight - HOME_SOURCE_MENU_ITEM_HEIGHT - SEARCH_FIELD_HEIGHT - AppSpace.Xs * 4));
   }
 
   private async changeHomeSourceMenuColumns(columns: number): Promise<void> {
@@ -1485,17 +1496,38 @@ export struct HomePage {
           Text($r('app.string.ranking_home')).fontSize(AppFont.Body)
             .fontColor($r('sys.color.font_primary')).layoutWeight(1)
             .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-          if (this.rankingMode) {
+          if (this.rankingMode && !this.generalSettings.aggregateHome) {
             SymbolGlyph($r('sys.symbol.checkmark')).fontSize(18).fontColor([AppColor.Brand])
               .width(20).flexShrink(0)
           }
-        }.layoutWeight(1).height(48).padding({ left: AppSpace.Sm, right: AppSpace.Sm })
+        }.layoutWeight(1).height(HOME_SOURCE_MENU_ITEM_HEIGHT).padding({ left: AppSpace.Sm, right: AppSpace.Sm })
           .borderRadius(AppRadius.Xl - AppSpace.Xs)
           .backgroundColor($r('sys.color.comp_background_tertiary'))
-          .accessibilitySelected(this.rankingMode)
+          .accessibilitySelected(this.rankingMode && !this.generalSettings.aggregateHome)
+          .onClick(async (): Promise<void> => {
+            this.homeSourceMenuVisible = false;
+            try {
+              await PreferenceService.setAggregateHome(false);
+              await PreferenceService.setHomeSourceUrl(RankingService.HOME_URL);
+            } catch (_error) {
+              this.showHomeSourceToast($r('app.string.rule_source_operation_failed'));
+            }
+          })
+        Row({ space: AppSpace.Xxs }) {
+          Text($r('app.string.settings_aggregate_home')).fontSize(AppFont.Body)
+            .fontColor($r('sys.color.font_primary')).layoutWeight(1)
+            .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+          if (this.generalSettings.aggregateHome) {
+            SymbolGlyph($r('sys.symbol.checkmark')).fontSize(18).fontColor([AppColor.Brand])
+              .width(20).flexShrink(0)
+          }
+        }.layoutWeight(1).height(HOME_SOURCE_MENU_ITEM_HEIGHT).padding({ left: AppSpace.Sm, right: AppSpace.Sm })
+          .borderRadius(AppRadius.Xl - AppSpace.Xs)
+          .backgroundColor($r('sys.color.comp_background_tertiary'))
+          .accessibilitySelected(this.generalSettings.aggregateHome)
           .onClick((): void => {
             this.homeSourceMenuVisible = false;
-            PreferenceService.setHomeSourceUrl(RankingService.HOME_URL).catch((): void => {
+            PreferenceService.setAggregateHome(true).catch((): void => {
               this.showHomeSourceToast($r('app.string.rule_source_operation_failed'));
             });
           })
@@ -1523,7 +1555,7 @@ export struct HomePage {
           .accessibilityDescription(this.homeSourceKindLabel(this.homeSourceKind))
           .onClick((): void => { this.homeSourceKindMenuVisible = !this.homeSourceKindMenuVisible; })
           .id('home-source-menu-kind')
-      }.width('100%').height(48)
+      }.width('100%').height(HOME_SOURCE_MENU_ITEM_HEIGHT)
       Search({ value: this.homeSourceKeyword, placeholder: $r('app.string.rule_source_search_placeholder') })
         .width('100%').height(40).margin(0)
         .borderRadius(AppRadius.Xl - AppSpace.Xs)
@@ -1554,7 +1586,7 @@ export struct HomePage {
                     SymbolGlyph($r('sys.symbol.checkmark')).fontSize(18).fontColor([AppColor.Brand])
                       .width(20).flexShrink(0)
                   }
-                }.layoutWeight(1).height(48).padding({ left: AppSpace.Sm, right: AppSpace.Xxs })
+                }.layoutWeight(1).height(HOME_SOURCE_MENU_ITEM_HEIGHT).padding({ left: AppSpace.Sm, right: 0 })
                   .enabled(!this.savingHomeSource)
                   .onClick((): void => {
                     this.homeSourceMenuVisible = false;
@@ -1567,14 +1599,14 @@ export struct HomePage {
                     .width(24).height(24)
                     .hitTestBehavior(HitTestMode.None).accessibilityLevel('no')
                 }
-                .width(40).height(48).flexShrink(0).margin({ right: AppSpace.Xxs })
+                .width(28).height(HOME_SOURCE_MENU_ITEM_HEIGHT).flexShrink(0)
                 .backgroundColor(Color.Transparent)
                 .enabled(!this.savingHomeSource)
                 .accessibilityText($r('app.string.home_source_open_settings'))
                 .accessibilityDescription(source.bookSourceName)
                 .onClick((): void => this.openHomeSourceSettings(source.bookSourceUrl))
               }
-                .width('100%').height(48)
+                .width('100%').height(HOME_SOURCE_MENU_ITEM_HEIGHT)
                 .borderRadius(AppRadius.Xl - AppSpace.Xs)
                 .backgroundColor($r('sys.color.comp_background_tertiary'))
                 .accessibilitySelected(this.isHomeSourceSelected(source))
@@ -1596,7 +1628,8 @@ export struct HomePage {
     Row({ space: AppSpace.Sm }) {
       HomeSearchEntry({ onSearchTap: (): void => this.onSearchTap() }).layoutWeight(1)
 
-      Text(this.rankingMode ? $r('app.string.ranking_home') : this.homeSourceName || $r('app.string.home_source_setting'))
+      Text(this.generalSettings.aggregateHome ? $r('app.string.settings_aggregate_home') :
+        this.rankingMode ? $r('app.string.ranking_home') : this.homeSourceName || $r('app.string.home_source_setting'))
         .fontSize(13).fontWeight(FontWeight.Medium)
         .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
         .fontColor(AppColor.Brand)
@@ -1624,9 +1657,9 @@ export struct HomePage {
     .backgroundColor(Color.Transparent)
     // 原生显隐只负责收起标题区域；自定义搜索内容同步移动，避免到阈值才原地消失。
     // 全网榜单由 RankingHomePage 的滚动容器统一控制搜索前景。
-    .translate({ y: this.rankingMode ? 0 : -Math.min(SEARCH_FIELD_ROW_HEIGHT, this.headerScrollOffset) })
-    .opacity(this.rankingMode ? 1 : Math.max(0, Math.min(1, (SEARCH_FIELD_ROW_HEIGHT - this.headerScrollOffset) / 24)))
-    .visibility(!this.rankingMode && this.headerScrollOffset >= SEARCH_FIELD_ROW_HEIGHT - 0.5
+    .translate({ y: this.rankingMode || this.generalSettings.aggregateHome ? 0 : -Math.min(SEARCH_FIELD_ROW_HEIGHT, this.headerScrollOffset) })
+    .opacity(this.rankingMode || this.generalSettings.aggregateHome ? 1 : Math.max(0, Math.min(1, (SEARCH_FIELD_ROW_HEIGHT - this.headerScrollOffset) / 24)))
+    .visibility(!this.generalSettings.aggregateHome && !this.rankingMode && this.headerScrollOffset >= SEARCH_FIELD_ROW_HEIGHT - 0.5
       ? Visibility.Hidden : Visibility.Visible)
   }
 
@@ -1670,10 +1703,22 @@ export struct HomePage {
 
   build() {
     Stack() {
-      if (!AppTheme.ShowCoverBackdrop || this.hasAppBackground()) {
+      if (this.generalSettings.aggregateHome || !AppTheme.ShowCoverBackdrop || this.hasAppBackground()) {
         ThemeBackgroundComponent({ appScene: AppBackgroundScene.Home })
       }
-      if (!this.homeResolved) {
+      if (this.generalSettings.aggregateHome) {
+        AggregateHomePage({
+          active: this.homeActive,
+          statusBarContentColor: this.statusBarContentColor,
+          bottomInset: this.bottomTabInset + (this.miniPlayerVisible ? 64 : 0),
+          headerBuilder: (): void => this.buildSearchTitleBar(),
+          onRankTouch: this.onRankTouch,
+          onSearchTap: this.onSearchTap,
+          onBookTap: this.onAggregateBookTap,
+          onScrollerReady: this.onScrollerReady,
+          onContentScroll: this.onContentScroll
+        })
+      } else if (!this.homeResolved) {
         InfinityLoadingIndicator({ indicatorSize: 28 })
       } else if (this.rankingMode) {
         RankingHomePage({ visible: this.visible, active: this.homeActive, bottomTabInset: this.bottomTabInset,

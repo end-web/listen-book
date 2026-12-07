@@ -118,6 +118,8 @@ export struct ProfilePage {
   private onItemTap(id: string): void {
     if (id === 'import') {
       this.navStack.pushPathByName('import', '');
+    } else if (id === 'cloudDrives') {
+      this.navStack.pushPathByName('cloudDrives', '');
     } else if (id === 'guide') {
       this.navStack.pushPathByName('guide', '');
     } else if (id === 'logs') {

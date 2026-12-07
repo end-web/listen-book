@@ -37,6 +37,10 @@ import { AccountPage } from './AccountPage';
 import { AchievementPage } from './AchievementPage';
 import { GuidePage } from './GuidePage';
 import { ImportPage } from './ImportPage';
+import { CloudDrivePage } from './CloudDrivePage';
+import { CloudDriveAddPage } from './CloudDriveAddPage';
+import { CloudDriveFilesPage } from './CloudDriveFilesPage';
+import { CloudDriveRoute } from '../model/CloudDrive';
 import { ReadingStatsPage } from './ReadingStatsPage';
 import { SessionHistoryPage } from './SessionHistoryPage';
 import { UnfavoritedHistoryPage } from './UnfavoritedHistoryPage';
@@ -87,6 +91,8 @@ import { ReadingExcerptDetailPage } from './ReadingExcerptDetailPage';
 import { ReadingExcerptRoute } from '../model/ReadingExcerptRoute';
 import { ReadingExcerpt } from '../model/ReadingExcerpt';
 import { AdaptiveLayout } from '../utils/AdaptiveLayout';
+import { SearchCache } from '../utils/SearchCache';
+import { CoverPrefetcher } from '../service/CoverPrefetcher';
 import { LocalImportRouteParams } from '../utils/FileOpenRouting';
 import { RuleSourceImportQueue } from '../service/rulesource/RuleSourceImportQueue';
 import {
@@ -134,7 +140,6 @@ struct Index {
   @Local rankingReaderOpacity: number = 1;
   @Local playerDragState: PlayerDragState = PlayerDragTransition.getInstance().state;
   @Local navigationEnabled: boolean = true;
-  @Local detailOpaqueBackground: boolean = true;
   @Local homeCoveredByDetail: boolean = false;
   /**
    * 详情页正文滚动控制器。交给详情 NavDestination 的 bindToScrollable，
@@ -707,7 +712,6 @@ struct Index {
           onTransitionStarted: (isPush: boolean, expandsFromCover: boolean): void => {
             this.detailTitleDeferred = isPush && expandsFromCover;
             if (this.detailTitleDeferred) this.detailTitleOpacity = 0;
-            this.detailOpaqueBackground = isPush && !expandsFromCover;
             this.homeCoveredByDetail = isPush && !expandsFromCover && !this.parallelNavigation;
           },
           onSurfaceExpanded: (): void => {
@@ -749,7 +753,7 @@ struct Index {
       .titleMode(HdsNavDestinationTitleMode.MINI)
       .hideBackButton(true)
       .bindToScrollable([this.detailScroller])
-      .backgroundColor(this.detailOpaqueBackground ? $r('sys.color.background_primary') : Color.Transparent)
+      .backgroundColor(Color.Transparent)
       // 目录/换源弹层打开时，返回键先关弹层而不是退整页
       .onBackPressed((): boolean => DetailBackInterceptor.consume())
       .onShown((): void => {
@@ -969,6 +973,18 @@ struct Index {
       ProfileMenuDestination({ pageBackground: AppTheme.SettingsBackground }) {
         GuidePage({ navStack: this.navStack, topicId: String(param) })
       }
+    } else if (name === 'cloudDrives') {
+      ProfileMenuDestination({ pageBackground: AppTheme.SettingsBackground }) {
+        CloudDrivePage({ navStack: this.navStack })
+      }
+    } else if (name === 'cloudDriveAdd') {
+      ProfileMenuDestination({ pageBackground: AppTheme.SettingsBackground }) {
+        CloudDriveAddPage({ navStack: this.navStack, mountId: typeof param === 'string' ? param : '' })
+      }
+    } else if (name === 'cloudDriveFiles') {
+      ProfileMenuDestination({ pageBackground: AppTheme.SettingsBackground }) {
+        CloudDriveFilesPage({ navStack: this.navStack, route: param instanceof CloudDriveRoute ? param : new CloudDriveRoute() })
+      }
     } else if (name === 'import') {
       ProfileMenuDestination() {
         ImportPage({
@@ -1139,6 +1155,8 @@ struct DetailPageWrapper {
   @Local detailOpacity: number = 1;
   @Local coverHidden: boolean = false;
   @Local previewVisible: boolean = false;
+  @Local previewCoverUrl: string = '';
+  @Local previewOpacity: number = 1;
   @Local previewX: number = 0;
   @Local previewY: number = 0;
   @Local previewWidth: number = 0;
@@ -1248,6 +1266,11 @@ struct DetailPageWrapper {
     this.surfaceHeight = ui.px2vp(rect.heightPx);
   }
 
+  private previewCoverScale(): number {
+    return Math.max(this.previewWidth / this.previewBaseWidth,
+      this.previewHeight / this.previewBaseHeight);
+  }
+
   private prepareSurface(rect: OneShotRect, viewport: OneShotRect, radius: number): void {
     this.surfaceViewportWidth = this.getUIContext().px2vp(viewport.widthPx);
     this.surfaceViewportHeight = this.getUIContext().px2vp(viewport.heightPx);
@@ -1347,8 +1370,14 @@ struct DetailPageWrapper {
     console.info(`[OneShot] ${isPush ? 'push' : 'pop'} book=${this.bookId} source=${payload.sourceNodeId}` +
       ` rect=${source.leftPx},${source.topPx},${source.widthPx},${source.heightPx}`);
     this.applyRect(isPush ? source : target, viewport, isPush ? payload.sourceRadius : AppRadius.Sm);
-    this.previewBaseWidth = Math.max(1, this.previewWidth);
-    this.previewBaseHeight = Math.max(1, this.previewHeight);
+    const cover: string = SearchCache.get(this.bookId)?.cover ?? '';
+    this.previewCoverUrl = isPush && this.expandsFromCover ? CoverPrefetcher.cached(cover) : '';
+    // 首页使用完整原图，在原书位裁切并逐步展开到详情比例。
+    this.previewBaseWidth = this.previewCoverUrl.length > 0 ?
+      this.getUIContext().px2vp(target.widthPx) : this.previewWidth;
+    this.previewBaseHeight = this.previewCoverUrl.length > 0 ?
+      this.getUIContext().px2vp(target.heightPx) : this.previewHeight;
+    this.previewOpacity = 1;
     this.previewVisible = true;
     if (this.expandsFromCover) {
       this.prepareSurface(isPush ? source : viewport, viewport, isPush ? payload.sourceRadius : 0);
@@ -1389,8 +1418,13 @@ struct DetailPageWrapper {
 
   private handoffCover(proxy: NavigationTransitionProxy): void {
     this.coverHidden = false;
-    // 仅等待显隐提交；慢图使用图片组件的占位，不让网络加载继续锁住导航和详情请求。
-    this.afterLayout((): void => this.finish(proxy, true));
+    // 详情封面先完成显隐提交，再用短淡出平滑交接；数据加载沿用转场结束时序。
+    this.afterLayout((): void => {
+      this.getUIContext().animateTo({ duration: 120, curve: Curve.EaseOut,
+        onFinish: (): void => this.finish(proxy, true) }, (): void => {
+        this.previewOpacity = 0;
+      });
+    });
   }
 
   private animateHomeDetail(isPush: boolean, source: OneShotRect, target: OneShotRect,
@@ -1406,6 +1440,7 @@ struct DetailPageWrapper {
             ui.animateTo({ duration: 140, curve: Curve.EaseOut }, (): void => {
               this.onContentOpacityChange(1);
             });
+            this.handoffCover(proxy);
           }
         }
       }, (): void => {
@@ -1434,11 +1469,8 @@ struct DetailPageWrapper {
       ui.animateTo({ duration: 240, delay: 350, curve: Curve.EaseOut }, (): void => {
         this.bodyReveal = 1;
       });
-      ui.animateTo({ duration: 200, delay: 400, curve: Curve.EaseOut,
-        onFinish: (): void => {
-          if (this.running && !this.disposed) this.handoffCover(proxy);
-        }
-      }, (): void => { this.actionReveal = 1; });
+      ui.animateTo({ duration: 200, delay: 400, curve: Curve.EaseOut },
+        (): void => { this.actionReveal = 1; });
     } else {
       // 内容先退场，随后页面轮廓与封面一起收回首页原位。
       ui.animateTo({ duration: 140, curve: Curve.EaseOut }, (): void => {
@@ -1509,18 +1541,23 @@ struct DetailPageWrapper {
       .clip(this.surfaceClipped)
       .opacity(this.detailOpacity)
       if (this.previewVisible && this.snapshot !== undefined) {
-        Image(this.snapshot)
-          .syncLoad(this.expandsFromCover)
-          // 尺寸固定，只改变绘制变换，避免每帧重新测量详情页。
-          .width(this.previewBaseWidth)
-          .height(this.previewBaseHeight)
-          .scale({ x: this.previewWidth / this.previewBaseWidth,
-            y: this.previewHeight / this.previewBaseHeight, centerX: 0, centerY: 0 })
-          .translate({ x: this.previewX, y: this.previewY })
-          .borderRadius(this.previewRadius)
-          .clip(true)
-          .objectFit(ImageFit.Contain)
-          .hitTestBehavior(HitTestMode.None)
+        Stack({ alignContent: Alignment.Center }) {
+          Image(this.previewCoverUrl.length > 0 ? this.previewCoverUrl : this.snapshot)
+            .syncLoad(this.expandsFromCover)
+            .width(this.previewBaseWidth)
+            .height(this.previewBaseHeight)
+            .objectFit(ImageFit.Contain)
+            .autoResize(true)
+            .interpolation(ImageInterpolation.Medium)
+            .scale({ x: this.previewCoverScale(), y: this.previewCoverScale() })
+        }
+        .width(this.previewWidth)
+        .height(this.previewHeight)
+        .translate({ x: this.previewX, y: this.previewY })
+        .borderRadius(this.previewRadius)
+        .clip(true)
+        .opacity(this.previewOpacity)
+        .hitTestBehavior(HitTestMode.None)
       }
     }
     .width('100%')
