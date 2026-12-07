@@ -19,10 +19,10 @@
 
 - Release APP 构建成功，`product=release`、`buildMode=release`，耗时 6 分 52 秒。构建工具等待达到 300 秒后，后台进程继续编译；本轮 Hvigor 报告记录 `BUILD SUCCESSFUL`，打包与发布签名任务均为 `success`。
 - 文件级 ArkTS 服务返回初始化中；完整 Release 编译已完成代码与资源编译。本轮设备交互效果由测试组继续反馈。
-- 软件包已上传，版本 ID：`2100170412427065600`，软件包 ID：`2100176384621064512`；平台正在解析软件包。
-- 全部测试组已绑定：简听外部体验 356 人、内测组 1 人，共 357 人；两组均为 `bind=1`，版本与测试任务均保存 `needNotify=1`。
+- 软件包解析完成，`successStatus=0`，邀测提交返回 `ret.code=0`。版本 ID：`2100170412427065600`，软件包 ID：`2100176384621064512`；提交后回读为 1.1.36 / 1046001，状态码为 7，平台继续处理发布。
+- 全部测试组已绑定：简听外部体验 356 人、内测组 1 人，共 357 人；两组均为 `bind=1`，版本与测试任务均保存 `needNotify=1`，通知随平台发布流程发送。实际开放与送达以平台结果为准。
 - 已保存 `onshelfSelfDetect=0`、`onshelfSelfDetectNotice=0`，平台查询显示自检任务为空。测试时间为北京时间 2026-12-07 16:35:56 至 2026-12-14 16:35:56。
-- 发布签名 APP、混淆映射与正式更新说明已存入本版本归档目录。
+- 发布签名 APP、混淆映射、正式更新说明与发布回执已存入本版本归档目录。
 - 已读取在线 [邀测流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/scene/inviteTest.md)、[版本接口说明](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/commands/test.md)、[构建技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/04-tools/deveco/deveco-studio-hvigor/SKILL.md)与 [ArkTS 检查技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)，使用本机现有工具执行。
 
 ---
