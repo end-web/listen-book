@@ -7,8 +7,8 @@ App 通过 `CloudDriveAuthClient` 调用 `cloud-drive-auth` 的已发布版本 `
 ## 应用配置
 
 - 项目：听书app，`101653523864988082`
-- HarmonyOS 应用：简听阅读，`6917615941058168740`
-- Web 应用：简听阅读网盘授权，`101653523127439339`
+- HarmonyOS 应用：简听，`6917615941058168740`
+- Web 应用：简听网盘授权，`101653523127439339`
 - OAuth 客户端：`120163577`
 - 回调：`https://hos-book.github.io/HarmonyOS-book/`
 - 权限：`openid profile https://www.huawei.com/auth/drive.readonly`

@@ -141,7 +141,7 @@ def mode_preview(mode):
     red='#D99178' if dark else '#A64635'
     muted='#A6B19E' if dark else '#75806B'
     line='#3E5144' if dark else '#D5D5BC'
-    txt(board,(96,55),'简听阅读  /  原创课本主题',22,red)
+    txt(board,(96,55),'简听  /  原创课本主题',22,red)
     txt(board,(91,112),'课本里的春天',88,ink,True)
     txt(board,(100,224),'米白纸页 · 朱红批注 · 青绿山水 · 四页四景',26,muted,True)
     txt(board,(2135,79),'深色 · 夜读' if dark else '浅色 · 晨读',29,red,True,'rt')
@@ -169,7 +169,7 @@ def overview():
             paste(board,pic(f'background-{page}-{mode}.png',(456,912)),(x,y))
         txt(board,(96,y+935),'浅色 / 晨读' if row==0 else '深色 / 夜读',21,'#75806B')
     txt(board,(96,2455),'中央留白承载内容，边角插画陪伴阅读。',30,'#383A31',True)
-    txt(board,(96,2511),'课本里的春天 · 简听阅读主题',20,'#75806B')
+    txt(board,(96,2511),'课本里的春天 · 简听主题',20,'#75806B')
     board.convert('RGB').save(ROOT/'背景总览.png',optimize=True)
 
 

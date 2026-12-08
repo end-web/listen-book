@@ -1,4 +1,4 @@
-# 简听阅读 SMB 接入
+# 简听 SMB 接入
 
 上游为 `https://github.com/sahlberg/libsmb2`，采用发布标签 `libsmb2-7.0.0`。
 保留构建所需的 `include`、`lib`、`cmake`、CMake 配置、README 及许可证。

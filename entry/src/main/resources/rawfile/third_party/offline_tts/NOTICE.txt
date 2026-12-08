@@ -1,4 +1,4 @@
-简听阅读 — sherpa-onnx 运行时附带许可
+简听 — sherpa-onnx 运行时附带许可
 
 音频字幕继续使用官方 HarmonyOS HAR 1.13.3。
 Upstream: https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.3/harmony-os

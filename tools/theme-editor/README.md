@@ -8,7 +8,7 @@ AI 制作主题使用 [主题 AI 制作规范](../../docs/THEME_AI_GUIDE.md)，�
 
 网页采用 Vite 和原生 JavaScript，Windows 由 Electron 加载同一份生产页面。两个界面均支持浅深并列预览、点击预览定位字段、图片选择、主题导入及导出。App 使用 ArkUI V2 原生制作器。
 
-在线入口：https://hos-book.github.io/HarmonyOS-book/theme-editor/ 。浏览器内完成编辑，导出 `.jttheme` 后传到手机，在简听阅读中导入应用。
+在线入口：https://hos-book.github.io/HarmonyOS-book/theme-editor/ 。浏览器内完成编辑，导出 `.jttheme` 后传到手机，在简听中导入应用。
 
 预览分别绘制首页、书架、阅听记录、我的和播放器，沿用 App 页面结构、字号、间距、书封比例和顶部按钮尺寸。支持手机 400×880、平板 834×1112、电脑 1280×800 的窗口预设，按画布空间整体缩放；书架可查看网格、列表、书房，迷你播放器与底栏排列可在预览工具栏调整。预览中的书籍和账号用于展示主题，原生光感材质以 App 为准。
 

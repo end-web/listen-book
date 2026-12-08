@@ -40,19 +40,19 @@ POSTER_SCENES = [
     {"src_idx": 1, "kicker": "首页  /  推荐与榜单", "first": "好故事", "second": "一眼就遇见",
      "note": "首页推荐、分类与榜单，发现想听想读的内容。", "chips": ["推荐榜单", "分类浏览"], "bg": "#FBF7F5"},
     {"src_idx": 2, "kicker": "书架  /  分组整理", "first": "我的书房", "second": "自己归置",
-     "note": "最近阅听与分组书架，内容收进一处。", "chips": ["分组书架", "继续阅读"], "bg": "#F8F7F5"},
-    {"src_idx": 3, "kicker": "书架  /  有声与阅读", "first": "有声电子书", "second": "同架收藏",
+     "note": "最近阅听与分组书架，内容收进一处。", "chips": ["分组书架", "继续查看"], "bg": "#F8F7F5"},
+    {"src_idx": 3, "kicker": "书架  /  音频与文本", "first": "有声电子书", "second": "同架收藏",
      "note": "有声书、电子书与漫画，收进同一个书架。", "chips": ["多格式", "进度续读"], "bg": "#F9F6F5"},
     {"src_idx": 4, "kicker": "记录  /  阅听足迹", "first": "阅听记录", "second": "一目了然",
-     "note": "累计与连续阅听统计，足迹按时间留存。", "chips": ["阅读统计", "历史足迹"], "bg": "#F7F5F8"},
+     "note": "累计与连续阅听统计，足迹按时间留存。", "chips": ["使用统计", "历史足迹"], "bg": "#F7F5F8"},
     {"src_idx": 8, "kicker": "收听  /  跟随你的节奏", "first": "戴上耳机", "second": "故事即刻开始",
      "note": "倍速、定时与续播，锁屏后也能继续听。", "chips": ["倍速调节", "睡眠定时"], "bg": "#F6F7F4"},
-    {"src_idx": 9, "kicker": "阅读  /  每一页都舒适", "first": "静心阅读", "second": "调成喜欢的样子",
-     "note": "字号、行距、背景与翻页方式，都由你决定。", "chips": ["阅读主题", "位置恢复"], "bg": "#F9F6F5"},
+    {"src_idx": 9, "kicker": "文本  /  每一页都舒适", "first": "静心品读", "second": "调成喜欢的样子",
+     "note": "字号、行距、背景与翻页方式，都由你决定。", "chips": ["显示主题", "位置恢复"], "bg": "#F9F6F5"},
     {"src_idx": 12, "kicker": "详情  /  点开一本书", "first": "内容详情", "second": "一目了然",
-     "note": "封面、简介与章节，开始阅读或收听。", "chips": ["书籍详情", "开始阅读"], "bg": "#F7F5F8"},
+     "note": "封面、简介与章节，查看文本或收听。", "chips": ["书籍详情", "查看文本"], "bg": "#F7F5F8"},
     {"src_idx": 13, "kicker": "漫画  /  连续翻页", "first": "漫画也能", "second": "一屏读到尾",
-     "note": "本地漫画导入阅读，连续翻页与进度记忆。", "chips": ["本地导入", "连续阅读"], "bg": "#F6F7F4"},
+     "note": "本地漫画导入查看，连续翻页与进度记忆。", "chips": ["本地导入", "连续翻页"], "bg": "#F6F7F4"},
 ]
 
 
@@ -64,8 +64,8 @@ def brand_bar(canvas: Image.Image, index: int) -> None:
     draw = ImageDraw.Draw(canvas)
     icon = Image.open(GALLERY / "icon.png").convert("RGB").resize((72, 72), Image.Resampling.LANCZOS)
     canvas.paste(icon, (80, 70))
-    draw.text((172, 78), "简听阅读", fill=INK, font=font(38, True))
-    draw.text((174, 128), "随心收听，静心阅读", fill=MUTED, font=font(24))
+    draw.text((172, 78), "简听", fill=INK, font=font(38, True))
+    draw.text((174, 128), "随心收听，自在随行", fill=MUTED, font=font(24))
     draw.text((852, 86), f"{index:02d} / {len(POSTER_SCENES):02d}", fill=ROSE, font=font(28, True))
     draw.line((80, 176, 1000, 176), fill=LINE, width=2)
 
