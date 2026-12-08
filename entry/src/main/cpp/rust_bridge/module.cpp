@@ -1,11 +1,16 @@
 #include "hsda_core.h"
 #include "speech_stream.h"
+#include "comic_translation.h"
 #include <napi/native_api.h>
 #include <algorithm>
+#include <chrono>
+#include <condition_variable>
 #include <cstring>
 #include <memory>
+#include <mutex>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 #include <unistd.h>
 #include <zlib.h>
@@ -61,11 +66,9 @@ TypedData Typed(napi_env env, napi_value value, napi_typedarray_type expected) {
 }
 
 napi_value TextResult(napi_env env, HsdaBuffer<uint16_t> buffer) {
-    // N-API scans for the UTF-16 terminator even with an explicit length.
-    std::u16string text(buffer.len + 1, u'\0');
-    if (buffer.len) std::memcpy(text.data(), buffer.data, buffer.len * sizeof(uint16_t));
+    // Rust text buffers include a terminator after their logical length.
     napi_value result = nullptr;
-    napi_status status = napi_create_string_utf16(env, text.c_str(), buffer.len, &result);
+    napi_status status = napi_create_string_utf16(env, reinterpret_cast<const char16_t *>(buffer.data), buffer.len, &result);
     hsda_text_free(buffer);
     Check(status == napi_ok, "rust_core_output");
     return result;
@@ -86,12 +89,49 @@ template<typename F> napi_value Call(napi_env env, F operation) {
     catch (const std::exception &error) { napi_throw_error(env, nullptr, error.what()); return nullptr; }
 }
 
-napi_value WaitRuleHostInterval(napi_env env, napi_callback_info) {
-    // Keep the mailbox worker's existing polling interval within a native call.
-    usleep(50 * 1000);
-    napi_value result;
-    napi_get_undefined(env, &result);
-    return result;
+struct RuleHostWakeup {
+    std::mutex mutex;
+    std::condition_variable changed;
+};
+
+RuleHostWakeup &HostWakeup() {
+    static RuleHostWakeup wakeup;
+    return wakeup;
+}
+
+napi_value WaitRuleHostReply(napi_env env, napi_callback_info info) {
+    return Call(env, [&]() {
+        auto args = Args(env, info, 2);
+        auto control = Typed(env, args[0], napi_int32_array);
+        const auto timeout = std::chrono::milliseconds(Uint(env, args[1]));
+        auto *state = static_cast<int32_t *>(control.data);
+        auto &wakeup = HostWakeup();
+        {
+            std::unique_lock<std::mutex> lock(wakeup.mutex);
+            // The shared flags identify this task while the condition variable carries wakeups.
+            wakeup.changed.wait_for(lock, timeout, [state]() {
+                return __atomic_load_n(state, __ATOMIC_ACQUIRE) != 0 ||
+                    __atomic_load_n(state + 1, __ATOMIC_ACQUIRE) != 0;
+            });
+        }
+        napi_value result;
+        napi_get_undefined(env, &result);
+        return result;
+    });
+}
+
+napi_value NotifyRuleHostReply(napi_env env, napi_callback_info) {
+    return Call(env, [&]() {
+        auto &wakeup = HostWakeup();
+        // Serialize notification with the predicate check and entry into the wait.
+        {
+            std::lock_guard<std::mutex> lock(wakeup.mutex);
+            wakeup.changed.notify_all();
+        }
+        napi_value result;
+        napi_get_undefined(env, &result);
+        return result;
+    });
 }
 
 napi_value Transform(napi_env env, napi_callback_info info) {
@@ -195,6 +235,32 @@ napi_value WhiteBorder(napi_env env, napi_callback_info info) {
     });
 }
 
+napi_value SearchBatch(napi_env env, napi_callback_info info) {
+    return Call(env, [&]() {
+        auto args = Args(env, info, 3);
+        uint32_t count = 0;
+        Check(napi_get_array_length(env, args[0], &count) == napi_ok);
+        std::vector<std::u16string> texts;
+        texts.reserve(count);
+        std::vector<HsdaInputText> input;
+        input.reserve(count);
+        for (uint32_t index = 0; index < count; ++index) {
+            napi_value value;
+            Check(napi_get_element(env, args[0], index, &value) == napi_ok);
+            texts.push_back(Text(env, value));
+            input.push_back({reinterpret_cast<const uint16_t *>(texts.back().data()), texts.back().size()});
+        }
+        auto keyword = Text(env, args[1]);
+        auto offsets = hsda_search_batch(input.data(), input.size(), reinterpret_cast<const uint16_t *>(keyword.data()),
+            keyword.size(), Uint(env, args[2]));
+        napi_value result;
+        try { result = Bytes(env, offsets.data, offsets.len * sizeof(uint32_t), false); }
+        catch (...) { hsda_offsets_free(offsets); throw; }
+        hsda_offsets_free(offsets);
+        return result;
+    });
+}
+
 napi_value Wave(napi_env env, napi_callback_info info) {
     return Call(env, [&]() {
         auto args = Args(env, info, 2);
@@ -274,6 +340,21 @@ void ExecuteEpubZip(napi_env, void *data) {
     } catch (const std::exception &error) { job.error = error.what(); }
 }
 
+void FinalizeEpubBytes(napi_env, void *, void *hint) {
+    delete static_cast<std::vector<uint8_t> *>(hint);
+}
+
+napi_value EpubBytes(napi_env env, std::vector<uint8_t> &bytes) {
+    if (bytes.empty()) return Bytes(env, nullptr, 0, false);
+    auto owned = std::make_unique<std::vector<uint8_t>>(std::move(bytes));
+    napi_value result;
+    Check(napi_create_external_arraybuffer(env, owned->data(), owned->size(), FinalizeEpubBytes,
+        owned.get(), &result) == napi_ok, "rust_core_output");
+    // The ArrayBuffer now owns the decoded entry through its finalizer.
+    owned.release();
+    return result;
+}
+
 void CompleteEpubZip(napi_env env, napi_status status, void *data) {
     std::unique_ptr<EpubZipJob> job(static_cast<EpubZipJob *>(data));
     if (status != napi_ok) job->error = "epub_zip_worker";
@@ -282,8 +363,7 @@ void CompleteEpubZip(napi_env env, napi_status status, void *data) {
         try {
             Check(napi_create_array_with_length(env, job->output.size(), &output) == napi_ok, "rust_core_output");
             for (uint32_t index = 0; index < job->output.size(); ++index) {
-                const auto &bytes = job->output[index];
-                Check(napi_set_element(env, output, index, Bytes(env, bytes.data(), bytes.size(), false)) == napi_ok,
+                Check(napi_set_element(env, output, index, EpubBytes(env, job->output[index])) == napi_ok,
                     "rust_core_output");
             }
         } catch (const std::exception &error) { job->error = error.what(); }
@@ -527,10 +607,9 @@ struct TxtJob {
 };
 
 napi_value TxtText(napi_env env, const HsdaBuffer<uint16_t> &buffer) {
-    std::u16string text(buffer.len + 1, u'\0');
-    if (buffer.len) std::memcpy(text.data(), buffer.data, buffer.len * sizeof(uint16_t));
     napi_value result = nullptr;
-    Check(napi_create_string_utf16(env, text.c_str(), buffer.len, &result) == napi_ok, "rust_core_output");
+    Check(napi_create_string_utf16(env, reinterpret_cast<const char16_t *>(buffer.data), buffer.len, &result) == napi_ok,
+        "rust_core_output");
     return result;
 }
 
@@ -831,6 +910,23 @@ napi_value SpeechSplit(napi_env env, napi_callback_info info) {
     });
 }
 
+napi_value SourceDocument(napi_env env, napi_callback_info info) {
+    return Call(env, [&]() {
+        auto args = Args(env, info, 1);
+        auto input = Text(env, args[0]);
+        RustOwned<HsdaBuffer<uint32_t>> result {hsda_source_document(
+            reinterpret_cast<const uint16_t *>(input.data()), input.size()), hsda_offsets_free};
+        napi_value output;
+        Check(napi_create_array_with_length(env, result.value.len, &output) == napi_ok, "rust_core_output");
+        for (uint32_t i = 0; i < result.value.len; ++i) {
+            napi_value value;
+            Check(napi_create_double(env, result.value.data[i] == UINT32_MAX ? -1. : result.value.data[i], &value) == napi_ok &&
+                napi_set_element(env, output, i, value) == napi_ok, "rust_core_output");
+        }
+        return output;
+    });
+}
+
 struct SubtitleInputList {
     std::vector<std::u16string> texts;
     std::vector<HsdaSubtitleInput> units;
@@ -939,13 +1035,16 @@ napi_value SubtitleTimeline(napi_env env, napi_callback_info info) {
 
 napi_value Init(napi_env env, napi_value exports) {
     RegisterSpeechStream(env, exports);
+    RegisterComicTranslation(env, exports);
     const napi_property_descriptor properties[] = {
-        {"waitRuleHostInterval", nullptr, WaitRuleHostInterval, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"waitRuleHostReply", nullptr, WaitRuleHostReply, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"notifyRuleHostReply", nullptr, NotifyRuleHostReply, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"transformText", nullptr, Transform, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"transformHtmlBounded", nullptr, BoundedHtml, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"cleanEpubHtml", nullptr, EpubBody, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"cleanHtmlBatch", nullptr, CleanBatch, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"searchOffsets", nullptr, Search, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"searchBatchOffsets", nullptr, SearchBatch, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"detectWhiteBorder", nullptr, WhiteBorder, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"encodeWave", nullptr, Wave, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"readEpubEntries", nullptr, ReadEpubEntries, nullptr, nullptr, nullptr, napi_default, nullptr},
@@ -960,6 +1059,7 @@ napi_value Init(napi_env env, napi_value exports) {
         {"indentReaderText", nullptr, ReaderIndent, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"splitSpeechText", nullptr, SpeechSplit, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"sourceTagPairs", nullptr, SourceTagPairs, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"sourceDocumentIndex", nullptr, SourceDocument, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"createSubtitleDictionary", nullptr, SubtitleDictionary, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"joinSubtitleUnits", nullptr, SubtitleJoin, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"punctuateSubtitleUnits", nullptr, SubtitlePunctuate, nullptr, nullptr, nullptr, napi_default, nullptr},

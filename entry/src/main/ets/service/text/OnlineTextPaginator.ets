@@ -79,6 +79,7 @@ class OnlineTextIndent {
 /** Display indentation and collapsed blank paragraphs map back to existing reading positions. */
 export class OnlineTextIndentedContent {
   text: string = '';
+  hiddenPrefix: number = 0;
   private sourceLength: number = 0;
   private indents: OnlineTextIndent[] = [];
   private static readonly INDENT: string = '\u3000\u3000';
@@ -86,6 +87,7 @@ export class OnlineTextIndentedContent {
   static fromNormalized(content: string, hiddenPrefix: number = 0): OnlineTextIndentedContent {
     const result = new OnlineTextIndentedContent();
     result.sourceLength = content.length;
+    result.hiddenPrefix = hiddenPrefix;
     const displayed = indentReaderText(content, hiddenPrefix);
     for (let index = 0; index < displayed.indents.length; index += 3) {
       result.indents.push(new OnlineTextIndent(
@@ -132,6 +134,26 @@ export class OnlineTextIndentedContent {
       builder.popStyle();
       builder.addText(this.text.substring(start, end));
     }
+  }
+
+  measureNativeIndents(style: graphicsText.ParagraphStyle, textStyle: graphicsText.TextStyle,
+    width: number, indent: number): number[] {
+    const indents: number[] = [];
+    style.firstLineHeadIndent = indent;
+    for (let index = 0; index < this.indents.length; index++) {
+      const start = this.indents[index].displayStart + OnlineTextIndentedContent.INDENT.length;
+      const end = index + 1 < this.indents.length ? this.indents[index + 1].displayStart - 1 : this.text.length;
+      const builder = new graphicsText.ParagraphBuilder(style, graphicsText.FontCollection.getGlobalInstance());
+      builder.pushStyle(textStyle);
+      builder.addText(this.text.substring(start, end));
+      builder.popStyle();
+      const paragraph = builder.build();
+      paragraph.layoutSync(width);
+      const count = paragraph.getLineMetrics().length;
+      for (let line = 0; line < count; line++) indents.push(line === 0 ? indent : 0);
+    }
+    style.firstLineHeadIndent = 0;
+    return indents;
   }
 
   nativeOffsetForDisplay(displayOffset: number): number {
@@ -520,7 +542,9 @@ export class OnlineTextPaginator {
     layout.key = key;
     layout.serial = ++OnlineTextPaginator.layoutSerial;
     // 获取正文时已标准化；替换后的文字必须保持坐标，不能再次 trim/解码/去标签。
-    layout.displayed = OnlineTextIndentedContent.fromNormalized(content, hiddenPrefix);
+    const prepared = OnlineTextPaginator.layouts.find((item: OnlineTextLayout): boolean =>
+      item.source === content && item.displayed.hiddenPrefix === hiddenPrefix);
+    layout.displayed = prepared?.displayed ?? OnlineTextIndentedContent.fromNormalized(content, hiddenPrefix);
     if (layout.displayed.text.length === 0) return layout;
     const safeWidth = Math.max(1, widthPx);
     const safeFontSize = Math.max(1, fontSizePx);
@@ -542,40 +566,20 @@ export class OnlineTextPaginator {
       wordBreak: graphicsText.WordBreak.BREAK_WORD,
       breakStrategy: graphicsText.BreakStrategy.GREEDY
     };
+    layout.nativeIndents = PlatformCompat.supports(26);
+    if (layout.nativeIndents) {
+      paragraphStyle.headIndents = layout.displayed.measureNativeIndents(paragraphStyle, textStyle, safeWidth, safeFontSize * 2);
+    }
     const builder = new graphicsText.ParagraphBuilder(
       paragraphStyle, graphicsText.FontCollection.getGlobalInstance());
     builder.pushStyle(textStyle);
-    layout.displayed.appendToBuilder(builder, textStyle);
+    layout.displayed.appendToBuilder(builder, textStyle, layout.nativeIndents);
     builder.popStyle();
-    let paragraph = builder.build();
+    const paragraph = builder.build();
     paragraph.layoutSync(safeWidth);
-    let metrics = paragraph.getLineMetrics();
-    if (PlatformCompat.supports(26)) {
-      let indents = metrics.map((line: graphicsText.LineMetrics, index: number): number =>
-        index === 0 || layout.displayed.text.charAt(line.startIndex - 1) === '\n' ? safeFontSize * 2 : 0);
-      // 去掉展示空格后系统字体可能重新换行；必须按新行首重算，不能沿用第一次的行号。
-      for (let attempt = 0; attempt < 8; attempt++) {
-        paragraphStyle.headIndents = indents;
-        const insetBuilder = new graphicsText.ParagraphBuilder(paragraphStyle, graphicsText.FontCollection.getGlobalInstance());
-        insetBuilder.pushStyle(textStyle);
-        layout.displayed.appendToBuilder(insetBuilder, textStyle, true);
-        insetBuilder.popStyle();
-        const candidate = insetBuilder.build();
-        candidate.layoutSync(safeWidth);
-        const candidateMetrics = candidate.getLineMetrics();
-        const next = candidateMetrics.map((line: graphicsText.LineMetrics, index: number): number => {
-          const start = layout.displayed.displayOffsetForNative(line.startIndex);
-          return index === 0 || layout.displayed.text.charAt(start - 1) === '\n' ? safeFontSize * 2 : 0;
-        });
-        if (next.length === indents.length && next.every((value: number, index: number): boolean => value === indents[index])) {
-          paragraph = candidate;
-          metrics = candidateMetrics;
-          layout.nativeIndents = true;
-          for (const metric of metrics) metric.startIndex = layout.displayed.displayOffsetForNative(metric.startIndex);
-          break;
-        }
-        indents = next;
-      }
+    const metrics = paragraph.getLineMetrics();
+    if (layout.nativeIndents) {
+      for (const metric of metrics) metric.startIndex = layout.displayed.displayOffsetForNative(metric.startIndex);
     }
     const lines: OnlineTextMeasuredLine[] = [];
     const comments = new Set<number>(commentOffsets);

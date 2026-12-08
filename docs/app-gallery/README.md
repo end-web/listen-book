@@ -14,9 +14,9 @@
 
 ## 安装包
 
-当前邀测版本 `1.1.31` / `1041001`，包名 `com.huan.listenbook`，最低 HarmonyOS 6.0 / API 20，目标 API 26，沿用现有会员权益配置。
+当前邀测版本 `1.1.37` / `1047001`，包名 `com.huan.listenbook`，最低 HarmonyOS 6.0 / API 20，目标 API 26，沿用现有会员权益配置。
 
-- 邀测发布包：`artifacts/releases/1.1.31-1041001/Jianting-1.1.31-1041001-release.app`；正式渠道沿用现有提交版本。
+- 邀测发布包：`artifacts/releases/1.1.37-1047001/Jianting-1.1.37-1047001-release.app`；正式渠道沿用现有提交版本。
 - 同目录保存混淆映射、累计更新说明及邀测提交回执。
 - 邀测覆盖全部现有测试组，开启测试通知，关闭上架自检及自检报告通知，选择即刻生效。实际提交回执见 [版本记录](../RELEASE_NOTES.md)。
 

@@ -2,6 +2,7 @@ use hsda_ebook_core::HuffDecoder;
 use hsda_text_core::TxtImporter;
 use std::ptr;
 use std::slice;
+mod comic_translation;
 
 #[repr(C)]
 pub struct Buffer<T> { pub data: *mut T, pub len: usize, pub status: u32 }
@@ -15,6 +16,21 @@ impl<T> Buffer<T> {
     fn error(status: u32) -> Self { Self { data: ptr::null_mut(), len: 0, status } }
 }
 
+impl Buffer<u16> {
+    fn from_text(mut values: Vec<u16>) -> Self {
+        values.push(0);
+        let mut buffer = Self::from_vec(values);
+        buffer.len -= 1;
+        buffer
+    }
+}
+
+unsafe fn free_text(buffer: Buffer<u16>) {
+    if !buffer.data.is_null() {
+        free(Buffer { data: buffer.data, len: buffer.len + 1, status: buffer.status });
+    }
+}
+
 unsafe fn borrowed<'a, T>(data: *const T, len: usize) -> &'a [T] {
     if len == 0 { &[] } else { slice::from_raw_parts(data, len) }
 }
@@ -24,7 +40,7 @@ unsafe fn free<T>(buffer: Buffer<T>) {
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn hsda_text_free(buffer: Buffer<u16>) { free(buffer); }
+pub unsafe extern "C" fn hsda_text_free(buffer: Buffer<u16>) { free_text(buffer); }
 #[no_mangle]
 pub unsafe extern "C" fn hsda_bytes_free(buffer: Buffer<u8>) { free(buffer); }
 #[no_mangle]
@@ -45,7 +61,7 @@ pub unsafe extern "C" fn hsda_text(input: *const u16, len: usize, operation: u32
         6 => hsda_text_core::speech::spoken(input, true),
         _ => return Buffer::error(4),
     };
-    Buffer::from_vec(output)
+    Buffer::from_text(output)
 }
 
 #[no_mangle]
@@ -55,7 +71,7 @@ pub unsafe extern "C" fn hsda_html_bounded(input: *const u16, len: usize, encode
     let running = || std::time::Instant::now() < deadline;
     let result = if encode { hsda_text_core::html_encode_bounded(borrowed(input, len), running) }
         else { hsda_text_core::html_decode_bounded(borrowed(input, len), running) };
-    match result { Ok(text) => Buffer::from_vec(text), Err(status) => Buffer::error(status) }
+    match result { Ok(text) => Buffer::from_text(text), Err(status) => Buffer::error(status) }
 }
 
 #[no_mangle]
@@ -68,6 +84,11 @@ pub unsafe extern "C" fn hsda_search(input: *const u16, len: usize, query: *cons
 pub unsafe extern "C" fn hsda_source_tag_pairs(input: *const u16, len: usize,
     tag: *const u16, tag_len: usize) -> Buffer<u32> {
     Buffer::from_vec(hsda_text_core::source_html::pairs(borrowed(input, len), borrowed(tag, tag_len)))
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn hsda_source_document(input: *const u16, len: usize) -> Buffer<u32> {
+    Buffer::from_vec(hsda_text_core::source_html::document(borrowed(input, len)))
 }
 
 #[no_mangle]
@@ -139,11 +160,18 @@ pub unsafe extern "C" fn hsda_sections_free(buffer: Buffer<Buffer<u8>>) {
 pub struct InputText { pub data: *const u16, pub len: usize }
 
 #[no_mangle]
+pub unsafe extern "C" fn hsda_search_batch(input: *const InputText, count: usize,
+    query: *const u16, query_len: usize, limit: usize) -> Buffer<u32> {
+    let texts: Vec<&[u16]> = borrowed(input, count).iter().map(|text| borrowed(text.data, text.len)).collect();
+    Buffer::from_vec(hsda_text_core::search_batch(&texts, borrowed(query, query_len), limit))
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn hsda_epub_body(text: *const u16, len: usize, prefix: *const u16,
     prefix_len: usize, images: *const InputText, count: usize) -> Buffer<u16> {
     let images: Vec<&[u16]> = borrowed(images, count).iter().map(|text| borrowed(text.data, text.len)).collect();
     let cleaned = hsda_text_core::clean_html(borrowed(text, len));
-    Buffer::from_vec(hsda_text_core::epub_images(&cleaned, borrowed(prefix, prefix_len), &images))
+    Buffer::from_text(hsda_text_core::epub_images(&cleaned, borrowed(prefix, prefix_len), &images))
 }
 
 #[repr(C)]
@@ -175,10 +203,10 @@ pub unsafe extern "C" fn hsda_ranking(input: *const InputText, cached: bool, now
     match hsda_ranking_core::parse(&values[0], &values[1], &values[2], &values[3], cached, now) {
         Ok(result) => RankingResult {
             fetched_at: result.fetched_at,
-            data_date: Buffer::from_vec(result.data_date.encode_utf16().collect()),
+            data_date: Buffer::from_text(result.data_date.encode_utf16().collect()),
             books: Buffer::from_vec(result.books.into_iter().map(|book| RankingBook {
                 fields: [book.id, book.platform, book.title, book.author, book.narrator,
-                    book.cover, book.url, book.intro].map(|field| Buffer::from_vec(field.encode_utf16().collect())),
+                    book.cover, book.url, book.intro].map(|field| Buffer::from_text(field.encode_utf16().collect())),
                 rank: book.rank, rating: book.rating, content_type: book.content_type,
             }).collect()),
         },
@@ -192,11 +220,11 @@ pub unsafe extern "C" fn hsda_ranking(input: *const InputText, cached: bool, now
 pub unsafe extern "C" fn hsda_ranking_free(result: RankingResult) {
     for book in borrowed(result.books.data, result.books.len) {
         for field in &book.fields {
-            free(Buffer { data: field.data, len: field.len, status: field.status });
+            free_text(Buffer { data: field.data, len: field.len, status: field.status });
         }
     }
     free(result.books);
-    free(result.data_date);
+    free_text(result.data_date);
 }
 
 #[no_mangle]
@@ -209,7 +237,7 @@ pub unsafe extern "C" fn hsda_txt_feed(parser: *mut TxtImporter, input: *const u
     len: usize, final_chunk: bool) -> Buffer<TxtSection> {
     match (*parser).feed(borrowed(input, len), final_chunk) {
         Ok(sections) => Buffer::from_vec(sections.into_iter().map(|section| TxtSection {
-            title: Buffer::from_vec(section.title), content: Buffer::from_vec(section.content),
+            title: Buffer::from_text(section.title), content: Buffer::from_text(section.content),
             preserve_chapter: section.preserve_chapter,
         }).collect()),
         Err(status) => Buffer::error(status),
@@ -224,8 +252,8 @@ pub unsafe extern "C" fn hsda_txt_release(parser: *mut TxtImporter) {
 #[no_mangle]
 pub unsafe extern "C" fn hsda_txt_sections_free(buffer: Buffer<TxtSection>) {
     for section in borrowed(buffer.data, buffer.len) {
-        free(Buffer { data: section.title.data, len: section.title.len, status: section.title.status });
-        free(Buffer { data: section.content.data, len: section.content.len, status: section.content.status });
+        free_text(Buffer { data: section.title.data, len: section.title.len, status: section.title.status });
+        free_text(Buffer { data: section.content.data, len: section.content.len, status: section.content.status });
     }
     free(buffer);
 }
@@ -236,12 +264,12 @@ pub struct ReaderDisplay { pub text: Buffer<u16>, pub indents: Buffer<u32> }
 #[no_mangle]
 pub unsafe extern "C" fn hsda_reader_indent(input: *const u16, len: usize, hidden: usize) -> ReaderDisplay {
     let display = hsda_text_core::reader::indent(borrowed(input, len), hidden);
-    ReaderDisplay { text: Buffer::from_vec(display.text), indents: Buffer::from_vec(display.indents) }
+    ReaderDisplay { text: Buffer::from_text(display.text), indents: Buffer::from_vec(display.indents) }
 }
 
 #[no_mangle]
 pub unsafe extern "C" fn hsda_reader_display_free(display: ReaderDisplay) {
-    free(display.text);
+    free_text(display.text);
     free(display.indents);
 }
 
@@ -260,7 +288,7 @@ pub unsafe extern "C" fn hsda_speech_split(input: *const u16, len: usize, bounda
     count: usize, filter: bool, max_length: usize, hard_limit: usize) -> Buffer<SpeechSegment> {
     Buffer::from_vec(hsda_text_core::speech::split(borrowed(input, len), borrowed(boundaries, count),
         filter, max_length, hard_limit).into_iter().map(|segment| SpeechSegment {
-            text: Buffer::from_vec(segment.text), start: segment.start, end: segment.end, leading: segment.leading,
+            text: Buffer::from_text(segment.text), start: segment.start, end: segment.end, leading: segment.leading,
             paragraph_start: segment.paragraph_start, paragraph_end: segment.paragraph_end,
         }).collect())
 }
@@ -268,7 +296,7 @@ pub unsafe extern "C" fn hsda_speech_split(input: *const u16, len: usize, bounda
 #[no_mangle]
 pub unsafe extern "C" fn hsda_speech_free(buffer: Buffer<SpeechSegment>) {
     for segment in borrowed(buffer.data, buffer.len) {
-        free(Buffer { data: segment.text.data, len: segment.text.len, status: segment.text.status });
+        free_text(Buffer { data: segment.text.data, len: segment.text.len, status: segment.text.status });
     }
     free(buffer);
 }
@@ -294,7 +322,7 @@ unsafe fn subtitle_units(input: &[SubtitleInput]) -> Vec<hsda_text_core::subtitl
 
 fn subtitle_output(units: Vec<hsda_text_core::subtitle::Unit>) -> Buffer<SubtitleSpan> {
     Buffer::from_vec(units.into_iter().map(|unit| SubtitleSpan {
-        text: Buffer::from_vec(unit.text), start: unit.start, end: unit.end, flag: unit.sentence_end,
+        text: Buffer::from_text(unit.text), start: unit.start, end: unit.end, flag: unit.sentence_end,
     }).collect())
 }
 
@@ -335,14 +363,14 @@ pub unsafe extern "C" fn hsda_subtitle_timeline(chunks: *const SubtitleChunk, co
         }).collect(),
     }).collect();
     Buffer::from_vec(hsda_text_core::subtitle::timeline(chunks, dictionary.as_ref()).into_iter().map(|cue| SubtitleSpan {
-        text: Buffer::from_vec(cue.text), start: cue.start, end: cue.end, flag: cue.continues,
+        text: Buffer::from_text(cue.text), start: cue.start, end: cue.end, flag: cue.continues,
     }).collect())
 }
 
 #[no_mangle]
 pub unsafe extern "C" fn hsda_subtitle_free(buffer: Buffer<SubtitleSpan>) {
     for unit in borrowed(buffer.data, buffer.len) {
-        free(Buffer { data: unit.text.data, len: unit.text.len, status: unit.text.status });
+        free_text(Buffer { data: unit.text.data, len: unit.text.len, status: unit.text.status });
     }
     free(buffer);
 }

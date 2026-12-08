@@ -1,5 +1,15 @@
 # 轻页书源引擎同步
 
+## 网页验证识别修复（2026-12-08）
+
+风之动漫详情页含 `Cloudflare Web Analytics` 统计脚本，原 `VerificationSupport.isChallengeResponse` 因 `Cloudflare` 单词命中而将正常响应识别为验证页，详情请求中断后目录请求随之停止。`scripts/light-verification-page.cjs` 移除该单词条件，保留 `cf-challenge`、`challenge-platform`、`Just a moment` 等既有明确验证标记；规则主动声明网页验证能力的识别沿用现有逻辑。
+
+修复已接入完整同步入口，已有上游副本通过 `node scripts/sync-light-source.cjs --verification-page` 应用，宿主补丁标记为 `host-verification-page-v1`。书源定义、详情与目录的调用顺序继续沿用现有实现。
+
+本轮通过 MCP `build_project` 完成 `entry@default` release HAP 构建，使用 Release SDK 26.0.0.105，耗时 2 分 12.953 秒；随后通过 `start_app` 覆盖安装并启动至 HUAWEI Mate 80。实际目录和图片加载的交互结果待确认。
+
+构建参考已读取的 [Hvigor 构建技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/04-tools/deveco/deveco-studio-hvigor/SKILL.md)。本任务在线目录 README 获取成功，根目录 API 返回 HTTP 429，技能发现范围以已定位路径为限。
+
 ## 公共内核与漫画图片链路升级（2026-11-29）
 
 本轮通过 `scripts/sync-light-source.cjs` 同步两个上游仓库的 `main` 分支，生成 99 个源码与适配文件。书源内核最近更新于 2026-11-27 16:45:08，轻页辅助代码对应 2026-11-28 02:41:47 的 4.6.049 版本，时间均为北京时间。当前接入以本节和现有源码为准，后续日期小节保留历史背景。
@@ -14,6 +24,8 @@
 验证：MCP 静态工具提示 LSP 尚未初始化，随后通过 MCP `build_project` 完成 `entry@default` Debug HAP 构建，使用 Release IDE 与 Release SDK 26.0.0.105，耗时 2 分 44.026 秒。构建保留平台能力、异常处理及 AI 包 sourceMapsPath 告警。当前结论覆盖源码审查与编译；真实书源与漫画加载的实机效果待验证。
 
 ## 纯字段批处理与 Rust 标签索引（2026-11-27）
+
+2026-12-08 扩展：`scripts/light-selector-document-index.cjs` 将索引扩展至开标签、标签名、属性文本边界及同名结束位置，批次内多个字段复用文档扫描结果。该适配接入 `light-native-selector-batch.cjs`，已有上游副本通过 `node scripts/sync-light-source.cjs --selector-index` 应用；规则解释、字段上下文和错误消费位置沿用现有流程。
 
 `scripts/light-native-selector-batch.cjs` 已接入既有同步入口，宿主补丁标记为 `host-native-selector-batch-v1`。搜索、发现、详情及目录将纯 HTML 字段按最多 16 项一批提交给当前后台解析队列；JSON 对象、表达式和脚本字段保留原处理路径。
 

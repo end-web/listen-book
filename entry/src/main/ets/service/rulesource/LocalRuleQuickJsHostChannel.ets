@@ -1,6 +1,6 @@
 import { AppLocale } from '../../utils/AppLocale';
 import { taskpool, util } from '@kit.ArkTS';
-import { waitRuleHostInterval } from 'libhsda_core.so';
+import { waitRuleHostReply, notifyRuleHostReply } from 'libhsda_core.so';
 
 /** JSON-only mailbox for one bounded task. Never shared with another source or execution. */
 export class LocalRuleQuickJsHostReply {
@@ -62,14 +62,16 @@ export class LocalRuleQuickJsHostChannel {
     this.response.set(encoded);
     Atomics.store(this.control, 2, encoded.length);
     Atomics.store(this.control, 1, 1);
+    notifyRuleHostReply();
   }
 
   close(): void {
     this.closed = true;
     Atomics.store(this.control, 0, 1);
+    notifyRuleHostReply();
   }
 
-  /** The taskpool worker reads replies after each fixed native polling interval. */
+  /** The taskpool worker resumes when a reply or cancellation is published. */
   static call(control: Int32Array, response: Uint8Array, name: string, payload: string): string {
     if (Atomics.load(control, 0) !== 0) throw new Error('localized_worker_002');
     Atomics.store(control, 1, 0);
@@ -77,11 +79,12 @@ export class LocalRuleQuickJsHostChannel {
     taskpool.Task.sendData(sequence, name, payload);
     const startedAt = Date.now();
     while (Atomics.load(control, 1) === 0) {
-      if (Atomics.load(control, 0) !== 0 || Date.now() - startedAt >= 15 * 60 * 1000) {
+      const remainingMs = 15 * 60 * 1000 - (Date.now() - startedAt);
+      if (Atomics.load(control, 0) !== 0 || remainingMs <= 0) {
         Atomics.store(control, 0, 1);
         throw new Error('localized_worker_003');
       }
-      waitRuleHostInterval();
+      waitRuleHostReply(control, remainingMs);
     }
     if (Atomics.load(control, 0) !== 0) throw new Error('localized_worker_002');
     const length = Atomics.load(control, 2);

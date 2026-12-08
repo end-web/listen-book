@@ -45,8 +45,6 @@ export class AppIconService {
       new AppIconOption('ink', $r('app.string.app_icon_ink'), $r('app.media.app_icon_ink_foreground')),
       new AppIconOption('clay', $r('app.string.app_icon_clay'), $r('app.media.app_icon_clay_foreground')),
       new AppIconOption('glass', $r('app.string.app_icon_glass'), $r('app.media.app_icon_glass_legacy')),
-      new AppIconOption('origami', $r('app.string.app_icon_origami'), $r('app.media.app_icon_origami_foreground')),
-      new AppIconOption('embroidery', $r('app.string.app_icon_embroidery'), $r('app.media.app_icon_embroidery_legacy')),
       new AppIconOption('retro', $r('app.string.app_icon_retro'), $r('app.media.app_icon_retro_foreground')),
       new AppIconOption('cartoon', $r('app.string.app_icon_cartoon'), $r('app.media.app_icon_cartoon_foreground')),
       new AppIconOption('cartooncat', $r('app.string.app_icon_cartooncat'), $r('app.media.app_icon_cartooncat_legacy')),

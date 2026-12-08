@@ -41,13 +41,20 @@
   # Fixed N-API exports from libmodel_pack_crypto.so.
   getKey
   getKeyId
+  # Fixed N-API exports from libcloud_smb.so.
+  list
+  mount
+  unmount
   # Fixed N-API exports from libhsda_core.so for imports, reading, subtitles and rankings.
   transformText
   transformHtmlBounded
   waitRuleHostInterval
+  waitRuleHostReply
+  notifyRuleHostReply
   cleanEpubHtml
   cleanHtmlBatch
   searchOffsets
+  searchBatchOffsets
   detectWhiteBorder
   encodeWave
   createSpeechStream
@@ -69,10 +76,14 @@
   indentReaderText
   splitSpeechText
   sourceTagPairs
+  sourceDocumentIndex
   createSubtitleDictionary
   joinSubtitleUnits
   punctuateSubtitleUnits
   buildSubtitleTimeline
+  translateComicOffline
+  cancelComicOffline
+  releaseComicOffline
   # Fixed N-API exports from libcomic_watermark.so.
   load
   process
@@ -110,12 +121,18 @@
   releaseRoleNnrtModel
   getKey
   getKeyId
+  list
+  mount
+  unmount
   transformText
   transformHtmlBounded
   waitRuleHostInterval
+  waitRuleHostReply
+  notifyRuleHostReply
   cleanEpubHtml
   cleanHtmlBatch
   searchOffsets
+  searchBatchOffsets
   detectWhiteBorder
   encodeWave
   createSpeechStream
@@ -137,10 +154,14 @@
   indentReaderText
   splitSpeechText
   sourceTagPairs
+  sourceDocumentIndex
   createSubtitleDictionary
   joinSubtitleUnits
   punctuateSubtitleUnits
   buildSubtitleTimeline
+  translateComicOffline
+  cancelComicOffline
+  releaseComicOffline
   load
   process
   # Optional model-pack manifest fields.

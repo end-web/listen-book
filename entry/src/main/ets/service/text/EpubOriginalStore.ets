@@ -62,7 +62,7 @@ export class EpubOriginalStore {
       const bytes = typeof data === 'string' ? util.TextEncoder.create('utf-8').encodeInto(data).buffer : data;
       let offset = 0;
       while (offset < bytes.byteLength) {
-        const count = await fileIo.write(file.fd, bytes.slice(offset));
+        const count = await fileIo.write(file.fd, offset === 0 ? bytes : bytes.slice(offset));
         if (count <= 0) throw new Error('Incomplete EPUB original resource');
         offset += count;
       }

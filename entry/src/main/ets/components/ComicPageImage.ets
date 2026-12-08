@@ -547,13 +547,6 @@ export struct ComicPageImage {
           .accessibilityText($r('app.string.comic_page_number', this.page.index + 1))
       }.width(this.imageWidth() * this.zoomState.scale).height(this.imageHeight() * this.zoomState.scale)
         .position({ x: this.imageX(), y: this.imageY() }).clip(true)
-      if (this.pluginBusy) {
-        Row({ space: 6 }) {
-          InfinityLoadingIndicator({ indicatorSize: 18 })
-          Text($r('app.string.comic_plugin_working')).fontSize(12).fontColor(Color.White)
-        }.padding(8).backgroundColor('#99000000').borderRadius(12).margin({ top: 8, left: 8 })
-          .hitTestBehavior(HitTestMode.None)
-      }
       if (this.colorBusy) {
         Row({ space: 6 }) {
           InfinityLoadingIndicator({ indicatorSize: 18 })

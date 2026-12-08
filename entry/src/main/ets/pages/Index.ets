@@ -157,7 +157,9 @@ struct Index {
   @Local detailRefreshBusy: boolean = true;
   @Local detailTitlePadding: number = 16;
   @Local detailTitleOpacity: number = 0;
-  @Local detailTitleDeferred: boolean = false;
+  @Local detailDestinationOpacity: number = 1;
+  @Local detailEntryDeferred: boolean = false;
+  private detailEntryHandler: ((complete: boolean) => void) | undefined = undefined;
   private widgetSubscribed: boolean = false;
   @Local companionCarePulse: number = 0;
   private careTimer: number = -1;
@@ -396,6 +398,14 @@ struct Index {
 
   private oneShotNavigationTransition(from: NavContentInfo, to: NavContentInfo,
     operation: NavigationOperation): NavigationAnimatedTransition | undefined {
+    const mediaPage: string = (operation === NavigationOperation.POP ? to.name : from.name) ?? '';
+    const opensDetail: boolean = operation === NavigationOperation.PUSH && to.name === 'detail';
+    const closesDetail: boolean = operation === NavigationOperation.POP && from.name === 'detail';
+    if ((opensDetail || closesDetail) &&
+      (mediaPage === 'player' || mediaPage === 'reader' || mediaPage === 'comicReader')) {
+      OneShotTransitionCoordinator.getInstance().discardPending();
+      return this.detailFadeTransition(opensDetail);
+    }
     if (operation === NavigationOperation.PUSH && to.name === 'search') {
       OneShotTransitionCoordinator.getInstance().discardPending();
       return this.searchFadeTransition(true);
@@ -617,6 +627,29 @@ struct Index {
       .hitTestBehavior(HitTestMode.None).accessibilityLevel('no')
   }
 
+  private detailFadeTransition(isPush: boolean): NavigationAnimatedTransition {
+    this.detailDestinationOpacity = isPush ? 0 : 1;
+    const animation: NavigationAnimatedTransition = {
+      transition: (proxy: NavigationTransitionProxy): void => {
+        this.navigationEnabled = false;
+        this.getUIContext().postFrameCallback(new OneShotLayoutCallback((): void => {
+          // 标题和正文先在透明目的页内就位，再由整页透明度完成交接。
+          this.detailEntryHandler?.(false);
+          this.getUIContext().postFrameCallback(new OneShotLayoutCallback((): void => {
+            this.getUIContext().animateTo({ duration: isPush ? 300 : 240, curve: Curve.EaseInOut,
+              onFinish: (): void => { proxy.finishTransition(); }
+            }, (): void => { this.detailDestinationOpacity = isPush ? 1 : 0; });
+          }));
+        }));
+      },
+      onTransitionEnd: (): void => {
+        this.detailDestinationOpacity = 1;
+        this.navigationEnabled = true;
+      }
+    };
+    return animation;
+  }
+
   private searchFadeTransition(isPush: boolean): NavigationAnimatedTransition {
     this.searchTransitionProgress = isPush ? 0 : 1;
     this.searchTransitionReady = false;
@@ -708,17 +741,20 @@ struct Index {
           bookId: param as Object as string,
           contentScroller: this.detailScroller,
           allowCoverTransition: this.navigationWidth < 720,
+          onEntryHandlerChange: (handler: ((complete: boolean) => void) | undefined): void => {
+            this.detailEntryHandler = handler;
+          },
           onContentOpacityChange: (value: number): void => { this.detailTitleOpacity = value; },
-          onTransitionStarted: (isPush: boolean, expandsFromCover: boolean): void => {
-            this.detailTitleDeferred = isPush && expandsFromCover;
-            if (this.detailTitleDeferred) this.detailTitleOpacity = 0;
-            this.homeCoveredByDetail = isPush && !expandsFromCover && !this.parallelNavigation;
+          onTransitionStarted: (isPush: boolean, coversHomeImmediately: boolean): void => {
+            this.detailEntryDeferred = isPush;
+            if (isPush) this.detailTitleOpacity = 0;
+            this.homeCoveredByDetail = isPush && coversHomeImmediately && !this.parallelNavigation;
           },
           onSurfaceExpanded: (): void => {
             this.homeCoveredByDetail = !this.parallelNavigation;
           },
           onTransitionFinished: (): void => {
-            this.detailTitleDeferred = false;
+            this.detailEntryDeferred = false;
             this.navigationEnabled = true;
           }
         })
@@ -754,10 +790,13 @@ struct Index {
       .hideBackButton(true)
       .bindToScrollable([this.detailScroller])
       .backgroundColor(Color.Transparent)
+      .opacity(this.detailDestinationOpacity)
       // 目录/换源弹层打开时，返回键先关弹层而不是退整页
       .onBackPressed((): boolean => DetailBackInterceptor.consume())
       .onShown((): void => {
-        if (!this.detailTitleDeferred) this.detailTitleOpacity = 1;
+        this.detailEntryHandler?.(true);
+        if (!this.detailEntryDeferred) this.detailTitleOpacity = 1;
+        this.homeCoveredByDetail = !this.parallelNavigation;
       })
       .onHidden((): void => { this.detailTitleOpacity = 0; })
       // 所有详情转场只由根 Navigation 接管，无封面时由 wrapper 降级淡入。
@@ -1148,11 +1187,12 @@ struct DetailPageWrapper {
   @Param bookId: string = '';
   /** 由详情 NavDestination 的 bindToScrollable 共用，用来驱动顶栏沉浸渐变模糊。 */
   @Param contentScroller: Scroller = new Scroller();
-  @Event onTransitionStarted: (isPush: boolean, expandsFromCover: boolean) => void = () => {};
+  @Event onTransitionStarted: (isPush: boolean, coversHomeImmediately: boolean) => void = () => {};
+  @Event onEntryHandlerChange: (handler: ((complete: boolean) => void) | undefined) => void = () => {};
   @Event onSurfaceExpanded: () => void = () => {};
   @Event onTransitionFinished: () => void = () => {};
   @Event onContentOpacityChange: (value: number) => void = () => {};
-  @Local detailOpacity: number = 1;
+  @Local detailOpacity: number = 0;
   @Local coverHidden: boolean = false;
   @Local previewVisible: boolean = false;
   @Local previewCoverUrl: string = '';
@@ -1164,7 +1204,7 @@ struct DetailPageWrapper {
   @Local previewBaseWidth: number = 1;
   @Local previewBaseHeight: number = 1;
   @Local previewRadius: number = AppRadius.Md;
-  @Local entryReady: boolean = true;
+  @Local entryReady: boolean = false;
   @Local expandsFromCover: boolean = false;
   @Local surfaceClipped: boolean = false;
   @Local surfaceX: number = 0;
@@ -1190,22 +1230,23 @@ struct DetailPageWrapper {
 
   aboutToAppear(): void {
     OneShotTransitionCoordinator.getInstance().register(this.bookId, this.navigationRunner);
+    this.onEntryHandlerChange((complete: boolean): void => this.prepareDirectEntry(complete));
     if (!this.allowCoverTransition) {
       OneShotTransitionCoordinator.getInstance().discardPending();
-      this.onTransitionStarted(true, false);
+      this.onTransitionStarted(true, true);
       this.setContentOpacity(1);
+      this.entryReady = true;
       return;
     }
     const payload = OneShotTransitionCoordinator.getInstance().claim(this.bookId);
     if (payload === undefined || payload.snapshot === undefined) {
       this.onTransitionStarted(true, false);
-      this.setContentOpacity(1);
+      this.setContentOpacity(0);
       return;
     }
     this.payload = payload;
     this.expandsFromCover = payload.expandDetailFromCover;
-    this.onTransitionStarted(true, this.expandsFromCover);
-    this.entryReady = false;
+    this.onTransitionStarted(true, !this.expandsFromCover);
     this.snapshot = payload.snapshot;
     this.setContentOpacity(0);
     this.coverHidden = true;
@@ -1222,12 +1263,22 @@ struct DetailPageWrapper {
   aboutToDisappear(): void {
     this.disposed = true;
     this.running = false;
+    this.onEntryHandlerChange(undefined);
     this.clearWatchdog();
     this.onTransitionFinished();
     this.restoreSource();
     OneShotTransitionCoordinator.getInstance().unregister(this.bookId);
     OneShotTransitionCoordinator.releaseSnapshot(this.snapshot);
     this.snapshot = undefined;
+  }
+
+  private prepareDirectEntry(complete: boolean): void {
+    if (this.running) return;
+    this.setContentOpacity(1);
+    if (complete) {
+      this.entryReady = true;
+      this.onTransitionFinished();
+    }
   }
 
   private clearWatchdog(): void {
@@ -1318,8 +1369,8 @@ struct DetailPageWrapper {
       this.setSectionReveal(isPush ? 1 : 0);
       this.backgroundReveal = isPush ? 1 : 0;
       this.onContentOpacityChange(isPush ? 1 : 0);
-      if (isPush) this.onSurfaceExpanded();
     }
+    if (isPush) this.onSurfaceExpanded();
     proxy.finishTransition();
     if (isPush) this.entryReady = true;
   }
@@ -1331,8 +1382,7 @@ struct DetailPageWrapper {
       return;
     }
     this.running = true;
-    this.onTransitionStarted(isPush, this.expandsFromCover);
-    if (isPush && this.payload === undefined) this.setContentOpacity(0);
+    this.onTransitionStarted(isPush, this.payload !== undefined && !this.expandsFromCover);
     // 早于 Navigation 的 timeout 清理，布局未就绪/旋转/离屏也不能留下透明页面。
     this.watchdog = setTimeout((): void => this.finish(proxy, isPush), isPush ? 1800 : 1200);
     this.afterLayout((): void => this.prepareTransition(isPush, proxy));

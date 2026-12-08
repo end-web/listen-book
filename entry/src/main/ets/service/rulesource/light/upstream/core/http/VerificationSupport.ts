@@ -36,7 +36,7 @@ export class VerificationSupport {
     if (!body) return false;
     const sample = body.substring(0, Math.min(body.length, 4000));
     return sample.includes('Just a moment') || sample.includes('cf-challenge') ||
-      sample.includes('Cloudflare') || sample.includes('challenge-platform') ||
+      sample.includes('challenge-platform') ||
       sample.includes('error code: 522') || sample.includes('Error code: 522') ||
       sample.includes('sedoparking.com') || sample.includes('Resources and Information') ||
       sample.includes('确认您是真人') || sample.includes('人机验证') ||

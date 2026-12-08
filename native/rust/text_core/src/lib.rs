@@ -252,8 +252,10 @@ pub fn html_decode_bounded(input: &[u16], mut running: impl FnMut() -> bool) -> 
 }
 
 pub fn search_offsets(text: &[u16], keyword: &[u16], limit: usize) -> Vec<u32> {
-    let mut offsets = Vec::new();
-    if keyword.is_empty() || limit == 0 { return offsets; }
+    search_prepared(text, keyword, &search_prefix(keyword), limit)
+}
+
+fn search_prefix(keyword: &[u16]) -> Vec<usize> {
     let mut prefix = vec![0_usize; keyword.len()];
     let mut matched = 0;
     for i in 1..keyword.len() {
@@ -261,7 +263,13 @@ pub fn search_offsets(text: &[u16], keyword: &[u16], limit: usize) -> Vec<u32> {
         if keyword[i] == keyword[matched] { matched += 1; }
         prefix[i] = matched;
     }
-    matched = 0;
+    prefix
+}
+
+fn search_prepared(text: &[u16], keyword: &[u16], prefix: &[usize], limit: usize) -> Vec<u32> {
+    let mut offsets = Vec::new();
+    if keyword.is_empty() || limit == 0 { return offsets; }
+    let mut matched = 0;
     for (index, &c) in text.iter().enumerate() {
         while matched > 0 && c != keyword[matched] { matched = prefix[matched - 1]; }
         if c == keyword[matched] { matched += 1; }
@@ -272,6 +280,18 @@ pub fn search_offsets(text: &[u16], keyword: &[u16], limit: usize) -> Vec<u32> {
         }
     }
     offsets
+}
+
+pub fn search_batch(texts: &[&[u16]], keyword: &[u16], limit: usize) -> Vec<u32> {
+    let prefix = search_prefix(keyword);
+    let mut result = Vec::new();
+    for (chapter, text) in texts.iter().enumerate() {
+        for offset in search_prepared(text, keyword, &prefix, limit - result.len() / 2) {
+            result.extend_from_slice(&[chapter as u32, offset]);
+        }
+        if result.len() / 2 >= limit { break; }
+    }
+    result
 }
 
 /// Resolve the generated EPUB placeholders in one pass after text cleaning.

@@ -2642,8 +2642,13 @@ export struct HomePage {
       if (this.isSearchCollapsed) {
         Stack() {
           Stack({ alignContent: Alignment.Center }) {
-            ThemeIconComponent({ role: ThemeIconRole.Search, symbol: $r('sys.symbol.magnifyingglass'),
-              iconSize: 21, tint: AppTheme.IconPrimary })
+            SymbolGlyph($r('sys.symbol.magnifyingglass'))
+              .fontSize(21)
+              .fontColor([AppTheme.IconPrimary])
+              .width(21)
+              .height(21)
+              .hitTestBehavior(HitTestMode.None)
+              .accessibilityLevel('no')
           }
           .width(COLLAPSED_SEARCH_SIZE)
           .height(COLLAPSED_SEARCH_SIZE)

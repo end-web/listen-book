@@ -67,7 +67,50 @@ function sliceElementByDepth(html: string, startIndex: number, startTag: string,
  * 栈配对与数深度结果相同：某个开始标签被弹出的那一处，正是从它往后数深度归零的那一处。
  * 表里查不到的位置（自闭合的开始标签、扫描起点对不上）仍按深度数。
  */
+class SelectorOpeningTag {
+  constructor(readonly start: number, readonly opening: string, readonly tag: string,
+    readonly attrs: string, readonly generic: boolean) {}
+}
+
 class ElementSpanIndex {
+  private openings: SelectorOpeningTag[] | null = null;
+  private byTag: Map<string, SelectorOpeningTag[]> = new Map();
+
+  matching(tag: string): SelectorOpeningTag[] {
+    if (this.openings === null) {
+      this.openings = [];
+      if (AnalyzeRule.elementDocumentScanner) {
+        const values = AnalyzeRule.elementDocumentScanner(this.html);
+        for (let at = 0; at < values.length; at += 5) {
+          const start = values[at], end = values[at + 1], nameEnd = values[at + 2];
+          const name = this.html.substring(start + 1, nameEnd);
+          const entry = new SelectorOpeningTag(start, this.html.substring(start, end), name,
+            this.html.substring(nameEnd, end - 1), values[at + 4] === 1);
+          const key = name.toLowerCase();
+          let entries = this.byTag.get(key);
+          if (entries === undefined) { entries = []; this.byTag.set(key, entries); }
+          entries.push(entry);
+          if (entry.generic) this.openings.push(entry);
+          let ends = this.ends.get(key);
+          if (ends === undefined) { ends = new Map(); this.ends.set(key, ends); }
+          ends.set(start, values[at + 3]);
+        }
+      } else {
+        const regex = /<([a-zA-Z][a-zA-Z0-9_-]*)(\s[^>]*)?>/gi;
+        let match: RegExpExecArray | null;
+        while ((match = regex.exec(this.html)) !== null) {
+          const entry = new SelectorOpeningTag(match.index, match[0], match[1], match[2] || '', true);
+          this.openings.push(entry);
+          const key = entry.tag.toLowerCase();
+          let entries = this.byTag.get(key);
+          if (entries === undefined) { entries = []; this.byTag.set(key, entries); }
+          entries.push(entry);
+        }
+      }
+    }
+    return tag ? this.byTag.get(tag.toLowerCase()) || [] : this.openings;
+  }
+
   private static readonly DIRECT_LIMIT: number = 4;
   private readonly html: string;
   private readonly counts: Map<string, number> = new Map<string, number>();
@@ -124,6 +167,7 @@ class ElementSpanIndex {
 }
 
 export class AnalyzeRule {
+  static elementDocumentScanner: ((html: string) => number[]) | undefined;
   static elementTagScanner: ((html: string, tag: string) => number[]) | undefined;
   private sharedElementSpans: Map<string, ElementSpanIndex> | null = null;
 
@@ -134,7 +178,7 @@ export class AnalyzeRule {
   }
 
   private elementSpans(html: string): ElementSpanIndex {
-    if (this.sharedElementSpans === null) return new ElementSpanIndex(html);
+    if (this.sharedElementSpans === null) this.sharedElementSpans = new Map<string, ElementSpanIndex>();
     let spans = this.sharedElementSpans.get(html);
     if (spans === undefined) {
       spans = new ElementSpanIndex(html);
@@ -1780,19 +1824,14 @@ export class AnalyzeRule {
     const positionValue = selector.positionValue;
     const parsed = selector.parsed;
     if (!parsed) return [];
-    const tagPattern = parsed.tag ? this.escapeRegex(parsed.tag) : '[a-zA-Z][a-zA-Z0-9_-]*';
     try {
-      const re = new RegExp(`<(${tagPattern})(\\s[^>]*)?>`, 'gi');
       const res: string[] = [];
       const spans = this.elementSpans(html);
-      let m: RegExpExecArray | null;
-      while ((m = re.exec(html)) !== null) {
-        const fullStartTag = m[0];
-        const attrText = m[2] || '';
-        if (!this.matchSelectorAttrs(attrText, parsed.id, parsed.classes, parsed.attrs)) continue;
-        if (this.matchExcludedAttrs(attrText, parsed.notAttrs)) continue;
-        if (!this.matchNthPseudo(html, m.index, m[1], parsed.nthChild, parsed.nthOfType)) continue;
-        res.push(spans.slice(m.index, fullStartTag, m[1]));
+      for (const entry of spans.matching(parsed.tag)) {
+        if (!this.matchSelectorAttrs(entry.attrs, parsed.id, parsed.classes, parsed.attrs)) continue;
+        if (this.matchExcludedAttrs(entry.attrs, parsed.notAttrs)) continue;
+        if (!this.matchNthPseudo(html, entry.start, entry.tag, parsed.nthChild, parsed.nthOfType)) continue;
+        res.push(spans.slice(entry.start, entry.opening, entry.tag));
         if (res.length > AnalyzeRule.MAX_LIST_RESULTS) break;
       }
       let filtered = parsed.excludeIndices.length === 0 ? res : this.excludeIndices(res, parsed.excludeIndices);

@@ -1,3 +1,34 @@
+# 1.1.37 更新日志（2026-12-08）
+
+本次更新聚焦页面衔接、阅读控件、应用外观与后台处理。
+
+1. 播放页、电子书和漫画进入详情统一采用淡入淡出，标题与正文同步显现，返回原页衔接更自然。
+2. 电子书与漫画的顶部按钮、亮度条加入柔和显隐动画；亮度条采用更细的沉浸光感胶囊，保留宽触控区域。
+3. 更新默认应用图标与多款备用图标，优化阅听勋章资源和外观呈现。
+4. 优化长章节分页、全文搜索与 EPUB 数据处理，复用排版和文本计算结果。
+5. 优化书源 HTML 批量解析、后台任务唤醒及阅听统计更新，减少重复处理。
+6. 漫画离线翻译接入原生计算，完善分词、译文生成、文字识别与绘制流程。
+
+## 发布配置
+
+- 版本代码：1047001，构建号：1；沿用 Release SDK 26.0.0.105、现有发布签名和会员购买配置。
+- 邀测复用简听外部体验及内测组，提交时分别为 363 人、1 人，共 364 人；开启平台发布通知，关闭上架自检与自检报告通知，选择即刻生效，测试期为 7 天。
+- 应用代码、资源及文档累积改动一并提交；桃源主题交付目录保留在本地。
+- 发布归档目录：`artifacts/releases/1.1.37-1047001/`。
+
+## 构建与发布记录
+
+- Release APP 构建成功，`product=release`、`buildMode=release`，耗时 3 分 5 秒；包内版本为 1.1.37 / 1047001，`debug=false`、`apiReleaseType=Release`、SDK 版本为 26.0.0.105。
+- 软件包解析完成，`successStatus=0`；邀测提交返回 `ret.code=0`。版本 ID：`2100992995787545152`，软件包 ID：`2100994520064752704`；提交后回读版本为 1.1.37 / 1047001，状态码为 7，平台继续处理发布。
+- 两个既有测试组均已绑定，`bind=1`；版本与测试任务均保存 `needNotify=1`，通知随平台发布流程发送。实际开放与送达以平台结果为准。
+- 已保存 `onshelfSelfDetect=0`、`onshelfSelfDetectNotice=0`，平台查询显示自检任务为空。测试时间为北京时间 2026-12-08 19:41:24 至 2026-12-15 19:41:24。
+- 邀测中文名称、介绍及六项更新说明已同步，并关联 12 月 8 日更新的隐私政策协议 `2100867141795322624`。
+- 发布签名 APP、混淆映射、正式更新说明与发布回执已存入本版本归档目录。
+- [打开本版邀测](https://appgallery.huawei.com/apptest/join/7e1a4782f6f8daab8d290fb4482eda89)。
+- 已读取在线 [邀测发布技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/SKILL.md)、[邀测流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/scene/inviteTest.md)及[版本接口说明](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/commands/test.md)。当前在线索引、根目录及发布技能目录已读取；执行复用本机现有发布 CLI 与 DevEco 工具。
+
+---
+
 # 1.1.36 更新日志（2026-12-07）
 
 本次更新聚焦 AI 配置、连续朗读与阅读体验。

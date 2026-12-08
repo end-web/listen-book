@@ -1,4 +1,4 @@
-use crate::{ascii_eq, find, js_space, replace_ascii, starts, tag_end, word};
+use crate::{ascii_eq, find, js_space, starts, tag_end, word};
 
 const BLOCKS: &[&[u8]] = &[b"p", b"div", b"section", b"article", b"li",
     b"h1", b"h2", b"h3", b"h4", b"h5", b"h6"];
@@ -37,8 +37,8 @@ fn html_blocks(input: &[u16]) -> bool {
     false
 }
 
-fn remove_spans(input: &[u16], opening: &[u8], closing: &[u8]) -> Vec<u16> {
-    let mut output = Vec::with_capacity(input.len());
+fn remove_spans(input: &mut Vec<u16>, opening: &[u8], closing: &[u8]) {
+    let mut written = 0;
     let mut at = 0;
     while at < input.len() {
         if starts(input, at, opening) {
@@ -47,14 +47,15 @@ fn remove_spans(input: &[u16], opening: &[u8], closing: &[u8]) -> Vec<u16> {
                 continue;
             }
         }
-        output.push(input[at]);
+        input[written] = input[at];
+        written += 1;
         at += 1;
     }
-    output
+    input.truncate(written);
 }
 
-fn replace_tags(input: &[u16], phase: u8) -> Vec<u16> {
-    let mut output = Vec::with_capacity(input.len());
+fn replace_tags(input: &mut Vec<u16>, phase: u8) {
+    let mut written = 0;
     let mut at = 0;
     while at < input.len() {
         if input[at] == 60 {
@@ -72,16 +73,31 @@ fn replace_tags(input: &[u16], phase: u8) -> Vec<u16> {
                     _ => !tag.is_empty(),
                 };
                 if matched {
-                    if phase < 3 { output.push(10); }
+                    if phase < 3 { input[written] = 10; written += 1; }
                     at = end;
                     continue;
                 }
             }
         }
-        output.push(input[at]);
+        input[written] = input[at];
+        written += 1;
         at += 1;
     }
-    output
+    input.truncate(written);
+}
+
+fn replace_entities(input: &mut Vec<u16>, patterns: &[&[u8]], replacement: u16) {
+    let mut at = 0;
+    let mut written = 0;
+    while at < input.len() {
+        let length = if input[at] == 38 {
+            patterns.iter().find(|pattern| starts(input, at, pattern)).map(|pattern| pattern.len())
+        } else { None };
+        input[written] = if length.is_some() { replacement } else { input[at] };
+        written += 1;
+        at += length.unwrap_or(1);
+    }
+    input.truncate(written);
 }
 
 /// Keep the reader's staged HTML and entity semantics in UTF-16 coordinates.
@@ -97,33 +113,40 @@ pub fn normalize(input: &[u16]) -> Vec<u16> {
             _ => value.push(c),
         }
     }
-    value = replace_ascii(&value, &[b"&nbsp;", b"&#160;"], 32);
+    replace_entities(&mut value, &[b"&nbsp;", b"&#160;"], 32);
     if html_blocks(&value) {
         for (opening, closing) in [(b"<!--".as_slice(), b"-->".as_slice()),
             (b"<script", b"</script>"), (b"<style", b"</style>")] {
-            value = remove_spans(&value, opening, closing);
+            remove_spans(&mut value, opening, closing);
         }
-        for phase in 0..4 { value = replace_tags(&value, phase); }
+        for phase in 0..4 { replace_tags(&mut value, phase); }
     }
     for (patterns, replacement) in [(&[b"&quot;".as_slice()][..], 34),
         (&[b"&#39;".as_slice(), b"&apos;"][..], 39), (&[b"&lt;".as_slice()][..], 60),
         (&[b"&gt;".as_slice()][..], 62), (&[b"&amp;".as_slice()][..], 38)] {
-        value = replace_ascii(&value, patterns, replacement);
+        replace_entities(&mut value, patterns, replacement);
     }
-    let mut output = Vec::with_capacity(value.len());
+    let mut written = 0;
     let mut newlines = 0;
-    for c in value {
+    for at in 0..value.len() {
+        let c = value[at];
         if c == 10 {
-            while matches!(output.last(), Some(32 | 9)) { output.pop(); }
+            while written > 0 && matches!(value[written - 1], 32 | 9) { written -= 1; }
             newlines += 1;
-            if newlines <= 2 { output.push(10); }
-        } else if (c == 32 || c == 9) && output.last() == Some(&10) {
+            if newlines <= 2 { value[written] = 10; written += 1; }
+        } else if (c == 32 || c == 9) && written > 0 && value[written - 1] == 10 {
         } else {
-            output.push(c);
+            value[written] = c;
+            written += 1;
             if c != 32 && c != 9 { newlines = 0; }
         }
     }
-    trim(&output).to_vec()
+    value.truncate(written);
+    let start = value.iter().position(|&c| !js_space(c)).unwrap_or(value.len());
+    let end = value.iter().rposition(|&c| !js_space(c)).map_or(start, |i| i + 1);
+    value.copy_within(start..end, 0);
+    value.truncate(end - start);
+    value
 }
 
 pub struct Display {

@@ -1,4 +1,4 @@
-import { transformText, transformHtmlBounded, searchOffsets } from 'libhsda_core.so';
+import { transformText, transformHtmlBounded, searchBatchOffsets } from 'libhsda_core.so';
 
 export function runBoundedHtmlCodec(kind: string, input: string, remainingMs: number): string {
   const text: string = JSON.parse(input);
@@ -7,8 +7,8 @@ export function runBoundedHtmlCodec(kind: string, input: string, remainingMs: nu
 }
 
 @Concurrent
-export function scanReaderText(content: string, keyword: string, limit: number): string {
-  return JSON.stringify(Array.from(searchOffsets(content, keyword, limit)));
+export function scanReaderTextBatch(contents: string[], keyword: string, limit: number): ArrayBuffer {
+  return searchBatchOffsets(contents, keyword, limit);
 }
 
 @Concurrent

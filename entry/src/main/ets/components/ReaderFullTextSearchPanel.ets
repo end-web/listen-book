@@ -64,7 +64,7 @@ export struct ReaderFullTextSearchPanel {
           this.count = progress.matches.length;
           this.source.update(progress.matches);
         }
-      });
+      }, this.book.id.startsWith('import_') ? 4 : 1);
     if (generation === this.generation) this.searching = false;
   }
 

@@ -5,7 +5,7 @@ import { NativeExpr, NativeScope, NativeValue } from './upstream/core/nativesour
 import { NativeSourceCrypto } from './upstream/core/nativesource/NativeSourceCrypto';
 import { digestHashHex } from './upstream/core/http/DigestHash';
 import { SourceEngineHost } from './upstream/core/host/SourceEngineHost';
-import { sourceTagPairs } from 'libhsda_core.so';
+import { sourceTagPairs, sourceDocumentIndex } from 'libhsda_core.so';
 
 interface ParseInput {
   kind: string;
@@ -30,6 +30,7 @@ export class LightNativePureParser {
     const request = JSON.parse(input) as ParseInput;
     if (!request || typeof request.rule !== 'string') throw new Error('解析请求无效');
     AnalyzeRule.elementTagScanner = sourceTagPairs;
+    AnalyzeRule.elementDocumentScanner = sourceDocumentIndex;
     const select = (content: string, rule: string, baseUrl: string, list: boolean): string[] => {
       const analyzer = new AnalyzeRule(content, baseUrl);
       if (list) return analyzer.getStringList(rule);

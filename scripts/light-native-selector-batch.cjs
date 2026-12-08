@@ -94,5 +94,5 @@ module.exports = function nativeSelectorBatch(name, text) {
       '      const read = (name: string): Promise<NativeValue> => this.selectorField(selected, fields, name, itemScope, \'toc\');');
     text = text.replace(/this\.value\(fields\['(\w+)'\], itemScope, false, 'toc\.fields\.\1'\)/g, "read('$1')");
   }
-  return text;
+  return require('./light-selector-document-index.cjs')(name, text);
 };

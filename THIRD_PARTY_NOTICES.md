@@ -69,9 +69,9 @@
 
 - 基础模型：Helsinki-NLP 的 `opus-mt-zh-en`、`opus-mt-en-zh`、`opus-mt-ja-en`、`opus-mt-ko-en`，作者为 University of Helsinki Language Technology Research Group。各模型许可证及来源见随包的 `comic_offline/NOTICE.txt`。
 - ONNX 转换与量化来自 Xenova 对应模型，固定 ModelScope 镜像版本和 SHA256 见 `scripts/comic-offline-assets.json`；应用未再训练权重，日/韩译中文使用英文中转。
-- Transformers.js 2.17.2（Apache-2.0）、ONNX Runtime Web 1.14.0（MIT）。
+- Marian 分词及生成语义参考 Transformers.js 2.17.2（Apache-2.0），由 Rust 实现。推理复用 sherpa_onnx 1.13.3 附带的 ONNX Runtime 1.16.3（MIT）；同版 C API 头文件位于 `entry/src/main/cpp/rust_bridge/onnxruntime/`。
 
-声明与许可证随 HAP 保存在 `entry/src/main/resources/rawfile/comic_offline/NOTICE.txt`、`LICENSE`、`onnxruntime-LICENSE`、`onnxruntime-ThirdPartyNotices.txt`。模型和运行时大文件不加入 Git，由 `scripts/prepare-comic-offline.py` 按固定版本和散列校验下载。
+声明与许可证随 HAP 保存在 `entry/src/main/resources/rawfile/comic_offline/NOTICE.txt`、`LICENSE`、`onnxruntime-LICENSE`、`onnxruntime-ThirdPartyNotices.txt`；当前原生运行库许可沿用 `audio_subtitles/` 的声明。运行库由既有 sherpa_onnx 依赖提供，开发模型可通过 `scripts/prepare-comic-offline.py --models` 保存到项目外目录。
 
 ## @devzeng/quickjs / ohos_quickjs
 
@@ -160,6 +160,8 @@ Apache License 2.0 全文见 `third_party/quickjs/LICENSE-APACHE-2.0`。
 源代码及版权声明保存在 `third_party/libsmb2/`，HarmonyOS 适配说明见该目录 `HSDA.md`。许可全文随 App 位于 `rawfile/third_party/libsmb2/LICENSE.txt`。
 
 ## Rust ranking dependencies
+
+漫画翻译分词另使用 unicode-normalization 0.1.25 与 tinyvec 1.13.3，均选择 MIT 许可；版权与完整许可见 `entry/src/main/resources/rawfile/third_party/rust-translation/LICENSES.txt`。
 
 全网榜单的后台解析使用 regex 1.13.2、regex-automata 0.4.19、regex-syntax 0.8.12、aho-corasick 1.1.5、memchr 2.8.3 及 json 0.12.4，均选择 MIT 许可。各项目版权与完整许可位于 `entry/src/main/resources/rawfile/third_party/rust-ranking/LICENSES.txt`，随应用打包。来源为 crates.io 对应版本源码包。
 

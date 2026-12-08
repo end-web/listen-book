@@ -33,7 +33,14 @@ Mirror revision: 5e6ea445816f5679a3a242832dd23826062d8804
 
 CC BY 4.0 terms: https://creativecommons.org/licenses/by/4.0/legalcode
 Apache-2.0 terms: see LICENSE.
-Runtime: Transformers.js 2.17.2, Apache-2.0, see LICENSE.
-ONNX Runtime Web 1.14.0, MIT, see onnxruntime-LICENSE and
-onnxruntime-ThirdPartyNotices.txt.
-Assets are pinned and verified by scripts/comic-offline-assets.json.
+Tokenizer and generation semantics adapted from Transformers.js 2.17.2,
+by Xenova, Apache-2.0, see LICENSE.
+Source: https://github.com/huggingface/transformers.js/tree/2.17.2/src
+The application implements the Marian Unigram lattice and greedy generation in Rust.
+Inference uses the ONNX Runtime 1.16.3 library supplied by sherpa_onnx 1.13.3.
+ONNX Runtime, Copyright (c) Microsoft Corporation, MIT. Runtime license and
+third-party notices are packaged under audio_subtitles/; the C API header is
+from https://github.com/microsoft/onnxruntime/tree/v1.16.3/include/onnxruntime/core/session.
+Unicode normalization uses unicode-normalization 0.1.25 and tinyvec 1.13.3,
+under their MIT licenses; see third_party/rust-translation/LICENSES.txt.
+Model versions are listed in scripts/comic-offline-assets.json.

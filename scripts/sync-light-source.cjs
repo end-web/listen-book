@@ -1,4 +1,27 @@
 // Import upstream cores. UI, account, database and app configuration stay local.
+if (process.argv.includes('--verification-page')) {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const name = 'core/http/VerificationSupport.ts';
+  const target = path.join(__dirname, '../entry/src/main/ets/service/rulesource/light/upstream', name);
+  const text = fs.readFileSync(target, 'utf8').replaceAll('\r\n', '\n');
+  fs.writeFileSync(target, require('./light-verification-page.cjs')(name, text));
+  const manifestPath = path.join(__dirname, '../third_party/light-source/upstream.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const patch = 'host-verification-page-v1';
+  if (!manifest.patches.includes(patch)) manifest.patches.push(patch);
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+  return;
+}
+if (process.argv.includes('--selector-index')) {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const name = 'core/rule/AnalyzeRule.ts';
+  const target = path.join(__dirname, '../entry/src/main/ets/service/rulesource/light/upstream', name);
+  const text = fs.readFileSync(target, 'utf8').replaceAll('\r\n', '\n');
+  fs.writeFileSync(target, require('./light-selector-document-index.cjs')(name, text));
+  return;
+}
 if (process.argv.includes('--epub')) {
   require('./light-epub-sync.cjs').sync(process.argv.slice(2)).catch(error => {
     console.error(error.message); process.exitCode = 1;
@@ -103,6 +126,7 @@ function adapt(name, text) {
   text = require('./light-native-expression-isolation.cjs')(name, text);
   text = require('./light-native-selector-batch.cjs')(name, text);
   text = require('./light-source-health.cjs')(name, text);
+  text = require('./light-verification-page.cjs')(name, text);
   if (name === 'core/rule/AnalyzeRule.ts') {
     // Imported scripts own data payload construction; do not synthesize protocol-specific requests.
     for (const method of ['evalEncodedDataUrlJs', 'evalRawEncodedValue', 'parseJsonSafe', 'pickValue', 'extractLiteralAssignment']) {
@@ -281,7 +305,7 @@ const manifest = { schemaVersion: 3, sources, license: 'GPL-3.0',
   patches: ['host-visible-image-scheduling-v1', 'host-reader-cache-budget-v1', 'host-image-protection-v2',
     'host-reader-cache-boundary-v2', 'host-incognito-partitioned-cookies-v1', 'host-generic-source-rules-v3',
     'host-native-library-cache-v1', 'host-native-expression-isolation-v1', 'host-application-scope-v1',
-    'host-native-selector-batch-v1'],
+    'host-native-selector-batch-v1', 'host-verification-page-v1'],
   files: generated.map(entry => ({ path: entry.name,
     ...provenance(entry.origin || locate(entry.name)),
     ...(entry.generated ? { generated: true } : {}) }))

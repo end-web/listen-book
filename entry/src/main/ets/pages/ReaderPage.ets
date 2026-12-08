@@ -919,6 +919,8 @@ export struct ReaderPage {
       .padding({ left: this.leftSafeVp + 16, right: this.rightSafeVp + 12 })
       .hitTestBehavior(HitTestMode.Transparent)
       .position({ x: 0, y: this.topSafeVp + 4 })
+      .transition(TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: -8 }))
+        .animation({ duration: 240, curve: curves.cubicBezierCurve(0.2, 0, 0, 1) }))
   }
 
   private readerMenuOptions(): MenuOptions {
@@ -2163,7 +2165,7 @@ export struct ReaderPage {
     }
   }
 
-  private async prepareOnlineTextTurn(forward: boolean): Promise<boolean> {
+  private async prepareOnlineTextTurn(forward: boolean, beforeImagePreview?: () => Promise<void>): Promise<boolean> {
     if (this.onlineTextLoading || this.leaving) return false;
     const currentBook = this.book;
     if (currentBook === null) return false;
@@ -2196,7 +2198,12 @@ export struct ReaderPage {
       }
       if (this.leaving || ticket !== this.onlineTextTurnSerial) return false;
       preview.pageIndex = target.openLastPage ? Math.max(0, preview.pages.length - 1) : target.pageIndex;
-      const imagesReady = this.waitForTextPageImages(preview.pages[preview.pageIndex], `${preview.chapterIndex}:${preview.pageIndex}`);
+      const page = preview.pages[preview.pageIndex];
+      if (beforeImagePreview && (this.pageHasImage(page) || this.epubStyle(preview.chapterIndex, page.startOffset).image)) {
+        await beforeImagePreview();
+        if (this.leaving || ticket !== this.onlineTextTurnSerial) return false;
+      }
+      const imagesReady = this.waitForTextPageImages(page, `${preview.chapterIndex}:${preview.pageIndex}`);
       this.onlineTextTurnPreview = preview;
       // 本地 PDF/插图的解码完成后才允许截图；在线纯文字无图片时立即继续。
       return await imagesReady && !this.leaving && ticket === this.onlineTextTurnSerial;
@@ -3020,7 +3027,6 @@ export struct ReaderPage {
     }
     this.showChapterSheet = false;
     this.showSettingsSheet = false;
-    this.hideReaderBar();
     SearchCache.put(currentBook);
     // 阅读页保留在栈内：详情页选章节后可返回原阅读页并跳转；防连点重复入栈。
     const names = this.navStack.getAllPathName();
@@ -3374,7 +3380,7 @@ export struct ReaderPage {
             }.enabled(!this.onlineTextLoading).hitTestBehavior(HitTestMode.Default)
               .position({ bottom: this.readerTextBottomPaddingVp() + this.readerFooterHeight() + 8 })
           }
-          if (this.showBrightnessBar) { this.buildBrightnessBar() }
+          if (this.showBrightnessBar && this.readerBarVisible) { this.buildBrightnessBar() }
           if (this.isOnlineTextBook()) {
             this.buildSpeechMiniPlayer()
           }
@@ -3585,10 +3591,9 @@ export struct ReaderPage {
     ReaderBrightnessBar({ value: this.readingBrightness, barHeight: this.brightnessBarHeight(), foreground: this.palette.primary,
       onChange: (value: number, commit: boolean): void => { this.changeReadingBrightness(value, commit); } })
       .position({ x: this.brightnessBarX(), y: this.brightnessBarY() })
-      .opacity(this.readerBarVisible ? 1 : 0)
-      .visibility(this.readerBarVisible ? Visibility.Visible : Visibility.Hidden)
-      .enabled(this.readerBarVisible)
-      .hitTestBehavior(this.readerBarVisible ? HitTestMode.Default : HitTestMode.None)
+      .transition(TransitionEffect.OPACITY
+        .combine(TransitionEffect.translate({ x: this.holdingHandSide === 1 ? -8 : 8 }))
+        .animation({ duration: 240, curve: curves.cubicBezierCurve(0.2, 0, 0, 1) }))
       .onTouch((event: TouchEvent): void => { event.stopPropagation(); })
       .id('reader-brightness-bar')
   }
@@ -3823,14 +3828,16 @@ export struct ReaderPage {
           mode: this.pageTurnMode,
           spread: this.useReaderColumns(),
           nativePagePreview: true,
-          stableSurface: this.pageHasImage(this.currentOnlineTextPageLayout()),
+          stableSurface: this.readingBackgroundImage.length > 0 || this.currentEpubStyle().image.length > 0 ||
+            this.pageHasImage(this.currentOnlineTextPageLayout()),
           prewarmSnapshot: this.canPrewarmOnlineTextPage(),
           snapshotRevision: this.onlineTextSnapshotKey(),
           revision: this.onlineTextTurnRevision(),
           paperColor: this.palette.background,
           pageContent: (): void => this.buildOnlineTextPage(),
           onActiveChanged: (active: boolean): void => this.readerTurnActiveChanged(active),
-          onPrepare: (forward: boolean): Promise<boolean> => this.prepareOnlineTextTurn(forward),
+          onPrepare: (forward: boolean, beforeImagePreview?: () => Promise<void>): Promise<boolean> =>
+            this.prepareOnlineTextTurn(forward, beforeImagePreview),
           onTurnFeedback: (forward: boolean): void => this.playOnlineTextTurnHaptic(forward),
           onConfirm: (): void => { this.onlineTextTurnConfirmed = true; },
           onComplete: (commit: boolean): void => this.completeOnlineTextTurn(commit),

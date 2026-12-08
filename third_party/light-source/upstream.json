@@ -21,7 +21,8 @@
     "host-native-library-cache-v1",
     "host-native-expression-isolation-v1",
     "host-application-scope-v1",
-    "host-native-selector-batch-v1"
+    "host-native-selector-batch-v1",
+    "host-verification-page-v1"
   ],
   "files": [
     {

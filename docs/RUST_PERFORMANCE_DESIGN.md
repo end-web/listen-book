@@ -620,3 +620,30 @@ EPUB 样式缓存保存已解析的选择器、优先级与背景/前景声明�
 首页榜单字段以 V2 观察更新，列表条目标识使用榜单 ID。顶部连续滚动位置由三个局部组件消费，页面保留阈值状态。横向货架渲染窗口按跨卡片边界更新；封面、圆角和阴影作为静态绘制组，外层承担几何变换。惯性逐帧位置继续支持即时手指接管和焦点反馈。实际设备帧耗时、绘制开销与内存收益待测。
 
 2026-11-27：Rust arm64 编译检查与 `entry@default` Debug 完整构建通过，构建使用 Release SDK 26.0.0.105，最终增量构建耗时 1 分 3.012 秒。独立 ArkTS 检查服务超时，完整构建完成 ArkTS、C++、Rust 与资源编译。设备交互和性能收益保留为待验证项。
+
+### 15.6 宿主通知、阅听统计与 EPUB 缓冲复用
+
+QuickJS 宿主调用沿用现有共享控制区。后台线程使用 C++ 条件变量等待回复或取消，主线程发布对应标志后通知等待者，取代原先每 50ms 唤醒一次的轮询。各任务独立检查自己的控制区，原有等待期限、响应大小与取消检查继续生效。
+
+`StatsService.addSeconds` 复用已规范化记录，仅复制并整理当前书籍；其他书籍仅在首条明细超出原有 730 天保留窗口时重新整理。更新记录通过二分插入保持时间倒序及相同时间的原有次序。记录数组每次持久化只序列化一次，文件和 Preferences 复用该文本，保存时机、跨日分摊、累计值及更新事件沿用现有行为。
+
+EPUB ZIP 后台任务将展开字节向量移交给外部 ArrayBuffer，通过最终释放回调管理生命周期，省去桥层整块复制。`EpubOriginalStore.write` 首次写入直接使用原缓冲，部分写入沿用剩余区间处理。这两项接入现有 Rust/C++ 模块与 ArkTS 服务。
+
+2026-12-08：三项优化通过 `entry@default` Debug 完整构建，使用 Release IDE 与 SDK 26.0.0.105，耗时 2 分 9.335 秒，完成编译、打包和签名。独立 ArkTS 检查中的原生接口旧导出提示已由完整构建正确解析；C++ 检查与构建保留既有告警。设备功能、导入耗时、峰值内存及能耗收益待测。
+
+### 15.7 分页、文档索引、漫画翻译与文本批处理
+
+2026-12-08：六项代码通过 `entry@default` Debug 完整构建，使用 Release IDE 与 SDK 26.0.0.105，最终构建耗时 2 分 10.765 秒，覆盖 arm64-v8a 和 x86_64 原生模块并完成打包、签名。Rust 编译检查通过，全文搜索静态检查为零诊断；独立 ArkTS 检查仍提示新增原生接口的旧导出信息，完整构建已正确解析接口。C++ 独立检查服务超时，实际双架构编译通过并保留桥层 C ABI 及初始化告警。此次完成源码审阅、编译和文档同步；实机翻译、书源兼容性、阅读体验、耗时、内存及能耗收益待验证。
+
+剩余六项优化沿用原有产品行为：
+
+1. 长章节分页：API 26 先按自然段测量首行缩进，再组装逐行缩进并统一排版；同正文复用展示与字符位置映射。系统字体、两端对齐及 API 20–25 排版路径继续保留。
+2. 书源 HTML：Rust 一次建立开标签、属性文本边界和同名结束标签区间；批次内多个字段共享文档索引。选择器语义与导入书源的执行入口保持现有契约，适配通过上游同步脚本维护。
+3. 漫画离线翻译：Rust 实现 Marian Unigram 分词与贪心生成，C++ 接入已随 sherpa_onnx 打包的 ONNX Runtime 1.16.3。沿用四组 OPUS-MT 模型、日/韩英语中转、短句切分、额度和取消行为。编码器输出与解码键值缓存留在原生内存，结果通过 Promise 返回；两组模型缓存与 60 秒空闲释放继续生效。
+4. OCR 与绘字：同页分块共用一次识别服务生命周期；四条边缘像素带代替逐像素读取；译文预分词，单字号内复用宽度测量结果。
+5. 全文搜索：本地章节最多四章一批，达到 128 Ki UTF-16 单元后停止追加；批次复用关键词匹配表，直接返回紧凑位置缓冲并统一提交进度。在线章节逐章处理，结果继续限为 500 条。
+6. Rust 分配：正文清洗各阶段复用 UTF-16 工作缓冲；文本输出由 Rust 附加结束符，桥层直接创建字符串并按配套约定释放。
+
+在线依据为本轮读取的 [ArkTS 语法指导](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/SKILL.md)、[ArkUI 开发指导](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)、[性能指导](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-performance-analysis/SKILL.md)及 [编译修复指导](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)。目录树接口本轮返回 429，索引和上述文档已读取；指导用于源码实现与编译，设备性能测量待执行。
+
+原生翻译契约参考 [Transformers.js 2.17.2 分词实现](https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/src/tokenizers.js)、[生成与缓存实现](https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/src/models.js)、[ONNX Runtime 1.16.3 C API](https://cdn.jsdelivr.net/gh/microsoft/onnxruntime@v1.16.3/include/onnxruntime/core/session/onnxruntime_c_api.h)和 [Unicode 规范化接口](https://docs.rs/unicode-normalization/0.1.25/src/unicode_normalization/lib.rs.html)。实现与许可证随工程保留。

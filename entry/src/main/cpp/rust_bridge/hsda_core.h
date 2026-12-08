@@ -5,6 +5,8 @@
 template<typename T> struct HsdaBuffer { T *data; size_t len; uint32_t status; };
 struct HsdaInputBytes { const uint8_t *data; size_t len; };
 struct HsdaInputText { const uint16_t *data; size_t len; };
+struct HsdaComicConfig { uint32_t heads, headSize; int64_t pad; };
+using HsdaComicStep = bool (*)(void *, const int64_t *, size_t, int64_t, size_t, const float **, size_t *);
 struct HsdaRankingBook {
     HsdaBuffer<uint16_t> fields[8];
     double rank, rating;
@@ -36,6 +38,11 @@ struct HsdaSubtitleChunk {
 };
 
 extern "C" {
+void *hsda_comic_model_create(const uint8_t *path, size_t length);
+HsdaComicConfig hsda_comic_model_config(const void *model);
+void hsda_comic_model_free(void *model);
+HsdaBuffer<uint8_t> hsda_comic_translate(const void *model, const uint8_t *input, size_t length,
+    uint32_t language, HsdaComicStep step, void *context);
 HsdaRankingResult hsda_ranking(const HsdaInputText *input, bool cached, double now);
 void hsda_ranking_free(HsdaRankingResult result);
 HsdaBuffer<uint16_t> hsda_text(const uint16_t *input, size_t length, uint32_t operation);
@@ -43,9 +50,12 @@ void hsda_text_free(HsdaBuffer<uint16_t> buffer);
 HsdaBuffer<uint16_t> hsda_html_bounded(const uint16_t *input, size_t length, bool encode, uint32_t timeoutMs);
 HsdaBuffer<uint32_t> hsda_search(const uint16_t *input, size_t length, const uint16_t *query,
     size_t queryLength, size_t limit);
+HsdaBuffer<uint32_t> hsda_search_batch(const HsdaInputText *input, size_t count, const uint16_t *query,
+    size_t queryLength, size_t limit);
 void hsda_offsets_free(HsdaBuffer<uint32_t> buffer);
 HsdaBuffer<uint32_t> hsda_source_tag_pairs(const uint16_t *input, size_t length,
     const uint16_t *tag, size_t tagLength);
+HsdaBuffer<uint32_t> hsda_source_document(const uint16_t *input, size_t length);
 void hsda_white_border(const uint8_t *input, size_t length, size_t width, size_t height, double *output);
 HsdaBuffer<uint8_t> hsda_wave(const float *samples, size_t length, uint32_t rate);
 HsdaBuffer<uint8_t> hsda_palmdoc(const uint8_t *input, size_t length, size_t capacity);

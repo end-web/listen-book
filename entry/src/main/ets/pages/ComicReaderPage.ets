@@ -1097,6 +1097,8 @@ export struct ComicReaderPage {
             .bindMenu(this.showReaderMenu, this.readerMenu(), this.readerMenuOptions())
         }.width('100%').padding({ left: 16 + this.leftSafe, right: 16 + this.rightSafe })
         .margin({ top: this.topSafe + 4 }).hitTestBehavior(HitTestMode.Transparent)
+        .transition(TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: -8 }))
+          .animation({ duration: 240, curve: curves.cubicBezierCurve(0.2, 0, 0, 1) }))
       }
       // Each sheet needs its own stable host; repeated bindSheet on one node overrides earlier bindings.
       Column().width(0).height(0).hitTestBehavior(HitTestMode.None)
@@ -1123,6 +1125,9 @@ export struct ComicReaderPage {
             y: Math.max(this.topSafe + 48, this.topSafe + 48 +
               (this.heightVp - this.topSafe - 48 - this.bottomSafe - 140 - this.brightnessBarHeight()) / 2) })
           .id('comic-brightness-bar')
+          .transition(TransitionEffect.OPACITY
+            .combine(TransitionEffect.translate({ x: this.holdingHandLeft ? -8 : 8 }))
+            .animation({ duration: 240, curve: curves.cubicBezierCurve(0.2, 0, 0, 1) }))
           // 与底栏一致，弹框期间停止被遮挡亮度条的实时材质采样；保留节点及亮度状态。
           .visibility(this.sheetPresented ? Visibility.Hidden : Visibility.Visible)
       }

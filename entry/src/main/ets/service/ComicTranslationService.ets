@@ -57,6 +57,16 @@ export class ComicTranslationService {
   /** OCR 使用原尺寸的重叠分块，坐标平移回原图，回填始终保留原始像素。 */
   private static async recognizeTiles(pixels: image.PixelMap, width: number, height: number,
     active: () => boolean): Promise<ComicTranslationRegion[]> {
+    try {
+      try {
+        if (!await textRecognition.init()) throw new Error('unavailable');
+      } catch (_error) { throw new Error('comic_ai_ocr_failed'); }
+      return await ComicTranslationService.recognizeInitializedTiles(pixels, width, height, active);
+    } finally { try { await textRecognition.release(); } catch (_error) { } }
+  }
+
+  private static async recognizeInitializedTiles(pixels: image.PixelMap, width: number, height: number,
+    active: () => boolean): Promise<ComicTranslationRegion[]> {
     if (width <= 2048 && height <= 2048 && width * height <= 2 * 1024 * 1024) {
       return ComicTranslationService.recognize(pixels, width, height);
     }
@@ -106,10 +116,8 @@ export class ComicTranslationService {
   private static async recognize(pixels: image.PixelMap, width: number, height: number): Promise<ComicTranslationRegion[]> {
     let result: textRecognition.TextRecognitionResult;
     try {
-      if (!await textRecognition.init()) throw new Error('unavailable');
       result = await textRecognition.recognizeText({ pixelMap: pixels }, { isDirectionDetectionSupported: false });
     } catch (_error) { throw new Error('comic_ai_ocr_failed'); }
-    finally { try { await textRecognition.release(); } catch (_error) { } }
     return ComicTranslationService.regions(result, width, height);
   }
 
@@ -182,12 +190,21 @@ export class ComicTranslationService {
         if (translated.text.trim() === region.source.trim()) continue;
         let font = Math.max(6, Math.min(48, region.height * 0.8, region.width * 0.8));
         let lines: string[] = [];
+        const tokens = ComicTranslationService.tokens(translated.text);
         while (font >= 6) {
           ctx.font = `${font}px sans-serif`;
-          lines = ComicTranslationService.wrap(translated.text, Math.max(1, region.width - 2),
-            (text: string): number => ctx.measureText(text).width);
+          const widths = new Map<string, number>();
+          const measure = (text: string): number => {
+            let width = widths.get(text);
+            if (width === undefined) {
+              width = ctx.measureText(text).width;
+              widths.set(text, width);
+            }
+            return width;
+          };
+          lines = ComicTranslationService.wrapTokens(tokens, Math.max(1, region.width - 2), measure);
           if (lines.length * font * 1.15 <= region.height && lines.every((line: string): boolean =>
-            ctx.measureText(line).width <= region.width)) break;
+            measure(line) <= region.width)) break;
           font -= 1;
         }
         // 放不下就报告明确错误，不裁掉译文或悄悄显示缺字结果。
@@ -225,10 +242,17 @@ export class ComicTranslationService {
   }
 
   static wrap(text: string, width: number, measure: (value: string) => number): string[] {
+    return ComicTranslationService.wrapTokens(ComicTranslationService.tokens(text), width, measure);
+  }
+
+  private static tokens(text: string): string[] {
+    return text.replace(/\r/g, '').match(/[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*|[^\r]/gu) ?? [];
+  }
+
+  private static wrapTokens(tokens: string[], width: number, measure: (value: string) => number): string[] {
     const lines: string[] = [];
     let current = '';
     // 西文优先整词换行；中日韩逐字换行，超长单词再拆开。
-    const tokens = text.replace(/\r/g, '').match(/[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*|[^\r]/gu) ?? [];
     for (const token of tokens) {
       if (token === '\n') { lines.push(current); current = ''; continue; }
       if (current && measure(current + token) > width) { lines.push(current.trimEnd()); current = ''; }
@@ -246,23 +270,25 @@ export class ComicTranslationService {
 
   private static background(ctx: OffscreenCanvasRenderingContext2D, width: number, height: number, box: ComicTextBox): string {
     const reds: number[] = []; const greens: number[] = []; const blues: number[] = [];
+    const clampX = (x: number): number => Math.max(0, Math.min(width - 1, Math.round(x)));
+    const clampY = (y: number): number => Math.max(0, Math.min(height - 1, Math.round(y)));
+    const left = clampX(box.x);
+    const top = clampY(box.y);
+    const rowWidth = clampX(box.x + box.width) - left + 1;
+    const columnHeight = clampY(box.y + box.height) - top + 1;
+    const upper = ctx.getImageData(left, clampY(box.y - 2), rowWidth, 1).data;
+    const lower = ctx.getImageData(left, clampY(box.y + box.height + 1), rowWidth, 1).data;
+    const before = ctx.getImageData(clampX(box.x - 2), top, 1, columnHeight).data;
+    const after = ctx.getImageData(clampX(box.x + box.width + 1), top, 1, columnHeight).data;
     for (let n = 0; n < 8; n++) {
-      const x = Math.round(box.x + box.width * n / 7);
-      const y = Math.round(box.y + box.height * n / 7);
-      ComicTranslationService.sample(ctx, width, height, x, box.y - 2, reds, greens, blues);
-      ComicTranslationService.sample(ctx, width, height, x, box.y + box.height + 1, reds, greens, blues);
-      ComicTranslationService.sample(ctx, width, height, box.x - 2, y, reds, greens, blues);
-      ComicTranslationService.sample(ctx, width, height, box.x + box.width + 1, y, reds, greens, blues);
+      const x = (clampX(box.x + box.width * n / 7) - left) * 4;
+      const y = (clampY(box.y + box.height * n / 7) - top) * 4;
+      reds.push(upper[x], lower[x], before[y], after[y]);
+      greens.push(upper[x + 1], lower[x + 1], before[y + 1], after[y + 1]);
+      blues.push(upper[x + 2], lower[x + 2], before[y + 2], after[y + 2]);
     }
     const median = (values: number[]): number => values.sort((a: number, b: number): number => a - b)[Math.floor(values.length / 2)] ?? 255;
     return '#' + [median(reds), median(greens), median(blues)].map((v: number): string => v.toString(16).padStart(2, '0')).join('');
   }
 
-  private static sample(ctx: OffscreenCanvasRenderingContext2D, width: number, height: number,
-    x: number, y: number, r: number[], g: number[], b: number[]): void {
-    const px = Math.max(0, Math.min(width - 1, Math.round(x)));
-    const py = Math.max(0, Math.min(height - 1, Math.round(y)));
-    const pixel = ctx.getImageData(px, py, 1, 1).data;
-    r.push(pixel[0]); g.push(pixel[1]); b.push(pixel[2]);
-  }
 }

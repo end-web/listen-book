@@ -189,16 +189,27 @@ export class StatsService {
 
   private static async addSeconds(delta: number, book: BookUsageInput, recordedAt: number,
     splitInterval: boolean): Promise<void> {
-    const records = StatsService.normalizeRecords(StatsService.records);
+    const records = StatsService.records.slice();
     const day = StatsService.formatDay(new Date(recordedAt));
-    let rec = records.find((item: BookUsageStats): boolean => item.bookId === book.bookId);
-    if (rec === undefined) {
+    const previousIndex = records.findIndex((item: BookUsageStats): boolean => item.bookId === book.bookId);
+    const stableIndex = previousIndex >= 0 ? previousIndex : records.length;
+    const firstRetainedDay = StatsService.formatDay(StatsService.addDays(new Date(), -730));
+    for (let index = 0; index < records.length; index++) {
+      const record = records[index];
+      if (index !== previousIndex && record.days.length > 0 && record.days[0].day < firstRetainedDay) {
+        records[index] = StatsService.normalizeRecords([record])[0];
+      }
+    }
+    let rec: BookUsageStats;
+    if (previousIndex >= 0) {
+      rec = StatsService.normalizeRecords([records[previousIndex]])[0];
+      records.splice(previousIndex, 1);
+    } else {
       rec = {
         bookId: book.bookId, title: book.title || AppLocale.text($r('app.string.localized_reading_stats_page_001')), author: book.author || '',
         cover: book.cover || '', listenSeconds: 0, updatedAt: recordedAt, days: [],
         sourceUrl: book.sourceUrl || '', bookUrl: book.bookUrl || ''
       };
-      records.push(rec);
     }
     rec.title = book.title || rec.title;
     rec.archived = false;
@@ -226,7 +237,18 @@ export class StatsService {
     }
     rec.listenSeconds += delta;
     rec.days = StatsService.trimDays(rec.days);
-    records.sort((left: BookUsageStats, right: BookUsageStats): number => right.updatedAt - left.updatedAt);
+    let low = 0;
+    let high = records.length;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      const other = records[middle];
+      if (other.updatedAt > rec.updatedAt || (other.updatedAt === rec.updatedAt && middle < stableIndex)) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    records.splice(low, 0, rec);
     try {
       await StatsService.commitRecords(records);
     } finally {
@@ -332,6 +354,8 @@ export class StatsService {
     const snapshot = new StatsDiskSnapshot();
     snapshot.revision = StatsService.revision;
     snapshot.records = StatsService.records;
+    const recordsJson = JSON.stringify(snapshot.records);
+    const snapshotJson = `{"version":${snapshot.version},"revision":${snapshot.revision},"records":${recordsJson}}`;
     let snapshotSaved: boolean = false;
     let preferencesSaved: boolean = false;
     try {
@@ -339,7 +363,7 @@ export class StatsService {
       const file = await fileIo.open(temporaryPath,
         fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC | fileIo.OpenMode.READ_WRITE);
       try {
-        await fileIo.write(file.fd, JSON.stringify(snapshot));
+        await fileIo.write(file.fd, snapshotJson);
         await fileIo.fsync(file.fd);
       } finally {
         await fileIo.close(file);
@@ -350,7 +374,7 @@ export class StatsService {
       console.warn(`[StatsService] snapshot write failed: ${String(error)}`);
     }
     try {
-      await store.put(KEY_BOOK_USAGE, JSON.stringify(snapshot.records));
+      await store.put(KEY_BOOK_USAGE, recordsJson);
       await store.put(KEY_BOOK_USAGE_REVISION, snapshot.revision);
       await store.flush();
       preferencesSaved = true;

@@ -94,7 +94,8 @@ export struct ReaderPageTurnComponent {
   @Param revision: string = '';
   @Param paperColor: string = '#F5F2EA';
   @BuilderParam pageContent: () => void = this.emptyPage;
-  @Event onPrepare: (forward: boolean) => Promise<boolean> = async (_forward: boolean): Promise<boolean> => false;
+  @Event onPrepare: (forward: boolean, beforeImagePreview?: () => Promise<void>) => Promise<boolean> =
+    async (_forward: boolean): Promise<boolean> => false;
   @Event onActiveChanged: (active: boolean) => void = (): void => {};
   @Event onTurnFeedback: (forward: boolean) => void = (): void => {};
   @Event onConfirm: () => void = (): void => {};
@@ -446,19 +447,24 @@ export struct ReaderPageTurnComponent {
       if (this.mode !== PageTurnMode.Cover) this.snapshotImage = new ImageBitmap(bitmap);
       // 先用原页覆盖，再异步准备底层目标页，避免等待正文时提前跳页。
       this.drawFrame(0);
-      // 原生正文预览与同步加载的截图由同一棵 ArkUI 树提交；Web 和 Canvas 仍需等各自的绘制交接。
+      // 纯文字仿真在同一帧提交原页 Canvas 和正文预览，随后等待目标页布局与渲染。
       const nativeCover = this.nativePagePreview && this.mode === PageTurnMode.Cover;
-      if (!nativeCover) await this.pageFrame();
+      let textSimulation = this.nativePagePreview && this.mode === PageTurnMode.Simulation && !this.stableSurface;
+      if (!nativeCover && !textSimulation) await this.pageFrame();
       if (ticket !== this.serial) return;
       prepareStarted = true;
-      const prepared = await this.preparePage(forward);
+      const beforeImagePreview = textSimulation ? (): Promise<void> => {
+        textSimulation = false;
+        return this.pageFrame();
+      } : undefined;
+      const prepared = await this.preparePage(forward, beforeImagePreview);
       pagePrepared = prepared;
       if (ticket !== this.serial) return;
       if (!prepared) {
         this.cancelTurn();
         return;
       }
-      if (!nativeCover) await this.pageFrame();
+      if (!nativeCover) await this.pageFrame(32, textSimulation);
       if (ticket !== this.serial) return;
       if (this.stableTurn || (this.spread && this.mode === PageTurnMode.Simulation)) {
         // 布局 onIdle 不代表原生正文节点已提交绘制；必须等待渲染完成才缓存纸背。
@@ -551,23 +557,31 @@ export struct ReaderPageTurnComponent {
     throw new Error('Target page still matches previous frame');
   }
 
-  private async preparePage(forward: boolean): Promise<boolean> {
+  private async preparePage(forward: boolean, beforeImagePreview?: () => Promise<void>): Promise<boolean> {
     const trace = PerformanceTrace.begin('ReaderTurn.Prepare');
-    try { return await this.onPrepare(forward); }
+    try { return await this.onPrepare(forward, beforeImagePreview); }
     finally { PerformanceTrace.end('ReaderTurn.Prepare', trace); }
   }
 
-  private async pageFrame(timeout: number = 32): Promise<void> {
+  private async pageFrame(timeout: number = 32, waitForDraw: boolean = false): Promise<void> {
     const trace = PerformanceTrace.begin('ReaderTurn.Layout');
+    const context = this.getUIContext();
+    const observer = waitForDraw ? context.getUIObserver() : undefined;
+    let complete: () => void = (): void => {};
     try {
       await new Promise<void>((resolve): void => {
         const timer = timeout > 0 ? setTimeout(resolve, timeout) : -1;
-        this.getUIContext().postFrameCallback(new ReaderTurnLayoutFrame((): void => {
+        complete = (): void => {
           if (timer >= 0) clearTimeout(timer);
           resolve();
-        }));
+        };
+        if (observer) observer.on('willDraw', complete);
+        else context.postFrameCallback(new ReaderTurnLayoutFrame(complete));
       });
-    } finally { PerformanceTrace.end('ReaderTurn.Layout', trace); }
+    } finally {
+      observer?.off('willDraw', complete);
+      PerformanceTrace.end('ReaderTurn.Layout', trace);
+    }
   }
 
   private handleTouch(event: TouchEvent): void {

@@ -1,14 +1,20 @@
 /** 0: local HTML, 1: local entities, 2: HTML encode, 3: HTML decode, 4: EPUB XML, 5: reader text, 6: speech text. */
 export const transformText: (input: string, operation: number) => string;
 export const transformHtmlBounded: (input: string, encode: boolean, timeoutMs: number) => string;
-/** Fixed 50 ms mailbox polling interval for the existing taskpool worker. */
-export const waitRuleHostInterval: () => void;
+/** Wait on the task's shared reply/cancellation flags within its remaining deadline. */
+export const waitRuleHostReply: (control: Int32Array, timeoutMs: number) => void;
+/** Wake waiting host calls after publishing a reply or cancellation flag. */
+export const notifyRuleHostReply: () => void;
 /** Clean HTML and resolve image placeholders within one native call. */
 export const cleanEpubHtml: (html: string, prefix: string, images: string[]) => string;
 /** Call from an existing background task. */
 export const cleanHtmlBatch: (input: string[]) => string[];
 /** Returns UTF-16 code unit offsets, including overlapping matches. */
 export const searchOffsets: (text: string, keyword: string, limit: number) => Uint32Array;
+/** Packed Uint32 pairs: batch chapter index, UTF-16 match offset. */
+export const searchBatchOffsets: (texts: string[], keyword: string, limit: number) => ArrayBuffer;
+/** Five values per opening tag: start, tag end, name end, element end, generic match. */
+export const sourceDocumentIndex: (html: string) => number[];
 export const detectWhiteBorder: (pixels: Uint8Array, width: number, height: number) => number[];
 export const encodeWave: (samples: Float32Array, sampleRate: number) => ArrayBuffer;
 export class NativeSpeechStreamStatus {
@@ -111,3 +117,7 @@ export const joinSubtitleUnits: (previous: NativeSubtitleUnit[], current: Native
 export const punctuateSubtitleUnits: (units: NativeSubtitleUnit[], output: string,
   finalChunk: boolean) => NativeSubtitleUnit[];
 export const buildSubtitleTimeline: (chunks: NativeSubtitleChunk[], dictionary: Object | undefined) => NativeSubtitleCue[];
+/** Marian inference on native asynchronous work, with retained encoder/decoder sessions. */
+export const translateComicOffline: (id: number, directories: string[], models: string[], texts: string[]) => Promise<string[]>;
+export const cancelComicOffline: (id: number) => void;
+export const releaseComicOffline: () => Promise<void>;

@@ -1,6 +1,4 @@
-# Reproducible model/runtime outputs from scripts/prepare-comic-offline.py.
+# Local outputs from the development model preparation command.
 models/
-transformers.min.js
-ort-wasm*.wasm
 model-manifest.json
 *.tmp
