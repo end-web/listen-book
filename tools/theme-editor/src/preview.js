@@ -17,6 +17,7 @@ export const viewports = {
 const scenes = ['home', 'shelf', 'record', 'profile'];
 const buttonSymbols = {
   search: 'magnifyingglass', searchActive: 'magnifyingglass', filter: 'filter', filterActive: 'filter',
+  overviewExpand: 'chevron_down', overviewCollapse: 'chevron_up',
   group: 'folder', groupActive: 'folder', groupManage: 'folder', import: 'doc_text_badge_arrow_up',
   updates: 'arrow_clockwise', viewList: 'list_bullet', viewCollection: 'shelf', viewGrid: 'square_grid_2x2',
   add: 'plus', expand: 'arrow_up_left_and_arrow_down_right', collapse: 'arrow_down_right_and_arrow_up_left',
@@ -57,6 +58,8 @@ function cssColor(hex) {
 
 export function renderDevice(context) {
   const { colorMode, scene, fields, hook, t, width, height, buttonPreview, miniPlayer, barLayout } = context;
+  const overviewPreview = buttonPreview === 'button.shelf.overviewExpand' || buttonPreview === 'button.shelf.overviewCollapse';
+  const shelfLayout = overviewPreview ? 'collection' : context.shelfLayout;
   const value = key => context.value(key, colorMode);
   const color = key => cssColor(value(`color.${key}`));
   const asset = key => context.assetUrl(value(key));
@@ -191,10 +194,11 @@ export function renderDevice(context) {
       const actions = el('div', 'preview-header-actions');
       const selected = (normal, variants) => variants.includes(buttonPreview) ? buttonPreview : normal;
       if (scene === 'shelf') {
-        const viewKey = { grid: 'viewList', list: 'viewCollection', collection: 'viewGrid' }[context.shelfLayout];
+        const viewKey = { grid: 'viewList', list: 'viewCollection', collection: 'viewGrid' }[shelfLayout];
         const keys = [selected('button.shelf.search', ['button.shelf.searchActive'])];
-        if (context.shelfLayout !== 'collection') keys.push('button.shelf.filter');
-        keys.push(selected(`button.shelf.${context.shelfLayout === 'collection' ? 'groupManage' : 'group'}`, ['button.shelf.groupActive', 'button.shelf.groupManage']),
+        keys.push(shelfLayout === 'collection' ?
+          selected('button.shelf.overviewCollapse', ['button.shelf.overviewExpand']) : 'button.shelf.filter');
+        keys.push(selected(`button.shelf.${shelfLayout === 'collection' ? 'groupManage' : 'group'}`, ['button.shelf.groupActive', 'button.shelf.groupManage']),
           'button.shelf.import', 'button.shelf.updates', selected(`button.shelf.${viewKey}`, ['button.shelf.viewList', 'button.shelf.viewCollection', 'button.shelf.viewGrid']));
         keys.forEach(key => actions.append(toolbarButton(key)));
       } else if (scene === 'record') {
@@ -254,13 +258,13 @@ export function renderDevice(context) {
       search.append(symbol('magnifyingglass'), el('span', '', copy.search));
       scroll.append(search);
     }
-    const collection = context.shelfLayout === 'collection' || ['add', 'expand', 'collapse', 'close'].some(role => buttonPreview === `button.shelf.${role}`);
+    const collection = shelfLayout === 'collection' || ['add', 'expand', 'collapse', 'close'].some(role => buttonPreview === `button.shelf.${role}`);
     if (collection) {
       copy.collectionNames.forEach((name, index) => {
         const folder = el('section', 'shelf-folder');
         const title = el('div', 'folder-title');
         title.append(symbol('folder'), el('h4', '', name), el('small', '', copy.collectionCount));
-        if (buttonPreview.startsWith('button.shelf.') && index === 0) {
+        if (!overviewPreview && buttonPreview.startsWith('button.shelf.') && index === 0) {
           ['button.shelf.add', buttonPreview === 'button.shelf.collapse' ? buttonPreview : 'button.shelf.expand', 'button.shelf.close']
             .forEach(key => title.append(toolbarButton(key)));
         }
@@ -271,16 +275,16 @@ export function renderDevice(context) {
       return;
     }
     scroll.append(chips(copy.shelfGroups, 0, 'shelf-segments'));
-    const grid = el('div', context.shelfLayout === 'list' ? 'shelf-list' : 'shelf-grid');
+    const grid = el('div', shelfLayout === 'list' ? 'shelf-list' : 'shelf-grid');
     copy.books.forEach(book => {
       const item = el('article', 'shelf-book');
       item.append(cover(book, book.local ? 'local' : 'online'));
       const details = el('div', 'book-metadata');
       details.append(edit(el('h4', '', book.title), 'color.textPrimary'));
-      if (context.shelfLayout === 'list') details.append(el('p', '', book.author), el('small', '', copy.latest));
+      if (shelfLayout === 'list') details.append(el('p', '', book.author), el('small', '', copy.latest));
       details.append(edit(el('p', 'reading-progress', book.progress), 'color.textTertiary'));
       item.append(details);
-      if (context.shelfLayout === 'list') item.append(el('p', 'list-intro', copy.intro));
+      if (shelfLayout === 'list') item.append(el('p', 'list-intro', copy.intro));
       grid.append(item);
     });
     scroll.append(grid);

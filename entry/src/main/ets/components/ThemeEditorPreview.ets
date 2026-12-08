@@ -35,6 +35,13 @@ export struct ThemeEditorPreview {
         return [ThemeButtonRole.ShelfAdd,
           this.previewRole(ThemeButtonRole.ShelfExpand, [ThemeButtonRole.ShelfCollapse]), ThemeButtonRole.ShelfClose];
       }
+      if (this.buttonPreview === ThemeButtonRole.ShelfOverviewExpand ||
+        this.buttonPreview === ThemeButtonRole.ShelfOverviewCollapse) {
+        return [ThemeButtonRole.ShelfSearch,
+          this.previewRole(ThemeButtonRole.ShelfOverviewCollapse, [ThemeButtonRole.ShelfOverviewExpand]),
+          ThemeButtonRole.ShelfGroupManage, ThemeButtonRole.ShelfImport, ThemeButtonRole.ShelfUpdates,
+          ThemeButtonRole.ShelfViewGrid];
+      }
       return [this.previewRole(ThemeButtonRole.ShelfSearch, [ThemeButtonRole.ShelfSearchActive]),
         ThemeButtonRole.ShelfFilter,
         this.previewRole(ThemeButtonRole.ShelfGroup, [ThemeButtonRole.ShelfGroupActive, ThemeButtonRole.ShelfGroupManage]),
@@ -52,6 +59,8 @@ export struct ThemeEditorPreview {
     switch (role) {
       case ThemeButtonRole.ShelfSearch:
       case ThemeButtonRole.ShelfSearchActive: return $r('sys.symbol.magnifyingglass');
+      case ThemeButtonRole.ShelfOverviewExpand: return $r('sys.symbol.chevron_down');
+      case ThemeButtonRole.ShelfOverviewCollapse: return $r('sys.symbol.chevron_up');
       case ThemeButtonRole.ShelfFilter:
       case ThemeButtonRole.RecordFilter:
       case ThemeButtonRole.RecordFilterActive: return $r('sys.symbol.funnel');

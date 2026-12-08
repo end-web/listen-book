@@ -10,6 +10,8 @@ export enum ThemeButtonRole {
   None = '',
   ShelfSearch = 'button.shelf.search',
   ShelfSearchActive = 'button.shelf.searchActive',
+  ShelfOverviewExpand = 'button.shelf.overviewExpand',
+  ShelfOverviewCollapse = 'button.shelf.overviewCollapse',
   ShelfFilter = 'button.shelf.filter',
   ShelfGroup = 'button.shelf.group',
   ShelfGroupActive = 'button.shelf.groupActive',
@@ -34,7 +36,8 @@ export enum ThemeButtonRole {
 }
 
 export const THEME_BUTTON_ROLES: ThemeButtonRole[] = [
-  ThemeButtonRole.ShelfSearch, ThemeButtonRole.ShelfSearchActive, ThemeButtonRole.ShelfFilter,
+  ThemeButtonRole.ShelfSearch, ThemeButtonRole.ShelfSearchActive,
+  ThemeButtonRole.ShelfOverviewExpand, ThemeButtonRole.ShelfOverviewCollapse, ThemeButtonRole.ShelfFilter,
   ThemeButtonRole.ShelfGroup, ThemeButtonRole.ShelfGroupActive, ThemeButtonRole.ShelfGroupManage,
   ThemeButtonRole.ShelfImport, ThemeButtonRole.ShelfUpdates, ThemeButtonRole.ShelfViewList,
   ThemeButtonRole.ShelfViewCollection, ThemeButtonRole.ShelfViewGrid, ThemeButtonRole.ShelfAdd,

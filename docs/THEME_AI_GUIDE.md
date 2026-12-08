@@ -1,6 +1,6 @@
 # 简听主题 AI 制作规范
 
-把这份文件与主题风格要求一起交给 AI，即可按当前协议制作简听主题。文档包含当前页面排版、完整的 135 个主题字段、浅深默认值、素材规则、文件结构和打包方法，可独立使用。
+把这份文件与主题风格要求一起交给 AI，即可按当前协议制作简听主题。文档包含当前页面排版、完整的 137 个主题字段、浅深默认值、素材规则、文件结构和打包方法，可独立使用。
 
 适用范围：App、网页及 Windows 主题制作器。套装包含配色、主页面背景、底部 Tab、书架与记录页的顶部按钮、功能图标、默认书封与装饰、播放器背景及阅读背景图片。材质强度与底栏样式沿用 App 当前偏好。阅读器的排版、纸张配色与个人图片继续独立保存，套装提供默认阅读图片；桌面应用图标由应用资源管理。App 保存和应用自制主题沿用现有会员权益。
 
@@ -10,7 +10,7 @@
 
 四个 Tab 对应的首页、书架、记录、我的分别拥有独立背景。浅色与深色各制作四张，共八张页面背景成品；四页通过场景、主体和构图区分，整套主题保持统一画风与配色体系。
 
-阅读入口：[AI 提示词](#直接复制给-ai-的提示词) · [阅读背景图片](#阅读背景图片) · [页面排版](#当前页面排版) · [背景构图与裁剪](#背景构图与裁剪) · [窗口适配与预览](#窗口适配与预览) · [完整字段表](#完整字段表135-项) · [打包方法](#打包方法)。
+[AI 提示词](#直接复制给-ai-的提示词) · [阅读背景图片](#阅读背景图片) · [页面排版](#当前页面排版) · [背景构图与裁剪](#背景构图与裁剪) · [窗口适配与预览](#窗口适配与预览) · [完整字段表](#完整字段表137-项) · [打包方法](#打包方法)
 
 ## 直接复制给 AI 的提示词
 
@@ -40,14 +40,14 @@ Tab 图标：[例如：首页、书架、记录、我的，透明底简洁双态
 
 请完成以下交付：
 1. 设计浅色和深色两套配置，分别写入 light、dark。每种模式都为首页、书架、记录、我的创作四张独立背景，共交付八张背景成品。四页各自具有明确的主体、场景与空间布局，风格与配色协调；同一页的浅深版本保持场景连续性。
-2. 使用 baseThemeId: "default"，依据完整字段表填写每组 135 个字段，每个 key 出现一次；图片字段按实际使用的素材填写，采用内置效果时填空字符串。
+2. 将 baseThemeId 设为 "default"，依据完整字段表填写每组 137 个字段，每个 key 出现一次。图片字段按实际使用的素材填写，采用内置效果时填空字符串。
 3. 所有主题字段的 value 使用字符串；顶层字段按下方协议填写。材质强度与底栏样式由 App 当前设置决定。
 4. 复杂背景、播放器插画和默认书封优先交付 PNG／WebP。像素画、密集纹理及由大量图形组成的插画，在制作端合成为位图后入包；已有 SVG 创作源稿在导出阶段栅格化。
 5. 四个 Tab 分别提供常态和选中图片，保持统一画布、视觉大小和对齐方式；图标保留原色。简洁图标可使用少量路径或基础图形组成的静态 SVG，细节丰富的图标使用透明 PNG／WebP。每张 SVG 的根节点必须同时声明明确的 width、height 和 viewBox，例如 width="48" height="48" viewBox="0 0 48 48"；修复已有 SVG 时，按 viewBox 的第三、第四项分别补齐缺少的宽、高属性。
 6. 按目标显示区域、裁剪和缩放需求选择素材像素尺寸。纯色背景直接使用主题字段；固定装饰、纹理和插画阴影合入素材。
 7. 图片路径统一使用 assets/文件名，素材直接放在 assets 目录中。light、dark 两组都将 background.home.mode、background.shelf.mode、background.record.mode、background.profile.mode 设为 "image"，各自的 .image 填写对应页面与模式的独立素材路径，并按画面配置 .color、.veil、.blur、.positionX、.positionY、.scale。采用 background-home-light.png 等按页面与模式命名的文件；theme.json 引用实际导出的图片格式。图标、按钮等素材可按实际外观在浅深模式间共享。
 8. 按本文协议生成 manifest.json、theme.json 和引用的所有素材，打包为 主题名称.jttheme。
-9. 书架和记录页顶部按钮使用 button.shelf.*、button.record.* 独立字段。每张透明 PNG／WebP 包含完整图标和底板；浅深模式及搜索展开、已选分组、视图切换、编辑／完成／锁定等状态按字段表分别制作。相同外观的状态可引用同一素材。
+9. 书架和记录页顶部按钮使用 button.shelf.*、button.record.* 独立字段。每张透明 PNG／WebP 包含完整图标和底板。浅深模式及搜索展开、书房概览展开／收起、已选分组、视图切换、编辑／完成／锁定等状态按字段表分别制作。相同外观的状态可引用同一素材。
 10. 提供可下载的 .jttheme 文件、设计说明和手机导入步骤。设计说明逐页列出场景、构图、浅深素材路径与背景参数，说明四个 Tab 各自的视觉特点。
 11. 按本文“当前页面排版”安排素材留白，保留 App 的标题、书籍、卡片、统计和播控区域。字号、行高、间距、圆角、列数与页面结构沿用当前 App；主题 JSON 使用完整字段表中的现有键。页面文字与交互控件由 App 绘制，背景图片负责场景、纹理和装饰。
 12. 背景采用等比铺满与裁剪，分别考虑窄窗、宽窗和横向窗口的可见区域。头图风格在成品素材内完成向下渐变至纯色，背景底色与渐变终点配合。播放器采用白色前景，浅深两套背景都为标题和播控保留清晰区域。
@@ -265,6 +265,8 @@ App 的 `ThemeEditorPreview` 使用简化缩略组件；网页与 Windows 使用
     ├── icon-list.svg
     ├── button-shelf-search.png
     ├── button-shelf-search-active.png
+    ├── button-shelf-overview-expand.png
+    ├── button-shelf-overview-collapse.png
     ├── button-record-filter.png
     ├── button-record-filter-active.png
     ├── cover-default.png
@@ -297,7 +299,7 @@ App 的 `ThemeEditorPreview` 使用简化缩略组件；网页与 Windows 使用
 | `light` | 数组 | 浅色字段，元素为 `{"key":"字段名","value":"字段值"}` |
 | `dark` | 数组 | 深色字段，格式与 `light` 相同 |
 
-`light` 与 `dark` 分别读取各自的字段。生成完整主题时，按后文 135 项表格分别填写两组，使用表中浅色值与深色值作为创作起点。每组内每个键保留一条，图片可按实际设计填入路径或空字符串。
+`light` 与 `dark` 分别读取各自的字段。生成完整主题时，按后文 137 项表格分别填写两组，使用表中浅色值与深色值作为创作起点。每组内每个键保留一条，图片可按实际设计填入路径或空字符串。
 
 所有字段项的 `value` 都是字符串，例如 `"40"`、`"true"`、`"0"`。顶层的 `schemaVersion` 使用数字。材质强度与底栏样式由 App 当前偏好管理；旧包携带的 `materialStyle`、`verticalBottomTabs` 在导入时忽略，再次导出时移除。
 
@@ -365,6 +367,8 @@ App 的 `ThemeEditorPreview` 使用简化缩略组件；网页与 Windows 使用
     { "key": "tab.selectedColor", "value": "#50765B" },
     { "key": "button.shelf.search", "value": "assets/button-shelf-search.png" },
     { "key": "button.shelf.searchActive", "value": "assets/button-shelf-search-active.png" },
+    { "key": "button.shelf.overviewExpand", "value": "assets/button-shelf-overview-expand.png" },
+    { "key": "button.shelf.overviewCollapse", "value": "assets/button-shelf-overview-collapse.png" },
     { "key": "button.record.filter", "value": "assets/button-record-filter.png" },
     { "key": "button.record.filterActive", "value": "assets/button-record-filter-active.png" },
     { "key": "cover.decoration", "value": "2" },
@@ -420,6 +424,8 @@ App 的 `ThemeEditorPreview` 使用简化缩略组件；网页与 Windows 使用
     { "key": "tab.selectedColor", "value": "#B6C997" },
     { "key": "button.shelf.search", "value": "assets/button-shelf-search.png" },
     { "key": "button.shelf.searchActive", "value": "assets/button-shelf-search-active.png" },
+    { "key": "button.shelf.overviewExpand", "value": "assets/button-shelf-overview-expand.png" },
+    { "key": "button.shelf.overviewCollapse", "value": "assets/button-shelf-overview-collapse.png" },
     { "key": "button.record.filter", "value": "assets/button-record-filter.png" },
     { "key": "button.record.filterActive", "value": "assets/button-record-filter-active.png" },
     { "key": "cover.decoration", "value": "2" },
@@ -518,7 +524,7 @@ HarmonyOS ImageKit 的 SVG 解码要求根节点显式设置 `width` 和 `height
 
 App 保留原有点击范围、菜单、搜索展开、长按和编辑逻辑，按下时降低整张图片的透明度作为反馈。字段留空时显示对应状态的原有按钮；记录筛选的原有中心图标继续读取 `icon.Filter`。状态需要相同外观时，在各状态字段填写同一素材路径。
 
-书架的 `searchActive` 用于搜索展开或已输入关键词，`groupActive` 用于已选分组；`groupManage` 用于书房模式的分组管理。`viewList`、`viewCollection`、`viewGrid` 表示点击后切换到的目标视图。`add`、`expand`、`collapse`、`close` 用于书房分组面板顶部。
+书架的 `searchActive` 用于搜索展开或已输入关键词，`groupActive` 用于已选分组，`groupManage` 用于书房模式的分组管理。书房概览收起时，搜索右侧的按钮使用 `overviewExpand`，留空显示向下箭头。概览展开时使用 `overviewCollapse`，留空显示向上箭头。`viewList`、`viewCollection`、`viewGrid` 表示点击后切换到的目标视图。`add`、`expand`、`collapse`、`close` 用于书房分组面板顶部。
 
 记录的 `filterActive` 用于已选择内容类型，`edit`、`done`、`locked` 分别对应编辑入口、完成编辑和编辑锁定。`back` 用于独立记录页面的返回按钮，`history` 用于历史入口及其返回操作。
 
@@ -528,7 +534,7 @@ App 保留原有点击范围、菜单、搜索展开、长按和编辑逻辑，�
 
 `background.profileCard` 提供“我的”账号卡图片。`background.coverBackdrop` 控制首页与详情的书封氛围效果，播放器背景由 `background.player.*` 单独配置。
 
-## 完整字段表：135 项
+## 完整字段表（137 项）
 
 表中浅色值与深色值来自制作器字段表，用于完整新主题的默认起点。它们表示编辑默认值；省略字段时，App 会按基础套装及对应控件的规则呈现。AI 交付时填齐两组字段，便于明确表达整个主题。
 
@@ -638,7 +644,7 @@ App 保留原有点击范围、菜单、搜索展开、长按和编辑逻辑，�
 | `tab.normalColor` | Tab 常态颜色 | 颜色 | `"#77736D"` | `"#B0ABA3"` |
 | `tab.selectedColor` | Tab 选中颜色 | 颜色 | `"#C4475B"` | `"#EF8DA0"` |
 
-### 顶部按钮（23 项）
+### 顶部按钮（25 项）
 
 全部为图片字段，浅深默认值均为 `""`。填写包内透明图片路径，主工具栏与分组面板的用途见前文。
 
@@ -646,6 +652,8 @@ App 保留原有点击范围、菜单、搜索展开、长按和编辑逻辑，�
 | --- | --- | --- | --- | --- |
 | `button.shelf.search` | 书架搜索 | 图片 | `""` | `""` |
 | `button.shelf.searchActive` | 书架搜索展开或已输入 | 图片 | `""` | `""` |
+| `button.shelf.overviewExpand` | 展开书房概览（概览收起时显示） | 图片 | `""` | `""` |
+| `button.shelf.overviewCollapse` | 收起书房概览（概览展开时显示） | 图片 | `""` | `""` |
 | `button.shelf.filter` | 书架状态筛选 | 图片 | `""` | `""` |
 | `button.shelf.group` | 书架分组 | 图片 | `""` | `""` |
 | `button.shelf.groupActive` | 书架已选分组 | 图片 | `""` | `""` |

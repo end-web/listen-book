@@ -23,6 +23,28 @@
       "choices": []
     },
     {
+      "key": "button.shelf.overviewExpand",
+      "label": "theme_field_button_shelf_overviewExpand",
+      "section": "buttons",
+      "type": "image",
+      "light": "",
+      "dark": "",
+      "min": 0,
+      "max": 100,
+      "choices": []
+    },
+    {
+      "key": "button.shelf.overviewCollapse",
+      "label": "theme_field_button_shelf_overviewCollapse",
+      "section": "buttons",
+      "type": "image",
+      "light": "",
+      "dark": "",
+      "min": 0,
+      "max": 100,
+      "choices": []
+    },
+    {
       "key": "button.shelf.filter",
       "label": "theme_field_button_shelf_filter",
       "section": "buttons",

@@ -129,7 +129,7 @@ TTS 导入兼容逐行 `Name: Value` 请求头及顶层嵌套 JSON 正文，可�
 | 主题 / 套装与制作器 | `ThemeBundleComponent` → `ThemeEditorPage` → `ThemePackageService` / `ThemeBundles` | 六套内置主题与用户自制套装；配色、背景、Tab、图标、书封与播放器背景共用浅深主题包；自制主题沿用当前材质与底栏偏好，SVG Tab 加载为 PNG，支持导入导出 |
 | 主题 / 页面背景 | `ThemeDocumentResolver` → `ThemeBackgroundComponent` / `ThemeBackdropComponent` | 通用、首页、书架、记录、我的及播放器；图片、纯色、蒙层、模糊、焦点和缩放随套装保存，播放器另支持跟随书封 |
 | 主题 / 底部 Tab | `ThemeEditorPage` → `ThemeDocument` → `MainPage` | 四项常态与选中图片、常态与选中色、底栏样式随套装保存，原生页签与播放状态继续复用 |
-| 主题 / 顶部按钮 | `ThemeDocumentResolver` → `AppThemeVisual.buttons` → `ImmersiveCircleButton` | 书架和记录页共 23 个整按钮素材字段，分别覆盖按钮与切换状态；透明图片包含图标与底板，保留点击、长按、菜单行为；三端编辑与状态预览共用字段表 |
+| 主题 / 顶部按钮 | `ThemeDocumentResolver` → `AppThemeVisual.buttons` → `ImmersiveCircleButton` | 书架和记录页共 25 个整按钮素材字段，包含书房概览的展开和收起。透明图片包含图标与底板，保留点击、长按、菜单行为。三端编辑与状态预览共用字段表 |
 | 会员中心与主题 | `ProfilePage` → `MembershipSubscriptionPage` / `MembershipPage` → `MembershipService` | 会员中心开放，使用华为 IAP、验签与快照实现，按核验结果提供会员权益 |
 | 全网榜单、平台排行、版本匹配 | `RankingHomePage` → `RankingService` / `BookMatchService` → `BookSourceService` | 公开榜单元数据、独立本地缓存、已启用的导入书源 |
 | 首页推荐、分类、更多 | `HomePage` → `HomeSourceService` / `BlockMorePage` → `BookSourceService` | 已选择、启用且支持发现的小说或有声书源，选择保存在本地偏好中 |

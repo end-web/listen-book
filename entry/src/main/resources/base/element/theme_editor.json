@@ -49,6 +49,14 @@
       "value": "书架搜索展开或已输入"
     },
     {
+      "name": "theme_field_button_shelf_overviewExpand",
+      "value": "展开书房概览"
+    },
+    {
+      "name": "theme_field_button_shelf_overviewCollapse",
+      "value": "收起书房概览"
+    },
+    {
       "name": "theme_field_button_shelf_filter",
       "value": "书架状态筛选"
     },

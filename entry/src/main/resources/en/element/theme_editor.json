@@ -49,6 +49,14 @@
       "value": "Bookshelf search expanded or entered"
     },
     {
+      "name": "theme_field_button_shelf_overviewExpand",
+      "value": "Expand study overview"
+    },
+    {
+      "name": "theme_field_button_shelf_overviewCollapse",
+      "value": "Collapse study overview"
+    },
+    {
       "name": "theme_field_button_shelf_filter",
       "value": "Bookshelf status filter"
     },

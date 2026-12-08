@@ -2785,6 +2785,8 @@ export struct FavoritePage {
               $r('sys.symbol.chevron_up') : $r('sys.symbol.chevron_down'),
             label: this.shelfDisplaySettings.shelfCollectionOverviewVisible ?
               $r('app.string.collection_overview_hide') : $r('app.string.collection_overview_show'),
+            themeButtonRole: this.shelfDisplaySettings.shelfCollectionOverviewVisible ?
+              ThemeButtonRole.ShelfOverviewCollapse : ThemeButtonRole.ShelfOverviewExpand,
             diameter: 36, iconSize: 20, useMaterial: false,
             onPress: (): void => this.toggleCollectionOverview()
           }).id('shelf-collection-overview-toggle')
