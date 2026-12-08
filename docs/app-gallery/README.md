@@ -24,6 +24,13 @@
 
 备案 APP 名称统一填写“简听”，备注采用 [filing.txt](filing.txt) 的完整文案。备案后台、AppGallery Connect 与公开网页分别按各平台流程同步。
 
+2026 年 12 月 8 日同步结果：
+
+- 华为云备案订单 `1220261207000877` 已更新名称与备注并重新提交，当前为“等待初审”。
+- AppGallery Connect 中文名称为“简听”，一句话简介为“随心收听，自在随行”，介绍已同步为音频播放、文件管理、文本查看与离线朗读等实际功能说明。
+- 新隐私政策协议 `2100867141795322624` 已提交并关联当前商业版本，政策名称为“简听隐私政策”。公开政策网页同步使用 2026 年 12 月 8 日的应用内文案。
+- 公开展示页与隐私政策网页已发布至 GitHub Pages；宣传图沿用现有素材。
+
 在 AppGallery Connect 的同一个应用条目中，将名称、一句话简介、介绍、新版本说明和截图替换为本目录内容，并上传新版 APP。保留应用原有标识。
 
 公开展示页由 GitHub Pages 发布到 https://hos-book.github.io/HarmonyOS-book/ ，隐私政策地址为 https://hos-book.github.io/HarmonyOS-book/privacy.html ，主题制作器地址为 https://hos-book.github.io/HarmonyOS-book/theme-editor/ 。部署成功并确认可访问后，将隐私政策地址填写到 AppGallery Connect。
