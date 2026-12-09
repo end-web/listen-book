@@ -1873,6 +1873,26 @@
       "value": "Continue to add"
     },
     {
+      "name": "import_choose_files",
+      "value": "Choose files"
+    },
+    {
+      "name": "import_choose_folder",
+      "value": "Import folder"
+    },
+    {
+      "name": "import_reading_folder",
+      "value": "Reading folder"
+    },
+    {
+      "name": "import_folder_failed",
+      "value": "Folder reading failed. Please select it again."
+    },
+    {
+      "name": "import_folder_group_hint",
+      "value": "Automatically add to shelf group “%s”. Audio chapters are organized by directory."
+    },
+    {
       "name": "import_partial_result",
       "value": "%d has been imported and the following files are not completed: \n%s"
     },
@@ -8218,7 +8238,7 @@
     },
     {
       "name": "import_empty_hint",
-      "value": "Click + in the lower right corner to select multiple books at once"
+      "value": "Tap + in the lower right corner to choose files or import a folder"
     },
     {
       "name": "import_selected_files",
@@ -10123,6 +10143,110 @@
     {
       "name": "shengqiao_description",
       "value": "After importing the sound bridge .jtplugin file and opening it, Xiaoyi, Huawei Reading and Microsoft Sound automatically enter the sound management, which can be used for ordinary reading and multi-character dubbing. Account login and tone trial use separate pages; Huawei reading tones are synthesized according to account rights, and Xiaoyi's built-in and Microsoft tones can be auditioned directly. After closing the plug-in, the sound will exit the selectable list, and after re-enabling it, the existing character binding will continue to be used."
+    },
+    {
+      "name": "shelf_security_title",
+      "value": "Hidden bookshelf security"
+    },
+    {
+      "name": "shelf_security_unlock_method",
+      "value": "Unlock method"
+    },
+    {
+      "name": "shelf_security_off",
+      "value": "Off"
+    },
+    {
+      "name": "shelf_security_password_mode",
+      "value": "Password"
+    },
+    {
+      "name": "shelf_security_face_mode",
+      "value": "Password + face"
+    },
+    {
+      "name": "shelf_security_description",
+      "value": "Long-press the Bookshelf title to open the hidden bookshelf. With protection enabled, verify your identity on entry and after the app returns from the background. Set and enter passwords in an immersive floating dialog. Face unlock uses the face enrolled on your device, with password unlock always available."
+    },
+    {
+      "name": "shelf_security_set_password",
+      "value": "Set password"
+    },
+    {
+      "name": "shelf_security_current_password",
+      "value": "Enter current password"
+    },
+    {
+      "name": "shelf_security_new_password",
+      "value": "Enter new password"
+    },
+    {
+      "name": "shelf_security_confirm_password",
+      "value": "Enter new password again"
+    },
+    {
+      "name": "shelf_security_password_match",
+      "value": "Enter the same password in both fields"
+    },
+    {
+      "name": "shelf_security_password_error",
+      "value": "Incorrect password. Try again."
+    },
+    {
+      "name": "shelf_security_change_password",
+      "value": "Change password"
+    },
+    {
+      "name": "shelf_security_face_setup",
+      "value": "Verify your face to enable hidden bookshelf face unlock"
+    },
+    {
+      "name": "shelf_security_face_setup_failed",
+      "value": "Face verification has yet to succeed. Try again or choose password unlock."
+    },
+    {
+      "name": "shelf_security_face_unavailable",
+      "value": "Set up a system face credential on a device with face authentication. Password unlock is available."
+    },
+    {
+      "name": "shelf_security_saved",
+      "value": "Hidden bookshelf security settings saved"
+    },
+    {
+      "name": "shelf_security_unlock_title",
+      "value": "Verify your identity to open the hidden bookshelf"
+    },
+    {
+      "name": "shelf_security_use_password",
+      "value": "Use password"
+    },
+    {
+      "name": "shelf_security_face_password_hint",
+      "value": "Enter your password or try face verification again."
+    },
+    {
+      "name": "shelf_security_unlock_failed",
+      "value": "Verification encountered an issue. Try again."
+    },
+    {
+      "name": "shelf_security_show_books",
+      "value": "Show books"
+    },
+    {
+      "name": "shelf_security_password_hint",
+      "value": "Verify your identity to show hidden books"
+    },
+    {
+      "name": "shelf_security_enter_password",
+      "value": "Enter hidden bookshelf password"
+    },
+    {
+      "name": "shelf_security_unlock",
+      "value": "Unlock"
+    },
+    {
+      "name": "shelf_security_face_unlock",
+      "value": "Face unlock"
     }
   ]
 }

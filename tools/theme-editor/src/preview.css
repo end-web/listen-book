@@ -107,13 +107,30 @@
 .shelf-list .shelf-book { padding: 16px; border-radius: 16px; background: var(--surface); display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; }
 .shelf-list .book-metadata { margin: 0; gap: 6px; }
 .shelf-list .list-intro { grid-column: 1 / -1; font-size: 14px; line-height: 21px; color: var(--textSecondary); }
-.shelf-folder { border: 1px solid var(--divider); background: color-mix(in srgb, var(--surface) 70%, transparent); border-radius: 20px; padding: 16px; margin-bottom: 20px; }
-.folder-title { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
-.folder-title h4 { font-size: 16px; flex: 1; }
-.folder-title small { color: var(--textSecondary); }
-.folder-title > .hm-symbol { color: var(--brand); font-size: 20px; }
-.folder-books { display: flex; gap: 16px; padding: 0 8px 8px; }
-.folder-books .preview-cover { width: 104px; }
+.collection-scroll { padding-inline: 20px; }
+.folder-grid { display: grid; gap: 12px 16px; }
+.folder-panel-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 16px; }
+.shelf-folder { min-width: 0; padding: 8px 0 4px; }
+.folder-body { position: relative; width: 100%; aspect-ratio: 1 / .74; }
+.folder-tab { position: absolute; width: 46%; height: 22px; top: calc(16.2162% - 8px); border-radius: 12px 12px 0 0; background: var(--folder-back); }
+.folder-back { position: absolute; inset: 18% 0 0; border-radius: 6px 16px 17px 17px; background: var(--folder-back); border: .5px solid var(--folder-back-edge); }
+.folder-back-image, .folder-front-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.folder-books { position: absolute; inset: 0; pointer-events: none; }
+.folder-books .preview-cover { position: absolute; left: var(--cover-left); aspect-ratio: .7; transform: rotate(var(--cover-angle)); transition: left .28s ease, transform .28s ease; }
+.shelf-folder:hover .folder-books .preview-cover { left: var(--cover-lifted-left); transform: translateY(-9px) rotate(var(--cover-lifted-angle)); }
+.app-preview .folder-empty-symbol { position: absolute; left: calc(50% - 16px); top: 32.4324%; font-size: 32px; color: var(--folder-ink); opacity: .45; }
+.folder-front { position: absolute; inset: 43% 0 0; z-index: 5; transform-origin: center bottom; transform: perspective(600px) rotateX(-9deg); transition: transform .28s ease; }
+.folder-front::before { content: ''; position: absolute; inset: 0; border-radius: 12px 12px 16px 16px; border: 1px solid var(--folder-front-edge); background: linear-gradient(165deg, var(--folder-top), var(--folder-front)); }
+.folder-front.has-image::before { content: none; }
+.shelf-folder:hover .folder-front { transform: perspective(600px) rotateX(-20deg); }
+.folder-lettering { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 4px; padding: 12px; color: var(--folder-ink); }
+.folder-monogram { font-size: 8px; letter-spacing: 2px; opacity: .75; }
+.app-preview .folder-lettering .hm-symbol { font-size: 14px; opacity: .6; }
+.folder-open-arrow { transform: rotate(-45deg); }
+.folder-title { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.folder-title h4 { font-size: 13px; font-weight: 500; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.folder-title small { font-size: 11px; flex-shrink: 0; }
+.app-preview .folder-summary { font-size: 10px; margin-top: 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .record-summary { display: flex; gap: 8px; overflow: hidden; padding: 2px 0 16px; }
 .summary-capsule { display: flex; flex-shrink: 0; align-items: center; gap: 4px; font-size: 12px; padding: 6px 10px; border-radius: 999px; overflow: hidden; border: .5px solid var(--stroke); background: color-mix(in srgb, var(--controlFallback) 68%, transparent); backdrop-filter: blur(20px); color: var(--textSecondary); }
@@ -232,7 +249,6 @@
   .home-search { max-width: 560px; }
   .home-header .preview-title-row { justify-content: center; }
   .shelf-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .shelf-folder { display: inline-flex; flex-direction: column; width: calc(50% - 12px); margin-right: 12px; }
   .preview-dock { flex-direction: row-reverse; }
   .harmony-bottomtab__bar { flex: 1; min-width: 0; }
   .preview-mini-player, .bar-inline .preview-mini-player { flex: 1; width: auto; height: 60px; min-width: 0; padding: 7px 14px 7px 7px; }

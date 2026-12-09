@@ -1,6 +1,5 @@
 import { ReaderRegionStyle } from '../../model/ReaderRegionStyle';
 import { text as graphicsText } from '@kit.ArkGraphics2D';
-import { PlatformCompat } from '../../utils/PlatformCompat';
 import { ReaderDialogueHighlighter, ReaderDialogueRange } from './ReaderDialogueHighlighter';
 import { ReaderDialogueRules } from '../../model/ReaderDialogueRules';
 import { LocalTextImage } from './LocalTextImage';
@@ -46,7 +45,6 @@ export class OnlineTextPage {
   // Keep the measured paragraph: slicing text and laying it out again loses justification.
   paragraph: graphicsText.Paragraph | null = null;
   displayStart: number = 0;
-  nativeOffsets: OnlineTextIndentedContent | null = null;
   layoutTop: number = 0;
   layoutHeight: number = 0;
   layoutWidth: number = 0;
@@ -97,16 +95,7 @@ export class OnlineTextIndentedContent {
     return result;
   }
 
-  appendToBuilder(builder: graphicsText.ParagraphBuilder, textStyle: graphicsText.TextStyle,
-    nativeIndents: boolean = false): void {
-    if (nativeIndents) {
-      for (let index = 0; index < this.indents.length; index++) {
-        const start = this.indents[index].displayStart + OnlineTextIndentedContent.INDENT.length;
-        const end = index + 1 < this.indents.length ? this.indents[index + 1].displayStart : this.text.length;
-        builder.addText(this.text.substring(start, end));
-      }
-      return;
-    }
+  appendToBuilder(builder: graphicsText.ParagraphBuilder, textStyle: graphicsText.TextStyle): void {
     const measureStyle: graphicsText.ParagraphStyle = { textStyle: textStyle, align: graphicsText.TextAlign.LEFT };
     const measureBuilder = new graphicsText.ParagraphBuilder(measureStyle, graphicsText.FontCollection.getGlobalInstance());
     measureBuilder.pushStyle(textStyle);
@@ -127,61 +116,12 @@ export class OnlineTextIndentedContent {
     for (let index = 0; index < this.indents.length; index++) {
       const start = this.indents[index].displayStart + OnlineTextIndentedContent.INDENT.length;
       const end = index + 1 < this.indents.length ? this.indents[index + 1].displayStart : this.text.length;
-      // Reserve 2em using the selected font on older SDKs and during the initial measurement.
-      // API 26 replaces these inline spaces with native line insets after wrapping is known.
+      // Keep the 2em indent inside each paragraph so wrapping and display offsets share the same text.
       builder.pushStyle(indentStyle);
       builder.addText('  ');
       builder.popStyle();
       builder.addText(this.text.substring(start, end));
     }
-  }
-
-  measureNativeIndents(style: graphicsText.ParagraphStyle, textStyle: graphicsText.TextStyle,
-    width: number, indent: number): number[] {
-    const indents: number[] = [];
-    style.firstLineHeadIndent = indent;
-    for (let index = 0; index < this.indents.length; index++) {
-      const start = this.indents[index].displayStart + OnlineTextIndentedContent.INDENT.length;
-      const end = index + 1 < this.indents.length ? this.indents[index + 1].displayStart - 1 : this.text.length;
-      const builder = new graphicsText.ParagraphBuilder(style, graphicsText.FontCollection.getGlobalInstance());
-      builder.pushStyle(textStyle);
-      builder.addText(this.text.substring(start, end));
-      builder.popStyle();
-      const paragraph = builder.build();
-      paragraph.layoutSync(width);
-      const count = paragraph.getLineMetrics().length;
-      for (let line = 0; line < count; line++) indents.push(line === 0 ? indent : 0);
-    }
-    style.firstLineHeadIndent = 0;
-    return indents;
-  }
-
-  nativeOffsetForDisplay(displayOffset: number): number {
-    const offset = Math.max(0, Math.min(displayOffset, this.text.length));
-    let low = 0;
-    let high = this.indents.length;
-    while (low < high) {
-      const middle = Math.floor((low + high) / 2);
-      if (this.indents[middle].displayStart <= offset) low = middle + 1;
-      else high = middle;
-    }
-    if (low === 0) return offset;
-    const start = this.indents[low - 1].displayStart;
-    return offset - (low - 1) * 2 - Math.min(2, offset - start);
-  }
-
-  displayOffsetForNative(nativeOffset: number): number {
-    const offset = Math.max(0, nativeOffset);
-    let low = 0;
-    let high = this.indents.length;
-    while (low < high) {
-      const middle = Math.floor((low + high) / 2);
-      if (this.indents[middle].displayStart - middle * 2 <= offset) low = middle + 1;
-      else high = middle;
-    }
-    if (low === 0) return offset;
-    const start = this.indents[low - 1].displayStart;
-    return offset === start - (low - 1) * 2 ? start : Math.min(this.text.length, offset + low * 2);
   }
 
   sourceOffsetForDisplay(displayOffset: number): number {
@@ -278,7 +218,6 @@ class OnlineTextLayout {
   metrics: graphicsText.LineMetrics[] = [];
   lines: OnlineTextMeasuredLine[] = [];
   paintState: OnlineTextPaintState = new OnlineTextPaintState();
-  nativeIndents: boolean = false;
   dialogueQuotePairs: string | null = null;
   dialogueRanges: ReaderDialogueRange[] = [];
 }
@@ -371,7 +310,6 @@ export class OnlineTextPaginator {
         page.dialogueRanges.push(new ReaderDialogueRange(Math.max(0, range.start - page.startOffset),
           Math.min(page.text.length, range.end - page.startOffset)));
       }
-      page.nativeOffsets = layout.nativeIndents ? displayed : null;
       page.layoutWidth = layout.width;
       page.firstLine = lineIndex;
       const first = metrics[lineIndex];
@@ -566,21 +504,14 @@ export class OnlineTextPaginator {
       wordBreak: graphicsText.WordBreak.BREAK_WORD,
       breakStrategy: graphicsText.BreakStrategy.GREEDY
     };
-    layout.nativeIndents = PlatformCompat.supports(26);
-    if (layout.nativeIndents) {
-      paragraphStyle.headIndents = layout.displayed.measureNativeIndents(paragraphStyle, textStyle, safeWidth, safeFontSize * 2);
-    }
     const builder = new graphicsText.ParagraphBuilder(
       paragraphStyle, graphicsText.FontCollection.getGlobalInstance());
     builder.pushStyle(textStyle);
-    layout.displayed.appendToBuilder(builder, textStyle, layout.nativeIndents);
+    layout.displayed.appendToBuilder(builder, textStyle);
     builder.popStyle();
     const paragraph = builder.build();
     paragraph.layoutSync(safeWidth);
     const metrics = paragraph.getLineMetrics();
-    if (layout.nativeIndents) {
-      for (const metric of metrics) metric.startIndex = layout.displayed.displayOffsetForNative(metric.startIndex);
-    }
     const lines: OnlineTextMeasuredLine[] = [];
     const comments = new Set<number>(commentOffsets);
     for (let i = 0; i < metrics.length; i++) {
@@ -597,8 +528,8 @@ export class OnlineTextPaginator {
           const high = layout.displayed.text.charCodeAt(start - 1);
           if (low >= 0xDC00 && low <= 0xDFFF && high >= 0xD800 && high <= 0xDBFF) start--;
           const boxes = paragraph.getRectsForRange({
-            start: layout.nativeIndents ? layout.displayed.nativeOffsetForDisplay(start) : start,
-            end: layout.nativeIndents ? layout.displayed.nativeOffsetForDisplay(end) : end
+            start: start,
+            end: end
           }, graphicsText.RectWidthStyle.TIGHT, graphicsText.RectHeightStyle.TIGHT);
           const last = boxes[boxes.length - 1];
           // 仅段尾放不下图标时增加一行图标高度，正文始终使用完整对称宽度。

@@ -1,6 +1,9 @@
 import { Book } from '../model/Book';
 import { BookPresentation } from '../model/BookPresentation';
 import { ShelfCollectionGroup } from '../model/ShelfCollection';
+import { AppAppearance } from '../model/AppAppearance';
+import { AppThemeVisual, AppThemeFolder } from '../model/AppThemeVisual';
+import { ThemeBundles } from '../theme/ThemeBundles';
 import { PhysicalBookCover, PHYSICAL_BOOK_COVER_RATIO } from './PhysicalBookCover';
 
 // Custom palette slots first, followed by All Books and Ungrouped.
@@ -50,6 +53,7 @@ const SHELF_FOLDER_PALETTES: Resource[][] = [
 @ComponentV2
 export struct ShelfCollectionFolder {
   @Param group: ShelfCollectionGroup = new ShelfCollectionGroup('', ShelfCollectionGroup.ALL_TINT);
+  @Param previewVisual: AppThemeVisual | undefined = undefined;
   @Event onOpen: (group: string) => void = () => {};
   @Local widthVp: number = 164;
   @Local lifted: boolean = false;
@@ -64,8 +68,16 @@ export struct ShelfCollectionFolder {
     this.pressTimer = -1;
   }
 
-  private color(part: number): Resource {
-    return SHELF_FOLDER_PALETTES[this.group.tint][part];
+  private visual(): AppThemeVisual {
+    return this.previewVisual ?? ThemeBundles.resolve(AppAppearance.current.themeBundleId).visual;
+  }
+
+  private folder(): AppThemeFolder { return this.visual().folder; }
+
+  private color(part: number): ResourceColor {
+    const palette: (ResourceColor | undefined)[] = [this.folder().backColor, this.folder().frontTopColor,
+      this.folder().frontBottomColor, this.folder().inkColor];
+    return palette[part] ?? SHELF_FOLDER_PALETTES[this.group.tint][part];
   }
 
   private setLifted(value: boolean): void {
@@ -123,11 +135,15 @@ export struct ShelfCollectionFolder {
   build() {
     Column() {
       Stack({ alignContent: Alignment.TopStart }) {
-        Row().width('46%').height(22).borderRadius({ topLeft: 12, topRight: 12 })
-          .backgroundColor(this.color(0)).position({ x: 0, y: this.widthVp * 0.12 - 8 })
-        Row().width('100%').height('82%').borderRadius({ topLeft: 6, topRight: 16, bottomLeft: 17, bottomRight: 17 })
-          .backgroundColor(this.color(0)).position({ x: 0, y: this.widthVp * 0.74 * 0.18 })
-          .border({ width: 0.5, color: '#40FFFFFF' })
+        if (this.folder().backImage) {
+          Image(this.folder().backImage).width('100%').height('100%').objectFit(ImageFit.Fill)
+        } else {
+          Row().width('46%').height(22).borderRadius({ topLeft: 12, topRight: 12 })
+            .backgroundColor(this.color(0)).position({ x: 0, y: this.widthVp * 0.12 - 8 })
+          Row().width('100%').height('82%').borderRadius({ topLeft: 6, topRight: 16, bottomLeft: 17, bottomRight: 17 })
+            .backgroundColor(this.color(0)).position({ x: 0, y: this.widthVp * 0.74 * 0.18 })
+            .border({ width: 0.5, color: this.folder().backEdgeColor ?? '#40FFFFFF' })
+        }
         ForEach(this.group.books.slice(0, 3), (book: Book, index: number) => {
           this.cover(book, index)
         }, (book: Book): string => book.id)
@@ -135,15 +151,22 @@ export struct ShelfCollectionFolder {
           SymbolGlyph($r('sys.symbol.book')).fontSize(32).fontColor([this.color(3)]).opacity(0.45)
             .position({ x: this.widthVp / 2 - 16, y: this.widthVp * 0.24 })
         }
-        Row() {
-          Text($r('app.string.collection_monogram')).fontSize(8).letterSpacing(2)
-            .fontColor(this.color(3)).opacity(0.75)
-          Blank()
-          SymbolGlyph($r('sys.symbol.arrow_up_right')).fontSize(14).fontColor([this.color(3)]).opacity(0.6)
-        }.width('100%').height('57%').padding(12).alignItems(VerticalAlign.Bottom)
-          .linearGradient({ angle: 165, colors: [[this.color(1), 0], [this.color(2), 1]] })
-          .border({ width: 1, color: $r('app.color.collection_folder_edge') })
-          .borderRadius({ topLeft: 12, topRight: 12, bottomLeft: 16, bottomRight: 16 })
+        Stack() {
+          if (this.folder().frontImage) {
+            Image(this.folder().frontImage).width('100%').height('100%').objectFit(ImageFit.Fill)
+          } else {
+            Row().width('100%').height('100%')
+              .linearGradient({ angle: 165, colors: [[this.color(1), 0], [this.color(2), 1]] })
+              .border({ width: 1, color: this.folder().frontEdgeColor ?? $r('app.color.collection_folder_edge') })
+              .borderRadius({ topLeft: 12, topRight: 12, bottomLeft: 16, bottomRight: 16 })
+          }
+          Row() {
+            Text($r('app.string.collection_monogram')).fontSize(8).letterSpacing(2)
+              .fontColor(this.color(3)).opacity(0.75)
+            Blank()
+            SymbolGlyph($r('sys.symbol.arrow_up_right')).fontSize(14).fontColor([this.color(3)]).opacity(0.6)
+          }.width('100%').height('100%').padding(12).alignItems(VerticalAlign.Bottom)
+        }.width('100%').height('57%')
           .rotate({ x: 1, angle: this.lifted ? -20 : -9, centerY: '100%', perspective: 600 })
           .position({ x: 0, y: this.widthVp * 0.74 * 0.43 }).zIndex(5)
           .renderGroup(true)
@@ -151,14 +174,14 @@ export struct ShelfCollectionFolder {
       Row({ space: 6 }) {
         Text(this.group.id === '' ? $r('app.string.collection_all_books') :
           this.group.id === BookPresentation.UNGROUPED ? $r('app.string.shelf_group_none') : this.group.id)
-          .fontSize(13).fontWeight(FontWeight.Medium).fontColor($r('sys.color.font_primary'))
+          .fontSize(13).fontWeight(FontWeight.Medium).fontColor(this.folder().titleColor ?? this.visual().colors.textPrimary)
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).layoutWeight(1)
         Text($r('app.string.collection_book_count', this.group.books.length)).fontSize(11)
-          .fontColor($r('sys.color.font_tertiary'))
+          .fontColor(this.folder().countColor ?? this.visual().colors.textTertiary)
       }.width('100%').margin({ top: 8 })
       Text(this.group.books.length > 0 ? this.group.books.slice(0, 2).map((book: Book): string => book.title).join(' · ') :
         $r('app.string.collection_empty_folder_hint'))
-        .fontSize(10).fontColor($r('sys.color.font_tertiary')).maxLines(1)
+        .fontSize(10).fontColor(this.folder().summaryColor ?? this.visual().colors.textTertiary).maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis }).width('100%').margin({ top: 5 })
     }.width('100%').padding({ top: 8, bottom: 4 }).clip(false)
       .id(this.group.id === '' ? 'shelf-collection-all-books' : 'shelf-collection-folder-' + this.group.id)

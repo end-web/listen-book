@@ -4,6 +4,7 @@ import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator
 import { SliderGestureModifier } from '../utils/SliderGestureModifier';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { SettingsHintButton } from '../components/SettingsHintButton';
+import { HiddenShelfSecuritySettings } from '../components/HiddenShelfSecuritySettings';
 import { GeneralSettings } from '../model/GeneralSettings';
 import { AppAppearance } from '../model/AppAppearance';
 import { ThemeEditorRoute } from '../model/ThemeDocument';
@@ -587,6 +588,7 @@ export struct SettingsPage {
             GridCol() { this.buildCacheGroup() }.enabled(this.isLoaded)
             GridCol() { this.buildSearchGroup() }
             GridCol() { this.buildGeneralGroup() }.enabled(this.isLoaded)
+            GridCol() { HiddenShelfSecuritySettings() }
             GridCol() { RankingSettingsComponent() }
           }.width('100%')
         }.width('100%').padding({

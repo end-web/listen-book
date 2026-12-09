@@ -1,6 +1,62 @@
 {
   "string": [
     {
+      "name": "theme_editor_folders",
+      "value": "书房文件夹"
+    },
+    {
+      "name": "theme_editor_folders_hint",
+      "value": "背板与前盖可分别使用透明图片，按对应区域铺满。颜色留空沿用分组配色与套装文字色；图片优先于对应底板颜色及描边。字母与箭头由组件叠加。"
+    },
+    {
+      "name": "theme_editor_inherit",
+      "value": "沿用默认"
+    },
+    {
+      "name": "theme_field_folder_backImage",
+      "value": "背板图片"
+    },
+    {
+      "name": "theme_field_folder_frontImage",
+      "value": "前盖图片"
+    },
+    {
+      "name": "theme_field_folder_backColor",
+      "value": "背板颜色"
+    },
+    {
+      "name": "theme_field_folder_frontTopColor",
+      "value": "前盖渐变起色"
+    },
+    {
+      "name": "theme_field_folder_frontBottomColor",
+      "value": "前盖渐变终色"
+    },
+    {
+      "name": "theme_field_folder_inkColor",
+      "value": "字母与图标颜色"
+    },
+    {
+      "name": "theme_field_folder_backEdgeColor",
+      "value": "背板描边颜色"
+    },
+    {
+      "name": "theme_field_folder_frontEdgeColor",
+      "value": "前盖描边颜色"
+    },
+    {
+      "name": "theme_field_folder_titleColor",
+      "value": "文件夹名称颜色"
+    },
+    {
+      "name": "theme_field_folder_countColor",
+      "value": "书籍数量颜色"
+    },
+    {
+      "name": "theme_field_folder_summaryColor",
+      "value": "书名摘要颜色"
+    },
+    {
       "name": "theme_editor_reader",
       "value": "阅读"
     },

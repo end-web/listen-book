@@ -1,6 +1,12 @@
 # 简听当前交互说明
 
-2026-12-08：电子书与漫画沿用中心点击显隐，顶部按钮使用 240ms 淡入淡出与 8vp 纵向轻移，亮度条使用相同时长与向持机侧的 8vp 横向轻移，退场动画完成后移除控件。亮度条采用 40vp 沉浸光感胶囊、2vp 轨道与 48vp 滑动操作区域，保留自动亮度、拖动提交和左右持机位置。材质复用 HDS 浮动栏，并按 20vp 圆角裁剪外层；旧系统沿用兼容磨砂背景。漫画弹层期间继续暂停亮度条材质采样。
+2026-12-08：书房文件夹新增 11 个主题字段，覆盖背板／前盖图片、背板和前盖渐变、字母与图标、两层描边、名称、数量和书名摘要。浅深配置独立，图片留空沿用分层造型，颜色留空沿用分组色板与套装文字色。App 制作器新增“书房文件夹”分组并复用实际组件预览，网页和 Windows 共用文件夹造型与字段定位。书封叠放、按压／悬停展开、打开分组与排序沿用现有交互。
+
+实现参考本轮已读取的在线 [ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)和[深浅色适配技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-dark-light-adaptation/SKILL.md)，局部预览依据[局部主题说明](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-dark-light-adaptation/references/local-theme.md)。在线目录与相关技能已读取；实施范围为文件夹主题接入。
+
+验证：六个修改的 ArkTS 文件检查零错误，资源读取和原有主题服务留有代码建议及设备能力警告；Release SDK 26.0.0.105 的 entry debug HAP 增量构建成功，网页生产构建成功，Windows 便携版打包成功。实机文件夹浅深切换、图片显示与展开动效观感待复核。
+
+2026-12-08：电子书与漫画沿用中心点击显隐，顶部按钮使用 240ms 淡入淡出与 8vp 纵向轻移，亮度条使用相同时长与向持机侧的 8vp 横向轻移，退场动画完成后移除控件。亮度条采用 40vp 沉浸光感胶囊、4vp 轨道与 48vp 滑动操作区域，保留自动亮度、拖动提交和左右持机位置。材质复用 HDS 浮动栏，并按 20vp 圆角裁剪外层；旧系统沿用兼容磨砂背景。漫画弹层期间继续暂停亮度条材质采样。
 
 实现参考本轮已读取的在线 [ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)与[动画实现指南](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-performance-analysis/references/animation/animation-impl.md)，复用既有转场接口与兼容封装。
 
@@ -88,7 +94,7 @@
 
 腾讯反馈第 57 条的 TTS 运算沿用已有受限 QuickJS 模板，不改变 `speakSpeed` 的 5–20 标度。JSON 请求体支持数值写法 `"speed": {{(speakSpeed + 5) / 10}}`、四则运算和三元条件表达式；若接口直接接收倍速，可使用 `"speed": {{speed}}`。外层导入文件仍须是有效 JSON（body 可写为转义后的字符串）。主机回归已验证不同倍速下的算术与条件结果，以及正文转义；未连接反馈者的 TTS 模型进行试听。
 
-纯图片分页（可带章节标题）在剩余正文区域垂直居中，小图不放大，图文混排保持原顺序。API 26 的原生行缩进在系统字体导致二次换行后重新校准；有限次校准未收敛时使用兼容排版，不让错误行号给续行增加缩进。
+纯图片分页（可带章节标题）在剩余正文区域垂直居中，小图保持原始尺寸，图文混排保持原顺序。正文统一在每段文本起始处预留两字宽度，字号与字体沿用当前设置；系统排版一次完成换行，分页、绘制、选词、段评与阅读进度共用展示字符坐标。
 
 在线书源（含 `sourceFormat: native`）的正文插图复用已有书源图片下载与缓存，按返回顺序参与小说分页、双栏和连续滚动；支持 HTTP 图片和内嵌图片，不再在纯正文接入时丢弃图片标记。图片保持原始比例，朗读跳过图片且保留字符坐标，后续段评仍定位到原段落。更新前已缓存的无图章节需在阅读页刷新正文后补图。插图接入、分页、窗口重排和段评／朗读坐标主机回归已通过；当前无连接设备，实机显示待复核。
 
@@ -286,7 +292,7 @@ API 21 及以上的普通有声书播放页顶部提供喇叭图标，与右侧�
 
 2026-11-27：Rust 编译检查与 Release SDK 26.0.0.105 下的 Debug 完整构建通过。首轮构建同时修正榜单详情卡的主题颜色资源类型，并通过局部 Builder 传递搜索栏。独立 ArkTS 检查服务超时，最终以完整编译结果为准；设备双向滑动、刷新和转场手感待验证。
 
-腾讯作品元数据兼容顶层 `ComicSeries` 与 `@graph` 数组中的同作品节点，按作品 ID 读取封面、简介及评分；作者兼容单对象与数组，多位作者按官网顺序以顿号连接。
+腾讯作品元数据兼容顶层 `ComicSeries` 与 `@graph` 数组中的同作品节点，按官网最终响应地址读取封面、简介及评分，作品页跳转后仍保留榜单原编号、名称和排名；作者兼容单对象与数组，多位作者按官网顺序以顿号连接。
 
 腾讯动漫使用 /Rank/comicRank/type/ 下的 TOP100、月票、飙升、新作、畅销、男生、女生榜，不再将全部漫画目录当作人气榜。只读取当前榜期，完整榜页未提供作者或封面时，从腾讯官方作品页的 ComicSeries 结构化元数据按需补齐；仅加载可见作品/轮播，跨榜合并同 ID 请求，最多三个并发，缓存七天，失败保留已有封面和榜单。界面平台名使用“腾讯漫画”。哔哩哔哩漫画接入国漫、日漫、韩漫、新作、完结榜，解析官网页面结构化数据并校验榜单 ID，使用当前排序而非上期排名。漫画榜请求使用桌面页面请求头；点击作品仍通过用户导入的漫画源匹配，榜单不变成内置内容源。
 
@@ -1227,6 +1233,8 @@ EPUB 发布包保留动态模块导出名 `EpubParserService`、`createEpubReade
 
 ### 本地电子书及大包导入
 
+右下角加号展开“选择文件 / 导入文件夹”菜单。选择文件夹后读取目录及子目录，预览显示文件夹对应的书架分组名称；电子书逐本保存封面与信息，同一目录的音频按文件名自然排序整理为一本书，全部自动归入所选文件夹同名分组。多个音频目录分别成书，ZIP 继续沿用现有导入流程。普通文件保留手动选择书架分组的入口。
+
 - 文件选择支持 TXT/EPUB/MOBI/CBA/PDF/HTML/HTM、6 种音频及 ZIP，每次最多 500 个，支持继续添加并按 URI 去重；文件清单懒加载。书名可留空，多本电子书分别命名入架。
 - TXT 默认书名使用去掉扩展名的文件名，正文中的“书名”或书名号不覆盖它；作者仍可预识别，用户手动填写的书名优先。该规则作用于新导入，已有书籍可通过书籍编辑修改名称。
 - ZIP 上限 32 GiB、解压内容 64 GiB，单书最多 50000 章/集；导入前校验空间，多包逐个处理。失败显示原因和已成功数量，不将部分失败显示为全部成功。
@@ -1340,7 +1348,7 @@ EPUB 发布包保留动态模块导出名 `EpubParserService`、`createEpubReade
 
 - “预缓存章节数”提供关闭、1 章、3 章、5 章、10 章及自定义选项。尚未保存选择时默认 3 章，已保存的有效章数继续沿用；自定义范围为 0–50，点击“应用”后保存并生效。页面初始值、偏好读取、导入缺省值与音频缓存初始值统一为 3 章。沿用已读取的 [ArkUI V2 状态规则](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/references/quick-rules/05-state.md)和 [ArkTS 语法约束](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/references/quick-rules/00-arkts-syntax.md)。
 
-- 有声书、系统朗读、本地模型和自定义 HTTP 朗读共用“音频模式”单选下拉。下拉入口复用共享 `ImmersiveOptionTabs`，统一沿用控件材质、尺寸与系统选中样式；展开后依次显示“默认、音频共存、暂停自动恢复”，三项保持单选。默认模式按系统规则暂停，手动继续；音频共存尽量与其他应用同时播放；暂停自动恢复在临时失焦暂停后获焦续播。选择后保存并立即应用，继续沿用现有偏好，旧版双开显示音频共存。手动暂停、停止、定时结束与耳机断开均撤销等待。共存在 API 23+ 使用混音会话，其余情况沿用系统默认会话；自动恢复模式继续使用已有版本兼容处理。
+- 有声书、系统朗读、本地模型和自定义 HTTP 朗读共用“音频模式”单选下拉。下拉入口复用共享 `ImmersiveOptionTabs`，统一沿用控件材质、尺寸与系统选中样式；展开后依次显示“默认、音频共存、暂停自动恢复”，三项保持单选。默认模式按系统规则暂停，并在微信短语音等临时打断结束后按原位置续播；音频共存尽量与其他应用同时播放；暂停自动恢复在临时失焦暂停后获焦续播。选择后保存并立即应用，继续沿用现有偏好，旧版双开显示音频共存。手动暂停、停止、定时结束与耳机断开均撤销等待。共存在 API 23+ 使用混音会话，其余情况沿用系统默认会话；自动恢复模式继续使用已有版本兼容处理。
 - 详情页收听／阅读按钮在目录加载期间保持可点击，点击立即进入播放器或阅读页。后台目录任务由目标页面复用，加载完成后沿既有进度阅读或起播；首批章节已就绪时沿用现有起播流程，剩余目录继续后台追加。目录追加保留当前正文与播放位置，已加载章节在后续目录请求失败时继续可用。音频首批章节沿用本轮规则上下文；文本目录同样分批展示，完整目录按既有流程持久化。
 - 历史记录页面使用单层 HdsNavDestination，移除嵌套导航与标题模糊，保持不透明背景；280ms 平移结束回调触发读取，不再固定等待 500ms；历史读取不额外保存／刷新活动会话，改用内存快照补齐当前进度。存储一次读取、每 32 条让出事件循环，列表沿用 LazyForEach 与会话 ID；离页取消待加载任务与解析，过期结果不更新页面，已载入页面返回时保留列表。
 - 性能实现参考已读的 [ArkUI 主线程与渲染指导](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-knowledge-retriever/references/knowledges/14-performance/analysis/ui-performance-overview.md)。本次以主机回归和 Release SDK 编译验证逻辑，尚无连接设备，未测量实际帧率。
@@ -1389,7 +1397,7 @@ EPUB 发布包保留动态模块导出名 `EpubParserService`、`createEpubReade
 - 性能尚未验收通过：模拟器上不连续截图的单行样本，平均绘制提交 87.67ms，其中 `eglSwapBuffers` 占 87.52ms；网格截图验证样本平均提交 67.38ms，其中交换缓冲占 67.13ms。截图会干扰性能，两组不能用于比较优化幅度；提交间隔也不是屏幕显示帧率。旧 ArkTS 密集 Canvas 绘制已移除，但当前模拟器仍存在交换缓冲阻塞，需连接真机继续测量 GPU 版本，不能据此宣称 60/120fps 或卡顿已解决。实现参考已读的 [ArkUI 性能分析技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/arkui-performance-analysis/SKILL.md)。尚无此次 GPU 后端的真机、平板、PC 或手表性能验证。
 
 - 分组管理中每个自定义组支持删除，二次确认后仅移除分组并将组内书籍归入“未分组”，不删除收藏或本地文件。删除当前选中组后切换到“未分组”；取消或保存失败保留原分组。
-- 单本或批量移入隐藏书架均需确认，取消保留原列表与选择。长按普通书架顶部的“书架”标题打开隐藏书架。从书籍返回时保留原弹框列表；如果应用曾切到后台，则需长按弹框标题重新显示书籍。
+- 单本或批量移入隐藏书架均需确认，取消保留原列表与选择。长按普通书架顶部的“书架”标题打开隐藏书架。从书籍返回时保留原弹框列表；应用切到后台后清空隐藏列表；保护开启时再次查看需验证，保护关闭时长按弹框标题重新显示书籍。
 
 - 书架顶部文件夹按钮：网格、列表模式点击切换分组、长按打开分组管理；书房模式点击直接打开分组管理；筛选弹层也提供“分组管理”入口。支持创建空分组和重命名自定义分组，重命名保留顺序和启用状态，同步迁移书籍归属并保持当前选中组；空名称、保留名称及重复名称不可保存，保存失败保留输入供重试。
 - 分组管理和书房共用分组顺序。“全部书籍”“未分组”和自定义分组在同一列表中；“全部书籍”固定首位，“未分组”可与自定义分组一起拖动。书房仅显示已启用分组，在书房拖动时保留关闭分组的位置。两处松手保存，失败恢复原顺序，重启保留；拖动不改变归组及当前选中组。
@@ -1775,7 +1783,7 @@ Search 控件本身保持透明底，44vp 高的外层 Stack 使用现有磨砂�
 
 ### 书架显示、音频缓存与文件排版（2026-11-18）
 
-- 单本菜单和批量管理提供“移入隐藏书架／移回普通书架”，保留收藏、本地文件、原分组、自定书名和封面。普通书架、书房文件夹、最近阅听、书架搜索、更新列表和分组加书选择器排除隐藏书籍。长按书架标题 800ms 打开隐藏书架；隐藏页退后台或被其他页面覆盖后清空展示并锁定，回前台不自动展示，长按隐藏页标题重新展示。隐藏状态按书保存，兼容收藏别名，保存失败保留原状态；底部书架 Tab 不受影响。
+- 单本菜单和批量管理提供“移入隐藏书架／移回普通书架”，保留收藏、本地文件、原分组、自定书名和封面。普通书架、书房文件夹、最近阅听、书架搜索、更新列表和分组加书选择器排除隐藏书籍。长按书架标题 800ms 打开隐藏书架；设置中的隐藏书架安全提供关闭验证、密码和密码＋人脸。开启保护时先验证再显示书籍；应用退后台清空展示并锁定，回前台由用户再次解锁；关闭验证时长按隐藏页标题重新展示。从书籍页返回保留已解锁列表。隐藏状态按书保存，兼容收藏别名，保存失败保留原状态；底部书架 Tab 不受影响。
 - 书架视图按“网格 → 列表 → 书房”循环，书房使用原立式视图的 `bookshelf` 图标，分组管理保留文件夹图标；旧立式偏好归入书房。普通书架顶部工具栏新增本地导入入口，“我的”保留原本地导入卡片；两处均使用文件导入符号 `doc_text_badge_arrow_up`，进入既有 `ImportPage` 路由。
 - 听书设置提供“仅 Wi-Fi 缓存”，默认关闭。开启后，音频章节预加载、下载队列及 AI 字幕缺少本地音频时的额外整章下载，仅在确认默认网络为 WLAN 时发起额外传输；移动网络、断网或查询失败时等待。离开 WLAN 中断额外传输，清理未完成文件并保留队列，恢复 WLAN 或关闭限制后继续；用户主动暂停的下载保持暂停，等待状态可在重启后恢复。用户主动播放的拉流、已下载／本地音频播放与已有音频的本地字幕识别沿用原链路。
 - EPUB/HTML“使用文件排版”接入阅读页的横屏双列与深色选项，改变窗口、栏数或深浅色时按当前字符重新排版。选择夜间／纯黑保留文件排版并启用深色，选择其他应用排版主题仍切回应用排版；深色纸张及页眉页脚字色保持同步。图片、SVG 和视频限制在实际栏宽及可用高度内，位图遵循 EXIF 方向，保留作者的 CSS transform 与 SVG 显式旋转。无正确方向元数据、且未用样式声明方向的横倒图片不会自动推断内容方向；这类文件仍需原文件对照。适配位于项目宿主和页面脚本，未修改上游受管排版脚本。
@@ -1797,3 +1805,19 @@ Search 控件本身保持透明底，44vp 高的外层 Stack 使用现有磨砂�
 验证：Release SDK 26.0.0.105 调试构建及包内 Release 元数据核对通过；前一候选包已安装真机，观察到文件精排横屏双列、深色和本地 PDF 图片阅读。真实 KF8/PalmDOC 样本解析得到 1 节、12933 字符。按最终决定移除全部新增目录页码及计页逻辑后再次构建通过，本轮共用翻页修改再次增量构建通过，并于 2026-11-19 覆盖安装、启动于 Mate 80，确认阅读正文恢复和点击响应。独立 ArkTS 检查因 LSP 未初始化不可用，以构建结果为准；两种排版的连续正反翻页、横屏及跨章回闪仍需动态复核；尚未取得反馈中图片方向异常的原文件，Mate 80 漫画流畅度未做帧耗时对比。
 
 实现参考已读取的 [ArkTS 约束摘要](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/docs/linter/ArkTS_Syntax_Knowledge_From_Linter.md)、[ArkUI List](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-knowledge-retriever/references/knowledges/03-layout/grid-list/ts-container-list.md)、[手势规则](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-knowledge-retriever/references/knowledges/18-arkts-rules/arkts-interaction-rules.md)和 [KF8 格式实现](https://github.com/johnfactotum/foliate-js/blob/main/mobi.js)；未运行上游在线目录的检索脚本。
+## 隐藏书架安全（2026-12-09）
+
+- 入口为“我的 → 设置 → 隐藏书架安全”。解锁方式提供关闭验证、密码解锁、密码＋人脸，默认关闭验证；说明移入标题旁的感叹号提示。
+- 设置、修改、验证当前密码及隐藏书架解锁共用 `HiddenShelfPasswordDialog` 沉浸悬浮弹框，居中显示、随键盘避让，并为长表单提供内部滚动。修改密码使用钥匙图标，紧接“解锁方式”文字右侧，开启保护后显示；设置新密码需输入两次。
+- 调整已启用的保护、修改密码及关闭验证时输入当前密码。首次启用人脸先完成一次系统人脸认证；设备支持情况及系统人脸录入情况通过系统接口查询，密码入口始终保留。
+- 长按普通书架标题进入隐藏书架，自动按已保存方式解锁：关闭验证直接显示列表，仅密码直接弹出密码框，密码＋人脸直接弹出系统认证控件。人脸识别失败、取消认证或点击系统控件的“使用密码”后接续密码弹框。认证请求使用系统随机数生成的 16 字节挑战值。密码有误时保留弹框并显示输入提示；取消密码弹框后通过锁定页的单个“解锁”入口再次触发相同流程。
+- 应用切到后台关闭密码弹框、清空隐藏列表与口令输入，并取消当前人脸认证；回前台自动按已保存方式验证。从阅读页、播放器或详情返回保留已解锁列表。
+- 密码与解锁方式存入系统关键资产服务的加密 SECRET，应用采用 ArkUI V2 和现有主题、安全区及设置卡片样式。
+- 验证：本轮读取 HUAWEI Mate 80 的现有日志，确认旧调用在 `getUserAuthInstance` 初始化阶段返回 401。参数调整与弹框改造后，Release SDK 26.0.0.105 的 entry debug HAP 增量构建通过；本轮变更文件的 ArkTS 检查完成，设置页的旧返回类型诊断在语言服务刷新后消除。产物元数据为 Release、最低 API 20、目标 API 26，并包含生物认证权限。沉浸材质经 `PlatformCompat.immersiveMaterial` 守卫，API 20 使用模糊材质。设备人脸认证、密码交互与视觉效果待实机验证。
+
+本轮补充读取的 [发起认证指南](https://api.gitcode.com/api/v5/repos/HarmonyOS_Skills/harmonyos-agent-skills/contents/02-development/sdk/hmos-one-sdk-skill/hmos-sdk-basic-skill/user-authentication-kit/hmos-user-authentication-kit-start-authentication/references/start-authentication.md?ref=main)与本机 Release SDK 声明共同用于核对认证参数；弹框沿用项目既有 `openCustomDialog` 与沉浸材质配置。Context7 文档服务连接失败，本轮接口依据来自在线指南与已安装 SDK。
+
+2026-12-09 追加调整：修改密码改为“解锁方式”右侧的钥匙图标，隐藏书架统一按已保存方式自动解锁，人脸识别失败后接续密码弹框。两份变更组件的 ArkTS 检查仅返回警告，Release SDK 26.0.0.105 的 entry debug HAP 增量构建成功，已覆盖安装并启动到 HUAWEI Mate 80。人脸识别、失败转密码及弹框视觉效果待实机交互确认。
+
+实现依据本轮已读取的在线 [ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)、[系统身份认证技能](https://api.gitcode.com/api/v5/repos/HarmonyOS_Skills/harmonyos-agent-skills/contents/02-development/sdk/hmos-one-sdk-skill/hmos-sdk-basic-skill/user-authentication-kit/hmos-user-authentication-kit-start-authentication/SUB_SKILL.md?ref=main)和[加密资产存储技能](https://api.gitcode.com/api/v5/repos/HarmonyOS_Skills/harmonyos-agent-skills/contents/02-development/sdk/hmos-one-sdk-skill/hmos-sdk-basic-skill/asset-store-kit/hmos-asset-store-kit-asset-management/SUB_SKILL.md?ref=main)。新增接口均适用于 API 20，具体签名以本机 Release SDK 为依据。
+

@@ -30,6 +30,8 @@ const TAB_INDEX_FAVORITE = 1;
 class PickedFile extends LocalImportFile {
   @Trace preview: LocalBookPreview | null = null;
   @Trace previewFailed: boolean = false;
+  folderGroup: string = '';
+  audioDirectory: string = '';
 }
 
 class ImportFileDataSource implements IDataSource {
@@ -64,6 +66,7 @@ export struct ImportPage {
   @Local importing: boolean = false;
   @Local parsing: boolean = false;
   @Local showImportHelp: boolean = false;
+  @Local importMenuVisible: boolean = false;
   @Local contentWidth: number = 0;
   private disposed: boolean = false;
   private autoTitle: string = '';
@@ -163,6 +166,44 @@ export struct ImportPage {
         this.progressText = this.context.resourceManager.getStringSync($r('app.string.import_pick_failed').id);
       }
     }
+  }
+
+  private async pickFolder(): Promise<void> {
+    if (this.importing || this.parsing || this.context === null) return;
+    try {
+      const options = new picker.DocumentSelectOptions();
+      options.selectMode = picker.DocumentSelectMode.FOLDER;
+      options.maxSelectNumber = 1;
+      const documentPicker = new picker.DocumentViewPicker(this.context);
+      const uris = await documentPicker.select(options);
+      if (uris.length === 0) return;
+      this.parsing = true;
+      this.progressText = this.context.resourceManager.getStringSync($r('app.string.import_reading_folder').id);
+      const folderUri = uris[0].replace(new RegExp('/+$'), '');
+      const collected: PickedFile[] = [];
+      const directory = await fileIo.open(folderUri, fileIo.OpenMode.READ_ONLY);
+      try {
+        await this.walkDir(directory.path.replace(new RegExp('/+$'), ''), collected,
+          folderUri, FileOpenRouting.fileName(folderUri));
+      } finally { await fileIo.close(directory); }
+      if (this.disposed) return;
+      const files: PickedFile[] = this.pickedFiles.slice();
+      for (const file of collected) {
+        if (files.some((selected: PickedFile): boolean => selected.uri === file.uri)) continue;
+        files.push(file);
+      }
+      this.pickedFiles = files;
+      this.fileDataSource.setFiles(files);
+      await this.previewFiles(files);
+      if (collected.length === 0) {
+        this.progressText = this.context.resourceManager.getStringSync($r('app.string.import_no_files').id);
+      }
+    } catch (error) {
+      DiagnosticLogService.failure('import.folder', error);
+      if (!this.disposed && this.context !== null) {
+        this.progressText = this.context.resourceManager.getStringSync($r('app.string.import_folder_failed').id);
+      }
+    } finally { this.parsing = false; }
   }
 
   private async addPickedUris(uris: string[], fileType: string = ''): Promise<void> {
@@ -307,7 +348,8 @@ export struct ImportPage {
   /**
    * 递归遍历目录，把音频/小说文件收集为 PickedFile（uri 用沙箱绝对路径，AVPlayer/fileIo 都能识别）。
    */
-  private async walkDir(root: string, out: PickedFile[]): Promise<void> {
+  private async walkDir(root: string, out: PickedFile[], folderUri: string = '',
+    folderGroup: string = ''): Promise<void> {
     const pending: string[] = [root];
     let entriesCount = 0;
     while (pending.length > 0) {
@@ -323,17 +365,23 @@ export struct ImportPage {
         const dot = name.lastIndexOf('.');
         if (dot <= 0) continue;
         const ext = name.substring(dot).toLowerCase();
-        if (this.isAudioExt(ext) || LocalBookImportService.TEXT_EXTS.includes(ext)) {
+        if (this.isAudioExt(ext) || LocalBookImportService.TEXT_EXTS.includes(ext) ||
+          (folderUri.length > 0 && ext === '.zip')) {
           if (out.length >= LocalBookImportService.MAX_CHAPTERS) throw new Error(AppLocale.text($r('app.string.localized_import_page_009')));
           const file = new PickedFile();
-          file.uri = full; file.name = name.substring(0, dot); file.ext = ext;
+          file.uri = folderUri.length > 0 ? folderUri + full.substring(root.length)
+            .split('/').map((part: string): string => encodeURIComponent(part)).join('/') : full;
+          file.name = name.substring(0, dot); file.ext = ext;
+          file.folderGroup = folderGroup;
+          file.audioDirectory = folderUri.length > 0 ? folderUri + dir.substring(root.length)
+            .split('/').map((part: string): string => encodeURIComponent(part)).join('/') : '';
           out.push(file);
         }
       }
     }
   }
 
-  private async saveImported(book: Book): Promise<void> {
+  private async saveImported(book: Book, shelfGroup: string): Promise<void> {
     try {
       await DataService.addImportedBook(book);
       DiagnosticLogService.info('import.save', `chapters=${book.chapters.length}; type=${book.contentType || 'audio'}`);
@@ -343,7 +391,7 @@ export struct ImportPage {
     }
     this.importedCount++;
     try {
-      await PreferenceService.setBookGroup([book.id], this.shelfGroup, this.shelfGroups);
+      await PreferenceService.setBookGroup([book.id], shelfGroup, this.shelfGroups);
     } catch (error) {
       DiagnosticLogService.failure('import.shelfGroup', error);
       this.importFailures.push(this.context!.resourceManager.getStringSync($r('app.string.import_group_failed').id, book.title));
@@ -357,7 +405,7 @@ export struct ImportPage {
   }
 
   private async importGroup(files: PickedFile[], title: string, batchId: string,
-    extractRoot: string): Promise<number> {
+    extractRoot: string, shelfGroup: string): Promise<number> {
     files.sort((a: PickedFile, b: PickedFile): number => this.naturalCompare(a.name, b.name));
     let imported = 0;
     const audio = files.filter((file: PickedFile): boolean => this.isAudioExt(file.ext));
@@ -369,7 +417,7 @@ export struct ImportPage {
       try {
         const book = await this.importAudioBook(id, directory, audio, extractRoot);
         book.title = title || audio[0].name;
-        await this.saveImported(book);
+        await this.saveImported(book, shelfGroup);
         imported++;
       } catch (error) {
         try { await fileIo.rmdir(directory); } catch (_cleanup) { /* 保留错误 */ }
@@ -382,11 +430,12 @@ export struct ImportPage {
       const file = ebooks[index];
       try {
         const book = await LocalBookImportService.importBook(this.context!, file, `${batchId}_text_${index}`,
-          files.length === 1 ? title : file.preview?.title || '',
+          files.length === 1 && file.folderGroup.length === 0 ? title :
+            this.pickedFiles.length === 1 ? this.bookTitle : file.preview?.title || '',
           (this.usesSharedBookInfo() ? this.bookAuthor : '') || file.preview?.author || '',
           (this.usesSharedBookInfo() ? this.coverPath : '') || file.preview?.cover || '',
           (progress: string): void => { this.progressText = progress; }, this.epubMode);
-        await this.saveImported(book);
+        await this.saveImported(book, shelfGroup);
         imported++;
       } catch (error) {
         DiagnosticLogService.failure('import.ebook', error, `format=${file.ext}`);
@@ -409,13 +458,34 @@ export struct ImportPage {
     let imported = 0;
     const failures = this.importFailures;
     try {
-      const direct = this.pickedFiles.filter((file: PickedFile): boolean => file.ext !== '.zip');
+      const direct = this.pickedFiles.filter((file: PickedFile): boolean =>
+        file.ext !== '.zip' && file.folderGroup.length === 0);
       if (direct.length > 0) {
-        try { imported += await this.importGroup(direct, this.bookTitle, batchId, extractRoot); }
+        try { imported += await this.importGroup(direct, this.bookTitle, batchId, extractRoot, this.shelfGroup); }
         catch (error) {
           DiagnosticLogService.failure('import.group', error);
           failures.push(error instanceof Error ? error.message : String(error));
         }
+      }
+      const directories = new Map<string, PickedFile[]>();
+      for (const file of this.pickedFiles) {
+        if (file.folderGroup.length === 0 || file.ext === '.zip') continue;
+        const files: PickedFile[] = directories.get(file.audioDirectory) ?? [];
+        files.push(file);
+        directories.set(file.audioDirectory, files);
+      }
+      let directoryIndex = 0;
+      for (const files of directories.values()) {
+        const directoryName = FileOpenRouting.fileName(files[0].audioDirectory);
+        try {
+          imported += await this.importGroup(files,
+            this.usesSharedBookInfo() ? this.bookTitle || directoryName : directoryName,
+            `${batchId}_folder_${directoryIndex}`, extractRoot, files[0].folderGroup);
+        } catch (error) {
+          DiagnosticLogService.failure('import.group', error);
+          failures.push(`${directoryName}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+        directoryIndex++;
       }
       const archives = this.pickedFiles.filter((file: PickedFile): boolean => file.ext === '.zip');
       for (let index = 0; index < archives.length; index++) {
@@ -425,7 +495,7 @@ export struct ImportPage {
           if (files.length === 0) throw new Error(AppLocale.text($r('app.string.localized_import_page_011')));
           imported += await this.importGroup(files,
             archives.length === 1 && direct.length === 0 ? this.bookTitle || archives[index].name : archives[index].name,
-            `${batchId}_zip_${index}`, extractRoot);
+            `${batchId}_zip_${index}`, extractRoot, archives[index].folderGroup || this.shelfGroup);
         } catch (error) {
           DiagnosticLogService.failure('import.zip', error);
           failures.push(`${archives[index].name}: ${error instanceof Error ? error.message : String(error)}`);
@@ -500,9 +570,18 @@ export struct ImportPage {
       } })
   }
 
+  private folderGroupNames(): string {
+    const groups = new Set<string>();
+    for (const file of this.pickedFiles) {
+      if (file.folderGroup.length > 0) groups.add(file.folderGroup);
+    }
+    return Array.from(groups).join('、');
+  }
+
   private usesSharedBookInfo(): boolean {
     return this.pickedFiles.length === 1 || (this.pickedFiles.length > 0 &&
-      this.pickedFiles.every((file: PickedFile): boolean => this.isAudioExt(file.ext)));
+      this.pickedFiles.every((file: PickedFile): boolean =>
+        this.isAudioExt(file.ext) && file.audioDirectory === this.pickedFiles[0].audioDirectory));
   }
 
   private async removeFile(file: PickedFile): Promise<void> {
@@ -553,11 +632,14 @@ export struct ImportPage {
         ImmersiveCircleButton({
           icon: $r('sys.symbol.plus'), label: $r('app.string.import_add_files'),
           diameter: 52, iconSize: 25, iconColor: AppColor.Brand,
-          onPress: (): void => { this.pickFiles(); }
+          onPress: (): void => { this.importMenuVisible = true; }
         })
           .enabled(!this.importing && !this.parsing)
           .opacity(this.importing || this.parsing ? 0.45 : 1)
           .margin({ right: AppSpace.Lg, bottom: AppSpace.Md })
+          .bindMenu(this.importMenuVisible, this.buildImportMenu(), {
+            onDisappear: (): void => { this.importMenuVisible = false; }
+          })
       }.width('100%').layoutWeight(1)
         .onSizeChange((_previous: SizeOptions, current: SizeOptions): void => {
           this.contentWidth = Number(current.width);
@@ -565,6 +647,16 @@ export struct ImportPage {
       this.buildActionBar()
     }.width('100%').height('100%').backgroundColor(SecondaryPageTheme.background(AppTheme.Background))
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+  }
+
+  @Builder
+  buildImportMenu() {
+    Menu() {
+      MenuItem({ content: $r('app.string.import_choose_files') })
+        .onClick((): void => { this.pickFiles(); })
+      MenuItem({ content: $r('app.string.import_choose_folder') })
+        .onClick((): void => { this.pickFolder(); })
+    }
   }
 
   @Builder
@@ -604,6 +696,10 @@ export struct ImportPage {
           Text($r('app.string.import_batch_preview_hint')).fontSize(AppFont.Caption)
             .fontColor(AppTheme.TextTertiary).width('100%')
         }
+        if (this.pickedFiles.some((file: PickedFile): boolean => file.folderGroup.length > 0)) {
+          Text($r('app.string.import_folder_group_hint', this.folderGroupNames())).fontSize(AppFont.Caption)
+            .fontColor(AppTheme.TextSecondary).width('100%')
+        }
       }
     }.width('100%').alignItems(HorizontalAlign.Start).padding({ bottom: AppSpace.Md })
   }
@@ -627,6 +723,10 @@ export struct ImportPage {
           .fontColor(AppTheme.TextSecondary).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
         Text(file.name + file.ext).fontSize(AppFont.Caption).fontColor(AppTheme.TextTertiary)
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+        if (file.folderGroup.length > 0) {
+          Text(file.folderGroup).fontSize(AppFont.Caption).fontColor(AppColor.Brand)
+            .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
         Row({ space: AppSpace.Sm }) {
           Text(file.ext.substring(1).toUpperCase()).fontSize(10).fontWeight(FontWeight.Medium)
             .fontColor(AppTheme.TextPrimary).padding({ left: 6, right: 6, top: 3, bottom: 3 })
@@ -662,18 +762,20 @@ export struct ImportPage {
           file.ext === '.pdf' || file.ext === '.zip')) {
           this.buildEpubModeSection()
         }
-        Row({ space: AppSpace.Sm }) {
-          Text($r('app.string.book_group_action')).fontSize(AppFont.Body)
-            .fontColor(AppTheme.TextPrimary).layoutWeight(1)
-          Text(this.shelfGroup || $r('app.string.shelf_group_none')).fontColor(AppTheme.TextPrimary)
-          SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(16).fontColor([AppTheme.TextPrimary])
-        }.width('100%').padding(AppSpace.Md).borderRadius(AppRadius.Lg)
-          .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary')))
-          .enabled(!this.importing && !this.parsing).onClick((): void => { this.showGroupSheet = true; })
-          .bindSheet($$this.showGroupSheet, this.buildGroupSheet(), {
-            height: '65%', detents: ['65%', '45%', SheetSize.LARGE],
-            preferType: SheetType.BOTTOM, dragBar: true, showClose: true
-          })
+        if (this.pickedFiles.some((file: PickedFile): boolean => file.folderGroup.length === 0)) {
+          Row({ space: AppSpace.Sm }) {
+            Text($r('app.string.book_group_action')).fontSize(AppFont.Body)
+              .fontColor(AppTheme.TextPrimary).layoutWeight(1)
+            Text(this.shelfGroup || $r('app.string.shelf_group_none')).fontColor(AppTheme.TextPrimary)
+            SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(16).fontColor([AppTheme.TextPrimary])
+          }.width('100%').padding(AppSpace.Md).borderRadius(AppRadius.Lg)
+            .backgroundColor(SecondaryPageTheme.surface($r('sys.color.comp_background_secondary')))
+            .enabled(!this.importing && !this.parsing).onClick((): void => { this.showGroupSheet = true; })
+            .bindSheet($$this.showGroupSheet, this.buildGroupSheet(), {
+              height: '65%', detents: ['65%', '45%', SheetSize.LARGE],
+              preferType: SheetType.BOTTOM, dragBar: true, showClose: true
+            })
+        }
       }
     }.width('100%').padding({ top: this.pickedFiles.length > 1 ? AppSpace.Lg : 0 })
   }

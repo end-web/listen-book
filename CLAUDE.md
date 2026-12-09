@@ -1,5 +1,13 @@
 # 简听
 
+## 隐藏书架安全（2026-12-09）
+
+“我的 → 设置 → 隐藏书架安全”提供关闭验证、密码解锁、密码＋人脸三种方式，默认关闭验证。说明收在标题旁的感叹号提示中。“修改密码”使用钥匙图标，紧接“解锁方式”文字右侧，开启保护后显示。设置、修改及输入密码统一使用居中的沉浸悬浮弹框。首次启用设置独立密码并确认；修改密码、调整解锁方式及关闭保护先验证当前密码，首次启用人脸还需通过系统人脸验证。密码和解锁方式一同保存在 Asset Store Kit 的加密 SECRET 中，沿用本机应用身份隔离。
+
+长按书架标题打开隐藏书架，进入时自动按已保存方式解锁：关闭验证直接显示书籍，仅密码直接弹出密码框，密码＋人脸直接拉起系统认证。人脸识别失败、取消认证或点击系统控件的“使用密码”后接续密码弹框；锁定页保留单个“解锁”入口，取消密码弹框后可再次触发相同流程。系统认证携带 16 字节随机挑战值。应用切到后台关闭密码弹框、清空隐藏列表和口令输入、取消当前人脸认证；回到前台自动按已保存方式验证。从书籍页面返回沿用当前已解锁列表。
+
+实现参考在线技能 `hmos-arkui-develop-skill`、`hmos-user-authentication-kit-start-authentication` 与 `hmos-asset-store-kit-asset-management`，接口按本机 Release SDK 26.0.0.105 声明接入。构建及设备验证范围见 `docs/APP_UI.md`。
+
 网盘入口暂时隐藏：“我的”保留本地导入项，书架导入按钮直接打开本地导入页。网盘页面、路由和接入实现继续保留。`CloudDriveService` 管理用户主动挂载的阿里、百度、夸克、光鸭网页模式、华为、Alist、OpenList、WebDAV 和 SMB。华为使用专用 Web 应用和独立的 `cloud-drive-auth` 云函数完成授权码交换与令牌刷新；`entry/src/main/resources/rawfile/cloud_drive_apps.json` 保存公开客户端 ID、回调与权限范围，应用密钥保存在云函数环境变量。2026-12-07 已开通 Drive Kit 并部署云函数版本 `1` 及应用鉴权触发器。115 官方回复新增入驻申请已暂停审核；天翼、123 合作咨询邮件已发送；光鸭合作表由用户确认已提交，后三个平台等待官方回复。SMB 由每位用户填写自己的服务器与共享地址、共享内目录、账号密码和可选域，通过 `CloudDriveSmbProvider` 与 `libcloud_smb.so` 直接访问；用户已确认 SMB 协议认证例外，协议认证由 libsmb2 完成。阿里与百度沿用文档 OpenList 授权代理；光鸭网页客户端字段沿用用户提供文档的兼容值，专用参数后续替换。网盘云函数部署说明见 `cloud/cloud-drive-auth/README.md`。
 
 挂载配置和凭据分别保存在本机加密 `cloud_drives.db`，目录访问成功后保存；授权刷新复用挂载 Provider 实例并持久化新凭据。网盘目录与文件使用稳定定位信息，音频按同目录自然排序组装章节，通过 `clouddrive://` 来源接入 `SourceDataService` 定点查询与 `BookSourceService` 的详情、目录和音频解析入口。普通书源列表与聚合搜索继续使用导入规则源。读取源携带 URL、请求头与有效期，按重定向目标过滤凭据头；播放地址过期后由既有播放链重新解析。
@@ -130,6 +138,7 @@ TTS 导入兼容逐行 `Name: Value` 请求头及顶层嵌套 JSON 正文，可�
 | 主题与图标 / 图标 | `AppIconPage` → `AppIconService` → `bundleManager` | 非默认图标依会员策略校验；系统确认成功后保存本地选择，覆盖更新后启动恢复；API 26 起切换，API 20–25 仅预览；桌面图层保留 1024px，独立预览为 512px，相同预览/图层复用资源，由 `scripts/optimize_app_assets.py` 统一维护 |
 | 主题 / 套装与制作器 | `ThemeBundleComponent` → `ThemeEditorPage` → `ThemePackageService` / `ThemeBundles` | 六套内置主题与用户自制套装；配色、背景、Tab、图标、书封与播放器背景共用浅深主题包；自制主题沿用当前材质与底栏偏好，SVG Tab 加载为 PNG，支持导入导出 |
 | 主题 / 页面背景 | `ThemeDocumentResolver` → `ThemeBackgroundComponent` / `ThemeBackdropComponent` | 通用、首页、书架、记录、我的及播放器；图片、纯色、蒙层、模糊、焦点和缩放随套装保存，播放器另支持跟随书封 |
+| 主题 / 书房文件夹 | `AppThemeVisual.folder` → `ThemeDocumentResolver` → `ShelfCollectionFolder` | 11 个浅深字段：背板／前盖图片与九项配色。App、网页、Windows 制作器同步编辑和预览，复用主题包导入导出，保留书封叠放及原交互 |
 | 主题 / 底部 Tab | `ThemeEditorPage` → `ThemeDocument` → `MainPage` | 四项常态与选中图片、常态与选中色、底栏样式随套装保存，原生页签与播放状态继续复用 |
 | 主题 / 顶部按钮 | `ThemeDocumentResolver` → `AppThemeVisual.buttons` → `ImmersiveCircleButton` | 书架和记录页共 25 个整按钮素材字段，包含书房概览的展开和收起。透明图片包含图标与底板，保留点击、长按、菜单行为。三端编辑与状态预览共用字段表 |
 | 会员中心与主题 | `ProfilePage` → `MembershipSubscriptionPage` / `MembershipPage` → `MembershipService` | 会员中心开放，使用华为 IAP、验签与快照实现，按核验结果提供会员权益 |
@@ -143,7 +152,7 @@ TTS 导入兼容逐行 `Name: Value` 请求头及顶层嵌套 JSON 正文，可�
 | 书源网页登录 | `RuleSourceLoginPage` | 按来源和站点隔离的 Cookie |
 | 华为账号登录、退出 | `ProfilePage` → `AuthService` → Account Kit | `listenbook_prefs.hw_account_v1` 保存 UnionID、OpenID、登录时间；前台恢复核对系统账号 |
 | 书架、记录、未收藏历史 | `FavoritePage` / `ReadingStatsPage` / `UnfavoritedHistoryPage` → `PreferenceService`、`StatsService`、`TextReadingProgressService` | 收藏、阅听历史、累计收听统计和阅读/播放位置；记录编辑锁定使用本机 Preferences `record_edit_locked`，默认关闭 |
-| 本地文件导入 | `ImportPage` → `LocalBookImportService` / `DataService` | 音频、TXT/EPUB/MOBI/CBA/PDF/HTML/HTM、ZIP；EPUB 自动/手动区分文字与漫画，独立目录及沙箱正文/图片 |
+| 本地文件导入 | `ImportPage` → `LocalBookImportService` / `DataService` | 音频、TXT/EPUB/MOBI/CBA/PDF/HTML/HTM、ZIP；支持文件夹递归导入并按所选目录名称自动分组，音频按所在目录整理章节；EPUB 自动/手动区分文字与漫画，独立目录及沙箱正文/图片 |
 | 关于 / 使用教程 | `GuidePage`（`guide` / `guideDetail` 路由） | 由关于页进入；首页为入门主卡、六个主题入口和常见问题，点击进入分步详情；资源字符串提供完整离线教程，无接口或数据表 |
 | 我的 / 日志管理 | `LogManagementPage` → `DiagnosticLogService` | 本机 `diagnostic_log.json`，默认关闭、日志页可手动开启并保存本机选择；最多 200 条，导入阶段/错误码、启动异常、上次退出原因、内存告警及存储检测；关闭保留历史，可筛选、复制、清空，不上传 |
 | 系统备份、跨设备续播 | `AppBackupService`、`ContinuationService` | 白名单备份快照、最小播放迁移载荷 |
@@ -273,7 +282,7 @@ AI 封面超分、漫画超分与漫画 AI 翻译为有效会员权益；漫画 
 - AVSession 冷启动提前初始化并激活，书名和章节先发布、封面异步补齐，旧封面回调不能覆盖新书。播放器定时未启用时显示时钟图标，启用后隐藏图标，仅显示剩余时间／章数；弹层关闭期间阻止同次点击重开。
 - AVPlayer 负责有声书播放和续播，AudioFocusService 统一管理有声书、系统 TTS、本地模型 TTS 与 HTTP TTS 的焦点，`AVSessionService` 对接系统倍速、上下集和收藏，后台任务维持收听。
 - 音频及在线文本目录分批加载，首批章节到达后即可从详情点选收听／阅读，主入口不等待全目录。目录任务由 BookSourceService 持有，跳转或重进复用同一任务，播放／阅读页随批次刷新目录并保留当前进度；后续失败保留已加载章节，只有完整目录写入持久目录缓存。当前规则生成的音频章节不重复触发全目录校验。
-- 阅听设置将音频策略合并为“音频模式”单选下拉，按顺序提供“默认 / 音频共存 / 暂停自动恢复”。默认使用系统默认媒体会话，暂停后手动继续；音频共存在 API 23+ 使用 CONCURRENCY_MIX_WITH_OTHERS，API 20–22 沿用系统默认会话；暂停自动恢复使用默认会话，在系统 PAUSE 后收到 RESUME 时按原位置续播。三种模式互斥，选择后保存并立即应用；继续复用 audio_coexistence_enabled 与 audio_auto_resume 偏好，初始行为沿用暂停自动恢复，旧版双开映射为音频共存。API 26 保留 PAUSE_WHEN_INTERRUPTED，API 20–25 在自动恢复模式下保留 STOP 后活动流查询的兼容续播。DUCK/UNDUCK 由系统调整音量，播放流与 TTS 合成队列保持运行。手动暂停、停止、定时结束、耳机断开与换书撤销恢复意图。系统、本地模型与 HTTP 朗读共用该流程。
+- 阅听设置将音频策略合并为“音频模式”单选下拉，按顺序提供“默认 / 音频共存 / 暂停自动恢复”。默认使用系统媒体会话，临时暂停后收到系统恢复通知时按原位置续播；音频共存在 API 23+ 使用 CONCURRENCY_MIX_WITH_OTHERS，API 20–22 沿用系统默认会话；暂停自动恢复使用默认会话，在系统 PAUSE 后收到 RESUME 时按原位置续播。三种模式互斥，选择后保存并立即应用；继续复用 audio_coexistence_enabled 与 audio_auto_resume 偏好，初始行为沿用暂停自动恢复，旧版双开映射为音频共存。API 26 保留 PAUSE_WHEN_INTERRUPTED，API 20–25 在自动恢复模式下保留 STOP 后活动流查询的兼容续播。DUCK/UNDUCK 由系统调整音量，播放流与 TTS 合成队列保持运行。手动暂停、停止、定时结束、耳机断开与换书撤销恢复意图。系统、本地模型与 HTTP 朗读共用该流程。
 - TTS 因焦点打断而暂停时保留 `audioPlayback` 长时任务，由系统决定是否挂起或取消；焦点归还后，在重新合成前确认或重新申请任务，按中断时的本地字符位置续读。挂起原因兼容旧 `suspendReason` 与 API 26 `suspendMessage.reason`，激活状态不当作挂起。自动续读允许重新申请因无音频流而丢失的任务；原因未知但仍登记为挂起、仍有 TTS 续播意图时，焦点归还后尝试一次重新申请，以系统返回结果为准。明确的其他限制、用户取消或主动停止不自动解锁；手动暂停等撤销续读时立即释放任务。
 - 耳机摘戴通过 AVPlayer 的 `audioOutputDeviceChangeWithInfo` 与 AVSession 播控适配：旧输出设备不可用时暂停并取消焦点自动恢复，加载完成也保持暂停；支持佩戴检测的耳机/系统下发 `play` 后按原进度续播。重复 `play`/`pause` 保持各自语义，设备重新连接本身不触发播放。
 - 设置的“启动”分组提供“打开软件自动播放”，默认关闭并随通用设置备份。开启后，冷启动完成播放状态恢复且进入前台时尝试续播上次章节和进度；没有可恢复内容时不播放，普通后台返回不重复起播，跨设备续播及卡片控制优先。
@@ -413,6 +422,8 @@ scripts/                HAR 构建与图标工具
 
 ### 本地导入容量与格式
 
+本地导入页右下角加号提供“选择文件”和“导入文件夹”。文件夹导入通过系统目录选择器获得授权，读取所选目录及子目录内的现有支持格式；电子书逐本入架，同一目录的音频按文件名自然排序组成一本书，书名采用所在目录名称。导入结果统一加入所选文件夹同名书架分组，ZIP 内容沿用现有解析与导入流程。预览显示目标分组名称。
+
 MOBI 正文达到声明长度后，接受后续全零填充记录。混合 MOBI 继续使用 MOBI6 正文；遇到带 `amzn-src-id` 的文件名图片引用时，按 EXTH 121 定位同文件的 KF8 部分，复用现有解码流程读取正文及 SVG 附加流，通过相同 source ID 对应的 `kindle:embed` 编号提取共享图片。映射在首次需要时读取，后续图片复用；文件、正文、图片容量和有效引用要求沿用现有规则。
 
 系统文件管理器“使用简听打开”：JSON 自动进入书源导入；TXT/EPUB/MOBI/CBA/PDF/HTML/HTM 和 ZIP 自动进入本地导入页并带入文件、预览书名/作者/封面，点击“开始导入”入架，无需再次选文件。优先按文件后缀分流，无后缀 URI 使用 MIME/UTD 类型；冷启动和应用已运行时均支持，保留原始授权 URI，文件打开不触发启动自动播放。压缩包支持 ZIP 书籍集合和 CBA（ACE）漫画。
@@ -537,7 +548,7 @@ EPUB 正文与背景图片在单次导入内按解析后的完整 ZIP 资源路�
 本地 HTML 与 EPUB 在阅读主题中共用“使用文件排版”，保留原始字体、分栏、表格及可访问的配套资源，并支持切回应用排版。PDF 支持 1 GiB / 2000 页，以最长边 4096px、12M 像素预算逐页输出，优先无损 PNG；旧导入需重导入。漫画翻译按原尺寸分块 OCR、原坐标回填并无损缓存，单页失败后继续，仍有 20 MiB / 32M 像素边界。目录已读灰色依据实际阅听会话，未读保持主题正常字色，不把跳过或缓存章节算已读；历史留存和验证边界见 docs/APP_UI.md。
 
 
-默认分组展示由 `showAllShelfGroup` / `showUngroupedShelfGroup` 控制，保存在本机 Preferences。单本隐藏保存于 `BookPresentationEdit.hidden`，普通书架、书房文件夹、最近阅听、书架搜索、更新列表和分组加书选择器排除隐藏书籍；普通／未收藏记录、会话历史及记录页展示统计同步排除隐藏书的 canonical ID 与别名，保留底层真实时长、进度和会话，移回后恢复展示；单本菜单和批量操作均可移入／移回，保留收藏、本地文件、分组、自定书名和封面，并同步收藏别名。长按书架标题 800ms 打开专用隐藏书架；隐藏页退后台或被其他页面覆盖后清空展示并锁定，回前台不自动展示，长按该页标题重新展示。保存成功后发布状态，失败保留原值。底部书架入口保持原有行为。书房文件夹顺序以 `shelf_collection_order` 单独保存；最近阅听在历史开启且有记录时展示，600vp 起最多三卡并排，窄容器保留轮播。漫画沿用 `ComicPageImage` 的有界缩放链增加单指长按临时放大。无新增接口或数据库表。
+默认分组展示由 `showAllShelfGroup` / `showUngroupedShelfGroup` 控制，保存在本机 Preferences。单本隐藏保存于 `BookPresentationEdit.hidden`，普通书架、书房文件夹、最近阅听、书架搜索、更新列表和分组加书选择器排除隐藏书籍；普通／未收藏记录、会话历史及记录页展示统计同步排除隐藏书的 canonical ID 与别名，保留底层真实时长、进度和会话，移回后恢复展示；单本菜单和批量操作均可移入／移回，保留收藏、本地文件、分组、自定书名和封面，并同步收藏别名。长按书架标题 800ms 打开专用隐藏书架；设置中的隐藏书架安全支持关闭验证、密码和密码＋人脸。进入时按已保存方式自动验证，人脸识别失败后接续密码弹框，关闭验证直接展示；应用退后台清空展示并锁定，回前台自动按已保存方式验证。从书籍页返回保留已解锁列表。保存成功后发布状态，失败保留原值。底部书架入口保持原有行为。书房文件夹顺序以 `shelf_collection_order` 单独保存；最近阅听在历史开启且有记录时展示，600vp 起最多三卡并排，窄容器保留轮播。漫画沿用 `ComicPageImage` 的有界缩放链增加单指长按临时放大。无新增接口或数据库表。
 
 音频设置提供“仅 Wi-Fi 缓存”，默认关闭。偏好 `audio_cache_wifi_only` 由 `AudioCacheNetworkPolicy` 守卫，使用 GET_NETWORK_INFO 查询实际默认网络；开启后音频章节预加载、下载队列及 AI 字幕缺少本地音频时的额外整章下载，仅在确认 WLAN 时发起额外传输，移动网络、断网或查询失败时等待。离开 WLAN 取消额外传输、清理未完成文件并保留队列；恢复 WLAN 或关闭限制后继续，下载等待标记支持冷启动恢复，用户主动暂停的下载不自动恢复。主动播放拉流、本地／已下载音频及已有音频的本地字幕识别保持原链路。
 

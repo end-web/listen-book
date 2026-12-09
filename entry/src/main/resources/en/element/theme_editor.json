@@ -1,6 +1,62 @@
 {
   "string": [
     {
+      "name": "theme_editor_folders",
+      "value": "Study folders"
+    },
+    {
+      "name": "theme_editor_folders_hint",
+      "value": "Choose transparent back and front images; each fills its layer. Empty colors inherit group palettes and theme text colors. Images replace their layer colors and edges. The app overlays the monogram and arrow."
+    },
+    {
+      "name": "theme_editor_inherit",
+      "value": "Use default"
+    },
+    {
+      "name": "theme_field_folder_backImage",
+      "value": "Back image"
+    },
+    {
+      "name": "theme_field_folder_frontImage",
+      "value": "Front image"
+    },
+    {
+      "name": "theme_field_folder_backColor",
+      "value": "Back color"
+    },
+    {
+      "name": "theme_field_folder_frontTopColor",
+      "value": "Front gradient start"
+    },
+    {
+      "name": "theme_field_folder_frontBottomColor",
+      "value": "Front gradient end"
+    },
+    {
+      "name": "theme_field_folder_inkColor",
+      "value": "Monogram and icon color"
+    },
+    {
+      "name": "theme_field_folder_backEdgeColor",
+      "value": "Back edge color"
+    },
+    {
+      "name": "theme_field_folder_frontEdgeColor",
+      "value": "Front edge color"
+    },
+    {
+      "name": "theme_field_folder_titleColor",
+      "value": "Folder title color"
+    },
+    {
+      "name": "theme_field_folder_countColor",
+      "value": "Book count color"
+    },
+    {
+      "name": "theme_field_folder_summaryColor",
+      "value": "Book summary color"
+    },
+    {
       "name": "theme_editor_reader",
       "value": "Read"
     },

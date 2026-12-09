@@ -1,3 +1,34 @@
+# 1.1.38 更新日志（2026-12-09）
+
+本次更新聚焦藏书隐私、文件夹导入、主题编辑及阅听体验。
+
+1. 隐藏书架新增密码与人脸验证，支持安全设置及密码管理，保护私密藏书。
+2. 本地导入支持选择文件夹，递归读取电子书与音频，按文件夹名称自动整理书架分组和音频章节。
+3. 主题新增书架文件夹配色与前后景素材配置，应用内及桌面主题编辑器同步提供文件夹预览。
+4. 优化主题编辑器的图标、按钮、颜色和深浅色预览，完善主题包导入与资源说明。
+5. 优化电子书段首缩进、正文分页、评论定位及文字选区，调整阅读亮度条呈现。
+6. 完善默认音频模式的临时中断续播，优化漫画榜单作品信息匹配。
+
+## 发布配置
+
+- 版本代码：1048001，构建号：1；沿用 Release SDK 26.0.0.105、现有发布签名和会员购买配置。
+- 邀测覆盖全部现有测试组，开启平台发布通知，关闭上架自检与自检报告通知，选择即刻生效，测试期为 7 天。
+- 应用、主题编辑器及文档累积改动一并提交；桃源主题交付目录保留本地。
+- 发布归档目录：`artifacts/releases/1.1.38-1048001/`。
+
+## 构建与发布记录
+
+- Release APP 构建成功，`product=release`、`buildMode=release`，耗时 3 分 16.808 秒；包内版本为 1.1.38 / 1048001，`debug=false`、`apiReleaseType=Release`、SDK 版本为 26.0.0.105。
+- 全部测试组已绑定：简听外部体验 370 人、内测组 1 人，共 371 人；两组均为 `bind=1`，版本与测试任务均保存 `needNotify=1`，通知随平台发布流程发送。
+- 版本配置保存 `onshelfSelfDetect=0`、`onshelfSelfDetectNotice=0`，平台查询显示自检任务为空；测试时间为北京时间 2026-12-09 10:39:26 至 2026-12-16 10:39:26。
+- 软件包解析完成，`successStatus=0`；邀测提交返回 `ret.code=0`。版本 ID：`2101444695753279168`，软件包 ID：`2101446496812564032`；提交后回读为 1.1.38 / 1048001，状态码为 7，平台继续处理发布。
+- 发布签名 APP、混淆映射、六项更新说明及发布回执已存入本版本归档目录。通知随平台发布流程发送，实际开放与送达以平台结果为准。
+- [打开本版邀测](https://appgallery.huawei.com/apptest/join/36a9318e4f2ffabdb21a228da754bc15)。
+- 本轮完成 Release 编译及包内版本、SDK 渠道与设备声明读取；设备交互效果由测试组继续反馈。
+- 已读取在线 [邀测发布技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/SKILL.md)、[邀测流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/scene/inviteTest.md)、[版本接口说明](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/commands/test.md)、[构建技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/04-tools/deveco/deveco-studio-hvigor/SKILL.md)及 [ArkTS 检查技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)，执行复用本机现有发布 CLI 与 Release DevEco 工具。
+
+---
+
 # 1.1.37 更新日志（2026-12-08）
 
 本次更新聚焦页面衔接、阅读控件、应用外观与后台处理。

@@ -1,5 +1,7 @@
 import copy from './preview-copy.json';
 import symbols from './symbols.json';
+import lightResources from '../../../entry/src/main/resources/base/element/color.json';
+import darkResources from '../../../entry/src/main/resources/dark/element/color.json';
 import defaultCover from '../../../entry/src/main/resources/base/media/book_cover_placeholder.png';
 import localCover from '../../../entry/src/main/resources/base/media/local_book_cover_placeholder.webp';
 import appIcon from '../../../entry/src/main/resources/base/media/app_icon_legacy.png';
@@ -15,6 +17,10 @@ export const viewports = {
 };
 
 const scenes = ['home', 'shelf', 'record', 'profile'];
+const folderResources = {
+  light: new Map(lightResources.color.map(item => [item.name, item.value])),
+  dark: new Map(darkResources.color.map(item => [item.name, item.value]))
+};
 const buttonSymbols = {
   search: 'magnifyingglass', searchActive: 'magnifyingglass', filter: 'filter', filterActive: 'filter',
   overviewExpand: 'chevron_down', overviewCollapse: 'chevron_up',
@@ -260,18 +266,71 @@ export function renderDevice(context) {
     }
     const collection = shelfLayout === 'collection' || ['add', 'expand', 'collapse', 'close'].some(role => buttonPreview === `button.shelf.${role}`);
     if (collection) {
-      copy.collectionNames.forEach((name, index) => {
+      scroll.classList.add('collection-scroll');
+      if (['add', 'expand', 'collapse', 'close'].some(role => buttonPreview === `button.shelf.${role}`)) {
+        const actions = el('div', 'folder-panel-actions');
+        ['button.shelf.add', buttonPreview === 'button.shelf.collapse' ? buttonPreview : 'button.shelf.expand', 'button.shelf.close']
+          .forEach(key => actions.append(toolbarButton(key)));
+        scroll.append(actions);
+      }
+      const grid = el('div', 'folder-grid');
+      const columns = width < 600 ? 2 : Math.max(3, Math.floor(width / 220));
+      const folderWidth = (width - 40 - (columns - 1) * 16) / columns;
+      grid.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+      copy.collectionNames.concat(copy.collectionEmptyName).forEach((name, index) => {
+        const empty = index === copy.collectionNames.length;
+        const books = empty ? [] : copy.books.slice(index, index + 3);
+        const palette = ['sage', 'blue', 'sand', 'stone'][index];
+        const resource = part => folderResources[colorMode].get(`collection_${palette}_${part}`);
+        const folderColor = (key, fallback) => cssColor(value(`folder.${key}`) || fallback);
         const folder = el('section', 'shelf-folder');
+        folder.style.setProperty('--folder-back', folderColor('backColor', resource('back')));
+        folder.style.setProperty('--folder-top', folderColor('frontTopColor', resource('top')));
+        folder.style.setProperty('--folder-front', folderColor('frontBottomColor', resource('front')));
+        folder.style.setProperty('--folder-ink', folderColor('inkColor', resource('ink')));
+        folder.style.setProperty('--folder-back-edge', folderColor('backEdgeColor', '#40FFFFFF'));
+        folder.style.setProperty('--folder-front-edge', folderColor('frontEdgeColor', folderResources[colorMode].get('collection_folder_edge')));
+        const body = el('div', 'folder-body');
+        const backImage = asset('folder.backImage');
+        if (backImage) body.append(edit(picture(backImage, 'folder-back-image'), 'folder.backImage'));
+        else body.append(edit(el('div', 'folder-tab'), 'folder.backColor'), edit(el('div', 'folder-back'), 'folder.backImage'));
+        const bookLayer = el('div', 'folder-books');
+        const coverWidth = Math.max(36, (folderWidth - 24) * .42);
+        const step = coverWidth - (folderWidth - 24) * .15;
+        const start = (folderWidth - coverWidth - Math.max(0, books.length - 1) * step) / 2;
+        books.forEach((book, bookIndex) => {
+          const card = cover(book, book.local ? 'local' : 'online');
+          const shift = bookIndex === 0 ? .13 : bookIndex === 2 ? -.12 : 0;
+          const liftedShift = bookIndex === 0 ? .05 : bookIndex === 2 ? -.03 : 0;
+          card.style.width = `${coverWidth}px`;
+          card.style.top = `${Math.max(8, folderWidth * .74 - 23 - coverWidth / .7) + (bookIndex === 1 ? -10 : 1)}px`;
+          card.style.setProperty('--cover-left', `${start + bookIndex * step + coverWidth * shift}px`);
+          card.style.setProperty('--cover-lifted-left', `${start + bookIndex * step + coverWidth * liftedShift}px`);
+          card.style.setProperty('--cover-angle', `${[-12, -2, 12][bookIndex]}deg`);
+          card.style.setProperty('--cover-lifted-angle', `${[-16, -2, 16][bookIndex]}deg`);
+          card.style.zIndex = bookIndex + 1;
+          bookLayer.append(card);
+        });
+        body.append(bookLayer);
+        if (empty) body.append(edit(symbol('book_open_fill', 'folder-empty-symbol'), 'folder.inkColor'));
+        const frontImage = asset('folder.frontImage');
+        const front = edit(el('div', `folder-front${frontImage ? ' has-image' : ''}`), 'folder.frontImage');
+        if (frontImage) front.append(picture(frontImage, 'folder-front-image'));
+        const lettering = el('div', 'folder-lettering');
+        lettering.append(edit(el('span', 'folder-monogram', copy.collectionMonogram), 'folder.inkColor'),
+          edit(symbol('arrow_right', 'folder-open-arrow'), 'folder.inkColor'));
+        front.append(lettering); body.append(front);
         const title = el('div', 'folder-title');
-        title.append(symbol('folder'), el('h4', '', name), el('small', '', copy.collectionCount));
-        if (!overviewPreview && buttonPreview.startsWith('button.shelf.') && index === 0) {
-          ['button.shelf.add', buttonPreview === 'button.shelf.collapse' ? buttonPreview : 'button.shelf.expand', 'button.shelf.close']
-            .forEach(key => title.append(toolbarButton(key)));
-        }
-        const books = el('div', 'folder-books');
-        copy.books.slice(index, index + 2).forEach(book => books.append(cover(book, book.local ? 'local' : 'online')));
-        folder.append(title, books); scroll.append(folder);
+        const heading = edit(el('h4', '', name), 'folder.titleColor');
+        heading.style.color = folderColor('titleColor', value('color.textPrimary'));
+        const count = edit(el('small', '', copy.collectionCount.replace('{count}', books.length)), 'folder.countColor');
+        count.style.color = folderColor('countColor', value('color.textTertiary'));
+        title.append(heading, count);
+        const summary = edit(el('p', 'folder-summary', empty ? copy.collectionEmptyHint : books.slice(0, 2).map(book => book.title).join(' · ')), 'folder.summaryColor');
+        summary.style.color = folderColor('summaryColor', value('color.textTertiary'));
+        folder.append(body, title, summary); grid.append(folder);
       });
+      scroll.append(grid);
       return;
     }
     scroll.append(chips(copy.shelfGroups, 0, 'shelf-segments'));

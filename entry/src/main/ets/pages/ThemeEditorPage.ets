@@ -73,6 +73,7 @@ export struct ThemeEditorPage {
       this.buttonPreview = field.key;
       this.scene = this.buttonScene;
     }
+    if (field.section === 'folders') this.scene = 'shelf';
     const document: ThemeDocument = ThemeDocument.copy(this.draft.document);
     if (this.dark) document.dark = ThemeDocument.put(document.dark, field.key, value);
     else document.light = ThemeDocument.put(document.light, field.key, value);
@@ -89,6 +90,7 @@ export struct ThemeEditorPage {
   }
 
   private colorChanged(field: ThemeEditorField, value: string): void {
+    if (field.section === 'folders' && value.length === 0) { this.change(field, ''); return; }
     if (new RegExp('^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$').test(value)) this.change(field, value.toUpperCase());
   }
 
@@ -168,12 +170,16 @@ export struct ThemeEditorPage {
       }.width('100%')
       if (field.type === 'color') {
         Row({ space: 12 }) {
-          Row().width(36).height(36).borderRadius(12).backgroundColor(this.fieldValue(field))
+          Row().width(36).height(36).borderRadius(12).backgroundColor(this.fieldValue(field) || Color.Transparent)
             .border({ width: 1, color: AppTheme.Divider })
           TextInput({ text: this.fieldValue(field), placeholder: this.label('theme_editor_color_hint') })
             .fontSize(14).layoutWeight(1).fontColor(AppTheme.TextPrimary).backgroundColor(AppTheme.Background)
             .onChange((value: string): void => this.colorChanged(field, value))
         }.width('100%')
+        if (field.section === 'folders') {
+          Button($r('app.string.theme_editor_inherit')).fontSize(12).fontColor(AppTheme.TextSecondary)
+            .backgroundColor(Color.Transparent).alignSelf(ItemAlign.Start).onClick((): void => this.change(field, ''))
+        }
         Row({ space: 12 }) {
           ForEach(['#C4475B', '#496D5C', '#516B8A', '#A57746', '#80619A', '#F7F4EF', '#FFFFFF', '#18191B'], (color: string) => {
             Button().width(24).height(24).borderRadius(12).backgroundColor(color)
@@ -251,7 +257,7 @@ export struct ThemeEditorPage {
     Column({ space: 12 }) {
       Scroll() {
         Row({ space: 8 }) {
-          ForEach(['basic', 'colors', 'backgrounds', 'tabs', 'buttons', 'icons', 'covers', 'player'], (section: string) => {
+          ForEach(['basic', 'colors', 'backgrounds', 'tabs', 'buttons', 'folders', 'icons', 'covers', 'player'], (section: string) => {
             Button(this.label('theme_editor_' + section)).fontSize(13)
               .fontColor(this.section === section ? AppColor.OnBrand : AppTheme.TextSecondary)
               .backgroundColor(this.section === section ? AppColor.Brand : SecondaryPageTheme.surface())
@@ -259,6 +265,7 @@ export struct ThemeEditorPage {
                 this.section = section;
                 if (section === 'player') this.scene = 'player';
                 else if (section === 'buttons') this.scene = this.buttonScene;
+                else if (section === 'folders') { this.scene = 'shelf'; this.buttonPreview = ''; }
               })
           }, (section: string): string => section)
         }
@@ -266,6 +273,9 @@ export struct ThemeEditorPage {
       if (this.section === 'basic') {
         this.basic()
       } else {
+        if (this.section === 'folders') {
+          Text($r('app.string.theme_editor_folders_hint')).fontSize(12).fontColor(AppTheme.TextSecondary).width('100%')
+        }
         if (this.section === 'buttons') {
           Row({ space: 8 }) {
             ForEach(['shelf', 'record'], (scene: string) => {

@@ -116,10 +116,11 @@ export class RankingComicMetadata {
       }
     } catch (_error) { /* 缓存失效时访问官方作品页。 */ }
     try {
-      const response = await HttpClient.request(`https://ac.qq.com/Comic/comicInfo/id/${id.substring(8)}`,
+      const detailUrl: string = `https://ac.qq.com/Comic/comicInfo/id/${id.substring(8)}`;
+      const response = await HttpClient.request(detailUrl,
         { timeout: 10000, headers: RankingService.headers('qqcomic') });
       if (response.statusCode !== 200) return stale;
-      const book = RankingParser.qqComicMetadata(id, response.body);
+      const book = RankingParser.qqComicMetadata(id, response.body, response.url ?? detailUrl);
       if (book !== null) {
         try { await RankingStorage.write(context, key, JSON.stringify(new ComicMetadataRecord(book))); }
         catch (_error) { /* 磁盘失败不丢弃已拿到的封面。 */ }

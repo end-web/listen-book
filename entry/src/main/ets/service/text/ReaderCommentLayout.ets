@@ -30,8 +30,8 @@ export class ReaderCommentLayout {
       const start = page.displayStart + glyphStart;
       const stop = page.displayStart + range.end;
       const boxes = page.paragraph.getRectsForRange({
-        start: page.nativeOffsets?.nativeOffsetForDisplay(start) ?? start,
-        end: page.nativeOffsets?.nativeOffsetForDisplay(stop) ?? stop
+        start: start,
+        end: stop
       }, graphicsText.RectWidthStyle.TIGHT, graphicsText.RectHeightStyle.TIGHT);
       const box = boxes[boxes.length - 1];
       if (!box) continue;

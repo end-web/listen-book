@@ -33,8 +33,8 @@ export class ReaderSelectionGeometry {
     const from = page.displayStart + Math.min(start, page.text.length);
     const to = page.displayStart + Math.min(end, page.text.length);
     const boxes = paragraph.getRectsForRange({
-      start: page.nativeOffsets?.nativeOffsetForDisplay(from) ?? from,
-      end: page.nativeOffsets?.nativeOffsetForDisplay(to) ?? to
+      start: from,
+      end: to
     }, graphicsText.RectWidthStyle.TIGHT, graphicsText.RectHeightStyle.TIGHT);
     const result: ReaderSelectionRect[] = [];
     for (const box of boxes) {
@@ -97,7 +97,7 @@ export class ReaderSelectionGeometry {
   static offsetAt(page: OnlineTextPage, x: number, y: number): number {
     const native = ReaderSelectionGeometry.nativePosition(page, x, y);
     if (native < 0) return -1;
-    const offset = (page.nativeOffsets?.displayOffsetForNative(native) ?? native) - page.displayStart;
+    const offset = native - page.displayStart;
     return Math.max(0, Math.min(page.text.length, offset));
   }
 
@@ -108,10 +108,10 @@ export class ReaderSelectionGeometry {
     if (paragraph === null || position < 0 || !page.text) return range;
     const word = paragraph.getWordBoundary(position);
     range.start = Math.max(0, Math.min(page.text.length,
-      (page.nativeOffsets?.displayOffsetForNative(word.start) ?? word.start) - page.displayStart));
+      word.start - page.displayStart));
     range.end = Math.max(0, Math.min(page.text.length,
-      (page.nativeOffsets?.displayOffsetForNative(word.end) ?? word.end) - page.displayStart));
-    // 原生首行缩进不含字符，反向映射会落到展示缩进之前；选词应从实际字形开始。
+      word.end - page.displayStart));
+    // 选词范围从实际字形开始，并保留展示缩进的字符坐标。
     while (range.start < range.end && page.text.charAt(range.start).trim().length === 0) range.start++;
     while (range.end > range.start && page.text.charAt(range.end - 1).trim().length === 0) range.end--;
     return range;

@@ -1873,6 +1873,26 @@
       "value": "继续添加"
     },
     {
+      "name": "import_choose_files",
+      "value": "选择文件"
+    },
+    {
+      "name": "import_choose_folder",
+      "value": "导入文件夹"
+    },
+    {
+      "name": "import_reading_folder",
+      "value": "正在读取文件夹"
+    },
+    {
+      "name": "import_folder_failed",
+      "value": "文件夹读取失败，请重新选择"
+    },
+    {
+      "name": "import_folder_group_hint",
+      "value": "自动加入书架分组“%s”，音频按所在目录整理章节"
+    },
+    {
       "name": "import_partial_result",
       "value": "已导入 %d 本，以下文件未完成：\n%s"
     },
@@ -8218,7 +8238,7 @@
     },
     {
       "name": "import_empty_hint",
-      "value": "点击右下角 ＋，可一次选择多本书籍"
+      "value": "点击右下角 ＋，选择文件或导入文件夹"
     },
     {
       "name": "import_selected_files",
@@ -10123,6 +10143,110 @@
     {
       "name": "shengqiao_description",
       "value": "导入声桥 .jtplugin 文件并开启后，小艺、华为阅读和微软音色自动进入音色管理，可用于普通朗读与多角色配音。账号登录和音色调试使用独立页面；华为阅读音色依账号权益合成，小艺内置与微软音色可直接试听。关闭插件后音色退出可选列表，重新启用后继续使用已有角色绑定。"
+    },
+    {
+      "name": "shelf_security_title",
+      "value": "隐藏书架安全"
+    },
+    {
+      "name": "shelf_security_unlock_method",
+      "value": "解锁方式"
+    },
+    {
+      "name": "shelf_security_off",
+      "value": "关闭验证"
+    },
+    {
+      "name": "shelf_security_password_mode",
+      "value": "密码解锁"
+    },
+    {
+      "name": "shelf_security_face_mode",
+      "value": "密码＋人脸"
+    },
+    {
+      "name": "shelf_security_description",
+      "value": "长按书架标题进入隐藏书架。开启保护后，进入及应用切到后台后的再次查看均需验证。密码在沉浸悬浮弹框中设置和输入；人脸解锁使用设备已录入的系统人脸，并始终保留密码入口。"
+    },
+    {
+      "name": "shelf_security_set_password",
+      "value": "设置密码"
+    },
+    {
+      "name": "shelf_security_current_password",
+      "value": "请输入当前密码"
+    },
+    {
+      "name": "shelf_security_new_password",
+      "value": "请输入新密码"
+    },
+    {
+      "name": "shelf_security_confirm_password",
+      "value": "请再次输入新密码"
+    },
+    {
+      "name": "shelf_security_password_match",
+      "value": "请确认两次输入的密码一致"
+    },
+    {
+      "name": "shelf_security_password_error",
+      "value": "密码有误，请重新输入"
+    },
+    {
+      "name": "shelf_security_change_password",
+      "value": "修改密码"
+    },
+    {
+      "name": "shelf_security_face_setup",
+      "value": "验证人脸以开启隐藏书架人脸解锁"
+    },
+    {
+      "name": "shelf_security_face_setup_failed",
+      "value": "人脸验证尚未通过，可重新验证或选择密码解锁。"
+    },
+    {
+      "name": "shelf_security_face_unavailable",
+      "value": "请在支持人脸认证的设备上先录入系统人脸。当前可使用密码解锁。"
+    },
+    {
+      "name": "shelf_security_saved",
+      "value": "隐藏书架安全设置已保存"
+    },
+    {
+      "name": "shelf_security_unlock_title",
+      "value": "验证身份以打开隐藏书架"
+    },
+    {
+      "name": "shelf_security_use_password",
+      "value": "使用密码"
+    },
+    {
+      "name": "shelf_security_face_password_hint",
+      "value": "可输入密码解锁，也可再次验证人脸。"
+    },
+    {
+      "name": "shelf_security_unlock_failed",
+      "value": "验证暂时遇到问题，请重试"
+    },
+    {
+      "name": "shelf_security_show_books",
+      "value": "显示书籍"
+    },
+    {
+      "name": "shelf_security_password_hint",
+      "value": "验证通过后显示隐藏书籍"
+    },
+    {
+      "name": "shelf_security_enter_password",
+      "value": "请输入隐藏书架密码"
+    },
+    {
+      "name": "shelf_security_unlock",
+      "value": "解锁"
+    },
+    {
+      "name": "shelf_security_face_unlock",
+      "value": "人脸解锁"
     }
   ]
 }

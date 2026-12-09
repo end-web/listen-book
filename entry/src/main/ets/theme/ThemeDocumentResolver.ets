@@ -39,6 +39,18 @@ export class ThemeDocumentResolver {
       const asset: string = ThemeDocumentResolver.asset(tokens, role, directory);
       if (asset) bundle.visual.buttons.set(role, asset);
     }
+    const folder = bundle.visual.folder;
+    folder.backImage = ThemeDocumentResolver.asset(tokens, 'folder.backImage', directory) || folder.backImage;
+    folder.frontImage = ThemeDocumentResolver.asset(tokens, 'folder.frontImage', directory) || folder.frontImage;
+    folder.backColor = ThemeDocument.value(tokens, 'folder.backColor') || folder.backColor;
+    folder.frontTopColor = ThemeDocument.value(tokens, 'folder.frontTopColor') || folder.frontTopColor;
+    folder.frontBottomColor = ThemeDocument.value(tokens, 'folder.frontBottomColor') || folder.frontBottomColor;
+    folder.inkColor = ThemeDocument.value(tokens, 'folder.inkColor') || folder.inkColor;
+    folder.backEdgeColor = ThemeDocument.value(tokens, 'folder.backEdgeColor') || folder.backEdgeColor;
+    folder.frontEdgeColor = ThemeDocument.value(tokens, 'folder.frontEdgeColor') || folder.frontEdgeColor;
+    folder.titleColor = ThemeDocument.value(tokens, 'folder.titleColor') || folder.titleColor;
+    folder.countColor = ThemeDocument.value(tokens, 'folder.countColor') || folder.countColor;
+    folder.summaryColor = ThemeDocument.value(tokens, 'folder.summaryColor') || folder.summaryColor;
     const cover = bundle.visual.cover;
     cover.placeholder = ThemeDocumentResolver.asset(tokens, 'cover.placeholder', directory) || cover.placeholder;
     cover.localPlaceholder = ThemeDocumentResolver.asset(tokens, 'cover.localPlaceholder', directory) || cover.localPlaceholder;

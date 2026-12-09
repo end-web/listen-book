@@ -51,7 +51,7 @@ export class RankingParser {
     return clean.startsWith('https://') ? clean : '';
   }
 
-  static qqComicMetadata(id: string, body: string): RankingBook | null {
+  static qqComicMetadata(id: string, body: string, detailUrl: string): RankingBook | null {
     if (!/^qqcomic:\d+$/.test(id) || body.length > 2 * 1024 * 1024) return null;
     const scripts = body.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi) ?? [];
     for (const script of scripts) {
@@ -64,8 +64,9 @@ export class RankingParser {
           items.push(graph.getObj(index));
         }
         for (const item of items) {
+          // 作品页按官网最终响应地址匹配，榜单身份保留原编号。
           if (item.getString('@type') !== 'ComicSeries' ||
-            item.getString('url').toLowerCase() !== `https://ac.qq.com/comic/comicinfo/id/${id.substring(8)}`) continue;
+            item.getString('url').toLowerCase() !== detailUrl.toLowerCase()) continue;
           const cover = RankingParser.imageUrl(item.getString('image'));
           if (!cover) continue;
           const book = new RankingBook();

@@ -6,6 +6,10 @@ import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { ShelfCollectionBookPicker } from '../components/ShelfCollectionBookPicker';
 import { ShelfCollectionData, ShelfCollectionGroup, ShelfCollectionRoute, ShelfRecentBook } from '../model/ShelfCollection';
 import { GeneralSettings } from '../model/GeneralSettings';
+import { HiddenShelfLockMode, HiddenShelfSecurityService, HiddenShelfSecurityState } from '../service/HiddenShelfSecurityService';
+import { HiddenShelfPasswordDialog, HiddenShelfPasswordFormState, hiddenShelfPasswordDialogOptions } from '../components/HiddenShelfPasswordDialog';
+import { SettingsHintButton } from '../components/SettingsHintButton';
+import { userAuth } from '@kit.UserAuthenticationKit';
 import { BookGroupSheet } from '../components/BookGroupSheet';
 import { RecordDissolveEffect } from '../components/RecordDissolveEffect';
 import { ShelfGroupManager } from '../components/ShelfGroupManager';
@@ -182,7 +186,15 @@ export struct FavoritePage {
   @Local viewMode: number = 3; // 0=网格，1=列表，3=书房
   @Param collectionGroup: string | undefined = undefined;
   @Param hiddenShelf: boolean = false;
-  @Local hiddenShelfUnlocked: boolean = true;
+  @Local hiddenShelfUnlocked: boolean = false;
+  @Local hiddenShelfSecurity: HiddenShelfSecurityState = HiddenShelfSecurityService.instance.state;
+  @Local hiddenShelfReady: boolean = false;
+  @Local hiddenShelfLoadFailed: boolean = false;
+  @Local hiddenShelfPasswordForm: HiddenShelfPasswordFormState = new HiddenShelfPasswordFormState();
+  private hiddenShelfPasswordDialogId: number = -1;
+  private hiddenShelfPasswordDialogOpen: boolean = false;
+  @Local hiddenShelfAuthBusy: boolean = false;
+  @Local hiddenShelfAuthError: ResourceStr = '';
   @Local savingHidden: boolean = false;
   @Param collectionExpanded: boolean = false;
   @Param historyEnabled: boolean = true;
@@ -307,7 +319,11 @@ export struct FavoritePage {
   }
 
   private lockHiddenShelf(): void {
-    if (!this.hiddenShelf || !this.hiddenShelfUnlocked) return;
+    if (!this.hiddenShelf) return;
+    this.closeHiddenShelfPasswordDialog();
+    this.hiddenShelfAuthError = '';
+    HiddenShelfSecurityService.instance.cancelFace();
+    if (!this.hiddenShelfUnlocked) return;
     this.hiddenShelfUnlocked = false;
     this.exitManagement();
     this.showBookEditor = false;
@@ -325,10 +341,109 @@ export struct FavoritePage {
     }, false);
   }
 
-  private unlockHiddenShelf(): void {
-    if (!this.hiddenShelf || !this.visible || !this.foreground) return;
+  private revealHiddenShelf(): void {
+    if (!this.alive || !this.hiddenShelf || !this.visible || !this.foreground) return;
+    this.closeHiddenShelfPasswordDialog();
+    this.hiddenShelfAuthError = '';
     this.hiddenShelfUnlocked = true;
     this.updateShelfData(this.filteredBooks(this.favoriteBooks));
+  }
+
+  private async prepareHiddenShelf(): Promise<void> {
+    this.hiddenShelfReady = false;
+    this.hiddenShelfLoadFailed = false;
+    this.hiddenShelfAuthError = '';
+    try {
+      await HiddenShelfSecurityService.instance.initialize();
+      if (!this.alive) return;
+      this.hiddenShelfReady = true;
+      this.unlockHiddenShelf();
+    } catch (_error) {
+      if (this.alive) {
+        this.hiddenShelfLoadFailed = true;
+        this.hiddenShelfAuthError = $r('app.string.settings_load_failed');
+      }
+    }
+  }
+
+  private async unlockHiddenShelf(): Promise<void> {
+    if (!this.alive || !this.hiddenShelf || !this.visible || !this.foreground || !this.hiddenShelfReady ||
+      this.hiddenShelfAuthBusy || this.hiddenShelfPasswordDialogOpen || this.hiddenShelfUnlocked) return;
+    if (this.hiddenShelfSecurity.mode === HiddenShelfLockMode.Off) {
+      this.revealHiddenShelf();
+    } else if (this.hiddenShelfSecurity.mode === HiddenShelfLockMode.Password) {
+      this.openHiddenShelfPasswordDialog();
+    } else if (this.hiddenShelfSecurity.mode === HiddenShelfLockMode.Face) {
+      this.hiddenShelfAuthBusy = true;
+      this.hiddenShelfAuthError = '';
+      let usePassword: boolean = false;
+      try {
+        const result = await HiddenShelfSecurityService.instance.authenticateFace(
+          AppLocale.text($r('app.string.shelf_security_unlock_title')),
+          AppLocale.text($r('app.string.shelf_security_use_password')));
+        if (!this.alive || !this.visible || !this.foreground) return;
+        if (result === userAuth.UserAuthResultCode.SUCCESS) this.revealHiddenShelf();
+        else usePassword = true;
+      } finally {
+        if (this.alive) this.hiddenShelfAuthBusy = false;
+      }
+      if (usePassword) this.openHiddenShelfPasswordDialog();
+    }
+  }
+
+  private async openHiddenShelfPasswordDialog(): Promise<void> {
+    if (!this.alive || !this.visible || !this.foreground || this.hiddenShelfAuthBusy ||
+      this.hiddenShelfPasswordDialogOpen) return;
+    this.hiddenShelfPasswordForm.clear();
+    this.hiddenShelfAuthError = '';
+    this.hiddenShelfPasswordDialogOpen = true;
+    const prompt = this.getUIContext().getPromptAction();
+    try {
+      const dialogId: number = await prompt.openCustomDialog(hiddenShelfPasswordDialogOptions(
+        (): void => { this.buildHiddenShelfPasswordDialog(); },
+        (): boolean => !this.hiddenShelfPasswordForm.busy,
+        (): void => {
+          this.hiddenShelfPasswordDialogId = -1;
+          this.hiddenShelfPasswordDialogOpen = false;
+          this.hiddenShelfPasswordForm.clear();
+        }));
+      if (this.alive && this.hiddenShelfPasswordDialogOpen) this.hiddenShelfPasswordDialogId = dialogId;
+      else prompt.closeCustomDialog(dialogId);
+    } catch (_error) {
+      this.hiddenShelfPasswordDialogOpen = false;
+      this.hiddenShelfAuthError = $r('app.string.shelf_security_unlock_failed');
+    }
+  }
+
+  private closeHiddenShelfPasswordDialog(): void {
+    const dialogId: number = this.hiddenShelfPasswordDialogId;
+    this.hiddenShelfPasswordDialogId = -1;
+    this.hiddenShelfPasswordDialogOpen = false;
+    this.hiddenShelfPasswordForm.clear();
+    if (dialogId >= 0) this.getUIContext().getPromptAction().closeCustomDialog(dialogId);
+  }
+
+  private async verifyHiddenShelfPassword(): Promise<void> {
+    if (!this.alive || !this.visible || !this.foreground || !this.hiddenShelfReady || this.hiddenShelfAuthBusy ||
+      this.hiddenShelfPasswordForm.currentPassword.length === 0) return;
+    this.hiddenShelfAuthBusy = true;
+    this.hiddenShelfPasswordForm.busy = true;
+    this.hiddenShelfPasswordForm.errorMessage = '';
+    try {
+      const verified = await HiddenShelfSecurityService.instance.verifyPassword(this.hiddenShelfPasswordForm.currentPassword);
+      if (!this.alive || !this.visible || !this.foreground || this.hiddenShelfPasswordForm.currentPassword.length === 0) return;
+      if (verified) this.revealHiddenShelf();
+      else this.hiddenShelfPasswordForm.errorMessage = $r('app.string.shelf_security_password_error');
+    } catch (_error) {
+      if (this.alive && this.visible && this.foreground) {
+        this.hiddenShelfPasswordForm.errorMessage = $r('app.string.shelf_security_unlock_failed');
+      }
+    } finally {
+      if (this.alive) {
+        this.hiddenShelfAuthBusy = false;
+        this.hiddenShelfPasswordForm.busy = false;
+      }
+    }
   }
 
   private async setBooksHidden(bookIds: string[]): Promise<void> {
@@ -490,7 +605,7 @@ export struct FavoritePage {
           .fontSize(22).fontWeight(FontWeight.Bold).fontColor(AppTheme.TextPrimary)
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
           .id('shelf-hidden-title')
-          .gesture(LongPressGesture({ repeat: false, duration: 800 }).onAction((): void => this.unlockHiddenShelf()))
+          .gesture(LongPressGesture({ repeat: false, duration: 800 }).onAction((): void => { this.unlockHiddenShelf(); }))
         Text($r('app.string.collection_book_count', this.shelfGroupBooks.length))
           .fontSize(11).fontColor(AppTheme.TextSecondary)
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
@@ -620,6 +735,7 @@ export struct FavoritePage {
 
   aboutToAppear(): void {
     this.alive = true;
+    if (this.hiddenShelf) this.prepareHiddenShelf();
     WindowUtils.addSafeAreaListener(this.safeAreaChangedHandler);
     this.onBackHandlerChange((): boolean => this.handleManageBack());
     this.context = this.getUIContext().getHostContext() as common.UIAbilityContext;
@@ -667,6 +783,7 @@ export struct FavoritePage {
 
   aboutToDisappear(): void {
     this.alive = false;
+    if (this.hiddenShelf) this.lockHiddenShelf();
     this.stopBatchLayoutObserver();
     this.cancelShelfDissolve();
     if (this.initialLoadTimer !== -1) clearTimeout(this.initialLoadTimer);
@@ -686,6 +803,7 @@ export struct FavoritePage {
   @Monitor('visible', 'active', 'foreground', 'readerOpening.waitingForShelfReturn')
   onVisibleChange(): void {
     if (!this.visible) {
+      if (this.hiddenShelf && !this.hiddenShelfUnlocked) this.lockHiddenShelf();
       // A book destination covers this shelf without ending its session; app backgrounding still locks it.
       this.shelfScrolling = false;
       this.cancelShelfDissolve();
@@ -694,6 +812,7 @@ export struct FavoritePage {
       this.groupMenuVisible = false;
     }
     if (this.shelfActive) {
+      if (this.hiddenShelf) this.unlockHiddenShelf();
       this.syncShelfSourceVisibility();
       if (this.loading || this.favoritesRefreshPending) this.scheduleInitialLoad();
       else { this.scheduleAutoUpdate(); this.finishShelfScroll(); }
@@ -2272,9 +2391,53 @@ export struct FavoritePage {
   }
 
   @LocalBuilder
+  private buildHiddenShelfPasswordDialog() {
+    HiddenShelfPasswordDialog({ form: this.hiddenShelfPasswordForm,
+      onConfirm: (): void => { this.verifyHiddenShelfPassword(); },
+      onCancel: (): void => this.closeHiddenShelfPasswordDialog()
+    })
+  }
+
+  @LocalBuilder
+  private buildHiddenShelfUnlock() {
+    Scroll() {
+      Column({ space: AppSpace.Md }) {
+        SymbolGlyph($r('sys.symbol.lock')).fontSize(36).fontColor([AppColor.Brand])
+        Row({ space: 4 }) {
+          Text($r('app.string.shelf_hidden_title')).fontSize(AppFont.Title)
+            .fontWeight(FontWeight.Bold).fontColor(AppTheme.TextPrimary)
+          SettingsHintButton({ title: $r('app.string.shelf_security_title'),
+            message: this.hiddenShelfSecurity.mode === HiddenShelfLockMode.Face && !this.hiddenShelfSecurity.faceAvailable ?
+              $r('app.string.shelf_security_face_unavailable') : $r('app.string.shelf_security_password_hint') })
+        }
+        if (!this.hiddenShelfReady) {
+          if (this.hiddenShelfLoadFailed) {
+            Button($r('app.string.common_retry'), { buttonStyle: ButtonStyleMode.TEXTUAL })
+              .fontColor(AppColor.Brand).onClick((): void => { this.prepareHiddenShelf(); })
+          } else {
+            InfinityLoadingIndicator({ indicatorSize: 28 })
+          }
+        } else if (this.hiddenShelfAuthBusy) {
+          InfinityLoadingIndicator({ indicatorSize: 28 })
+        } else {
+          Button($r('app.string.shelf_security_unlock')).backgroundColor(AppColor.Brand).fontColor(AppColor.OnBrand)
+            .onClick((): void => { this.unlockHiddenShelf(); }).id('hidden-shelf-unlock')
+        }
+        if (this.hiddenShelfAuthError !== '') {
+          Text(this.hiddenShelfAuthError).fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
+            .textAlign(TextAlign.Center)
+        }
+      }.width('100%').constraintSize({ maxWidth: 440 }).padding({ left: AppSpace.Lg, right: AppSpace.Lg,
+        top: MINI_TITLE_BAR_HEIGHT + this.shelfHeaderHeight() + AppSpace.Xl, bottom: this.shelfContentEndOffset() })
+    }.width('100%').height('100%').scrollBar(BarState.Off).id('hidden-shelf-locked')
+  }
+
+  @LocalBuilder
   private buildShelfBody() {
     Column() {
-      if (this.viewMode === 3) {
+      if (this.hiddenShelf && !this.hiddenShelfUnlocked) {
+        this.buildHiddenShelfUnlock()
+      } else if (this.viewMode === 3) {
         ShelfCollectionView({ groups: this.collectionGroups, recent: this.collectionRecent,
           loading: this.loading, historyEnabled: this.historyEnabled, visible: this.shelfActive,
           overviewVisible: this.shelfDisplaySettings.shelfCollectionOverviewVisible,

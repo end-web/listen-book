@@ -22,6 +22,9 @@
     ],
     "requestPermissions": [
       {
+        "name": "ohos.permission.ACCESS_BIOMETRIC"
+      },
+      {
         "name": "ohos.permission.ACCESS_CAR_DISTRIBUTED_ENGINE"
       },
       {

@@ -154,6 +154,18 @@ export class ThemePackageService {
     if (visual.colors.detailTop !== undefined) tokens.push(new ThemeToken('color.detailTop', ThemePackageService.color(manager, visual.colors.detailTop)));
     if (visual.colors.detailMid !== undefined) tokens.push(new ThemeToken('color.detailMid', ThemePackageService.color(manager, visual.colors.detailMid)));
     if (visual.colors.detailBottom !== undefined) tokens.push(new ThemeToken('color.detailBottom', ThemePackageService.color(manager, visual.colors.detailBottom)));
+    const folder = visual.folder;
+    if (folder.backColor !== undefined) tokens.push(new ThemeToken('folder.backColor', ThemePackageService.color(manager, folder.backColor)));
+    if (folder.frontTopColor !== undefined) tokens.push(new ThemeToken('folder.frontTopColor', ThemePackageService.color(manager, folder.frontTopColor)));
+    if (folder.frontBottomColor !== undefined) tokens.push(new ThemeToken('folder.frontBottomColor', ThemePackageService.color(manager, folder.frontBottomColor)));
+    if (folder.inkColor !== undefined) tokens.push(new ThemeToken('folder.inkColor', ThemePackageService.color(manager, folder.inkColor)));
+    if (folder.backEdgeColor !== undefined) tokens.push(new ThemeToken('folder.backEdgeColor', ThemePackageService.color(manager, folder.backEdgeColor)));
+    if (folder.frontEdgeColor !== undefined) tokens.push(new ThemeToken('folder.frontEdgeColor', ThemePackageService.color(manager, folder.frontEdgeColor)));
+    if (folder.titleColor !== undefined) tokens.push(new ThemeToken('folder.titleColor', ThemePackageService.color(manager, folder.titleColor)));
+    if (folder.countColor !== undefined) tokens.push(new ThemeToken('folder.countColor', ThemePackageService.color(manager, folder.countColor)));
+    if (folder.summaryColor !== undefined) tokens.push(new ThemeToken('folder.summaryColor', ThemePackageService.color(manager, folder.summaryColor)));
+    await ThemePackageService.captureAsset(tokens, 'folder.backImage', folder.backImage || undefined, manager, directory);
+    await ThemePackageService.captureAsset(tokens, 'folder.frontImage', folder.frontImage || undefined, manager, directory);
     tokens.push(new ThemeToken('background.coverBackdrop', visual.background.showCoverBackdrop.toString()));
     tokens.push(new ThemeToken('cover.decoration', visual.cover.decoration.toString()));
     tokens.push(new ThemeToken('cover.illustratedPlaceholder', visual.cover.illustratedPlaceholder.toString()));

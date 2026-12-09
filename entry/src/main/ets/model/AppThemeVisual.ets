@@ -120,7 +120,22 @@ export class AppThemeCover {
   illustratedPlaceholder: boolean = false;
 }
 
+export class AppThemeFolder {
+  backImage: string = '';
+  frontImage: string = '';
+  backColor: ResourceColor | undefined = undefined;
+  frontTopColor: ResourceColor | undefined = undefined;
+  frontBottomColor: ResourceColor | undefined = undefined;
+  inkColor: ResourceColor | undefined = undefined;
+  backEdgeColor: ResourceColor | undefined = undefined;
+  frontEdgeColor: ResourceColor | undefined = undefined;
+  titleColor: ResourceColor | undefined = undefined;
+  countColor: ResourceColor | undefined = undefined;
+  summaryColor: ResourceColor | undefined = undefined;
+}
+
 export class AppThemeVisual {
+  folder: AppThemeFolder = new AppThemeFolder();
   buttons: Map<ThemeButtonRole, ResourceStr> = new Map<ThemeButtonRole, ResourceStr>();
   pages: Map<string, ThemePageBackdrop> = new Map<string, ThemePageBackdrop>();
   selectedIcons: Map<ThemeIconRole, ResourceStr> = new Map<ThemeIconRole, ResourceStr>();

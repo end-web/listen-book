@@ -6,7 +6,7 @@ import './style.css';
 
 const strings = new Map(resources.string.map(item => [item.name, item.value]));
 const t = key => strings.get(key) ?? key;
-const groups = ['basic', 'colors', 'backgrounds', 'tabs', 'buttons', 'icons', 'covers', 'player'];
+const groups = ['basic', 'colors', 'backgrounds', 'tabs', 'buttons', 'folders', 'icons', 'covers', 'player'];
 const scenes = ['home', 'shelf', 'record', 'profile', 'player', 'reader'];
 const fields = new Map(schema.fields.map(field => [field.key, field]));
 let assets = new Map();
@@ -54,6 +54,7 @@ function set(key, current) {
   theme[mode] = theme[mode].filter(token => token.key !== key);
   if (current) theme[mode].push({ key, value: current });
   if (key.startsWith('button.')) { buttonPreview = key; scene = buttonScene; }
+  if (key.startsWith('folder.')) { scene = 'shelf'; shelfLayout = 'collection'; buttonPreview = ''; }
   renderPreview();
   if (key.endsWith('.mode')) renderInspector();
 }
@@ -111,6 +112,7 @@ groups.forEach((group, index) => {
     section = group;
     if (group === 'player') scene = 'player';
     else if (group === 'buttons') scene = buttonScene;
+    else if (group === 'folders') { scene = 'shelf'; shelfLayout = 'collection'; buttonPreview = ''; }
     renderNavigation(); renderInspector(); renderPreview();
   }, 'nav-item');
   entry.dataset.section = group;
@@ -192,6 +194,7 @@ function renderInspector() {
   const body = node('div', 'inspector-body');
   if (section === 'basic') renderBasic(body);
   else {
+    if (section === 'folders') body.append(node('p', 'button-hint', t('theme_editor_folders_hint')));
     if (section === 'buttons') {
       const select = node('select');
       ['shelf', 'record'].forEach(item => {
@@ -251,10 +254,12 @@ function renderField(field) {
   if (field.type === 'color') {
     const row = node('div', 'color-row');
     const picker = node('input', 'color-picker'); picker.type = 'color';
-    const current = value(field.key); picker.value = current.length === 9 ? `#${current.slice(3)}` : current;
+    const current = value(field.key); picker.value = current.length === 9 ? `#${current.slice(3)}` : current || '#000000';
     input = node('input', 'hex-input'); input.value = current; input.spellcheck = false;
+    if (field.section === 'folders') input.placeholder = t('theme_editor_inherit');
     input.setAttribute('aria-label', t(field.label));
     input.addEventListener('change', () => {
+      if (field.section === 'folders' && input.value === '') { set(field.key, ''); renderInspector(); return; }
       if (/^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i.test(input.value)) {
         set(field.key, input.value.toUpperCase()); picker.value = input.value.length === 9 ? `#${input.value.slice(3)}` : input.value;
       } else { input.value = value(field.key); notify(t('theme_editor_invalid_color')); }
@@ -264,6 +269,9 @@ function renderField(field) {
       input.value = `#${alpha}${picker.value.slice(1)}`.toUpperCase(); set(field.key, input.value);
     });
     row.append(picker, input); wrapper.append(row);
+    if (field.section === 'folders') wrapper.append(button(t('theme_editor_inherit'), () => {
+      set(field.key, ''); renderInspector();
+    }, 'text-button'));
   } else if (field.type === 'range') {
     input = node('input'); input.type = 'range'; input.min = field.min; input.max = field.max;
     input.step = 1; input.value = value(field.key);
@@ -307,6 +315,7 @@ function focusField(key, colorMode) {
   if (key === 'background.profileCard') backgroundScene = 'profile';
   if (key === 'background.coverBackdrop') backgroundScene = 'common';
   if (key.startsWith('button.')) { buttonScene = key.split('.')[1]; scene = buttonScene; buttonPreview = key; }
+  if (key.startsWith('folder.')) { scene = 'shelf'; shelfLayout = 'collection'; buttonPreview = ''; }
   renderNavigation(); renderInspector(); renderPreview();
   const selected = document.getElementById(`field-${key}`);
   selected?.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -363,6 +372,7 @@ function renderPreview() {
   ]));
   sceneNav.querySelectorAll('button').forEach(entry => entry.classList.toggle('active', entry.dataset.scene === scene));
   shelfOption.hidden = scene !== 'shelf';
+  shelfOption.querySelector('select').value = shelfLayout;
   barOption.hidden = scene === 'player' || scene === 'reader';
   miniOption.hidden = scene === 'player' || scene === 'reader';
   canvas.dataset.scene = scene;

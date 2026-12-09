@@ -13,7 +13,7 @@ export class AudioFocusService {
   private interruptionVersion: number = 0;
   private waitingForSystem: boolean = false;
   private waiting: boolean = false;
-  private autoResumeEnabled: boolean = true;
+  private playbackMode: AudioPlaybackMode = AudioPlaybackMode.Default;
   private chain: Promise<void> = Promise.resolve();
   private pausePlayback: (() => void) | null = null;
   private resumePlayback: (() => Promise<void>) | null = null;
@@ -44,7 +44,7 @@ export class AudioFocusService {
       if (ticket !== this.generation || this.owner !== owner || this.waiting) return;
       const mode = await PreferenceService.getAudioPlaybackMode();
       if (ticket !== this.generation || this.owner !== owner || this.waiting) return;
-      this.autoResumeEnabled = mode === AudioPlaybackMode.AutoResume;
+      this.playbackMode = mode;
       if (this.session === null) {
         this.session = audio.getAudioManager().getSessionManager();
         this.session.on('audioSessionStateChanged', this.onState);
@@ -56,8 +56,9 @@ export class AudioFocusService {
   }
 
   applyPlaybackMode(mode: AudioPlaybackMode): Promise<void> {
-    this.autoResumeEnabled = mode === AudioPlaybackMode.AutoResume;
-    if (!this.autoResumeEnabled) this.cancelRecovery(this.owner);
+    this.playbackMode = mode;
+    if (mode === AudioPlaybackMode.Coexistence ||
+      (mode === AudioPlaybackMode.Default && !this.waitingForSystem)) this.cancelRecovery(this.owner);
     const ticket = this.generation;
     const owner = this.owner;
     const session = this.session;
@@ -129,7 +130,8 @@ export class AudioFocusService {
     this.waiting = true;
     this.watcher.disarm();
     if (first) this.pausePlayback?.();
-    if (!this.autoResumeEnabled) {
+    if (this.playbackMode === AudioPlaybackMode.Coexistence ||
+      (permanent && this.playbackMode === AudioPlaybackMode.Default)) {
       this.cancelRecovery(this.owner);
       return;
     }

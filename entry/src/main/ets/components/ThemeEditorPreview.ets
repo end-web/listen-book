@@ -6,6 +6,10 @@ import { ThemeBackdropComponent } from './ThemeBackdropComponent';
 import { ReaderBackground } from './ReaderBackground';
 import { ReaderPalette, ReaderPattern, ReaderThemeId, resolvePalette } from '../model/ReaderTheme';
 import { TextReadingSettings } from '../model/TextReading';
+import { Book } from '../model/Book';
+import { BookPresentation } from '../model/BookPresentation';
+import { ShelfCollectionGroup } from '../model/ShelfCollection';
+import { ShelfCollectionFolder } from './ShelfCollectionFolder';
 
 @ComponentV2
 export struct ThemeEditorPreview {
@@ -16,6 +20,21 @@ export struct ThemeEditorPreview {
   @Local appearance: AppAppearance = AppAppearance.current;
 
   private backdrop(): ThemePageBackdrop { return this.bundle.visual.pages.get(this.scene) ?? new ThemePageBackdrop(); }
+
+  private sampleFolder(empty: boolean): ShelfCollectionGroup {
+    const group = new ShelfCollectionGroup(empty ? BookPresentation.UNGROUPED : '', empty ?
+      ShelfCollectionGroup.UNGROUPED_TINT : 0);
+    if (empty) return group;
+    const manager = this.getUIContext().getHostContext()?.resourceManager;
+    const title: string = manager?.getStringByNameSync('theme_editor_preview_book') ?? '';
+    const author: string = manager?.getStringByNameSync('theme_editor_preview_author') ?? '';
+    group.books = ['first', 'second', 'third'].map((id: string): Book => {
+      return { id: 'import_theme_preview_' + id, title: title, author: author, narrator: '', cover: '',
+        category: '', intro: '', totalDuration: 0, chapterCount: 0, rating: 0, tags: [], chapters: [],
+        bookUrl: '', sourceUrl: '' };
+    });
+    return group;
+  }
 
   @Computed
   get readerPalette(): ReaderPalette {
@@ -195,6 +214,13 @@ export struct ThemeEditorPreview {
               Text($r('app.string.theme_editor_preview_record')).fontSize(14).fontColor(this.bundle.visual.colors.textSecondary)
               Text($r('app.string.theme_editor_preview_record_value')).fontSize(32).fontColor(this.bundle.visual.colors.brand)
             }.width('100%').padding(24).backgroundColor(this.bundle.visual.colors.surface).borderRadius(16)
+          } else if (this.scene === 'shelf') {
+            WithTheme({ colorMode: this.night ? ThemeColorMode.DARK : ThemeColorMode.LIGHT }) {
+              Row({ space: 16 }) {
+                ShelfCollectionFolder({ group: this.sampleFolder(false), previewVisual: this.bundle.visual }).layoutWeight(1)
+                ShelfCollectionFolder({ group: this.sampleFolder(true), previewVisual: this.bundle.visual }).layoutWeight(1)
+              }.width('100%').alignItems(VerticalAlign.Top)
+            }
           } else if (this.scene === 'profile') {
             Stack() {
               if (this.bundle.visual.background.profileCardImage) {

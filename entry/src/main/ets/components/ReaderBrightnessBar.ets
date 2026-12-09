@@ -55,7 +55,7 @@ export struct ReaderBrightnessBar {
         Slider({ value: this.value < 0 ? 50 : this.value * 100,
           min: 0, max: 100, step: 1, direction: Axis.Vertical, reverse: true })
           .attributeModifier(new SliderGestureModifier(0, 100))
-          .layoutWeight(1).width(48).blockSize({ width: 18, height: 18 }).trackThickness(2)
+          .layoutWeight(1).width(48).blockSize({ width: 18, height: 18 }).trackThickness(4)
           .blockColor(AppColor.Brand).selectedColor(AppColor.Brand)
           .accessibilityText($r('app.string.reader_brightness'))
           .onChange((value: number, mode: SliderChangeMode): void => {
