@@ -8,6 +8,7 @@ import { ImmersiveSummaryTag } from '../components/ImmersiveSummaryTag';
 import { RecordDissolveEffect } from '../components/RecordDissolveEffect';
 import { DailyQuoteService } from '../service/DailyQuoteService';
 import { DailyQuote } from '../model/DailyQuote';
+import { ReadingJourneyService, ReadingJourneySummary } from '../service/ReadingJourneyService';
 import { PlatformCompat } from '../utils/PlatformCompat';
 import { HdsCompat } from '../utils/HdsCompat';
 import { common } from '@kit.AbilityKit';
@@ -154,6 +155,8 @@ export struct ReadingStatsPage {
   @Local streak: number = 0;
   @Local totalSeconds: number = 0;
   @Local activityDays: ActivityDay[] = [];
+  @Local journeySummary: ReadingJourneySummary = new ReadingJourneySummary();
+  @Local journeySummaryVisible: boolean = false;
   @Local containerWidth: number = 0;
   @Local records: ListenRecordView[] = [];
   @Local contentFilter: number = 0;
@@ -226,6 +229,7 @@ export struct ReadingStatsPage {
   }
 
   aboutToDisappear(): void {
+    this.journeySummaryVisible = false;
     this.onBackHandlerChange(undefined);
     this.recoveryActive = false;
     this.recordEditLockGeneration++;
@@ -244,6 +248,7 @@ export struct ReadingStatsPage {
   }
 
   private applyStatsBundle(bundle: StatsBundle): void {
+    this.journeySummary = ReadingJourneyService.summarize(bundle);
     this.streak = bundle.streak;
     this.totalSeconds = bundle.summary.totalSeconds;
     // 按日期保留可观察对象，让稳定 key 下的柱高随实时计时刷新。
@@ -278,6 +283,7 @@ export struct ReadingStatsPage {
   }
 
   private handleRecordVisibility(visible: boolean, ratio: number): void {
+    if (!visible || ratio < 0.99) this.journeySummaryVisible = false;
     this.cancelVisibleRefresh();
     this.pageVisible = false;
     this.listScrolling = false;
@@ -1201,6 +1207,53 @@ export struct ReadingStatsPage {
       onRetry: (): void => { this.loadStats(); } })
   }
 
+  private journeyPopupOptions(): CustomPopupOptions {
+    const options: CustomPopupOptions = {
+      builder: (): void => { this.buildJourneySummary(); },
+      placement: Placement.Bottom,
+      width: Math.min(360, this.containerWidth - 32),
+      radius: 24,
+      targetSpace: 10,
+      enableArrow: false,
+      autoCancel: true,
+      focusable: true,
+      showInSubWindow: false,
+      mask: false,
+      popupColor: AppMaterial.SheetBackground,
+      onStateChange: (event): void => { this.journeySummaryVisible = event.isVisible; }
+    };
+    if (PlatformCompat.immersiveMaterial) options.systemMaterial = AppMaterial.DialogUltraThick;
+    else options.backgroundBlurStyle = BlurStyle.COMPONENT_ULTRA_THICK;
+    return options;
+  }
+
+  @Builder
+  buildJourneySummary() {
+    Column({ space: 16 }) {
+      Row({ space: 12 }) {
+        Text($r('app.string.journey_week_heading')).fontSize(16).fontWeight(FontWeight.Medium)
+          .fontColor(AppTheme.TextPrimary).layoutWeight(1)
+        Button({ type: ButtonType.Circle }) {
+          SymbolGlyph($r('sys.symbol.xmark')).fontSize(16).fontColor([AppTheme.TextSecondary])
+        }.width(32).height(32).backgroundColor(Color.Transparent)
+          .accessibilityText($r('app.string.common_close'))
+          .onClick((): void => { this.journeySummaryVisible = false; })
+      }.width('100%')
+      Scroll() {
+        Column({ space: 10 }) {
+          Text(this.journeySummary.weekSeconds >= 60 ? $r('app.string.journey_week_summary', this.journeySummary.weekDays,
+            Math.floor(this.journeySummary.weekSeconds / 3600), Math.floor(this.journeySummary.weekSeconds % 3600 / 60)) :
+            $r('app.string.journey_week_beginning')).fontSize(16).lineHeight(27).fontColor(AppTheme.TextPrimary)
+          if (this.journeySummary.weekBookTitle) {
+            Text($r('app.string.journey_week_book', this.journeySummary.weekBookTitle)).fontSize(13).lineHeight(23)
+              .fontColor(AppTheme.TextSecondary)
+          }
+          Text($r('app.string.journey_week_signature')).fontSize(12).fontColor(AppTheme.TextTertiary)
+        }.width('100%').alignItems(HorizontalAlign.Start)
+      }.width('100%').constraintSize({ maxHeight: WindowUtils.getWindowHeightVp() * 0.5 }).scrollBar(BarState.Off)
+    }.width('100%').padding(22).alignItems(HorizontalAlign.Start)
+  }
+
   @Builder
   buildHistoryHeader() {
     Row({ space: 10 }) {
@@ -1262,9 +1315,15 @@ export struct ReadingStatsPage {
           ImmersiveSummaryTag({ neutralText: true, icon: $r('sys.symbol.clock'), label: $r('app.string.record_total_inline'),
             value: this.statsReady ? $r('app.string.record_summary_duration', Math.floor(this.totalListenSeconds() / 3600),
               Math.floor((this.totalListenSeconds() % 3600) / 60)) : $r('app.string.record_stats_pending') })
-          ImmersiveSummaryTag({ neutralText: true, icon: $r('sys.symbol.calendar'), label: $r('app.string.record_streak'),
-            value: this.statsReady ? $r('app.string.record_streak_days_compact', this.streak) :
-              $r('app.string.record_stats_pending') })
+          Row() {
+            ImmersiveSummaryTag({ neutralText: true, icon: $r('sys.symbol.calendar'), label: $r('app.string.record_streak'),
+              value: this.statsReady ? $r('app.string.record_streak_days_compact', this.streak) :
+                $r('app.string.record_stats_pending') })
+          }.enabled(this.statsReady && !this.statsError)
+            .onClick((): void => { this.journeySummaryVisible = !this.journeySummaryVisible; })
+            .bindPopup(this.journeySummaryVisible, this.journeyPopupOptions())
+            .accessibilityGroup(true).accessibilityRole(AccessibilityRoleType.BUTTON)
+            .id('record-streak-summary')
         }
       }.width('100%').scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off).align(Alignment.Start)
       if (!this.statsReady || this.statsError) {

@@ -1,3 +1,42 @@
+# 1.1.39 更新日志（2026-12-09）
+
+本次汇总北京时间 2026 年 12 月 7—9 日更新，集中完善藏书管理、阅读摘录、阅听记录、AI 配置与主题体验。
+
+1. 隐藏书架新增密码、人脸验证与安全设置，完善私密藏书管理。
+2. 本地导入支持选择文件夹，自动读取子目录中的电子书与音频，并按文件夹整理书架分组和音频章节。
+3. 书架新增欢迎与最近书籍的续读、续听入口，优化书房概览及阅听记录入口。
+4. 电子书与漫画新增书名胶囊，整理顶部工具栏与带图标菜单，优化仿真翻页、亮度调节和控件显隐动画。
+5. 优化正文分页、段首缩进、全文搜索、评论定位与文字选区，完善 EPUB 处理及 MOBI 混合格式插图提取。
+6. 阅读摘录采用暖纸卡片样式，支持字体、边框与正文编辑；图片分享支持长摘录分页，完善复制、分享与删除入口。
+7. 成就馆新增勋章寄语、获得日期、下一站进度及纪念卡分享，展示基于本机记录的阅读旅程。
+8. 单书阅听历史采用日历手账布局，按每次阅听展示起止时间、时长与位置；新增近七日阅听小结，完善简简陪伴反馈。
+9. AI 配置新增 DeepSeek、GPT、Claude、Kimi、千问与自定义服务快捷切换；DeepSeek 支持思考强度选择。
+10. 阅读与朗读位置独立保存，完善声桥长句合成、多角色朗读衔接、音频临时中断续播及播放状态显示。
+11. 主题新增书架文件夹配色与素材配置，完善应用内、网页及桌面编辑器预览和主题包导入，更新默认图标与备用图标。
+12. 优化详情页进入与返回动画、漫画榜单信息匹配及离线翻译，提升书源解析、后台处理和阅听统计效率。
+
+## 发布配置
+
+- 版本代码：1049001，构建号：1；使用 Release SDK 26.0.0.105、现有发布签名及会员购买配置。
+- 正式版与邀测版共用同一份发布签名 APP，更新说明按渠道字数要求呈现上述合并内容。
+- 邀测覆盖全部现有测试组，开启平台发布通知，关闭上架自检及自检报告通知，即刻生效，测试期为 7 天。
+- 当前应用代码、资源及文档一并提交；桃源主题与设计过程文件保留本地。
+- 发布归档目录：`artifacts/releases/1.1.39-1049001/`。
+
+## 构建与发布记录
+
+- 24 个变更 ArkTS 文件完成静态诊断，错误数为 0；Release APP 构建成功，耗时 2 分 52.754 秒，`product=release`、`buildMode=release`。
+- 包内版本为 1.1.39 / 1049001 / 1，`debug=false`、`apiReleaseType=Release`，SDK 版本为 26.0.0.105；最低 API 20、目标 API 26，设备声明为 phone、tablet、2in1、wearable。
+- 正式版已提交审核，平台显示“预审中”（状态码 5），选择审核通过立即上架；版本 ID：`2095756618560970496`。备案申报采用中国大陆服务器，主办单位及实名主体资料沿用播客应用；平台给出备案匹配提醒后，已按授权继续提交并获得受理状态。
+- 邀测提交返回 `ret.code=0`，平台显示“正在审核”（状态码 4）；版本 ID：`2101634110521913984`。正式版与邀测共用软件包 ID：`2101633879122117376`，软件包解析结果为 `successStatus=0`。
+- 两个现有测试组均已绑定：简听外部体验 378 人、内测组 1 人，共 379 人；两组均为 `bind=1`，版本与测试任务均保存 `needNotify=1`，通知随平台发布流程发送，实际送达以平台结果为准。
+- 邀测创建和更新已设置 `onshelfSelfDetect=0`，更新同时设置 `onshelfSelfDetectNotice=0`；平台表单显示自检关闭，自检查询显示该版本暂无自检任务。测试时间为北京时间 2026-12-09 16:52:54 至 2026-12-16 16:52:54。
+- 发布签名 APP、混淆映射、正式版与邀测更新说明及发布回执已存入本版本归档目录。
+- [打开本版邀测](https://appgallery.huawei.com/apptest/join/ee18007c65368bc9355ba70ecb573edb)。
+- 已读取在线 [发布技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/SKILL.md)、[邀测流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/scene/inviteTest.md)、[正式发布流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/scene/launch.md)、[构建技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/04-tools/deveco/deveco-studio-hvigor/SKILL.md)及 [ArkTS 检查技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)，执行复用本机发布 CLI、Release DevEco 工具及 AGC 控制台。
+
+---
+
 # 1.1.38 更新日志（2026-12-09）
 
 本次更新聚焦藏书隐私、文件夹导入、主题编辑及阅听体验。

@@ -11,7 +11,7 @@ import { ReaderBrightnessService } from '../service/text/ReaderBrightnessService
 import { ReaderHoldingHandService } from '../service/text/ReaderHoldingHandService';
 import { ReaderVolumeKeyService } from '../service/text/ReaderVolumeKeyService';
 import { ReaderSmartKeyService } from '../service/text/ReaderSmartKeyService';
-import { curves } from '@kit.ArkUI';
+import { curves, SymbolGlyphModifier } from '@kit.ArkUI';
 import { ChapterSheetActions } from '../components/ChapterSheetActions';
 import { ChapterSegmentGrid } from '../components/ChapterSegmentGrid';
 import { ReaderTapPolicy, ReaderTouchTracker } from '../utils/ReaderTapPolicy';
@@ -29,7 +29,7 @@ import { HdsCompat, CompatibleTabsModifier } from '../utils/HdsCompat';
 import { PlatformCompat } from '../utils/PlatformCompat';
 import { ReadingSessionService, SessionLocation } from '../service/ReadingSessionService';
 import { Book, Chapter } from '../model/Book';
-import { TextReaderRouteParams, TextReadingPosition, TextReadingSettings } from '../model/TextReading';
+import { PageTurnMode, TextReaderRouteParams, TextReadingPosition, TextReadingSettings } from '../model/TextReading';
 import { AppColor, AppMaterial, AppFont, AppRadius, AppSpace } from '../theme/Theme';
 import { SearchCache } from '../utils/SearchCache';
 import { DataService } from '../service/DataService';
@@ -46,6 +46,7 @@ import { ComicSuperResolutionService } from '../service/ComicSuperResolutionServ
 import { MembershipState } from '../model/MembershipState';
 import { MembershipService } from '../service/MembershipService';
 import { ComicPageImage } from '../components/ComicPageImage';
+import { ReaderPageTurnComponent } from '../components/ReaderPageTurnComponent';
 import { ComicColorizationService } from '../service/ComicColorizationService';
 import { ComicOfflineTranslationHost } from '../components/ComicOfflineTranslationHost';
 import { ComicOfflineTranslationService } from '../service/ComicOfflineTranslationService';
@@ -53,6 +54,7 @@ import { ComicTranslationModelService } from '../service/ComicTranslationModelSe
 import { ComicContinuousComponent } from '../components/ComicContinuousComponent';
 import { ChapterCacheIndicator } from '../components/ChapterCacheIndicator';
 import { ImmersiveCircleButton } from '../components/ImmersiveCircleButton';
+import { ReaderBookTitle } from '../components/ReaderBookTitle';
 import { ReaderSettingsPopup } from '../components/ReaderSettingsPopup';
 import { ReaderAutoPageControls } from '../components/ReaderAutoPageControls';
 import { BookSourceSwitchSheet } from '../components/BookSourceSwitchSheet';
@@ -67,6 +69,20 @@ class ComicChapterJumpPosition {
   fraction: number = 0;
 }
 
+class ComicCurlSheet {
+  page: ComicPage;
+  chapter: number;
+  index: number;
+  count: number;
+
+  constructor(page: ComicPage, chapter: number, index: number, count: number) {
+    this.page = page;
+    this.chapter = chapter;
+    this.index = index;
+    this.count = count;
+  }
+}
+
 @ComponentV2
 export struct ComicReaderPage {
   @Param navStack: NavPathStack = new NavPathStack();
@@ -79,6 +95,10 @@ export struct ComicReaderPage {
   @Local chapterSliderUndoPosition: ComicChapterJumpPosition | null = null;
   private chapterSliderGeneration: number = 0;
   @Local pageIndex: number = 0;
+  @Local displayPages: ComicPage[] = [];
+  @Local curlPreview: ComicCurlSheet | null = null;
+  @Local curlPreviewRaised: boolean = true;
+  private curlPreviewReady: ((ready: boolean) => void) | null = null;
   @Local pageCount: number = 0;
   @Local busy: boolean = true;
   @Local failed: boolean = false;
@@ -237,6 +257,7 @@ export struct ComicReaderPage {
   private swiper: SwiperController = new SwiperController();
   private generation: number = 0;
   private alive: boolean = false;
+  private sessionOpenedAt: number = 0;
   @Local foreground: boolean = true;
   private backgroundHandler = (): void => {
     this.stopAutoPage();
@@ -246,6 +267,7 @@ export struct ComicReaderPage {
     this.savePosition(); this.foreground = false; this.volumeKeys.dispose(); this.smartKeys.dispose(); ReadingSessionService.end('reading');
   };
   private foregroundHandler = (): void => {
+    this.sessionOpenedAt = Date.now();
     this.foreground = true; this.syncVolumeKeys(); this.savePosition(); this.updateImagePreload();
   };
   private saveTimer: number = -1;
@@ -291,6 +313,7 @@ export struct ComicReaderPage {
   }
 
   aboutToAppear(): void {
+    this.sessionOpenedAt = Date.now();
     this.alive = true;
     this.systemDark = WindowUtils.isDarkMode();
     WindowUtils.addReaderColorListener(this.colorModeChanged);
@@ -418,7 +441,7 @@ export struct ComicReaderPage {
   }
 
   private async loadChapter(index: number, page: number = 0, force: boolean = false, fraction: number = 0,
-    keepChapterHint: boolean = false): Promise<boolean> {
+    keepChapterHint: boolean = false, pageKey: string = ''): Promise<boolean> {
     if (!keepChapterHint) this.resetChapterSlider();
     this.loadStartedAt = Date.now();
     this.loadingSeconds = 0;
@@ -458,6 +481,7 @@ export struct ComicReaderPage {
       if (pages.length === 0) throw new Error('No comic images');
       this.chapterIndex = index;
       this.pages.setPages(pages);
+      this.displayPages = pages;
       this.activeChapterPages = pages;
       this.scrollInitialPages = pages;
       this.scrollResetToken++;
@@ -469,6 +493,10 @@ export struct ComicReaderPage {
       this.pageCount = pages.length;
       this.busy = false;
       this.refreshSplitPages(true);
+      if (pageKey.length > 0) {
+        const exact = this.displayPages.findIndex((item: ComicPage): boolean => item.key === pageKey);
+        if (exact >= 0) this.pageIndex = exact;
+      }
       this.restorePage();
       this.autoPage.restart();
       this.scheduleSave();
@@ -532,6 +560,10 @@ export struct ComicReaderPage {
   private restorePage(): void {
     if (this.usesContinuousPages()) return;
     if (this.restoreTimer >= 0) clearTimeout(this.restoreTimer);
+    if (this.usesCurlPages()) {
+      this.restoreTimer = -1;
+      return;
+    }
     const target = this.pageIndex;
     this.restoreTimer = setTimeout((): void => {
       this.restoreTimer = -1;
@@ -549,10 +581,11 @@ export struct ComicReaderPage {
     const startedAt = Date.now();
     const context = this.getUIContext().getHostContext();
     if (!context || !this.book || this.busy || this.failed || this.pageCount === 0) return;
-    const mode = this.mode === 0 ? 'comic:scroll' : this.mode === 1 ? 'comic:paged' : this.mode === 2 ? 'comic:rtl' : 'comic:dissolve';
-    const position = TextReadingPosition.of(this.book.id, this.chapterIndex, `${mode}@${this.pageFraction}`,
+    const position = TextReadingPosition.of(this.book.id, this.chapterIndex, `${this.positionMode()}@${this.pageFraction}`,
       this.pages.getData(this.pageIndex)?.index ?? this.pageIndex, this.book.chapters[this.chapterIndex].title);
-    ReadingSessionService.checkpoint('reading', SessionLocation.text(this.book, position), this.foreground);
+    ReadingSessionService.checkpoint('reading', SessionLocation.text(this.book, position),
+      this.foreground && this.readerVisible, this.sessionOpenedAt);
+    this.sessionOpenedAt = 0;
     if (Date.now() - startedAt >= 8) console.info(`[ComicPerf] progress-checkpoint ms=${Date.now() - startedAt}`);
     const book = this.book;
     this.saveChain = this.saveChain.then((): Promise<void> => TextReadingProgressService.save(context, position))
@@ -597,6 +630,14 @@ export struct ComicReaderPage {
 
   private usesJoinedPages(): boolean { return this.mode === 1 && this.pageLayout === 2; }
   private usesContinuousPages(): boolean { return this.mode === 0 || this.usesJoinedPages(); }
+  private usesCurlPages(): boolean { return this.mode === 4; }
+
+  private positionMode(): string {
+    if (this.usesCurlPages()) return 'comic:simulation';
+    if (this.mode === 0) return 'comic:scroll';
+    if (this.mode === 1) return 'comic:paged';
+    return this.mode === 2 ? 'comic:rtl' : 'comic:dissolve';
+  }
 
   private async changePageLayout(layout: number): Promise<void> {
     if (this.settingsSaving || layout === this.pageLayout) return;
@@ -658,6 +699,7 @@ export struct ComicReaderPage {
       this.usesContinuousPages() ? 0 : this.appearance.split);
     if (!force && views.length === this.pages.totalCount()) return;
     this.pages.setPages(views);
+    this.displayPages = views;
     this.pageCount = views.length;
     const exact = current ? views.findIndex((item: ComicPage): boolean => item.key === current.key) : -1;
     const original = current ? views.findIndex((item: ComicPage): boolean => item.index === current.index) : 0;
@@ -691,6 +733,81 @@ export struct ComicReaderPage {
 
   private currentPages(): ComicPage[] {
     return this.pageCount > 0 ? [this.pages.getData(this.pageIndex)] : [];
+  }
+
+  @Computed
+  get curlSheets(): ComicCurlSheet[] {
+    const sheets: ComicCurlSheet[] = [];
+    const current = this.displayPages[this.pageIndex];
+    if (current) sheets.push(new ComicCurlSheet(current, this.chapterIndex, this.pageIndex, this.displayPages.length));
+    const preview = this.curlPreview;
+    if (preview && preview.page.key !== current?.key) sheets.push(preview);
+    return sheets;
+  }
+
+  private canCurl(direction: number): boolean {
+    const index = this.pageIndex + direction;
+    return (index >= 0 && index < this.pageCount) || this.canChange(direction);
+  }
+
+  private prepareCurlPage(forward: boolean): Promise<boolean> {
+    const direction = forward ? 1 : -1;
+    if (this.busy || !this.usesCurlPages() || !this.canCurl(direction)) return Promise.resolve(false);
+    this.curlPreviewRaised = true;
+    return new Promise<boolean>((resolve): void => {
+      this.curlPreviewReady = resolve;
+      this.stageCurlSheet(direction, resolve).catch((): void => {
+        if (this.curlPreviewReady === resolve) {
+          this.getUIContext().getPromptAction().showToast({ message: $r('app.string.comic_next_failed') });
+          resolve(false);
+        }
+      });
+    });
+  }
+
+  private async stageCurlSheet(direction: number, ready: (value: boolean) => void): Promise<void> {
+    const index = this.pageIndex + direction;
+    if (index >= 0 && index < this.displayPages.length) {
+      this.curlPreview = new ComicCurlSheet(this.displayPages[index], this.chapterIndex, index, this.displayPages.length);
+      return;
+    }
+    const chapterCount = this.book?.chapters.length ?? 0;
+    const imported = this.book?.id.startsWith('import_') ?? false;
+    for (let chapter = this.adjacent(direction); chapter >= 0 && chapter < chapterCount; chapter += direction) {
+      const pages = await this.loadScrollPages(chapter, false);
+      if (this.curlPreviewReady !== ready) return;
+      if (pages.length > 0) {
+        const views = ComicReaderService.splitViews(pages, this.appearance.split);
+        const pageIndex = direction > 0 ? 0 : views.length - 1;
+        this.preparedComicChapters.set(chapter, pages);
+        this.curlPreview = new ComicCurlSheet(views[pageIndex], chapter, pageIndex, views.length);
+        return;
+      }
+      if (!imported) break;
+    }
+    ready(false);
+  }
+
+  private curlImageReady(page: ComicPage): void {
+    if (page.key !== this.curlPreview?.page.key) return;
+    this.curlPreviewReady?.(true);
+    this.curlPreviewReady = null;
+  }
+
+  private async completeCurlPage(commit: boolean): Promise<void> {
+    this.curlPreviewReady?.(false);
+    this.curlPreviewReady = null;
+    const target = this.curlPreview;
+    if (commit && this.usesCurlPages() && target) {
+      if (target.chapter === this.chapterIndex) {
+        this.updatePageIndex(target.index);
+        this.refreshSplitPages();
+        this.autoPage.restart();
+      } else if (await this.loadChapter(target.chapter, target.page.index, false, 0, false, target.page.key)) {
+        this.playPageTurnHaptic();
+      }
+    }
+    this.curlPreview = null;
   }
 
   private async setSuperResolution(enabled: boolean): Promise<void> {
@@ -801,6 +918,10 @@ export struct ComicReaderPage {
       this.keyTurnRequest = (Math.abs(this.keyTurnRequest) + 1) * (direction > 0 ? 1 : -1);
       return;
     }
+    if (this.usesCurlPages()) {
+      this.keyTurnRequest = (Math.abs(this.keyTurnRequest) + 1) * (direction > 0 ? 1 : -1);
+      return;
+    }
     const target = this.pageIndex + direction;
     if (target < 0 || target >= this.pageCount) {
       this.turnToAdjacentChapter(direction);
@@ -833,7 +954,7 @@ export struct ComicReaderPage {
     if (loaded && !automatic) this.playPageTurnHaptic();
   }
 
-  private onSwiperPageChanged(index: number): void {
+  private updatePageIndex(index: number): void {
     if (this.busy || this.restoreTimer >= 0 || index < 0 || index >= this.pageCount || index === this.pageIndex) return;
     this.pageIndex = index;
     this.pageFraction = 0;
@@ -890,6 +1011,7 @@ export struct ComicReaderPage {
     } else if (event.type === TouchType.Up) {
       const dx = touch.windowX - this.touchX;
       const dy = touch.windowY - this.touchY;
+      if (this.usesCurlPages()) return;
       if (this.mode !== 0 && this.touchTracker.canTap() && Date.now() - this.touchStartedAt < 300) {
         const action = ReaderTapPolicy.resolve(ReaderTapPolicy.DEFAULT, touch.windowX - this.leftSafe, touch.windowY,
           this.widthVp - this.leftSafe - this.rightSafe, this.heightVp, this.tapLeftPercent, this.tapRightPercent);
@@ -933,6 +1055,7 @@ export struct ComicReaderPage {
       this.chapterIndex = index;
       this.activeChapterPages = pages;
       this.pages.setPages(pages);
+      this.displayPages = pages;
       this.pageCount = pages.length;
       for (const key of this.preparedComicChapters.keys()) {
         if (Math.abs(key - index) > 3) this.preparedComicChapters.delete(key);
@@ -949,6 +1072,51 @@ export struct ComicReaderPage {
     const available = Math.max(1, this.widthVp - this.leftSafe - this.rightSafe);
     return this.displayMode === 0 ? Math.max(1, available -
       2 * AdaptiveLayout.readerGutter(this.widthVp, this.leftSafe, this.rightSafe)) : available;
+  }
+
+  @Builder
+  curlPageContent(): void {
+    Stack() {
+      ForEach(this.curlSheets, (sheet: ComicCurlSheet) => {
+        Stack() {
+          if ((this.systemDark ? this.appearance.darkBackground : this.appearance.lightBackground) === 2) {
+            Column().width('100%').height('100%')
+              .backgroundImage($r('app.media.comic_kraft_texture'), ImageRepeat.XY)
+              .backgroundImageSize({ width: 128, height: 128 }).hitTestBehavior(HitTestMode.None)
+          }
+          ComicPageImage({ page: sheet.page, pageWidth: this.imageWidth(), pageHeight: this.heightVp,
+            paged: true, fitScreen: this.pageLayout !== 0, displayMode: this.displayMode,
+            trimWhiteBorder: this.trimWhiteBorder, appearance: this.appearance, placeholderColor: this.canvasInk,
+            viewportTop: this.viewportTop, zoomOwner: this.zoomOwner,
+            pluginsActive: this.pluginState.hasActive, pluginRevision: this.pluginState.revision,
+            superResolution: this.superResolution, colorization: this.colorization,
+            translation: this.translation, translationDirection: this.translationDirection,
+            colorizationActive: this.foreground && this.readerVisible && !this.showSettings && !this.showChapters,
+            autoPageRequest: this.autoPageRequest,
+            autoPageActive: this.autoPageRunning && sheet.page.key === this.displayPages[this.pageIndex]?.key,
+            onAutoPageEnd: (): void => this.finishAutoPageImage(sheet.page),
+            onAutoPageFailure: (): void => this.autoPageImageReady(sheet.page, true),
+            onAutoPageDelay: (): void => this.autoPageImageReady(sheet.page, false),
+            onColorError: (message: string): void => this.colorizationFailed(message),
+            onZoomChange: (owner: string, active: boolean): void => this.onZoomChanged(owner, active),
+            onPresentationReady: (): void => this.curlImageReady(sheet.page),
+            onGeometryReady: (): void => {
+              if (this.curlPreview === null) this.refreshSplitPages();
+            } })
+          if (!this.chrome) {
+            Stack({ alignContent: Alignment.BottomEnd }) {
+              Text($r('app.string.comic_chapter_position', this.chapterAtOrdinal(sheet.chapter) + 1,
+                this.book?.chapters.length ?? 0, sheet.index + 1, sheet.count))
+                .fontColor('#DDFFFFFF').fontSize(11).padding(8).backgroundColor('#88121212').borderRadius(12)
+                .margin({ right: 16, bottom: Math.max(12, this.bottomSafe) })
+            }.width('100%').height('100%').hitTestBehavior(HitTestMode.None)
+          }
+        }.width('100%').height('100%').backgroundColor(this.canvasColor)
+          .zIndex((sheet.page.key === this.curlPreview?.page.key) === this.curlPreviewRaised ? 1 : 0)
+          .hitTestBehavior(sheet.page.key === this.displayPages[this.pageIndex]?.key ?
+            HitTestMode.Default : HitTestMode.None)
+      }, (sheet: ComicCurlSheet): string => sheet.page.key)
+    }.width('100%').height('100%')
   }
 
   build() {
@@ -1001,6 +1169,19 @@ export struct ComicReaderPage {
             loadPages: (index: number, preload: boolean): Promise<ComicPage[]> => this.loadScrollPages(index, preload),
             onPosition: (index: number, page: number, pages: ComicPage[], fraction: number): void => this.onScrollPosition(index, page, pages, fraction)
           }).width('100%').layoutWeight(1)
+        } else if (this.usesCurlPages()) {
+          ReaderPageTurnComponent({ mode: PageTurnMode.Simulation, liveImagePreview: true,
+            tapLeftPercent: this.tapLeftPercent, tapRightPercent: this.tapRightPercent,
+            paperColor: this.canvasColor, keyTurnRequest: this.keyTurnRequest,
+            selectionActive: this.zoomActive || this.busy || this.showSettings || this.showChapters || this.showSourceSwitch,
+            safeTop: this.topSafe, safeBottom: this.bottomSafe,
+            canTurnForward: this.canCurl(1), canTurnBackward: this.canCurl(-1),
+            revision: `${this.chapterIndex}:${this.pageIndex}:${this.pageCount}`,
+            onPrepare: (forward: boolean): Promise<boolean> => this.prepareCurlPage(forward),
+            onReturnPaperReady: (): void => { this.curlPreviewRaised = false; },
+            onComplete: (commit: boolean): Promise<void> => this.completeCurlPage(commit),
+            pageContent: (): void => { this.curlPageContent(); }
+          }).width('100%').layoutWeight(1)
         } else if (this.mode === 3) {
           Stack() {
             ForEach(this.currentPages(), (page: ComicPage) => {
@@ -1048,7 +1229,7 @@ export struct ComicReaderPage {
            .onAnimationStart((): void => { this.turning = true; })
             .onAnimationEnd((): void => { this.turning = false; this.autoPage.restart(); })
           .direction(this.mode === 2 ? Direction.Rtl : Direction.Ltr)
-          .onChange((index: number): void => this.onSwiperPageChanged(index))
+          .onChange((index: number): void => this.updatePageIndex(index))
         }
       }.width('100%').height('100%')
       .padding({ left: this.leftSafe, right: this.rightSafe })
@@ -1073,9 +1254,7 @@ export struct ComicReaderPage {
         Row({ space: 8 }) {
           ImmersiveCircleButton({ icon: $r('sys.symbol.chevron_left'), label: $r('app.string.comic_back'),
             onPress: (): void => { this.savePosition(); this.navStack.pop(); } })
-          Blank()
-          ImmersiveCircleButton({ icon: $r('sys.symbol.arrow_clockwise'), label: $r('app.string.content_reload'),
-            onPress: (): void => { this.loadChapter(this.chapterIndex, this.pageIndex, true); } }).enabled(!this.busy)
+          ReaderBookTitle({ title: this.book?.title ?? '' }).layoutWeight(1)
           Stack({ alignContent: Alignment.Bottom }) {
             ImmersiveCircleButton({ icon: $r('sys.symbol.translate'), label: $r('app.string.comic_ai_translate'),
               iconColor: this.translation && this.membership.hasAccess ? AppColor.Brand : $r('sys.color.font_primary'),
@@ -1108,7 +1287,7 @@ export struct ComicReaderPage {
           onWillAppear: (): void => { this.sheetPresented = true; },
           onDisappear: (): void => { this.sheetPresented = false; } })
       Stack({ alignContent: Alignment.BottomEnd }) {
-        if (!this.chrome && this.pageCount > 0) {
+        if (!this.chrome && this.pageCount > 0 && !this.usesCurlPages()) {
         Text(this.usesJoinedPages() ? $r('app.string.comic_joined_position', this.chapterAtOrdinal(this.chapterIndex) + 1,
           this.book?.chapters.length ?? 0, this.pageIndex + 1, this.pageCount) :
           $r('app.string.comic_chapter_position', this.chapterAtOrdinal(this.chapterIndex) + 1,
@@ -1160,7 +1339,10 @@ export struct ComicReaderPage {
       }
     }.width('100%').height('100%').backgroundColor(this.canvasColor)
     .onVisibleAreaChange([0, 1], (visible: boolean): void => {
+      if (visible && !this.readerVisible) this.sessionOpenedAt = Date.now();
       this.readerVisible = visible;
+      this.savePosition();
+      if (!visible) ReadingSessionService.end('reading');
       if (!visible) this.stopAutoPage();
       this.screenOn.setVisible(visible);
       this.syncVolumeKeys();
@@ -1193,15 +1375,22 @@ export struct ComicReaderPage {
   @Builder
   private readerMenu(): void {
     Menu() {
-      MenuItem({ content: $r('app.string.source_switch_title') })
+      MenuItem({ content: $r('app.string.content_reload'),
+        symbolStartIcon: new SymbolGlyphModifier($r('sys.symbol.arrow_clockwise')) })
+        .enabled(!this.busy)
+        .onClick((): void => { this.showReaderMenu = false; this.loadChapter(this.chapterIndex, this.pageIndex, true); })
+      MenuItem({ content: $r('app.string.source_switch_title'),
+        symbolStartIcon: new SymbolGlyphModifier($r('sys.symbol.arrow_left_arrow_right')) })
         .enabled(!this.busy && this.book !== undefined)
         .onClick((): void => { this.showReaderMenu = false; this.showSourceSwitch = true; })
       if (this.book?.id.startsWith('import_') && !this.book?.sourceUrl) {
-        MenuItem({ content: $r('app.string.comic_switch_text') })
+        MenuItem({ content: $r('app.string.comic_switch_text'),
+          symbolStartIcon: new SymbolGlyphModifier($r('sys.symbol.book')) })
           .enabled(!this.busy && !this.switchingText)
           .onClick((): void => { this.showReaderMenu = false; this.switchToText(); })
       }
-      MenuItem({ content: $r('app.string.reader_details') })
+      MenuItem({ content: $r('app.string.reader_details'),
+        symbolStartIcon: new SymbolGlyphModifier($r('sys.symbol.info_circle')) })
         .enabled(this.book !== undefined && !this.switchingText)
         .onClick((): void => { this.showReaderMenu = false; this.openDetails(); })
     }
@@ -1245,8 +1434,7 @@ export struct ComicReaderPage {
     if (pages.length === 0) throw new Error(context.resourceManager.getStringSync($r('app.string.source_switch_empty_content').id));
     if (!this.alive || !this.showSourceSwitch) return;
     this.savePosition();
-    const mode = this.mode === 0 ? 'comic:scroll' : this.mode === 1 ? 'comic:paged' : this.mode === 2 ? 'comic:rtl' : 'comic:dissolve';
-    const position = TextReadingPosition.of(book.id, index, mode,
+    const position = TextReadingPosition.of(book.id, index, this.positionMode(),
       matched ? Math.min(this.pageIndex, pages.length - 1) : 0, book.chapters[index].title);
     await DataService.upsertCachedBook(book);
     await TextReadingProgressService.save(context, position);
@@ -1977,7 +2165,8 @@ export struct ComicReaderPage {
       ReaderSettingsSectionHeader({ title: $r('app.string.comic_settings_reading_group') })
       ReaderSettingCard({ compact: true, title: $r('app.string.reader_turn_title'), inline: true }) {
         ImmersiveOptionTabs({ labels: [$r('app.string.comic_scroll'), $r('app.string.comic_paged'),
-          $r('app.string.comic_rtl'), $r('app.string.comic_dissolve')], selected: this.mode,
+          $r('app.string.comic_rtl'), $r('app.string.comic_dissolve'), $r('app.string.reader_turn_simulation')],
+          selected: this.mode,
           onSelect: (index: number): void => { this.changeMode(index); } }).enabled(!this.settingsSaving)
       }
       ReaderSettingCard({ compact: true, title: $r('app.string.comic_display_title'), inline: true,

@@ -2,6 +2,8 @@ import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { ContentTypeColor } from '../theme/ContentTypeColor';
 import { ShelfCollectionView } from '../components/ShelfCollectionView';
+import { ShelfWelcome } from '../components/ShelfWelcome';
+import { ReadingJourneyService, ReadingJourneySummary } from '../service/ReadingJourneyService';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { ShelfCollectionBookPicker } from '../components/ShelfCollectionBookPicker';
 import { ShelfCollectionData, ShelfCollectionGroup, ShelfCollectionRoute, ShelfRecentBook } from '../model/ShelfCollection';
@@ -204,6 +206,7 @@ export struct FavoritePage {
   @Event onCollectionExpand: () => void = () => {};
   @Event onCollectionDragEnd: (offsetY: number) => void = (_offsetY: number): void => {};
   @Local collectionRecent: ShelfRecentBook[] = [];
+  @Local readingJourney: ReadingJourneySummary = new ReadingJourneySummary();
   @Local collectionHeaderHeight: number = 122;
   @Local showCollectionPicker: boolean = false;
   @Local addingCollectionBooks: boolean = false;
@@ -567,7 +570,7 @@ export struct FavoritePage {
   }
 
   private async refreshCollectionRecent(history?: PlayHistoryItem[]): Promise<void> {
-    if (!this.context || this.viewMode !== 3 || !this.historyEnabled || this.collectionGroup !== undefined) return;
+    if (!this.context || !this.historyEnabled || this.collectionGroup !== undefined || this.hiddenShelf) return;
     if (this.shelfScrolling || !this.shelfActive) { this.recentRefreshPending = true; return; }
     this.recentRefreshPending = false;
     const serial = ++this.collectionRecentSerial;
@@ -581,6 +584,8 @@ export struct FavoritePage {
         .map((book: Book): Book => BookPresentation.apply(book));
       const recent = ShelfCollectionData.recent(books, records, positions);
       if (!ShelfCollectionData.sameRecent(this.collectionRecent, recent)) this.collectionRecent = recent;
+      const stats = StatsService.getCachedStatsBundle(7, ReadingJourneyService.hiddenBooks());
+      if (stats) this.readingJourney = ReadingJourneyService.summarize(stats);
     } catch (_error) { /* 临时读取失败保留上次卡片。 */ }
   }
 
@@ -2439,6 +2444,7 @@ export struct FavoritePage {
         this.buildHiddenShelfUnlock()
       } else if (this.viewMode === 3) {
         ShelfCollectionView({ groups: this.collectionGroups, recent: this.collectionRecent,
+          journey: this.readingJourney,
           loading: this.loading, historyEnabled: this.historyEnabled, visible: this.shelfActive,
           overviewVisible: this.shelfDisplaySettings.shelfCollectionOverviewVisible,
           reorderEnabled: !this.shelfKeyword.trim(),
@@ -2890,11 +2896,17 @@ export struct FavoritePage {
   @LocalBuilder
   buildShelfContentInset() {
     // 使用真实的全宽组头预留导航空间，避免沉浸导航绑定后的滚动偏移影响首行位置。
-    Column()
-      .width('100%')
-      .height(this.collectionGroup !== undefined ? this.collectionHeaderHeight + 8 :
-        this.topSafeVp + SHELF_FILTER_TOP_OFFSET + this.shelfHeaderHeight() + SHELF_CONTENT_GAP)
-      .hitTestBehavior(HitTestMode.None)
+    Column() {
+      Row().width('100%')
+        .height(this.collectionGroup !== undefined ? this.collectionHeaderHeight + 8 :
+          this.topSafeVp + SHELF_FILTER_TOP_OFFSET + this.shelfHeaderHeight() + SHELF_CONTENT_GAP)
+        .hitTestBehavior(HitTestMode.None)
+      if (this.collectionGroup === undefined && !this.hiddenShelf && this.historyEnabled && !this.isManaging &&
+        !this.shelfKeyword.trim() && this.collectionRecent.length > 0) {
+        ShelfWelcome({ recent: this.collectionRecent[0], journey: this.readingJourney,
+          onBook: (book: Book): void => this.handleBookTap(book, '') })
+      }
+    }.width('100%')
   }
 
   @Builder

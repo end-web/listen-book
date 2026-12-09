@@ -38,6 +38,7 @@ import { AdaptiveLayout } from '../utils/AdaptiveLayout';
 import { KeyCode } from '@kit.InputKit';
 import { ReaderTapPolicy, ReaderTouchTracker } from '../utils/ReaderTapPolicy';
 import { ImmersiveCircleButton } from '../components/ImmersiveCircleButton';
+import { ReaderBookTitle } from '../components/ReaderBookTitle';
 import { ReaderAutoPageControls } from '../components/ReaderAutoPageControls';
 import { ChapterCacheIndicator } from '../components/ChapterCacheIndicator';
 import { BookSourceSwitchSheet } from '../components/BookSourceSwitchSheet';
@@ -411,11 +412,13 @@ export struct ReaderPage {
 
   private systemTypographyKey: string = '';
   private sessionTimer: number = -1;
+  private sessionOpenedAt: number = 0;
   private originalProgressTimer: number = -1;
   private originalProgressSavedAt: number = 0;
   @Local readingForeground: boolean = true;
   private readingTime: ReadingTimeTracker = new ReadingTimeTracker();
   private foregroundHandler = (): void => {
+    this.sessionOpenedAt = Date.now();
     this.readingForeground = true;
     this.syncSessionTimer();
     this.syncVolumeKeys();
@@ -483,6 +486,7 @@ export struct ReaderPage {
     emitter.on('app.reader.foreground', this.foregroundHandler);
     emitter.on(EVT_READER_TYPOGRAPHY_CHANGED, this.typographyChangeHandler);
     this.leaving = false;
+    this.sessionOpenedAt = Date.now();
     this.readerVisible = true;
     this.syncSessionTimer();
     this.readerBarVisible = false;
@@ -884,14 +888,8 @@ export struct ReaderPage {
     Row({ space: 8 }) {
       ImmersiveCircleButton({ icon: $r('sys.symbol.chevron_left'),
         label: $r('app.string.comic_back'), onPress: (): void => { this.saveProgress(); this.navStack.pop(); } })
-      Blank()
+      ReaderBookTitle({ title: this.book?.title ?? '' }).layoutWeight(1)
       if (this.book?.sourceUrl) {
-        ImmersiveCircleButton({
-          icon: $r('sys.symbol.arrow_clockwise'), iconSize: 20,
-          label: $r('app.string.content_reload'),
-          onPress: (): void => { this.reloadCurrentChapter(); }
-        })
-          .enabled(!this.reloadingChapter && !this.onlineTextLoading)
         ImmersiveCircleButton({
           icon: $r('sys.symbol.arrow_left_arrow_right'), iconSize: 24,
           label: $r('app.string.source_switch_title'),
@@ -915,7 +913,7 @@ export struct ReaderPage {
         onPress: (): void => { this.showReaderMenu = !this.showReaderMenu; }
       })
         .bindMenu(this.showReaderMenu, this.buildReaderMenu(), this.readerMenuOptions())
-    }.width('100%').justifyContent(FlexAlign.End)
+    }.width('100%')
       .padding({ left: this.leftSafeVp + 16, right: this.rightSafeVp + 12 })
       .hitTestBehavior(HitTestMode.Transparent)
       .position({ x: 0, y: this.topSafeVp + 4 })
@@ -937,6 +935,12 @@ export struct ReaderPage {
   @Builder
   private buildReaderMenu(): void {
     Menu() {
+      if (this.book?.sourceUrl) {
+        MenuItem({ content: $r('app.string.content_reload'),
+          symbolStartIcon: new SymbolGlyphModifier($r('sys.symbol.arrow_clockwise')) })
+          .enabled(!this.reloadingChapter && !this.onlineTextLoading)
+          .onClick((): void => { this.showReaderMenu = false; this.reloadCurrentChapter(); })
+      }
       MenuItem({ content: $r('app.string.reader_bookmark_add'),
         symbolStartIcon: new SymbolGlyphModifier($r('sys.symbol.bookmark')) })
         .enabled(!this.loading && !this.onlineTextLoading && !this.bookmarkBusy && !this.readerError)
@@ -1565,11 +1569,12 @@ export struct ReaderPage {
     if (!this.context || !this.currentPosition) return;
     const position = this.persistedPosition();
     if (!position) return;
-    if (this.book && !this.loading && !TextToSpeechService.getInstance().state.playing) {
+    if (this.book && !this.loading && !this.speechState.playing && !this.speechState.loading) {
       const location = SessionLocation.text(this.book, position);
       location.total = this.textDocuments.get(this.currentResourceIndex)?.rawLength ?? this.onlineTextContent.length;
       ReadingSessionService.checkpoint('reading', location,
-        this.readerVisible && this.readingForeground && !this.leaving);
+        this.readerVisible && this.readingForeground && !this.leaving, this.sessionOpenedAt);
+      this.sessionOpenedAt = 0;
     }
     const context = this.context;
     const book = this.book;
@@ -3440,6 +3445,7 @@ export struct ReaderPage {
     .focusable(true)
     .defaultFocus(true)
     .onVisibleAreaChange([0, 1], (visible: boolean): void => {
+      if (visible && !this.readerVisible) this.sessionOpenedAt = Date.now();
       this.readerVisible = visible;
       this.syncSessionTimer();
       if (visible) this.syncSpeechPosition();

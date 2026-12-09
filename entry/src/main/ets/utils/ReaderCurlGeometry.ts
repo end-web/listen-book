@@ -14,11 +14,13 @@ export class ReaderCurlGeometry {
   min: number;
   max: number;
 
-  constructor(width: number, height: number, progress: number, anchor: number, vertical: number) {
+  constructor(width: number, height: number, progress: number, anchor: number, vertical: number,
+    cornerCurl: boolean = false) {
     const p = Math.max(0, Math.min(1, progress));
     // 横向行程末尾逐渐展平，保证整页退出；中段允许上下拖动改变折线方向。
+    const lift = cornerCurl ? Math.min(1, p * 18, (1 - p) * 5) : Math.sin(Math.PI * p);
     const slope = Math.max(-0.55, Math.min(0.55,
-      (anchor - 0.5) * 0.7 - vertical / Math.max(1, height) * 1.4)) * Math.sin(Math.PI * p);
+      (anchor - 0.5) * (cornerCurl ? 1.05 : 0.7) - vertical / Math.max(1, height) * 1.4)) * lift;
     this.nx = 1 / Math.sqrt(1 + slope * slope);
     this.ny = slope * this.nx;
     this.min = Math.min(0, this.ny * height);

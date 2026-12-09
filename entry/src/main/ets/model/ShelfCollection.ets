@@ -77,7 +77,8 @@ export class ShelfCollectionData {
       return item.book.id === other.book.id && item.book.cover === other.book.cover &&
         item.book.title === other.book.title && item.book.author === other.book.author &&
         item.book.contentType === other.book.contentType && item.chapterTitle === other.chapterTitle &&
-        item.chapterIndex === other.chapterIndex && Math.floor(item.progress) === Math.floor(other.progress);
+        item.chapterIndex === other.chapterIndex && Math.floor(item.progress) === Math.floor(other.progress) &&
+        item.updatedAt === other.updatedAt;
     });
   }
 

@@ -88,6 +88,9 @@ export struct ReaderPageTurnComponent {
   @Param spread: boolean = false;
   @Param nativePagePreview: boolean = false;
   @Param stableSurface: boolean = false;
+  @Param liveImagePreview: boolean = false;
+  @Param canTurnForward: boolean = true;
+  @Param canTurnBackward: boolean = true;
   private stableTurn: boolean = false;
   @Param prewarmSnapshot: boolean = false;
   @Param snapshotRevision: string = '';
@@ -98,6 +101,7 @@ export struct ReaderPageTurnComponent {
     async (_forward: boolean): Promise<boolean> => false;
   @Event onActiveChanged: (active: boolean) => void = (): void => {};
   @Event onTurnFeedback: (forward: boolean) => void = (): void => {};
+  @Event onReturnPaperReady: () => void = (): void => {};
   @Event onConfirm: () => void = (): void => {};
   @Event onComplete: (commit: boolean) => void | Promise<void> = (_commit: boolean): void => {};
   @Event onCenterTap: () => void = (): void => {};
@@ -134,6 +138,7 @@ export struct ReaderPageTurnComponent {
   private settleAccelerated: boolean = false;
   private touchBlocked: boolean = false;
   private touchStartedAt: number = 0;
+  private touchStartY: number = 0;
   private touchStartedSelecting: boolean = false;
   private contentPan: ReaderContentPan | null = null;
   private warmSnapshot: image.PixelMap | null = null;
@@ -159,7 +164,7 @@ export struct ReaderPageTurnComponent {
 
   @Monitor('keyTurnRequest')
   onKeyTurnRequested(): void {
-    this.requestTurn(this.keyTurnRequest > 0, true, this.pageHeight / 2);
+    this.requestTurn(this.keyTurnRequest > 0, true, this.pageHeight * (this.liveImagePreview ? 0.82 : 0.5));
   }
 
   @Monitor('mode', 'spread')
@@ -366,7 +371,8 @@ export struct ReaderPageTurnComponent {
   }
 
   private requestTurn(forward: boolean, tap: boolean, anchorY: number): boolean {
-    if (!this.canvasReady || this.pageWidth <= 0 || this.selectionActive) return false;
+    if (!this.canvasReady || this.pageWidth <= 0 || this.selectionActive ||
+      !(forward ? this.canTurnForward : this.canTurnBackward)) return false;
     if (this.phase === 'idle') {
       this.beginTurn(forward, tap, anchorY);
       return true;
@@ -374,7 +380,7 @@ export struct ReaderPageTurnComponent {
     if (!this.canQueueTurn(tap) || this.phase === 'dragging' ||
       (this.phase === 'preparing' && !this.released)) return false;
     this.pendingTurn = new ReaderTurnInput(forward, tap, anchorY);
-    if (this.canQueueTurn(tap) && this.phase === 'settling' && !this.settleAccelerated) {
+    if (this.canQueueTurn(tap) && this.phase === 'settling' && !this.settleAccelerated && !this.liveImagePreview) {
       const running = this.animator;
       this.animator = null;
       if (running !== null) running.cancel();
@@ -423,6 +429,7 @@ export struct ReaderPageTurnComponent {
     this.feedbackOnConfirm = !tap;
     let prepareStarted = false;
     let pagePrepared = false;
+    const comicReturn = this.liveImagePreview && this.isSinglePageReturn();
     // 点击反馈先于截图、跨章加载和动画；拖动则等确认翻页再反馈。
     if (tap) this.onTurnFeedback(forward);
     try {
@@ -443,9 +450,9 @@ export struct ReaderPageTurnComponent {
         this.coverSnapshot = bitmap;
         this.coverRaised = true;
         this.canvas.clearRect(0, 0, this.pageWidth, this.pageHeight);
+      } else {
+        this.snapshotImage = new ImageBitmap(bitmap);
       }
-      if (this.mode !== PageTurnMode.Cover) this.snapshotImage = new ImageBitmap(bitmap);
-      // 先用原页覆盖，再异步准备底层目标页，避免等待正文时提前跳页。
       this.drawFrame(0);
       // 纯文字仿真在同一帧提交原页 Canvas 和正文预览，随后等待目标页布局与渲染。
       const nativeCover = this.nativePagePreview && this.mode === PageTurnMode.Cover;
@@ -466,12 +473,16 @@ export struct ReaderPageTurnComponent {
       }
       if (!nativeCover) await this.pageFrame(32, textSimulation);
       if (ticket !== this.serial) return;
-      if (this.stableTurn || (this.spread && this.mode === PageTurnMode.Simulation)) {
-        // 布局 onIdle 不代表原生正文节点已提交绘制；必须等待渲染完成才缓存纸背。
-        const target = await this.captureFreshPage(bitmap, ticket);
+      if (comicReturn || (!this.liveImagePreview && this.stableTurn)) {
+        const target = comicReturn ? await this.capturePage() : await this.captureFreshPage(bitmap, ticket);
         if (ticket !== this.serial) { target.release().catch((): void => {}); return; }
         this.targetSnapshot = target;
         this.targetImage = new ImageBitmap(target);
+      }
+      if (comicReturn) {
+        this.onReturnPaperReady();
+        await this.pageFrame();
+        if (ticket !== this.serial) return;
       }
       this.phase = 'dragging';
       // 快划可能在截图/目标页准备期间已结束，从已显示的纸面接续，不跳过卷起阶段。
@@ -485,7 +496,8 @@ export struct ReaderPageTurnComponent {
         if (!prepareStarted) {
           try { pagePrepared = await this.preparePage(forward); } catch (_error) {}
         }
-        if (ticket === this.serial) await this.finishTurn(pagePrepared, ticket);
+        if (ticket === this.serial) await this.finishTurn(pagePrepared &&
+          (!this.liveImagePreview || this.commitOnRelease), ticket);
       }
     }
   }
@@ -499,7 +511,7 @@ export struct ReaderPageTurnComponent {
           settled = true; reject(new Error('Reader snapshot timed out'));
         }, 800);
         this.getUIContext().getComponentSnapshot().get(this.snapshotId,
-          { waitUntilRenderFinished: true }).then((bitmap: image.PixelMap): void => {
+          { waitUntilRenderFinished: true, scale: this.liveImagePreview ? 0.85 : 1 }).then((bitmap: image.PixelMap): void => {
           if (settled) { bitmap.release().catch((): void => {}); return; }
           settled = true; clearTimeout(timer); resolve(bitmap);
         }).catch((error: Error): void => {
@@ -591,6 +603,7 @@ export struct ReaderPageTurnComponent {
       this.touchStartedAt = Date.now();
       this.touchStartedSelecting = this.selectionActive;
       const touch = event.touches[0];
+      this.touchStartY = touch?.y ?? 0;
       // 整段手势沿用落点判定，避免从状态栏下拉到正文后触发翻页。
       this.touchBlocked = touch === undefined || touch.y < this.safeTop || touch.x < this.safeLeft ||
         touch.x >= this.pageWidth - this.safeRight || touch.y >= this.pageHeight - this.safeBottom;
@@ -598,7 +611,8 @@ export struct ReaderPageTurnComponent {
       const touch = event.changedTouches[0] ?? event.touches[0];
       // 点击走原始触摸链，避免原生选字的识别器吞掉工具栏点击。
       // 长按及从活动选区开始的操作只处理选字，不转成翻页或工具栏点击。
-      if (touch !== undefined && !this.touchStartedSelecting && Date.now() - this.touchStartedAt < 500) {
+      if (touch !== undefined && !this.touchStartedSelecting &&
+        Date.now() - this.touchStartedAt < (this.liveImagePreview ? 300 : 500)) {
         this.handleTap(touch.x, touch.y);
       }
     } else if (event.type === TouchType.Cancel) {
@@ -612,7 +626,7 @@ export struct ReaderPageTurnComponent {
     this.tapTracker.cancel();
     const finger = event.fingerList[0];
     if (this.touchBlocked || finger === undefined ||
-      finger.localY - event.offsetY < this.safeTop) return;
+      (!this.liveImagePreview && finger.localY - event.offsetY < this.safeTop)) return;
     if (this.ignoreChildGestures && this.phase === 'idle') {
       // 跨 Web 桥异步命中测试只保留值快照，不能在回调结束后继续持有原生事件。
       const input = new ReaderContentPan(new ReaderPanSample(event));
@@ -628,7 +642,7 @@ export struct ReaderPageTurnComponent {
     if (this.ignoreChildGestures && this.mode !== PageTurnMode.Vertical &&
       Math.abs(event.offsetY) > Math.abs(event.offsetX)) return;
     if (!this.requestTurn((this.mode === PageTurnMode.Vertical ? event.offsetY : event.offsetX) < 0,
-      false, event.localY - event.offsetY)) return;
+      false, this.liveImagePreview ? this.touchStartY : event.localY - event.offsetY)) return;
     this.updatePagePan(event);
   }
 
@@ -775,11 +789,13 @@ export struct ReaderPageTurnComponent {
     this.settleAccelerated = accelerated;
     // 点击与松手都由显式进度驱动，避免新挂载的 V2 截图层只收到属性过渡终点。
     // 覆盖模式仍只平移同一张 Image，不逐帧清空、重画 Canvas。
-    const duration = simulation ? (accelerated ? 90 :
-      Math.max(100, Math.round((commit ? 280 : 180) * Math.sqrt(Math.abs(end - this.progress))))) :
+    const distance = Math.abs(end - this.progress);
+    const duration = simulation && this.liveImagePreview ?
+      Math.max(160, Math.round((commit ? 520 : 300) * Math.sqrt(distance))) :
+      simulation ? (accelerated ? 90 : Math.max(100, Math.round((commit ? 280 : 180) * Math.sqrt(distance)))) :
       this.mode === PageTurnMode.Cover ?
-        (accelerated ? 80 : Math.max(90, Math.round(280 * Math.abs(end - this.progress)))) :
-        Math.max(140, Math.round(380 * Math.abs(end - this.progress)));
+        (accelerated ? 80 : Math.max(90, Math.round(280 * distance))) :
+        Math.max(140, Math.round(380 * distance));
     if (this.settleTimer >= 0) clearTimeout(this.settleTimer);
     const animation = this.getUIContext().createAnimator({
       duration: duration,
@@ -820,12 +836,14 @@ export struct ReaderPageTurnComponent {
     }));
   }
 
-  /** 前一页的几何方向反转，但正文位图保持正常阅读方向。 */
-  private drawPaper(): void {
-    const bitmap = this.snapshotImage;
+  private isSinglePageReturn(): boolean {
+    return this.mode === PageTurnMode.Simulation && !this.spread && !this.forward;
+  }
+
+  private drawPaper(bitmap: ImageBitmap | null, mirrored: boolean = false): void {
     if (bitmap === null) return;
     this.canvas.save();
-    if (!this.forward) {
+    if (mirrored) {
       this.canvas.translate(this.pageWidth, 0);
       this.canvas.scale(-1, 1);
     }
@@ -849,6 +867,22 @@ export struct ReaderPageTurnComponent {
     }
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, w, h);
+    if (this.isSinglePageReturn()) {
+      // 上一页沿正向卷页的轨迹反向展开，覆盖静止的当前页。
+      const previous = this.targetImage;
+      if (previous !== null && p >= 0.9999) {
+        this.drawPaper(previous);
+        return;
+      }
+      // 文字预览直接换入目标页，当前页由画布保留在卷面下方。
+      if (!this.liveImagePreview || previous === null) this.drawPaper(this.snapshotImage);
+      if (previous !== null && p > 0.0001) {
+        const shape = new ReaderCurlGeometry(w, h, 1 - p, 1 - this.anchor, -this.verticalDrag,
+          this.liveImagePreview);
+        this.drawCurl(shape, previous, false);
+      }
+      return;
+    }
     // Web/图片底层的提交时序独立于 ArkUI，目标截图同时作为卷页背后的稳定纸面。
     // 双页由 drawSpread 完整绘制；单页也不能在落页终点突然露出旧正文。
     if (this.mode === PageTurnMode.Simulation && !this.spread && this.targetImage !== null && p > 0) {
@@ -876,16 +910,17 @@ export struct ReaderPageTurnComponent {
     }
     if (this.mode !== PageTurnMode.Simulation) {
       ctx.translate(-w * p, 0);
-      this.drawPaper();
+      this.drawPaper(this.snapshotImage, !this.forward);
       this.drawBookSpine(w / 2, 1, !this.forward);
       ctx.restore();
       return;
     }
     if (p <= 0.0001) {
-      this.drawPaper();
+      this.drawPaper(this.snapshotImage, !this.forward);
       this.drawBookSpine(w / 2, 1, !this.forward);
     } else if (p < 0.9999) {
-      this.drawCurl(new ReaderCurlGeometry(w, h, p, this.anchor, this.verticalDrag));
+      this.drawCurl(new ReaderCurlGeometry(w, h, p, this.anchor, this.verticalDrag, this.liveImagePreview),
+        this.snapshotImage, !this.forward);
     }
     ctx.restore();
   }
@@ -1054,17 +1089,26 @@ export struct ReaderPageTurnComponent {
     ctx.restore();
   }
 
-  private drawCurl(shape: ReaderCurlGeometry): void {
+  private drawCurl(shape: ReaderCurlGeometry, bitmap: ImageBitmap | null, mirrored: boolean): void {
     const ctx = this.canvas;
     const outline = shape.shadowOutline(this.pageWidth, this.pageHeight);
     if (outline.length > 2) {
       ctx.save();
+      if (this.liveImagePreview) ctx.translate(shape.nx * 6, shape.ny * 6);
       ctx.beginPath();
       ctx.moveTo(outline[0].x, outline[0].y);
       for (let i = 1; i < outline.length; i++) ctx.lineTo(outline[i].x, outline[i].y);
       ctx.closePath();
       // 不对整页做逐帧高斯模糊；用投影轮廓绘制接触阴影。
-      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      if (this.liveImagePreview) {
+        const shadow = ctx.createLinearGradient((shape.fold - 6) * shape.nx, (shape.fold - 6) * shape.ny,
+          (shape.fold + shape.radius + 6) * shape.nx, (shape.fold + shape.radius + 6) * shape.ny);
+        shadow.addColorStop(0, 'rgba(0,0,0,0.24)');
+        shadow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = shadow;
+      } else {
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      }
       ctx.fill();
       ctx.restore();
     }
@@ -1072,21 +1116,22 @@ export struct ReaderPageTurnComponent {
     // 曲面最多 8 条，源位图按条带包围盒裁取；平直区域各一次。
     ctx.save();
     ctx.transform(shape.nx, shape.ny, -shape.ny, shape.nx, 0, 0);
-    this.drawCurlStrip(shape, shape.min, Math.min(shape.fold, shape.max), false, 0);
+    this.drawCurlStrip(shape, shape.min, Math.min(shape.fold, shape.max), false, 0, bitmap, mirrored);
     const arc = Math.PI * shape.radius;
-    for (let i = 0; i < 8; i++) {
-      const start = shape.fold + arc * i / 8;
-      const end = Math.min(shape.max, shape.fold + arc * (i + 1) / 8);
-      const angle = Math.PI * (i + 0.5) / 8;
-      this.drawCurlStrip(shape, Math.max(shape.min, start), end, i >= 4,
-        0.22 * Math.pow(Math.sin(angle), 3));
+    const strips = 8;
+    for (let i = 0; i < strips; i++) {
+      const start = shape.fold + arc * i / strips;
+      const end = Math.min(shape.max, shape.fold + arc * (i + 1) / strips);
+      const angle = Math.PI * (i + 0.5) / strips;
+      this.drawCurlStrip(shape, Math.max(shape.min, start), end, i >= strips / 2,
+        0.22 * Math.pow(Math.sin(angle), 3), bitmap, mirrored);
     }
-    this.drawCurlStrip(shape, Math.max(shape.min, shape.fold + arc), shape.max, true, 0.025);
+    this.drawCurlStrip(shape, Math.max(shape.min, shape.fold + arc), shape.max, true, 0.025, bitmap, mirrored);
     ctx.restore();
   }
 
   private drawCurlStrip(shape: ReaderCurlGeometry, start: number, end: number,
-    back: boolean, shade: number): void {
+    back: boolean, shade: number, bitmap: ImageBitmap | null, mirrored: boolean): void {
     if (end <= start) return;
     const left = shape.project(start);
     const right = shape.project(end);
@@ -1102,9 +1147,9 @@ export struct ReaderPageTurnComponent {
     ctx.scale(scale, 1);
     ctx.translate(-start, 0);
     ctx.transform(shape.nx, -shape.ny, shape.ny, shape.nx, 0, 0);
-    this.drawPaperStrip(shape, start, end);
+    this.drawPaperStrip(shape, start, end, bitmap, mirrored);
     if (back) {
-      ctx.globalAlpha = 0.9;
+      ctx.globalAlpha = this.liveImagePreview ? 0.76 : 0.9;
       ctx.fillStyle = this.paperColor;
       ctx.fillRect(0, 0, this.pageWidth, this.pageHeight);
       ctx.globalAlpha = 1;
@@ -1119,8 +1164,8 @@ export struct ReaderPageTurnComponent {
     ctx.restore();
   }
 
-  private drawPaperStrip(shape: ReaderCurlGeometry, start: number, end: number): void {
-    const bitmap = this.snapshotImage;
+  private drawPaperStrip(shape: ReaderCurlGeometry, start: number, end: number,
+    bitmap: ImageBitmap | null, mirrored: boolean): void {
     if (bitmap === null) return;
     const w = this.pageWidth;
     const h = this.pageHeight;
@@ -1130,8 +1175,8 @@ export struct ReaderPageTurnComponent {
     if (x1 <= x0) return;
     const ctx = this.canvas;
     ctx.save();
-    const x = this.forward ? x0 : w - x1;
-    if (!this.forward) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+    const x = mirrored ? w - x1 : x0;
+    if (mirrored) { ctx.translate(w, 0); ctx.scale(-1, 1); }
     ctx.fillStyle = this.paperColor;
     ctx.fillRect(x, 0, x1 - x0, h);
     ctx.drawImage(bitmap, x / w * bitmap.width, 0, (x1 - x0) / w * bitmap.width, bitmap.height,

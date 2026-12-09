@@ -1,0 +1,16 @@
+{
+  "color": [
+    { "name": "session_journal_paper", "value": "#F9F4E9" },
+    { "name": "session_journal_sheet", "value": "#FFFDF6" },
+    { "name": "session_journal_ink", "value": "#574A37" },
+    { "name": "session_journal_muted", "value": "#95856C" },
+    { "name": "session_journal_accent", "value": "#927953" },
+    { "name": "session_journal_rule", "value": "#E6DDCB" },
+    { "name": "session_journal_selected", "value": "#776B4D" },
+    { "name": "session_journal_selected_ink", "value": "#FFFBEF" },
+    { "name": "session_journal_active_paper", "value": "#F8FAEE" },
+    { "name": "session_journal_active_rule", "value": "#D5DDBF" },
+    { "name": "session_journal_active_ink", "value": "#71815A" },
+    { "name": "session_journal_shadow", "value": "#08776548" }
+  ]
+}

@@ -576,8 +576,9 @@ export class AudioService {
         // 息屏后纯下载也会被冻结。下载侧会单独维持 dataTransfer。
         this.stopBackgroundIfIdle();
       } else if (newState === 'completed') {
-        this.state.isPlaying = false;
+        this.capturePlayerPosition();
         this.recordSession();
+        this.state.isPlaying = false;
         this.stopTick();
         this.syncPlaybackState();
         PlaybackStore.getInstance().setPlaying(false);
@@ -902,6 +903,7 @@ export class AudioService {
 
   private recordSession(): void {
     if (!this.state || this.state.isLive || !this.state.currentBook || !this.state.currentChapter) return;
+    if (!this.state.isPlaying && this.state.isLoading) return;
     ReadingSessionService.checkpoint('audio', SessionLocation.audio(this.state.currentBook,
       this.state.currentChapter, this.state.progressMs, this.state.durationMs), this.state.isPlaying);
   }
@@ -1977,6 +1979,7 @@ export class AudioService {
 
   private stopBackgroundIfIdle(): void {
     if (!this.context || this.state?.isPlaying || this.state?.isLoading || this.isApplying) return;
+    ReadingSessionService.end('audio');
     // 系统可能先回调 paused 再发送中断通知；此时不能提前清掉恢复意图。
     if (!this.pausedByFocus && this.player?.state !== 'paused') AudioFocusService.getInstance().release('audio');
     const pending = this.historyWriteChain;
@@ -2230,6 +2233,10 @@ export class AudioService {
 
   private beginChapterLoading(): void {
     if (!this.state) return;
+    if (this.state.isPlaying) {
+      this.capturePlayerPosition();
+      this.recordSession();
+    }
     this.cancelLiveRecovery();
     this.cancelPlaybackBufferRecovery();
     this.state.isLive = false;
@@ -2385,6 +2392,7 @@ export class AudioService {
     } catch (err) {
       hilog.error(DOMAIN, TAG, 'pause failed: %{public}s', JSON.stringify(err));
     } finally {
+      ReadingSessionService.end('audio');
       // 已由系统暂停的播放器不会再发送 paused，用户暂停仍须释放后台占用。
       this.stopBackgroundIfIdle();
     }

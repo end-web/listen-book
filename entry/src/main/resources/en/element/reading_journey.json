@@ -1,0 +1,252 @@
+{
+  "string": [
+    { "name": "session_timeline_heading", "value": "Time with this book" },
+    { "name": "session_timeline_caption", "value": "Every page opened, every moment listening, remembered here." },
+    { "name": "session_visit_count", "value": "%d visits" },
+    { "name": "session_companion_time", "value": "Time spent together" },
+    { "name": "session_duration_seconds", "value": "%d sec" },
+    { "name": "session_duration_minutes", "value": "%d min" },
+    { "name": "session_duration_hours", "value": "%d hr %d min" },
+    { "name": "session_kind_reading", "value": "Reading" },
+    { "name": "session_kind_comic", "value": "Comics" },
+    { "name": "session_kind_audio", "value": "Listening" },
+    { "name": "session_kind_tts", "value": "Read aloud" },
+    { "name": "session_reading_start", "value": "Opened" },
+    { "name": "session_reading_end", "value": "Closed" },
+    { "name": "session_playback_start", "value": "Playback started" },
+    { "name": "session_playback_end", "value": "Paused / stopped" },
+    { "name": "session_latest", "value": "Last recorded" },
+    { "name": "session_ongoing", "value": "In progress" },
+    { "name": "session_position_from", "value": "From" },
+    { "name": "session_position_to", "value": "To" },
+    { "name": "session_page", "value": "Page %d" },
+    { "name": "session_character", "value": "Character %d" },
+    { "name": "session_end_date", "value": "Ended on %s" },
+    { "name": "session_retry", "value": "Reload" },
+    { "name": "session_journal_book", "value": "A journal with %s" },
+    { "name": "session_journal_caption", "value": "Even an ordinary day holds a moment worth keeping." },
+    { "name": "session_journal_stamp", "value": "JOURNAL" },
+    { "name": "session_journal_spring", "value": "· Spring journal" },
+    { "name": "session_journal_summer", "value": "· Summer journal" },
+    { "name": "session_journal_autumn", "value": "· Autumn journal" },
+    { "name": "session_journal_winter", "value": "· Winter journal" },
+    { "name": "session_journal_week_range", "value": "%s — %s" },
+    { "name": "session_journal_previous_week", "value": "Previous week" },
+    { "name": "session_journal_next_week", "value": "Next week" },
+    { "name": "session_journal_mon", "value": "M" },
+    { "name": "session_journal_tue", "value": "T" },
+    { "name": "session_journal_wed", "value": "W" },
+    { "name": "session_journal_thu", "value": "T" },
+    { "name": "session_journal_fri", "value": "F" },
+    { "name": "session_journal_sat", "value": "S" },
+    { "name": "session_journal_sun", "value": "S" },
+    { "name": "session_journal_date", "value": "%d / %d" },
+    { "name": "session_journal_for_self", "value": "FOR YOU" },
+    { "name": "session_journal_minutes", "value": "MIN" },
+    { "name": "session_journal_seconds", "value": "SEC" },
+    { "name": "session_journal_morning", "value": "Morning" },
+    { "name": "session_journal_afternoon", "value": "Afternoon" },
+    { "name": "session_journal_night", "value": "Night" },
+    { "name": "session_journal_morning_note", "value": "A new day begins with a story you love." },
+    { "name": "session_journal_afternoon_note", "value": "A little gentleness in the middle of a busy day." },
+    { "name": "session_journal_night_note", "value": "A quiet story brings the day to a gentle close." },
+    { "name": "session_journal_active_note", "value": "Your story is still moving gently forward." },
+    { "name": "session_journal_ending", "value": "Keep your days, one page at a time" },
+    { "name": "session_journal_calendar_hint", "value": "Return to a date, and meet its story again." },
+    { "name": "session_journal_empty_day", "value": "A quiet, open page" },
+    { "name": "session_journal_empty_hint", "value": "Choose a dotted date to revisit your time with this book." },
+    {
+      "name": "excerpt_paper_quote",
+      "value": "“"
+    },
+    {
+      "name": "excerpt_paper_signature",
+      "value": "Keep a line. Keep the moment."
+    },
+    {
+      "name": "journey_gallery_heading",
+      "value": "Your time, your story"
+    },
+    {
+      "name": "journey_first_medal",
+      "value": "Your journey begins here"
+    },
+    {
+      "name": "journey_beginning",
+      "value": "Every page and every quiet moment of listening becomes part of your story."
+    },
+    {
+      "name": "journey_new_medal",
+      "value": "This moment deserves a little celebration."
+    },
+    {
+      "name": "journey_next",
+      "value": "The next chapter"
+    },
+    {
+      "name": "journey_progress",
+      "value": "%s hours together · Next milestone: %d hours"
+    },
+    {
+      "name": "journey_own_pace",
+      "value": "Let the story unfold at your own pace."
+    },
+    {
+      "name": "journey_all_medals",
+      "value": "Every medal is shining, and your story continues."
+    },
+    {
+      "name": "journey_share_heading",
+      "value": "A reading keepsake"
+    },
+    {
+      "name": "journey_share_card",
+      "value": "Share this keepsake"
+    },
+    {
+      "name": "journey_medal_hours",
+      "value": "%d hours of listening"
+    },
+    {
+      "name": "journey_footprints",
+      "value": "Everyday moments worth keeping"
+    },
+    {
+      "name": "journey_footprints_scope",
+      "value": "On this device · Based on saved reading and excerpt records"
+    },
+    {
+      "name": "journey_footprint_first",
+      "value": "Where the story began"
+    },
+    {
+      "name": "journey_footprint_first_date",
+      "value": "Your saved reading records begin on %s."
+    },
+    {
+      "name": "journey_footprint_excerpt",
+      "value": "Your first treasured words"
+    },
+    {
+      "name": "journey_footprint_excerpt_date",
+      "value": "Your earliest saved excerpt is from %s."
+    },
+    {
+      "name": "journey_footprint_excerpt_hint",
+      "value": "Save a line you love and give yourself a moment to revisit."
+    },
+    {
+      "name": "journey_footprint_days",
+      "value": "%d days with stories"
+    },
+    {
+      "name": "journey_footprint_days_progress",
+      "value": "%d reading days saved · A %d-day keepsake"
+    },
+    {
+      "name": "journey_week_heading",
+      "value": "A note to yourself, from the past seven days"
+    },
+    {
+      "name": "journey_week_summary",
+      "value": "You made time for stories on %d days: %d hours and %d minutes, all your own."
+    },
+    {
+      "name": "journey_week_beginning",
+      "value": "A fresh page is waiting. Begin with a passage you love."
+    },
+    {
+      "name": "journey_week_book",
+      "value": "You spent the most time with %s."
+    },
+    {
+      "name": "journey_week_signature",
+      "value": "Every season of life has its own reading rhythm."
+    },
+    {
+      "name": "journey_today_moment",
+      "value": "That small moment you made for yourself is worth keeping."
+    },
+    {
+      "name": "journey_today_short",
+      "value": "These %d minutes were a little time of your own."
+    },
+    {
+      "name": "journey_today_time",
+      "value": "You spent %d minutes with stories today. May they leave you with something warm."
+    },
+    {
+      "name": "journey_welcome_back",
+      "value": "Welcome back. Your story is here, ready whenever you are."
+    },
+    {
+      "name": "journey_ready",
+      "value": "Make room for a page you love today."
+    },
+    {
+      "name": "journey_first_page",
+      "value": "Open a page you love. Your story begins here."
+    },
+    {
+      "name": "journey_shelf_return",
+      "value": "Welcome back. We kept your place."
+    },
+    {
+      "name": "journey_shelf_book",
+      "value": "Return to %s"
+    },
+    {
+      "name": "journey_shelf_listen",
+      "value": "Keep listening to %s"
+    },
+    {
+      "name": "journey_companion_summary",
+      "value": "%d minutes today · Stories on %d of the past seven days"
+    },
+    {
+      "name": "journey_companion_days",
+      "value": "Stories kept you company on %d days this week. Small moments can hold so much."
+    },
+    {
+      "name": "journey_companion_medal",
+      "value": "You earned another medal. Visit Achievements for a keepsake of this moment."
+    },
+    {
+      "name": "journey_medal_story_1",
+      "value": "One hour, your first little stretch of time with stories. A new listening journey has begun."
+    },
+    {
+      "name": "journey_medal_story_10",
+      "value": "Ten hours you made for yourself. Familiar voices are becoming part of everyday life."
+    },
+    {
+      "name": "journey_medal_story_50",
+      "value": "Fifty hours of company, bringing the warmth of stories to ordinary moments."
+    },
+    {
+      "name": "journey_medal_story_100",
+      "value": "One hundred hours hold so many mornings and evenings. These stories have shared a chapter of your life."
+    },
+    {
+      "name": "journey_medal_story_300",
+      "value": "Three hundred hours later, some voices feel like old friends. A familiar story can be a place to settle in."
+    },
+    {
+      "name": "journey_medal_story_500",
+      "value": "Five hundred hours have taken you to faraway places. Every story has made your world a little wider."
+    },
+    {
+      "name": "journey_medal_story_1000",
+      "value": "One thousand hours of lasting company. Thank you for making room for stories in your life."
+    },
+    {
+      "name": "journey_medal_story_2000",
+      "value": "Two thousand hours, so many stories along the way. The feelings you have gathered are treasures of your own."
+    },
+    {
+      "name": "journey_medal_story_5000",
+      "value": "Five thousand hours, woven into everyday life. This medal is for the journey you and your stories have shared."
+    }
+  ]
+}
+

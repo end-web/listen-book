@@ -1,0 +1,252 @@
+{
+  "string": [
+    { "name": "session_timeline_heading", "value": "与这本书相伴的时光" },
+    { "name": "session_timeline_caption", "value": "每一次翻开，每一段倾听，都在这里留下足迹。" },
+    { "name": "session_visit_count", "value": "%d 次相伴" },
+    { "name": "session_companion_time", "value": "这一次，相伴了" },
+    { "name": "session_duration_seconds", "value": "%d 秒" },
+    { "name": "session_duration_minutes", "value": "%d 分钟" },
+    { "name": "session_duration_hours", "value": "%d 小时 %d 分钟" },
+    { "name": "session_kind_reading", "value": "阅读" },
+    { "name": "session_kind_comic", "value": "看漫画" },
+    { "name": "session_kind_audio", "value": "听书" },
+    { "name": "session_kind_tts", "value": "朗读" },
+    { "name": "session_reading_start", "value": "打开书页" },
+    { "name": "session_reading_end", "value": "合上书页" },
+    { "name": "session_playback_start", "value": "开始播放" },
+    { "name": "session_playback_end", "value": "暂停／停止" },
+    { "name": "session_latest", "value": "最近记录" },
+    { "name": "session_ongoing", "value": "阅听中" },
+    { "name": "session_position_from", "value": "起点" },
+    { "name": "session_position_to", "value": "停留" },
+    { "name": "session_page", "value": "第 %d 页" },
+    { "name": "session_character", "value": "第 %d 字" },
+    { "name": "session_end_date", "value": "结束于 %s" },
+    { "name": "session_retry", "value": "重新加载" },
+    { "name": "session_journal_book", "value": "《%s》的阅听手记" },
+    { "name": "session_journal_caption", "value": "平常的一天，也有值得留下的片刻。" },
+    { "name": "session_journal_stamp", "value": "阅听手记" },
+    { "name": "session_journal_spring", "value": "月 · 春日手记" },
+    { "name": "session_journal_summer", "value": "月 · 夏日手记" },
+    { "name": "session_journal_autumn", "value": "月 · 秋日手记" },
+    { "name": "session_journal_winter", "value": "月 · 冬日手记" },
+    { "name": "session_journal_week_range", "value": "%s — %s" },
+    { "name": "session_journal_previous_week", "value": "查看上一周" },
+    { "name": "session_journal_next_week", "value": "查看下一周" },
+    { "name": "session_journal_mon", "value": "一" },
+    { "name": "session_journal_tue", "value": "二" },
+    { "name": "session_journal_wed", "value": "三" },
+    { "name": "session_journal_thu", "value": "四" },
+    { "name": "session_journal_fri", "value": "五" },
+    { "name": "session_journal_sat", "value": "六" },
+    { "name": "session_journal_sun", "value": "日" },
+    { "name": "session_journal_date", "value": "%d月%d日" },
+    { "name": "session_journal_for_self", "value": "留给自己" },
+    { "name": "session_journal_minutes", "value": "分钟" },
+    { "name": "session_journal_seconds", "value": "秒" },
+    { "name": "session_journal_morning", "value": "清晨" },
+    { "name": "session_journal_afternoon", "value": "午后" },
+    { "name": "session_journal_night", "value": "夜晚" },
+    { "name": "session_journal_morning_note", "value": "新的一天，从喜欢的故事开始。" },
+    { "name": "session_journal_afternoon_note", "value": "给忙碌的日间，留了一小段温柔。" },
+    { "name": "session_journal_night_note", "value": "夜色里的故事，替今天写下温柔句点。" },
+    { "name": "session_journal_active_note", "value": "此刻的故事，还在轻轻往前走。" },
+    { "name": "session_journal_ending", "value": "把日子，一页一页收好" },
+    { "name": "session_journal_calendar_hint", "value": "翻回一个日期，重逢当时的故事。" },
+    { "name": "session_journal_empty_day", "value": "这一天，留了一页空白" },
+    { "name": "session_journal_empty_hint", "value": "点选带圆点的日期，重温与这本书相伴的片刻。" },
+    {
+      "name": "excerpt_paper_quote",
+      "value": "“"
+    },
+    {
+      "name": "excerpt_paper_signature",
+      "value": "留住一句，也留住此刻。"
+    },
+    {
+      "name": "journey_gallery_heading",
+      "value": "把时间，读成自己的故事"
+    },
+    {
+      "name": "journey_first_medal",
+      "value": "旅程，从这一刻开始"
+    },
+    {
+      "name": "journey_beginning",
+      "value": "每一次翻开书页，每一段安静的倾听，都在为你留下自己的故事。"
+    },
+    {
+      "name": "journey_new_medal",
+      "value": "这一程，值得为自己庆祝。"
+    },
+    {
+      "name": "journey_next",
+      "value": "下一站"
+    },
+    {
+      "name": "journey_progress",
+      "value": "已相伴 %s 小时 · 下一站 %d 小时"
+    },
+    {
+      "name": "journey_own_pace",
+      "value": "照着自己的节奏，让故事慢慢发生。"
+    },
+    {
+      "name": "journey_all_medals",
+      "value": "每一枚勋章都已点亮，故事还在继续。"
+    },
+    {
+      "name": "journey_share_heading",
+      "value": "我的阅听纪念"
+    },
+    {
+      "name": "journey_share_card",
+      "value": "分享这份纪念"
+    },
+    {
+      "name": "journey_medal_hours",
+      "value": "累计收听 %d 小时"
+    },
+    {
+      "name": "journey_footprints",
+      "value": "日常，也有值得珍藏的光"
+    },
+    {
+      "name": "journey_footprints_scope",
+      "value": "本机足迹 · 来自当前保存的阅听与摘录记录"
+    },
+    {
+      "name": "journey_footprint_first",
+      "value": "故事的起点"
+    },
+    {
+      "name": "journey_footprint_first_date",
+      "value": "现有记录从 %s 开始，这一页替你记着。"
+    },
+    {
+      "name": "journey_footprint_excerpt",
+      "value": "留住第一句心动"
+    },
+    {
+      "name": "journey_footprint_excerpt_date",
+      "value": "现有摘录中，%s 留下了最早的一句心动。"
+    },
+    {
+      "name": "journey_footprint_excerpt_hint",
+      "value": "阅读时留下一句喜欢的话，就多了一份可以重温的心动。"
+    },
+    {
+      "name": "journey_footprint_days",
+      "value": "%d 个有书的日子"
+    },
+    {
+      "name": "journey_footprint_days_progress",
+      "value": "已留下 %d 个阅听日 · %d 日纪念"
+    },
+    {
+      "name": "journey_week_heading",
+      "value": "近七日，写给自己的小结"
+    },
+    {
+      "name": "journey_week_summary",
+      "value": "这七天里，有 %d 天你给自己留了阅读时间。共 %d 小时 %d 分钟，每一段都属于你。"
+    },
+    {
+      "name": "journey_week_beginning",
+      "value": "新的书页正等着你，今天从喜欢的一段开始。"
+    },
+    {
+      "name": "journey_week_book",
+      "value": "这几天，《%s》陪伴你最多。"
+    },
+    {
+      "name": "journey_week_signature",
+      "value": "忙与闲，都有自己的阅读节奏。"
+    },
+    {
+      "name": "journey_today_moment",
+      "value": "刚刚留给自己的片刻，也值得珍藏。"
+    },
+    {
+      "name": "journey_today_short",
+      "value": "今天这 %d 分钟，也是一段属于你的时间。"
+    },
+    {
+      "name": "journey_today_time",
+      "value": "今天已与故事相伴 %d 分钟，愿你也收获了一点好心情。"
+    },
+    {
+      "name": "journey_welcome_back",
+      "value": "欢迎回来。故事还在这里，按你的节奏继续就好。"
+    },
+    {
+      "name": "journey_ready",
+      "value": "今天，也为自己留一段喜欢的故事。"
+    },
+    {
+      "name": "journey_first_page",
+      "value": "翻开喜欢的一页，让故事从这里开始。"
+    },
+    {
+      "name": "journey_shelf_return",
+      "value": "欢迎回来，上次的故事替你留着。"
+    },
+    {
+      "name": "journey_shelf_book",
+      "value": "接着读你的《%s》"
+    },
+    {
+      "name": "journey_shelf_listen",
+      "value": "继续听你的《%s》"
+    },
+    {
+      "name": "journey_companion_summary",
+      "value": "今日阅听 %d 分钟 · 近七日相伴 %d 天"
+    },
+    {
+      "name": "journey_companion_days",
+      "value": "这七天有 %d 天与故事相伴，平常日子也留下了自己的光。"
+    },
+    {
+      "name": "journey_companion_medal",
+      "value": "你又点亮了一枚勋章。这一程，值得去成就馆留一份纪念。"
+    },
+    {
+      "name": "journey_medal_story_1",
+      "value": "这一小时，是你为自己留下的第一段书声。故事从此有了一个愿意倾听的人。"
+    },
+    {
+      "name": "journey_medal_story_10",
+      "value": "这十小时，是你认真留给自己的时间。熟悉的书声，渐渐成为日常的一部分。"
+    },
+    {
+      "name": "journey_medal_story_50",
+      "value": "五十小时的相伴，让许多平常的片刻，有了故事的温度。"
+    },
+    {
+      "name": "journey_medal_story_100",
+      "value": "一百小时，藏着许多属于你的清晨与傍晚。那些听过的故事，也陪你走过了一段生活。"
+    },
+    {
+      "name": "journey_medal_story_300",
+      "value": "三百小时后，有些声音已经像老朋友。点开熟悉的故事，就找到一处安心的角落。"
+    },
+    {
+      "name": "journey_medal_story_500",
+      "value": "五百小时，你在书声里走过许多远方。每一次出发，都让自己的世界宽了一点。"
+    },
+    {
+      "name": "journey_medal_story_1000",
+      "value": "一千小时的倾听，是一段珍贵而长久的陪伴。谢谢你，始终为故事留着一个位置。"
+    },
+    {
+      "name": "journey_medal_story_2000",
+      "value": "两千小时，许多故事在这里与你相逢。一路积攒的感受，已经成为你自己的宝藏。"
+    },
+    {
+      "name": "journey_medal_story_5000",
+      "value": "五千小时，书声已经走进生活的纹理。这枚勋章，献给与故事相伴至今的你。"
+    }
+  ]
+}
+

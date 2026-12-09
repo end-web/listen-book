@@ -178,6 +178,7 @@ export class TextToSpeechService {
     }
     this.state.loading = buffering;
     this.state.playing = !buffering;
+    this.recordSession();
     this.syncSession();
     this.notify();
   }
@@ -424,7 +425,7 @@ export class TextToSpeechService {
       }
     }
     const resume = this.state.playing || this.state.loading;
-    this.pause(false, false, 'select-system-voice');
+    this.pause(false, false, 'select-system-voice', resume);
     this.state.customTtsId = '';
     this.rebuildSpeechSegments();
     this.state.person = voice.person;
@@ -473,7 +474,7 @@ export class TextToSpeechService {
     this.unavailableVoices.delete(id);
     if (id && !this.state.customTtsConfigs.some((item: CustomTtsConfig): boolean => item.id === id && item.enabled)) return;
     const resume = this.state.playing || this.state.loading;
-    this.pause(false, false, 'select-custom-voice');
+    this.pause(false, false, 'select-custom-voice', resume);
     this.releaseEngine();
     this.state.customTtsId = id;
     this.roles.setVoices(this.roleVoiceCandidates(), id);
@@ -700,7 +701,7 @@ export class TextToSpeechService {
       return;
     }
     const resume = this.state.playing || this.state.loading;
-    this.pause(false, false, 'speed-change');
+    this.pause(false, false, 'speed-change', resume);
     this.state.speed = next;
     this.saveSettings();
     if (resume) this.resume(false);
@@ -724,7 +725,7 @@ export class TextToSpeechService {
     try { await store.flush(); }
     catch (error) { store.putSync('synthesis', JSON.stringify(previous)); throw new Error(String(error)); }
     const resume = this.state.playing || this.state.loading;
-    this.pause(false, false, 'synthesis-settings');
+    this.pause(false, false, 'synthesis-settings', resume);
     this.state.synthesis = next;
     if (this.chapterContent.length > 0) this.rebuildSpeechSegments();
     this.notify();
@@ -768,7 +769,7 @@ export class TextToSpeechService {
       });
       this.nextChapterSpeech = null;
     }
-    this.pause(false, false, 'start-playback');
+    this.pause(false, false, 'start-playback', this.book?.id === book.id);
     this.nextChapterSpeech = nextSpeech;
     this.audibleRequestId = '';
     this.audibleBookId = '';
@@ -908,6 +909,7 @@ export class TextToSpeechService {
         if (!this.valid(ticket)) return;
         this.state.loading = this.speechBuffering;
         this.state.playing = !this.speechBuffering;
+        this.recordSession();
         const voiceId = this.httpTaskVoices.get(this.segmentIndex) ?? this.state.customTtsId;
         const voice = this.state.customTtsConfigs.find((item: CustomTtsConfig): boolean => item.id === voiceId);
         ShengqiaoTtsService.instance.setPlaybackActive(voice?.provider === SHENGQIAO_PROVIDER, voice?.modelId ?? '');
@@ -937,7 +939,8 @@ export class TextToSpeechService {
     }
   }
 
-  pause(forFocus: boolean = false, preserveAudio: boolean = true, reason: string = 'user-command'): void {
+  pause(forFocus: boolean = false, preserveAudio: boolean = true, reason: string = 'user-command',
+    continueSession: boolean = false): void {
     ShengqiaoTtsService.instance.setPlaybackActive(false);
     this.focusPaused = forFocus;
     if (!forFocus) this.releaseFocus();
@@ -950,6 +953,7 @@ export class TextToSpeechService {
       `sleepRemainingMs=${Math.max(0, this.sleepDeadline - systemDateTime.getUptime(systemDateTime.TimeType.STARTUP))}; ` +
       `bg=${BackgroundTaskService.isRunning()}`);
     this.recordSpokenTime();
+    this.recordSession();
     this.generation++;
     this.clearWatchdog();
     this.state.playing = false;
@@ -965,7 +969,7 @@ export class TextToSpeechService {
     } else this.cancelSpeechPlayback();
     this.savePosition(true);
     this.syncSession();
-    ReadingSessionService.end('tts');
+    if (!continueSession) ReadingSessionService.end('tts');
     // 焦点暂停仍有续播意图；让系统管理长时任务的挂起，主动暂停才立即释放。
     if (!forFocus && this.context !== null) BackgroundTaskService.stopSpeech(this.context);
     this.notify();
@@ -1392,6 +1396,7 @@ export class TextToSpeechService {
           this.logCrossPagePlayback(id);
           this.state.loading = false;
           this.state.playing = true;
+          this.recordSession();
           this.clearWatchdog();
           this.prefetchHttp(null, this.generation, true);
           if (Date.now() - this.lastAudioLogAt >= 60000) {
@@ -1406,6 +1411,9 @@ export class TextToSpeechService {
         });
         if (!this.validRequest(id)) return;
         this.recordSpokenTime();
+        this.state.charOffset = this.segments[this.segmentIndex].end;
+        this.state.playbackOffset = this.state.charOffset;
+        this.recordSession();
         this.requestId = '';
         this.clearWatchdog();
         this.advanceSpeechSegment();
@@ -1599,7 +1607,7 @@ export class TextToSpeechService {
 
   /** 设置修改后按原文位置重建，旧音色的预取音频不再复用。 */
   async refreshRoleSpeech(resumePlayback: boolean = false, reidentify: boolean = false): Promise<void> {
-    this.pause(false, false, 'role-settings');
+    this.pause(false, false, 'role-settings', resumePlayback);
     const ticket = this.generation;
     const book = this.book;
     if (this.context !== null && book !== null && this.chapterContent) {
@@ -1906,6 +1914,7 @@ export class TextToSpeechService {
           if (this.spokenSince < 0) this.spokenSince = systemDateTime.getUptime(systemDateTime.TimeType.STARTUP);
           this.state.loading = false;
           this.state.playing = true;
+          this.recordSession();
           this.clearWatchdog();
           this.prefetchHttp(config, this.generation, true);
           if (Date.now() - this.lastAudioLogAt >= 60000) {
@@ -1924,6 +1933,9 @@ export class TextToSpeechService {
         });
         if (!this.validRequest(id)) return;
         this.recordSpokenTime();
+        this.state.charOffset = this.segments[this.segmentIndex].end;
+        this.state.playbackOffset = this.state.charOffset;
+        this.recordSession();
         this.requestId = '';
         this.clearWatchdog();
         this.httpTasks.delete(index);
@@ -2044,6 +2056,17 @@ export class TextToSpeechService {
 
   hasSavedPosition(book: Book): boolean { return this.savedPosition(book) !== null; }
 
+  private recordSession(): void {
+    const book = this.book;
+    if (book === null || !this.state.playing || this.state.loading || this.playbackPaused ||
+      this.audibleRequestId.length === 0 || this.audibleRequestId !== this.requestId) return;
+    const chapter = book.chapters[this.state.chapterIndex];
+    if (chapter === undefined) return;
+    ReadingSessionService.end('reading');
+    ReadingSessionService.checkpoint('tts', SessionLocation.audio(book, chapter,
+      this.currentRawOffset(), this.textDocument?.rawLength ?? this.state.contentLength), true);
+  }
+
   private savePosition(force: boolean, updateSession: boolean = true): void {
     const book = this.book;
     const store = this.store;
@@ -2051,11 +2074,7 @@ export class TextToSpeechService {
     if (store === null || book === null || (!force && Date.now() - this.lastSaveAt < 5000)) return;
     const chapter = book.chapters[this.state.chapterIndex];
     if (chapter === undefined) return;
-    if (updateSession) {
-      ReadingSessionService.end('reading');
-      ReadingSessionService.checkpoint('tts', SessionLocation.audio(book, chapter,
-        this.currentRawOffset(), this.textDocument?.rawLength ?? this.state.contentLength), this.state.playing);
-    }
+    if (updateSession) this.recordSession();
     const value = new SpeechPosition();
     value.sourceUrl = book.sourceUrl;
     value.bookUrl = book.bookUrl;
@@ -2112,7 +2131,7 @@ export class TextToSpeechService {
     if (sentences.length === 0) return;
     const current = SpeechTextSegmenter.indexAt(sentences, this.state.playbackOffset);
     const target = Math.max(0, Math.min(sentences.length - 1, current + delta));
-    this.pause(false, false, 'skip-sentence');
+    this.pause(false, false, 'skip-sentence', true);
     this.state.charOffset = sentences[target].start;
     this.state.playbackOffset = this.state.charOffset;
     this.rebuildSpeechSegments();
@@ -2151,7 +2170,7 @@ export class TextToSpeechService {
         savedTasks.set(part, task); savedVoices.set(part, this.httpTaskVoices.get(part) ?? ''); this.httpTasks.delete(part);
       }
     });
-    this.pause(false, false, 'seek-progress');
+    this.pause(false, false, 'seek-progress', playing);
     if (this.book) LibrarySyncActivity.remoteText.delete(this.book.id);
     this.state.charOffset = target;
     this.state.playbackOffset = this.state.charOffset;

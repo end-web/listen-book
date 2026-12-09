@@ -62,6 +62,7 @@ export struct ComicPageImage {
   @Event onToggle: (event: ClickEvent) => void = () => {};
   @Event onZoomChange: (owner: string, active: boolean) => void = () => {};
   @Event onGeometryReady: () => void = () => {};
+  @Event onPresentationReady: () => void = () => {};
   @Local zoomState: ComicZoomTransform = new ComicZoomTransform();
   @Local zoomLocked: boolean = false;
   @Local decodeScale: number = 1;
@@ -100,6 +101,11 @@ export struct ComicPageImage {
     this.alive = true;
     emitter.on('app.comic.image.ready', this.imageReadyHandler);
     this.loadImage();
+  }
+
+  @Monitor('failed')
+  private reportPresentationFailure(): void {
+    if (this.failed) this.onPresentationReady();
   }
 
   aboutToDisappear(): void {
@@ -532,6 +538,7 @@ export struct ComicPageImage {
                 this.page.width = event.width; this.page.height = event.height;
               }
               this.loaded = true;
+              if (event.loadingStatus === 1) this.onPresentationReady();
               if (!this.displayLogged) {
                 this.displayLogged = true;
                 hilog.info(0x0001, 'ComicReader', 'image displayed page=%{public}d ms=%{public}d',

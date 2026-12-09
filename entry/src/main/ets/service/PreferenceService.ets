@@ -445,7 +445,7 @@ export class PreferenceService {
     if (!bookId) return 0;
     const store = await PreferenceService.ensureStore();
     const value = store.getSync('comic_reading_mode_book_' + bookId, 0);
-    return value === 1 || value === 2 || value === 3 ? value : 0;
+    return value === 1 || value === 2 || value === 3 || value === 4 ? value : 0;
   }
 
   static async getComicImagePreloadCount(): Promise<number> {
@@ -554,7 +554,7 @@ export class PreferenceService {
   static async setComicReadingMode(mode: number, bookId: string): Promise<void> {
     if (!bookId) throw new Error('Comic book id is required');
     await PreferenceService.saveComicPreference('comic_reading_mode_book_' + bookId,
-      mode === 1 || mode === 2 || mode === 3 ? mode : 0, 0);
+      mode === 1 || mode === 2 || mode === 3 || mode === 4 ? mode : 0, 0);
   }
 
   static async getComicChapterBar(fallback: boolean = true): Promise<boolean> {

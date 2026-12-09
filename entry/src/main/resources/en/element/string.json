@@ -854,7 +854,7 @@
     },
     {
       "name": "session_retention",
-      "value": "The most recent 2000 chapter sessions are retained; abnormal exit will be based on the last saved location."
+      "value": "Each visit joins continuous chapters into one entry. History uses the latest 2000 retained chapter segments; an unexpected exit uses the last recorded time and position."
     },
     {
       "name": "reader_paragraph_spacing",
@@ -2818,7 +2818,7 @@
     },
     {
       "name": "player_sleep_minutes_set",
-      "value": "The timer is set, pause in %d minutes"
+      "value": "Pausing in %d minutes. Let the story keep you company as you rest."
     },
     {
       "name": "player_sleep_switch_cancelled",
@@ -9006,7 +9006,7 @@
     },
     {
       "name": "reader_excerpt_saved",
-      "value": "Excerpt saved"
+      "value": "These words are saved for you to revisit."
     },
     {
       "name": "reader_excerpt_exists",
@@ -9038,7 +9038,7 @@
     },
     {
       "name": "reader_excerpt_brand",
-      "value": "Jianting Reader"
+      "value": "Jianting"
     },
     {
       "name": "reader_excerpt_share_failed",

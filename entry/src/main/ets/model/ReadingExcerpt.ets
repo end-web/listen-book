@@ -32,3 +32,8 @@ export class ReadingExcerptSaveResult {
   excerpt: ReadingExcerpt = new ReadingExcerpt();
   created: boolean = false;
 }
+
+export class ReadingExcerptSummary {
+  count: number = 0;
+  firstAt: number = 0;
+}

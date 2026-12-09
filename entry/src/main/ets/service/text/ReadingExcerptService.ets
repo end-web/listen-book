@@ -2,7 +2,8 @@ import { common } from '@kit.AbilityKit';
 import { relationalStore } from '@kit.ArkData';
 import { util } from '@kit.ArkTS';
 import { Book, Chapter } from '../../model/Book';
-import { ReadingExcerpt, ReadingExcerptBook, ReadingExcerptBookInfo, ReadingExcerptSaveResult } from '../../model/ReadingExcerpt';
+import { ReadingExcerpt, ReadingExcerptBook, ReadingExcerptBookInfo, ReadingExcerptSaveResult,
+  ReadingExcerptSummary } from '../../model/ReadingExcerpt';
 
 const EXCERPT_COLUMNS: string = 'id, book_key, book_id, book_title, author, cover, source_url, book_url, ' +
   'chapter_id, chapter_url, chapter_title, resource_index, start_offset, end_offset, text, created_at';
@@ -157,6 +158,20 @@ export class ReadingExcerptService {
         value.latestText = rows.getString(9); items.push(value);
       }
       return items;
+    } finally { rows.close(); }
+  }
+
+  static async summary(context: common.Context): Promise<ReadingExcerptSummary> {
+    await ReadingExcerptService.writing;
+    const store = await ReadingExcerptService.store(context);
+    const rows = await store.querySql('SELECT COUNT(*), MIN(created_at) FROM excerpts');
+    const summary = new ReadingExcerptSummary();
+    try {
+      if (rows.goToFirstRow()) {
+        summary.count = rows.getLong(0);
+        if (summary.count > 0) summary.firstAt = rows.getLong(1);
+      }
+      return summary;
     } finally { rows.close(); }
   }
 

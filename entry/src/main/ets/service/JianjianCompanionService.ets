@@ -4,6 +4,9 @@ import { PlayerState, PLAYER_STATE_KEY, SleepMode } from '../model/PlayerState';
 import { PreferenceService } from './PreferenceService';
 import { StatsService } from './StatsService';
 import { LocalRuleSourceRepository } from './rulesource/LocalRuleSourceRepository';
+import { ReadingJourneyService } from './ReadingJourneyService';
+import { MedalService } from './MedalService';
+import { AuthService } from './AuthService';
 
 export class JianjianCompanionInfo {
   greeting: ResourceStr = $r('app.string.jianjian_reply_company');
@@ -20,13 +23,18 @@ export class JianjianCompanionService {
     let hasHistory: boolean = true;
     try {
       await StatsService.init(context);
-      const stats = await StatsService.getStatsBundle(1);
+      const stats = await StatsService.getStatsBundle(7, ReadingJourneyService.hiddenBooks());
+      const journey = ReadingJourneyService.summarize(stats);
       const minutes = Math.floor(stats.summary.todaySeconds / 60);
-      info.summary = $r('app.string.jianjian_today_summary', minutes, stats.streak);
-      info.greeting = minutes > 0 ? $r('app.string.jianjian_today_feedback', minutes) : $r('app.string.jianjian_ready_feedback');
+      info.summary = $r('app.string.journey_companion_summary', minutes, journey.weekDays);
+      info.greeting = ReadingJourneyService.greeting(journey);
       hasHistory = stats.records.length > 0;
-      if (stats.streak >= 3) {
-        info.greeting = $r('app.string.jianjian_streak_feedback', stats.streak);
+      if (journey.weekDays >= 3 && journey.todaySeconds >= 600) {
+        info.greeting = $r('app.string.journey_companion_days', journey.weekDays);
+        info.expression = 8;
+      }
+      if (AuthService.instance.isLoggedIn && MedalService.instance.ready && MedalService.instance.newAwardCount > 0) {
+        info.greeting = $r('app.string.journey_companion_medal');
         info.expression = 8;
       }
     } catch (_error) { /* Keep a neutral greeting when local statistics are unavailable. */ }

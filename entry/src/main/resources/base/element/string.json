@@ -854,7 +854,7 @@
     },
     {
       "name": "session_retention",
-      "value": "保留最近 2000 条章节会话；异常退出以最后保存位置为准"
+      "value": "每次阅听汇成一条足迹，跨章连续记录。历史根据最近保留的 2000 条章节明细整理；意外退出以最后记录为准。"
     },
     {
       "name": "reader_paragraph_spacing",
@@ -2818,7 +2818,7 @@
     },
     {
       "name": "player_sleep_minutes_set",
-      "value": "定时设好啦，%d 分钟后暂停"
+      "value": "定时已设好，%d 分钟后暂停。让故事陪你慢慢休息。"
     },
     {
       "name": "player_sleep_switch_cancelled",
@@ -9006,7 +9006,7 @@
     },
     {
       "name": "reader_excerpt_saved",
-      "value": "已保存到本书摘录"
+      "value": "这句心动，已经替你留好了。"
     },
     {
       "name": "reader_excerpt_exists",

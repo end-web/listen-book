@@ -216,7 +216,6 @@ export struct MainPage {
     if (this.miniBarExpandTimer !== -1) clearTimeout(this.miniBarExpandTimer);
     this.miniBarExpandTimer = -1;
     // 开关切换时重建对应的原生底栏，不能沿用另一种布局的控制器和折叠状态。
-    this.tabController = new HdsTabsController();
     this.appliedVerticalBarStyle = undefined;
     this.requestedMiniBarStyle = undefined;
     this.miniBarAnimationRunning = false;
@@ -280,7 +279,13 @@ export struct MainPage {
 
   /** 隐藏 Web 宿主的按需挂载门控:引擎首次被调用时置位,据此条件渲染对应 Host */
   private gate: WebEngineGate = WebEngineGate.instance;
-  private tabController: HdsTabsController = new HdsTabsController();
+  private readonly singleRowTabController: HdsTabsController = new HdsTabsController();
+  private readonly verticalTabController: HdsTabsController = new HdsTabsController();
+
+  /** 每种布局持有固定控制器，偏好恢复与点击入口始终访问同一实例。 */
+  private get tabController(): HdsTabsController {
+    return this.useVerticalTabs() ? this.verticalTabController : this.singleRowTabController;
+  }
   private context: common.UIAbilityContext | null = null;
   private switchTabHandler: (e: emitter.EventData) => void = (e) => this.onSwitchTabEvent(e);
   /** 各 Tab 页的滚动控制器,用于双击 Tab 回顶部 */

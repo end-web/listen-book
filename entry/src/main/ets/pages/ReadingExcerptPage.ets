@@ -151,7 +151,7 @@ export struct ReadingExcerptPage {
       Image($r('app.media.reading_excerpt_pattern')).width(132).height(100)
         .objectFit(ImageFit.Fill).draggable(false).hitTestBehavior(HitTestMode.None)
       Row({ space: 16 }) {
-        // 透明边距随封面整体离屏合成，旋转时不会把纹理边界直接变成硬锯齿。
+        // 封面与透明边距整体合成，保持旋转边缘清晰。
         Stack({ alignContent: Alignment.Center }) {
           CoverImage({ url: book.cover, title: book.bookTitle, author: book.author,
             localPlaceholder: true, imgWidth: 52, imgHeight: 72, useFixedHeight: true,

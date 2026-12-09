@@ -23,7 +23,7 @@ export class ReadingSessionService {
       .catch((error: Error): void => { DiagnosticLogService.info('session.init.failed', error.message); });
   }
 
-  static checkpoint(kind: string, location: SessionLocation, running: boolean): void {
+  static checkpoint(kind: string, location: SessionLocation, running: boolean, openedAt: number = 0): void {
     if (!GeneralSettings.current.historyEnabled) { ReadingSessionService.active.delete(kind); return; }
     let entry = ReadingSessionService.active.get(kind);
     if (!entry && !running) return;
@@ -36,7 +36,7 @@ export class ReadingSessionService {
       entry.id = `${now}_${util.generateRandomUUID(false)}`;
       entry.sessionId = sessionId || entry.id;
       entry.kind = kind;
-      entry.startedAt = now;
+      entry.startedAt = sessionId.length > 0 || openedAt === 0 ? now : openedAt;
       entry.start = location;
       ReadingSessionService.active.set(kind, entry);
       ReadingSessionService.savedAt.delete(kind);
@@ -154,6 +154,42 @@ export class ReadingSessionService {
     });
     await task;
     return applied;
+  }
+
+  static async visits(bookIds: string[], isActive: () => boolean = (): boolean => true): Promise<ReadingSession[]> {
+    const segments = await ReadingSessionService.list(bookIds, isActive);
+    const visits = new Map<string, ReadingSession>();
+    for (const segment of segments) {
+      const id = segment.sessionId || segment.id;
+      let visit = visits.get(id);
+      if (!visit) {
+        visit = new ReadingSession();
+        visit.id = id;
+        visit.sessionId = id;
+        visit.kind = segment.kind;
+        visit.startedAt = segment.startedAt;
+        visit.endedAt = segment.endedAt;
+        visit.start = segment.start;
+        visit.end = segment.end;
+        visits.set(id, visit);
+      } else {
+        if (segment.startedAt < visit.startedAt) {
+          visit.startedAt = segment.startedAt;
+          visit.start = segment.start;
+        }
+        if (segment.endedAt > visit.endedAt) {
+          visit.endedAt = segment.endedAt;
+          visit.end = segment.end;
+        }
+      }
+    }
+    return Array.from(visits.values()).sort((left: ReadingSession, right: ReadingSession): number =>
+      right.startedAt - left.startedAt);
+  }
+
+  static isVisitActive(sessionId: string): boolean {
+    return Array.from(ReadingSessionService.active.values()).some((entry: ReadingSession): boolean =>
+      (entry.sessionId || entry.id) === sessionId);
   }
 
   static async list(bookIds: string[], isActive: () => boolean = (): boolean => true): Promise<ReadingSession[]> {

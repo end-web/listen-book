@@ -6,11 +6,13 @@ import { HomeRecommendationDataSource } from '../utils/HomeRecommendationDataSou
 import { AdaptiveLayout } from '../utils/AdaptiveLayout';
 import { ShelfCollectionFolder } from './ShelfCollectionFolder';
 import { ShelfCollectionRecentCard, SHELF_RECENT_CARD_HEIGHT } from './ShelfCollectionRecentCard';
+import { ReadingJourneyService, ReadingJourneySummary } from '../service/ReadingJourneyService';
 
 @ComponentV2
 export struct ShelfCollectionView {
   @Param groups: ShelfCollectionGroup[] = [];
   @Param recent: ShelfRecentBook[] = [];
+  @Param journey: ReadingJourneySummary = new ReadingJourneySummary();
   @Param loading: boolean = false;
   @Param historyEnabled: boolean = true;
   @Param overviewVisible: boolean = true;
@@ -192,7 +194,8 @@ export struct ShelfCollectionView {
           Text(this.dateLine()).fontSize(11).fontColor(AppTheme.TextSecondary).letterSpacing(1)
           Text(this.greeting()).fontSize(24).fontWeight(FontWeight.Medium).fontColor(AppTheme.TextPrimary)
             .maxLines(2)
-          Text($r('app.string.collection_greeting_hint')).fontSize(11).fontColor(AppTheme.TextSecondary)
+          Text(this.historyEnabled && this.recent.length > 0 ? ReadingJourneyService.greeting(this.journey) :
+            $r('app.string.collection_greeting_hint')).fontSize(12).lineHeight(21).fontColor(AppTheme.TextSecondary)
         }.alignItems(HorizontalAlign.Start).layoutWeight(1)
         Stack({ alignContent: Alignment.Center }) {
           Row().width(56).height(56).borderRadius(28)
