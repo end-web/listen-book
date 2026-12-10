@@ -622,6 +622,8 @@ export struct RoleSpeechPanel {
 
   build() {
     Column({ space: this.editing ? AppSpace.Xs : AppSpace.Sm }) {
+      Text($r('app.string.ai_role_generation_notice')).fontSize(AppFont.Caption).fontColor(this.primary())
+        .width('100%').id('role-speech-ai-content-label')
       if (this.embedded || this.editing) {
         Row({ space: AppSpace.Xs }) {
           Text(this.editing ? this.selectedName : $r('app.string.role_cast_title'))

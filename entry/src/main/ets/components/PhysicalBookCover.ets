@@ -35,8 +35,9 @@ export struct PhysicalBookCover {
         .alt($r('app.media.app_icon_legacy'))
     } else {
       CoverImage({ url: this.imageUrl(), title: this.title, author: this.author,
-        localPlaceholder: this.localPlaceholder, imgWidth: '100%', imgHeight: '100%', useFixedHeight: true,
-        radius: 0, themedDecoration: false, themeBundleId: 'default', imageFit: ImageFit.Cover,
+        localPlaceholder: this.localPlaceholder || this.url.length === 0,
+        imgWidth: '100%', imgHeight: '100%', useFixedHeight: true,
+        radius: 0, themedDecoration: false, imageFit: ImageFit.Cover,
         eagerLoad: this.eagerLoad, antialiasEdges: this.antialiasEdges,
         interpolationQuality: this.interpolationQuality })
     }

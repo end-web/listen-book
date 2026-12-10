@@ -94,6 +94,7 @@ import { ChapterSegmentGrid } from '../components/ChapterSegmentGrid';
 import { ReaderStatusIndicator } from '../components/ReaderStatusIndicator';
 import { DataService } from '../service/DataService';
 import { BookSourceService } from '../service/BookSourceService';
+import { BookSourcePromptService } from '../service/BookSourcePromptService';
 import {
   OnlineTextNavigationTarget,
   OnlineTextPage,
@@ -628,6 +629,15 @@ export struct ReaderPage {
         this.failReader(AppLocale.text($r('app.string.localized_reader_page_002')));
         return;
       }
+      this.book = value;
+      if (this.isOnlineTextBookValue(value) && await BookSourcePromptService.needsSwitch(value)) {
+        if (this.leaving) return;
+        this.failReader(AppLocale.text($r('app.string.book_source_switch_required_message'), value.title));
+        if (await BookSourcePromptService.confirmSwitch(this.getUIContext(), value) && !this.leaving) {
+          this.showSourceSwitch = true;
+        }
+        return;
+      }
       if (this.isOnlineTextBookValue(value) && value.chapters.length === 0) {
         value.chapters = await DataService.getChaptersForBook(value.id);
       }
@@ -889,7 +899,7 @@ export struct ReaderPage {
       ImmersiveCircleButton({ icon: $r('sys.symbol.chevron_left'),
         label: $r('app.string.comic_back'), onPress: (): void => { this.saveProgress(); this.navStack.pop(); } })
       ReaderBookTitle({ title: this.book?.title ?? '' }).layoutWeight(1)
-      if (this.book?.sourceUrl) {
+      if (this.book !== null && !this.book.id.startsWith('import_')) {
         ImmersiveCircleButton({
           icon: $r('sys.symbol.arrow_left_arrow_right'), iconSize: 24,
           label: $r('app.string.source_switch_title'),
@@ -3401,6 +3411,12 @@ export struct ReaderPage {
       }
       if (this.book !== null && (this.readerBarVisible || this.readerError.length > 0)) {
         this.buildSourceActions()
+      }
+      if (this.speechState.active && this.speechState.bookId === this.bookId) {
+        Text($r('app.string.ai_synthesized_audio_notice')).fontSize(12).fontColor(this.palette.primary)
+          .padding({ left: 8, right: 8, top: 4, bottom: 4 }).backgroundColor(this.palette.background).borderRadius(8)
+          .position({ top: this.readerTopInsetVp() + (this.readerBarVisible ? 48 : 4), right: this.readerRightPadding() })
+          .hitTestBehavior(HitTestMode.None).id('reader-speech-active-ai-content-label')
       }
       if (this.autoPageRunning || this.autoPagePaused) {
         // 仅按钮区域参与命中测试，避免全屏 Transparent 宿主把点击透传给正文。

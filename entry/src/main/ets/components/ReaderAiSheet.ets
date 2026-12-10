@@ -73,6 +73,8 @@ export struct ReaderAiSheet {
         Button($r('app.string.common_close')).fontSize(14).fontColor(AppColor.Brand).backgroundColor(Color.Transparent)
           .onClick((): void => { this.cancel(); this.onClose(); })
       }.width('100%')
+      Text($r('app.string.ai_generated_text_notice')).fontSize(13).fontColor($r('sys.color.font_primary'))
+        .width('100%').id('reader-ai-content-label')
       Text(this.request.chapterTitle).fontSize(13).fontColor($r('sys.color.font_secondary'))
         .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis }).width('100%')
       if (this.request.action === ReaderAiAction.Dictionary) {

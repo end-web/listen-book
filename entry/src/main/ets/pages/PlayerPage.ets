@@ -18,6 +18,7 @@ import { DesktopLyricButton } from '../components/DesktopLyricButton';
 import { SubtitleToggleIcon } from '../components/SubtitleToggleIcon';
 import { CoverImage } from '../components/CoverImage';
 import { BookSourceSwitchSheet } from '../components/BookSourceSwitchSheet';
+import { BookSourcePromptService } from '../service/BookSourcePromptService';
 import { common } from '@kit.AbilityKit';
 import { AppStorageV2, curves, FrameCallback } from '@kit.ArkUI';
 import { LibrarySyncActivity } from '../service/sync/LibrarySyncModel';
@@ -615,7 +616,7 @@ export struct PlayerPage {
       this.loadSourceName(b);
       return;
     }
-    this.sourceUnavailable = !!b.sourceUrl && !(await SourceDataService.getSourceByUrl(b.sourceUrl));
+    this.sourceUnavailable = await BookSourcePromptService.needsSwitch(b);
     if (this.isLeaving) return;
     if (!this.sourceUnavailable && this.needsChapterHydration(b)) {
       b = await this.hydrateBookChapters(b);
@@ -668,17 +669,10 @@ export struct PlayerPage {
   }
 
   private promptSourceRecovery(book: Book): void {
-    if (this.isLeaving || this.sourceRecoveryPrompted || !book.sourceUrl) return;
+    if (this.isLeaving || this.sourceRecoveryPrompted) return;
     this.sourceRecoveryPrompted = true;
-    this.getUIContext().getPromptAction().showDialog({
-      title: $r('app.string.player_source_unavailable_title'),
-      message: $r('app.string.player_source_unavailable_message', book.title),
-      buttons: [
-        { text: $r('app.string.common_cancel'), color: '#8F8F8F' },
-        { text: $r('app.string.source_switch_title'), color: AppColor.Brand }
-      ]
-    }).then((result): void => {
-      if (result.index === 1 && !this.isLeaving && this.book?.id === book.id) this.showSourceSwitch = true;
+    BookSourcePromptService.confirmSwitch(this.getUIContext(), book).then((confirmed: boolean): void => {
+      if (confirmed && !this.isLeaving && this.book?.id === book.id) this.showSourceSwitch = true;
     }).catch((): void => {});
   }
 
@@ -1139,7 +1133,7 @@ export struct PlayerPage {
     if (this.audioMatchesBook()) {
       await AudioService.getInstance().toggle();
     } else if (this.book.chapters.length === 0) {
-      this.showSourceSwitch = !!this.book.sourceUrl;
+      this.showSourceSwitch = !this.book.id.startsWith('import_');
     } else {
       const chapter = this.book.chapters.find((item: Chapter): boolean => item.id === this.resumeChapterId)
         ?? this.book.chapters[0];
@@ -2048,7 +2042,7 @@ export struct PlayerPage {
           .bindPopup(this.showSourceVoice, this.sourceVoiceMenuOptions())
 
       }
-      if (this.book?.sourceUrl && !this.isSpeechBook()) {
+      if (this.book !== null && !this.book.id.startsWith('import_') && !this.isSpeechBook()) {
         Button({ type: ButtonType.Circle }) {
           SymbolGlyph($r('sys.symbol.arrow_left_arrow_right')).fontSize(24).fontColor(['#FFFFFF'])
         }
@@ -2098,6 +2092,10 @@ export struct PlayerPage {
           .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis }).id('player-chapter-title')
         Text(this.speechHeaderSubtitle()).fontSize(AppFont.Caption).fontColor('#CCFFFFFF')
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+        if (this.isSpeechBook()) {
+          Text($r('app.string.ai_synthesized_audio_notice')).fontSize(AppFont.Caption).fontColor('#FFFFFF')
+            .id('player-speech-ai-content-label')
+        }
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
       this.buildFavoriteButton()
     }.width('100%').alignItems(VerticalAlign.Center)

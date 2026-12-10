@@ -2,7 +2,6 @@ import { AppLocale } from '../utils/AppLocale';
 import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 import { ContentTypeColor } from '../theme/ContentTypeColor';
 import { ShelfCollectionView } from '../components/ShelfCollectionView';
-import { ShelfWelcome } from '../components/ShelfWelcome';
 import { ReadingJourneyService, ReadingJourneySummary } from '../service/ReadingJourneyService';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { ShelfCollectionBookPicker } from '../components/ShelfCollectionBookPicker';
@@ -2901,11 +2900,6 @@ export struct FavoritePage {
         .height(this.collectionGroup !== undefined ? this.collectionHeaderHeight + 8 :
           this.topSafeVp + SHELF_FILTER_TOP_OFFSET + this.shelfHeaderHeight() + SHELF_CONTENT_GAP)
         .hitTestBehavior(HitTestMode.None)
-      if (this.collectionGroup === undefined && !this.hiddenShelf && this.historyEnabled && !this.isManaging &&
-        !this.shelfKeyword.trim() && this.collectionRecent.length > 0) {
-        ShelfWelcome({ recent: this.collectionRecent[0], journey: this.readingJourney,
-          onBook: (book: Book): void => this.handleBookTap(book, '') })
-      }
     }.width('100%')
   }
 

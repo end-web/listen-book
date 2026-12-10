@@ -70,6 +70,8 @@ export struct ShengqiaoDebugPage {
   build() {
     ShengqiaoPageFrame({ navStack: this.navStack, pageTitle: $r('app.string.shengqiao_debug_title') }) {
       Column({ space: AppSpace.Md }) {
+        Text($r('app.string.ai_synthesized_audio_notice')).fontSize(AppFont.Caption).fontColor(AppTheme.TextPrimary)
+          .width('100%').id('shengqiao-preview-ai-content-label')
         Text($r('app.string.shengqiao_voice')).fontSize(AppFont.BodyL).fontColor(AppTheme.TextPrimary)
         Select(this.voiceOptions()).selected(this.selectedIndex).value(this.configs[this.selectedIndex]?.name ?? '')
           .fontColor(AppTheme.TextPrimary).width('100%').enabled(!this.previewState.active)

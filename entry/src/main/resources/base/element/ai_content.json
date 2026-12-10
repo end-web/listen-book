@@ -1,0 +1,8 @@
+{
+  "string": [
+    { "name": "ai_generated_text_badge", "value": "AI 生成" },
+    { "name": "ai_generated_text_notice", "value": "内容由 AI 生成，仅供参考。" },
+    { "name": "ai_synthesized_audio_notice", "value": "当前音频由 AI 合成" },
+    { "name": "ai_role_generation_notice", "value": "角色智能分析由 AI 生成，试听音频由 AI 合成。" }
+  ]
+}

@@ -37,6 +37,7 @@ import { AccountPage } from './AccountPage';
 import { AchievementPage } from './AchievementPage';
 import { GuidePage } from './GuidePage';
 import { ImportPage } from './ImportPage';
+import { BookListPage } from './BookListPage';
 import { CloudDrivePage } from './CloudDrivePage';
 import { CloudDriveAddPage } from './CloudDriveAddPage';
 import { CloudDriveFilesPage } from './CloudDriveFilesPage';
@@ -1023,6 +1024,10 @@ struct Index {
     } else if (name === 'cloudDriveFiles') {
       ProfileMenuDestination({ pageBackground: AppTheme.SettingsBackground }) {
         CloudDriveFilesPage({ navStack: this.navStack, route: param instanceof CloudDriveRoute ? param : new CloudDriveRoute() })
+      }
+    } else if (name === 'bookListImport' || name === 'bookListExport') {
+      ProfileMenuDestination({ pageBackground: AppTheme.SettingsBackground }) {
+        BookListPage({ navStack: this.navStack, exporting: name === 'bookListExport' })
       }
     } else if (name === 'import') {
       ProfileMenuDestination() {

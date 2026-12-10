@@ -270,11 +270,17 @@ export struct JianjianChatPage {
     Row({ space: AppSpace.Xs }) {
       if (item.role !== 'user') { this.companionAvatar() }
       Column({ space: AppSpace.Xxs }) {
-        Text(item.role === 'user' ? $r('app.string.jianjian_chat_you') : $r('app.string.jianjian_name'))
-          .fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
+        Row({ space: AppSpace.Xs }) {
+          Text(item.role === 'user' ? $r('app.string.jianjian_chat_you') : $r('app.string.jianjian_name'))
+            .fontSize(AppFont.Caption).fontColor(AppTheme.TextSecondary)
+          if (item.role !== 'user') {
+            Text($r('app.string.ai_generated_text_badge')).fontSize(AppFont.Caption).fontColor(AppTheme.TextPrimary)
+          }
+        }
         Text(item.role === 'user' ? item.content : JianjianReplyText.display(item.content))
           .fontSize(AppFont.BodyL).fontColor(AppTheme.TextPrimary)
           .copyOption(CopyOptions.LocalDevice).padding(AppSpace.Sm)
+          .editMenuOptions(JianjianReplyText.copyMenu(item.content, item.role !== 'user'))
           .backgroundColor(item.role === 'user' ? AppColor.BrandSoft : SecondaryPageTheme.surface())
           .borderRadius({ topLeft: item.role === 'user' ? AppRadius.Lg : AppRadius.Xs,
             topRight: item.role === 'user' ? AppRadius.Xs : AppRadius.Lg,
@@ -302,6 +308,8 @@ export struct JianjianChatPage {
   build() {
     Stack({ alignContent: Alignment.Top }) {
       Column({ space: AppSpace.Sm }) {
+        Text($r('app.string.ai_generated_text_notice')).fontSize(AppFont.Caption).fontColor(AppTheme.TextPrimary)
+          .width('100%').id('jianjian-ai-content-label')
         List({ space: AppSpace.Md, scroller: this.scroller }) {
           if (this.route.bookId) {
             ListItem() {

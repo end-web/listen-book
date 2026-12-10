@@ -1,3 +1,32 @@
+# 1.1.40 更新日志（2026-12-10）
+
+本次更新聚焦书单迁移、封面主题、失效书源换源及生成合成内容标识。
+
+1. 新增书单导入与导出，兼容安卓阅读及轻页书籍信息，支持预览勾选、按分组整理和选择导出范围。
+2. 书单列表在书名前展示实体书封；空封面采用当前主题素材，并显示书名与作者。
+3. 修复导入主题的书封应用及书单封面保存，保留已有手动封面设置。
+4. 原书源失效、已删除或地址为空时，小说、漫画、书籍详情及有声播放器提示换源，接入现有选源面板。
+5. 精简书架欢迎区域，整理书房文案与最近书籍的续读、续听入口。
+6. 简简聊天、阅读 AI 面板及朗读试听增加生成合成提示，复制模型回复时携带内容标识。
+
+## 发布配置
+
+- 版本代码：1050001，构建号：1；采用 Release SDK 26.0.0.105、现有发布签名及会员购买配置。
+- 邀测绑定全部现有测试组，开启平台发布通知，关闭上架自检及自检报告通知，即刻生效，测试期为 7 天。
+- 当前应用代码、资源与文档一并提交；设计过程素材继续保留本地。
+- 发布归档目录：`artifacts/releases/1.1.40-1050001/`。
+- 22 个变更 ArkTS 文件完成静态检查，错误数为 0，保留 586 条警告和 5 条接口提示。
+- Release APP 构建通过，耗时 5 分 29.480 秒，采用 `product=release`、`buildMode=release`。
+- 包内版本为 1.1.40 / 1050001 / 1，`debug=false`、`apiReleaseType=Release`、SDK 版本为 26.0.0.105，兼容 API 20、目标 API 26。
+- 软件包解析完成，`successStatus=0`；邀测提交返回 `ret.code=0`，已提交审核。版本 ID：`2102383563440657024`，软件包 ID：`2102386814647073792`；提交后回读为 1.1.40 / 1050001，状态码为 7，平台继续处理发布。
+- 全部两组均已绑定：简听外部体验 392 人、内测组 1 人，共 393 人；两组均为 `bind=1`，版本与测试任务均保存 `needNotify=1`，通知随平台发布流程发送，实际开放与送达以平台结果为准。
+- 创建及更新已设置 `onshelfSelfDetect=0`，更新同时设置 `onshelfSelfDetectNotice=0`；自检查询显示该版本暂无自检任务。测试时间为北京时间 2026-12-10 17:48:00 至 2026-12-17 17:48:00。
+- 发布签名 APP、混淆映射、六项更新说明与发布回执已保存于本版本归档目录。
+- [打开本版邀测](https://appgallery.huawei.com/apptest/join/023be0681776ace4adb7eb74198f82fd)。
+- 本轮读取在线 [发布技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/SKILL.md)、[邀测流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/scene/inviteTest.md)、[版本接口说明](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/commands/test.md)、[构建技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/04-tools/deveco/deveco-studio-hvigor/SKILL.md)与 [ArkTS 检查技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)，执行复用本机已有发布 CLI 与 Release DevEco 工具。
+
+---
+
 # 1.1.39 更新日志（2026-12-09）
 
 本次汇总北京时间 2026 年 12 月 7—9 日更新，集中完善藏书管理、阅读摘录、阅听记录、AI 配置与主题体验。

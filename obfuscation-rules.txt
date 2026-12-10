@@ -480,6 +480,14 @@
   avatar
   reviewUrl
   # Book
+  # Book list JSON fields shared with Legado and Qingye.
+  origin
+  originName
+  customCoverUrl
+  groupName
+  groupId
+  bookGroups
+  totalChapterNum
   # Persisted metadata and legacy release aliases (v0.1.48 and earlier).
   latestChapterTitle
   tocComplete

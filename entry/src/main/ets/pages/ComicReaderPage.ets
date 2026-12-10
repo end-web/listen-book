@@ -34,6 +34,7 @@ import { AppColor, AppMaterial, AppFont, AppRadius, AppSpace } from '../theme/Th
 import { SearchCache } from '../utils/SearchCache';
 import { DataService } from '../service/DataService';
 import { BookSourceService } from '../service/BookSourceService';
+import { BookSourcePromptService } from '../service/BookSourcePromptService';
 import { PreferenceService } from '../service/PreferenceService';
 import { TextReadingProgressService } from '../service/text/TextReadingProgressService';
 import { ComicPage, ComicPageDataSource, ComicReaderService } from '../service/ComicReaderService';
@@ -377,6 +378,17 @@ export struct ComicReaderPage {
     try {
       let book = SearchCache.get(this.params.bookId) ?? await DataService.getBookById(context, this.params.bookId);
       if (!book || book.contentType !== 'comic') throw new Error('Comic unavailable');
+      this.book = book;
+      if (await BookSourcePromptService.needsSwitch(book)) {
+        if (!this.alive) return;
+        this.busy = false;
+        this.failed = true;
+        this.chrome = true;
+        if (await BookSourcePromptService.confirmSwitch(this.getUIContext(), book) && this.alive) {
+          this.showSourceSwitch = true;
+        }
+        return;
+      }
       if (book.chapters.length === 0) book.chapters = await DataService.getChaptersForBook(book.id);
       if (book.chapters.length === 0) book = await BookSourceService.loadTextBook(book);
       await PreferenceService.applyTocOrder(book);
@@ -1145,7 +1157,7 @@ export struct ComicReaderPage {
             Text($r('app.string.comic_empty')).fontColor(this.canvasInk).fontSize(17)
             Text($r('app.string.comic_empty_hint')).fontColor(this.canvasInk).fontSize(13).textAlign(TextAlign.Center)
             Button($r('app.string.comic_retry')).backgroundColor(AppColor.Brand)
-              .onClick(() => { if (this.book) this.loadChapter(this.chapterIndex, this.pageIndex); else this.initialize(); })
+              .onClick(() => { if (this.book && this.book.chapters.length > 0) this.loadChapter(this.chapterIndex, this.pageIndex); else this.initialize(); })
           }.layoutWeight(1).width('100%').justifyContent(FlexAlign.Center).padding(32)
         } else if (this.usesContinuousPages()) {
           ComicContinuousComponent({ book: this.book ?? null, resetToken: this.scrollResetToken,

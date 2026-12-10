@@ -159,14 +159,6 @@ export struct ShelfCollectionView {
     this.clockTimer = setTimeout((): void => this.refreshClock(), 60000);
   }
 
-  private greeting(): Resource {
-    const hour = new Date(this.now).getHours();
-    if (hour < 6 || hour >= 22) return $r('app.string.collection_greeting_night');
-    if (hour < 12) return $r('app.string.collection_greeting_morning');
-    if (hour < 18) return $r('app.string.collection_greeting_afternoon');
-    return $r('app.string.collection_greeting_evening');
-  }
-
   private weekday(): Resource {
     return [$r('app.string.collection_sunday'), $r('app.string.collection_monday'),
       $r('app.string.collection_tuesday'), $r('app.string.collection_wednesday'),
@@ -192,10 +184,9 @@ export struct ShelfCollectionView {
       Row({ space: 8 }) {
         Column({ space: 6 }) {
           Text(this.dateLine()).fontSize(11).fontColor(AppTheme.TextSecondary).letterSpacing(1)
-          Text(this.greeting()).fontSize(24).fontWeight(FontWeight.Medium).fontColor(AppTheme.TextPrimary)
-            .maxLines(2)
           Text(this.historyEnabled && this.recent.length > 0 ? ReadingJourneyService.greeting(this.journey) :
-            $r('app.string.collection_greeting_hint')).fontSize(12).lineHeight(21).fontColor(AppTheme.TextSecondary)
+            $r('app.string.collection_greeting_hint')).fontSize(20).lineHeight(30)
+            .fontWeight(FontWeight.Medium).fontColor(AppTheme.TextPrimary)
         }.alignItems(HorizontalAlign.Start).layoutWeight(1)
         Stack({ alignContent: Alignment.Center }) {
           Row().width(56).height(56).borderRadius(28)

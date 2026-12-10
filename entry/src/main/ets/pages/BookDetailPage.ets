@@ -38,6 +38,7 @@ import { BookPresentation } from '../model/BookPresentation';
 import { HdsImmersiveTab } from '../components/HdsImmersiveTab';
 import { ChapterSheet } from '../components/ChapterSheet';
 import { BookSourceSwitchSheet } from '../components/BookSourceSwitchSheet';
+import { BookSourcePromptService } from '../service/BookSourcePromptService';
 
 const DETAIL_LOG_DOMAIN: number = 0x0000;
 const DETAIL_LOG_TAG: string = 'BookDetailPage';
@@ -485,6 +486,19 @@ export struct BookDetailPage {
         b.chapters = await DataService.getChaptersForBook(b.id);
       }
       await PreferenceService.applyTocOrder(b);
+      if (await BookSourcePromptService.needsSwitch(b)) {
+        if (!this.detailActive) return;
+        this.book = this.copyBookForRender(b);
+        this.isFavorite = await PreferenceService.isFavorite(b.id);
+        this.loadingDetail = false;
+        this.loadingToc = false;
+        this.tocFailed = true;
+        this.debugInfo = AppLocale.text($r('app.string.book_source_switch_required_message'), b.title);
+        if (this.detailActive && await BookSourcePromptService.confirmSwitch(this.getUIContext(), b) && this.detailActive) {
+          this.showSourceSheet = true;
+        }
+        return;
+      }
       if ((b.contentType === 'text' || b.contentType === 'comic')) {
         this.book = this.copyBookForRender(b);
         this.loadingDetail = false;

@@ -940,6 +940,19 @@ export class PreferenceService {
     if (remaining.length !== pinned.length) await s.put(KEY_PINNED_FAVORITES, JSON.stringify(remaining));
   }
 
+  /** 批量加入书架，保留既有收藏及排序。 */
+  static async addFavorites(bookIds: string[]): Promise<void> {
+    const store = await PreferenceService.ensureStore();
+    const current = await PreferenceService.getFavorites();
+    const existing = new Set<string>(current);
+    const additions = Array.from(new Set<string>(bookIds)).filter((id: string): boolean => !existing.has(id));
+    if (additions.length === 0) return;
+    await store.put(KEY_FAVORITES, JSON.stringify(additions.concat(current)));
+    await store.flush();
+    PreferenceService.notifyFavoriteChanged();
+    emitter.emit(EVT_FAVORITES_CHANGED, { data: { bookId: '' } });
+  }
+
   static async toggleFavorite(bookId: string): Promise<boolean> {
     const s = await PreferenceService.ensureStore();
     const list = await PreferenceService.getFavorites();

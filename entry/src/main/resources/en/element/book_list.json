@@ -1,0 +1,29 @@
+{
+  "string": [
+    { "name": "booklist_import", "value": "Import book list" },
+    { "name": "booklist_export", "value": "Export book list" },
+    { "name": "booklist_import_hint", "value": "Choose a JSON book list compatible with Legado bookshelf.json, Qingye book fields or Jianting. Select books to add to your shelf. Reading and playback use your imported sources." },
+    { "name": "booklist_export_hint", "value": "Select all books, a shelf group or individual books and save a Legado-compatible JSON list. The list contains book information and source URLs. Text and audio are fetched through sources." },
+    { "name": "booklist_choose_file", "value": "Choose book list file" },
+    { "name": "booklist_all_groups", "value": "All groups" },
+    { "name": "booklist_keep_groups", "value": "Keep original groups" },
+    { "name": "booklist_ungrouped", "value": "Ungrouped" },
+    { "name": "booklist_filter_group", "value": "Export range" },
+    { "name": "booklist_target_group", "value": "Import group" },
+    { "name": "booklist_new_group", "value": "Choose an existing group or enter a new name" },
+    { "name": "booklist_selected_count", "value": "%d / %d books selected" },
+    { "name": "booklist_import_selected", "value": "Add selected books to shelf" },
+    { "name": "booklist_export_selected", "value": "Export selected books" },
+    { "name": "booklist_import_done", "value": "Added %d books to shelf" },
+    { "name": "booklist_export_done", "value": "Exported %d books" },
+    { "name": "booklist_load_failed", "value": "Shelf loading failed. Go back and open this page again." },
+    { "name": "booklist_file_failed", "value": "Reading failed. Choose a JSON file containing book information." },
+    { "name": "booklist_import_failed", "value": "Import failed. Please try again." },
+    { "name": "booklist_export_failed", "value": "Export failed. Please try again." },
+    { "name": "booklist_shelf_empty", "value": "This range has no books yet" },
+    { "name": "booklist_preview_empty", "value": "Choose a book list to preview and select books here" },
+    { "name": "booklist_source_pending", "value": "Choose a source when you start reading" },
+    { "name": "book_source_switch_required_title", "value": "Choose another source" },
+    { "name": "book_source_switch_required_message", "value": "The current source for %s has expired. Switch sources to continue reading or listening." }
+  ]
+}

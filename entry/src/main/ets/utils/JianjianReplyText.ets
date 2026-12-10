@@ -1,3 +1,6 @@
+import { pasteboard } from '@kit.BasicServicesKit';
+import { AppLocale } from './AppLocale';
+
 /** AI 回复以纯文本展示；保留引用编号及正文中的 #，兼容已有聊天记录。 */
 export class JianjianReplyText {
   static display(value: string): string {
@@ -25,5 +28,21 @@ export class JianjianReplyText {
       result.push(text);
     }
     return result.join('\n');
+  }
+
+  static copyMenu(value: string, generated: boolean): EditMenuOptions {
+    return {
+      onCreateMenu: (items: TextMenuItem[]): TextMenuItem[] => items,
+      onMenuItemClick: (item: TextMenuItem, range: TextRange): boolean => {
+        if (generated && item.id.equals(TextMenuItemId.COPY)) {
+          const text = JianjianReplyText.display(value);
+          const selected = text.substring(range.start ?? 0, range.end ?? text.length);
+          const labelled = AppLocale.text($r('app.string.ai_generated_text_notice')) + '\n\n' + selected;
+          pasteboard.getSystemPasteboard().setDataSync(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, labelled));
+          return true;
+        }
+        return false;
+      }
+    };
   }
 }

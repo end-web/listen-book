@@ -36,7 +36,9 @@ class ProfileItem {
 }
 
 const SOURCE_ITEMS: ProfileItem[] = [
-  new ProfileItem($r('sys.symbol.doc_text_badge_arrow_up'), $r('app.string.profile_local_import'), 'import', '#34C759')
+  new ProfileItem($r('sys.symbol.doc_text_badge_arrow_up'), $r('app.string.profile_local_import'), 'import', '#34C759'),
+  new ProfileItem($r('sys.symbol.doc_text_badge_arrow_up'), $r('app.string.booklist_import'), 'bookListImport', '#69977A'),
+  new ProfileItem($r('sys.symbol.doc_text'), $r('app.string.booklist_export'), 'bookListExport', '#4E8FC6')
 ];
 
 const CONTENT_ITEMS: ProfileItem[] = [
@@ -118,6 +120,8 @@ export struct ProfilePage {
   private onItemTap(id: string): void {
     if (id === 'import') {
       this.navStack.pushPathByName('import', '');
+    } else if (id === 'bookListImport' || id === 'bookListExport') {
+      this.navStack.pushPathByName(id, '');
     } else if (id === 'cloudDrives') {
       this.navStack.pushPathByName('cloudDrives', '');
     } else if (id === 'guide') {

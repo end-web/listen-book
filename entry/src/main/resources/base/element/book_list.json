@@ -1,0 +1,29 @@
+{
+  "string": [
+    { "name": "booklist_import", "value": "书单导入" },
+    { "name": "booklist_export", "value": "书单导出" },
+    { "name": "booklist_import_hint", "value": "选择 JSON 书单，兼容安卓阅读 bookshelf.json、轻页书籍字段及简听书单。勾选书籍后加入书架，阅读与播放使用已导入书源。" },
+    { "name": "booklist_export_hint", "value": "选择全部、指定分组或逐本勾选书架书籍，保存为安卓阅读兼容 JSON 书单。书单包含书籍信息与书源地址，正文和音频通过书源获取。" },
+    { "name": "booklist_choose_file", "value": "选择书单文件" },
+    { "name": "booklist_all_groups", "value": "全部分组" },
+    { "name": "booklist_keep_groups", "value": "保留书单原分组" },
+    { "name": "booklist_ungrouped", "value": "未分组" },
+    { "name": "booklist_filter_group", "value": "导出范围" },
+    { "name": "booklist_target_group", "value": "导入分组" },
+    { "name": "booklist_new_group", "value": "选择已有分组，或填写新分组名称" },
+    { "name": "booklist_selected_count", "value": "已选 %d / %d 本" },
+    { "name": "booklist_import_selected", "value": "将所选书籍加入书架" },
+    { "name": "booklist_export_selected", "value": "导出所选书籍" },
+    { "name": "booklist_import_done", "value": "已将 %d 本书加入书架" },
+    { "name": "booklist_export_done", "value": "已导出 %d 本书" },
+    { "name": "booklist_load_failed", "value": "书架读取失败，请返回后重新进入" },
+    { "name": "booklist_file_failed", "value": "书单读取失败，请选择包含书籍信息的 JSON 文件" },
+    { "name": "booklist_import_failed", "value": "书单导入失败，请重试" },
+    { "name": "booklist_export_failed", "value": "书单导出失败，请重试" },
+    { "name": "booklist_shelf_empty", "value": "当前范围暂无书籍" },
+    { "name": "booklist_preview_empty", "value": "选择书单后，在这里预览和勾选书籍" },
+    { "name": "booklist_source_pending", "value": "阅读时可通过换源选择书源" },
+    { "name": "book_source_switch_required_title", "value": "书源已失效" },
+    { "name": "book_source_switch_required_message", "value": "《%s》的当前书源已失效，请换源继续阅读或收听。" }
+  ]
+}

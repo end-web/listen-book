@@ -1,5 +1,35 @@
 # 简听当前交互说明
 
+2026-12-10：书单书籍打开时统一检查原书源。原书源缺失、地址为空或规则引擎已失效时，小说、漫画、详情页和有声播放器保留书籍资料并提示“书源已失效”，提供“取消 / 换源”；选择换源后打开现有选源面板，使用书名搜索已启用书源，沿用已有版本选择、章节定位与收藏替换流程。空书源地址的在线书籍同样保留换源入口；本地导入文件继续使用本地内容。漫画在目录尚未加载时点击重试会重新初始化。
+
+实现沿用已读取的[在线 ArkUI 指引](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)及项目既有弹窗调用。在线目录分支请求返回 HTTP 429，弹窗参考页返回 HTTP 403，本轮补充资料覆盖受限；接口签名以本机 SDK 检查为依据。
+
+本次五个相关 ArkTS 文件经 MCP 静态检查为零错误，保留设备能力、既有接口及异常处理建议。Release SDK 26.0.0.105 的 Debug HAP 增量构建通过，耗时 1 分 9.085 秒；签名包元数据确认为 Release、兼容 API 20、目标 API 26。实机的失效书源提示、取消后重新换源、搜索选源及阅读／播放衔接待验证。
+
+2026-12-10：按用户要求撤回本轮 Reader Kit 接入，恢复原有电子书与漫画阅读界面、翻页和阅读设置。书单、书封、书架文案及 AI 内容标识等其他修改继续保留。
+
+验证：六个相关 ArkTS 文件检查为零错误；Release SDK 26.0.0.105 的 Debug HAP 构建通过，耗时 1 分 4.833 秒。新版已覆盖安装并启动到 Mate 80，设备界面已确认恢复原有电子书页眉页脚、段评入口和阅读工具栏；漫画的本轮实际显示待查看。
+
+2026-12-10：共用实体书封跟随当前主题的普通及本地占位素材，保留现有书体与书脊样式。书单导入按自定义封面、书单封面、书籍封面的顺序选择有效网络地址；匹配已有书籍时，通过现有展示设置保存书单封面，保留已有手动封面、书名、分组及隐藏设置。
+
+书单导入与导出列表在每本书的名称前展示 64vp 宽书封，复用共用实体书封组件。有封面时显示原图；空封面时使用当前主题的本地书封素材，并在书封内实时排版书名和作者。书架、书房及阅听足迹沿用同一空封面规则，已导入的书单书籍自动采用该展示。
+
+本次补齐的两个 ArkTS 文件经 MCP 静态检查均为零诊断；Release SDK 26.0.0.105 的 Debug HAP 增量构建通过，耗时 1 分 7.737 秒。实机导入预览及书架空封面的文字排版效果待验证。
+
+本轮沿用在线 [ArkUI 开发指引](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)。两个修改文件的 MCP 静态检查为零错误，保留原有文件选择器设备能力及异常处理建议。Release SDK 26.0.0.105 的 Debug HAP 增量构建通过，耗时 1 分 18.982 秒；签名 HAP 内的 pack.info 确认为 Release、兼容 API 20、目标 API 26。实机主题切换、实际书单封面显示及重启保留待验证。
+
+2026-12-10：在“我的”页面的本地导入同组新增“书单导入”和“书单导出”。导入选择 JSON 文件后预览、逐本勾选或全选，支持保留书单原分组、选择已有分组或填写新分组；兼容安卓阅读 `bookshelf.json` 书籍数组，以及含 `books`、`bookGroups` 的轻页书籍对象。已有书籍按书源地址与书籍地址复用，只有书名与作者的条目按内容类型、书名和作者识别。导出页支持全部分组、指定分组、未分组及逐本选择，保存安卓阅读字段的 `bookshelf.json`，附带 `groupName` 保留简听分组。书单迁移书籍元数据，正文与音频继续使用已导入书源；本地书籍在书单中保留书籍信息，封面仅导出网络地址。页面采用 ArkUI V2 与懒加载列表，操作区位于滚动内容内部，背景连续延伸至底部安全区。
+
+格式依据为已读取的[轻页 Android 迁移实现](https://gcore.jsdelivr.net/gh/wip3l/qingye-reader@main/entry/src/main/ets/utils/AppDataBackupService.ets)，开发依据为在线 [ArkTS 指引](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/SKILL.md)与 [ArkUI 指引](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)。跨应用实际文件互导与设备交互待核对。
+
+验证：六个相关 ArkTS 文件通过 MCP 静态检查，结果为零错误，保留文件选择器设备能力及异常处理建议；MCP `build_project` 使用 Release IDE 与 Release SDK 26.0.0.105 完成 `entry@default` Debug HAP 增量构建，耗时 1 分 16.166 秒。在线 `trap_scan.py` 读取返回 HTTP 403，本轮语法与编译依据为 MCP 检查和完整构建。设备上的文件选择、实际互导、书架刷新及阅读衔接待核对。
+
+2026-12-10：保留 AI 功能，简简聊天增加页面持续提示和模型回复标识；选区复制的模型回复携带“内容由 AI 生成，仅供参考。”，用户输入沿用系统复制。AI 字典与章节总结面板在结果滚动区上方显示提示。朗读播放页、阅读页当前书籍的活动朗读、朗读设置、音色管理试听、角色面板与声桥调试试听补齐生成合成提示，中英文采用独立资源文件。
+
+本轮读取在线 [ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)、[ArkTS 语法指引](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-knowledge-retriever/SKILL.md)及[上架审核技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/app-metadata-audit-skill/SKILL.md)，并核对华为安全评估与内容标识 FAQ。办理状态、资料准备、截图场景和审核备注工作稿见 [AI_COMPLIANCE.md](AI_COMPLIANCE.md)。
+
+验证：本轮九个 ArkTS 文件静态检查完成，输出为建议与警告；剪贴板写入保留异常处理建议，既有页面保留 API 版本、设备能力及布局建议。Release SDK 26.0.0.105 的 entry debug HAP 增量构建通过。实际模型回复、选区复制、各音色播放及深浅色／英文界面截图待设备核对；安全评估报告及平台通过结果待真实办理。
+
 2026-12-08：书房文件夹新增 11 个主题字段，覆盖背板／前盖图片、背板和前盖渐变、字母与图标、两层描边、名称、数量和书名摘要。浅深配置独立，图片留空沿用分层造型，颜色留空沿用分组色板与套装文字色。App 制作器新增“书房文件夹”分组并复用实际组件预览，网页和 Windows 共用文件夹造型与字段定位。书封叠放、按压／悬停展开、打开分组与排序沿用现有交互。
 
 实现参考本轮已读取的在线 [ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)和[深浅色适配技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-dark-light-adaptation/SKILL.md)，局部预览依据[局部主题说明](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-dark-light-adaptation/references/local-theme.md)。在线目录与相关技能已读取；实施范围为文件夹主题接入。
@@ -1712,7 +1742,10 @@ HTTP 与声桥 TTS 在当前章出声后提前准备下一章正文、阅读替�
 
 - 成就馆顶部展示当前勋章、专属寄语、获得日期与下一站进度；新解锁使用淡入和缩放反馈。点击勋章切换主视觉，并沿用查看和佩戴弹框。已解锁勋章可主动分享暖纸纪念卡，历史补发显示历史累计解锁说明。
 - “日常，也有值得珍藏的光”展示本机阅听起点、最早现存摘录、累计 7／30 个阅听日。说明明确数据来自当前保留的本机阅听和摘录记录，账号勋章仍沿用原有累计机制。
-- 普通书架网格与列表展示欢迎和最近一本书的续读／续听入口，点击复用现有打开流程。书房问候使用同一份旅程摘要，历史开启且存在最近记录时显示。
+- 书架陪伴文案和最近阅听区域集中在书房，网格、列表及分组页面直接展示书籍内容。书房保留日期和日月图标，旅程摘要提升为 20sp、30vp 行高的主文案并完整换行；历史开启且存在最近记录时使用真实旅程摘要，其余沿用现有提示文案。最近阅听卡片及全部记录入口沿用现有交互。
+
+2026-12-10 书架文案调整：参考在线 [ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)及 [Text 接口说明](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/references/quick-apis/02-basic-components.md)。变更 ETS 文件静态检查完成，诊断仅含警告和提示；Release SDK 26.0.0.105 的 entry Debug HAP 构建成功。主文案换行及网格、列表首行布局待实机查看。
+
 - 点击“连续阅听”打开近七日悬浮小结，显示实际阅听天数、时长和陪伴最多的书；支持点外部或关闭按钮收起，离页同步关闭。沿用现有隐藏书籍筛选与统计胶囊材质裁剪。
 - 阅听足迹中的历史改为每本书每次阅听一条，跨章按会话标识合并。文字／漫画按阅读页打开到离开；音频／朗读按实际播放到暂停／停止，后台续播和跨章加载保持连续。每条包含打开／开始、关闭／结束时间与起止位置。
 - 单书阅读历史页 `SessionHistoryPage`（`sessionHistory`）采用 B「日历手账」：暖纸月份题头、七日日期栏、当日相伴次数与时长印章、左侧页边线和非对称圆角纸页卡片。卡片展示本书真实封面、书名、作者、阅听类型、时长、精确至秒的起止时间与起止位置；进行中的记录使用淡绿纸色。点击位置行沿用原有跳回逻辑。首次进入选中最近一次阅听的日期，圆点标记有记录的日期，周切换访问更早记录；按开始日期汇总，跨日记录补充结束日期。空白日期展示手账空态。浅深色配色使用资源适配，内容随容器宽度居中收放，底部安全区留在滚动内容内部。
