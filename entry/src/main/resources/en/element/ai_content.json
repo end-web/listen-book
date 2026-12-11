@@ -2,7 +2,6 @@
   "string": [
     { "name": "ai_generated_text_badge", "value": "AI generated" },
     { "name": "ai_generated_text_notice", "value": "AI-generated content. For reference only." },
-    { "name": "ai_synthesized_audio_notice", "value": "This audio is AI synthesized" },
-    { "name": "ai_role_generation_notice", "value": "Smart character analysis is AI generated. Voice previews are AI synthesized." }
+    { "name": "ai_role_generation_notice", "value": "Smart character analysis is AI generated." }
   ]
 }

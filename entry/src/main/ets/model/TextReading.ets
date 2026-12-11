@@ -99,6 +99,7 @@ export class TextReadingSettings {
   headingLayout: ReaderRegionStyle = new ReaderRegionStyle();
   speechFollowPage: boolean = true;
   showBrightnessBar: boolean = true;
+  showParagraphComments: boolean = true;
   brightness: number = -1;
 
   static normalizeBrightness(value: number): number {

@@ -518,8 +518,6 @@ export struct VoiceManagementPage {
             .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
           this.managementButtons()
         }.width('100%').padding({ left: 8, right: 16, top: WindowUtils.getStatusBarHeightVp() + 8, bottom: 8 })
-        Text($r('app.string.ai_synthesized_audio_notice')).fontSize(AppFont.Caption).fontColor(AppTheme.TextPrimary)
-          .width('100%').padding({ left: 16, right: 16, bottom: 8 }).id('voice-preview-ai-content-label')
         if (this.managing) {
           ManagementBatchBar({ selectedCount: this.selectedIds.length, totalCount: this.visibleConfigs.length,
             busy: this.busy,

@@ -16,6 +16,8 @@ import { AccountAvatar } from '../components/AccountAvatar';
 import { MembershipSubscriptionPage, MEMBERSHIP_BACKGROUND_TOP } from './MembershipSubscriptionPage';
 import { MembershipState } from '../model/MembershipState';
 import { MembershipBadge } from '../components/MembershipBadge';
+import { MembershipService } from '../service/MembershipService';
+import { VipFeatureBadge } from '../components/VipFeatureBadge';
 
 class ProfileItem {
   icon: Resource;
@@ -117,6 +119,18 @@ export struct ProfilePage {
       this.appBackgrounds.resolve(AppBackgroundScene.Profile).preset !== 'theme';
   }
 
+  private async openJianjianSettings(): Promise<void> {
+    const entitled = await MembershipService.instance.hasCurrentEntitlement();
+    if (this.alive) {
+      if (entitled) {
+        this.navStack.pushPathByName('jianjianSettings', '');
+      } else {
+        this.getUIContext().getPromptAction().showToast({ message: $r('app.string.membership_feature_required') });
+        this.showMembership = true;
+      }
+    }
+  }
+
   private onItemTap(id: string): void {
     if (id === 'import') {
       this.navStack.pushPathByName('import', '');
@@ -142,7 +156,7 @@ export struct ProfilePage {
     } else if (id === 'hicar') {
       this.navStack.pushPathByName('hicar', '');
     } else if (id === 'jianjianSettings') {
-      this.navStack.pushPathByName('jianjianSettings', '');
+      this.openJianjianSettings();
     } else if (id === 'membership') {
       this.navStack.pushPathByName('membership', '');
     } else if (id === 'ruleSources') {
@@ -405,6 +419,9 @@ export struct ProfilePage {
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .flexShrink(1)
+          if (item.id === 'jianjianSettings') {
+            VipFeatureBadge()
+          }
           if (item.id === 'achievements' && this.auth.isLoggedIn && this.medalService.ready &&
             this.medalService.selectedMedalId !== '') {
             Image(this.medalService.selected()?.badge)

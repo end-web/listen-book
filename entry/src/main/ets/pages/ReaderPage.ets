@@ -265,6 +265,7 @@ export struct ReaderPage {
   @Local tapBottomPercent: number = 33;
   @Local showChapterBar: boolean = true;
   @Local showBrightnessBar: boolean = true;
+  @Local showParagraphComments: boolean = true;
   @Local readingBrightness: number = -1;
   private brightnessControl: ReaderBrightnessService = new ReaderBrightnessService();
   @Local showHeader: boolean = true;
@@ -468,13 +469,15 @@ export struct ReaderPage {
 
   private readonly speechDisplayChanged = (settings: TextReadingSettings): void => {
     const dialogueRulesChanged = this.dialogueQuotePairs !== settings.dialogueQuotePairs;
+    const commentsChanged = this.showParagraphComments !== settings.showParagraphComments;
+    this.showParagraphComments = settings.showParagraphComments;
     this.speechFollowPage = settings.speechFollowPage;
     this.speechMark = settings.speechMark;
     this.speechMarkColor = settings.speechMarkColor;
     this.dialogueHighlight = settings.dialogueHighlight;
     this.dialogueHighlightColor = settings.dialogueHighlightColor;
     this.dialogueQuotePairs = settings.dialogueQuotePairs;
-    if (dialogueRulesChanged) this.repaginateOnlineText();
+    if (dialogueRulesChanged || commentsChanged) this.repaginateOnlineText();
     if (this.speechFollowPage && this.speechBrowsing && this.readerVisible) this.returnToSpeech();
   };
 
@@ -1306,7 +1309,7 @@ export struct ReaderPage {
       Math.max(1, this.readerTextHeightVp - READER_TEXT_LAYOUT_GUARD) :
       Math.max(80, viewportHeightVp - reservedHeightVp);
     const columns = this.useReaderColumns();
-    const commentOffsets = (this.displayComments.get(chapterIndex) ?? []).map((item: ReaderParagraphComment): number => item.offset);
+    const commentOffsets = this.visibleParagraphComments(chapterIndex).map((item: ReaderParagraphComment): number => item.offset);
     const pages = OnlineTextPaginator.paginate(content, Math.max(1, columns ? (contentWidthVp - READER_COLUMN_GAP) / 2 : contentWidthVp) * density,
       contentHeightVp * density, fontSizePx, this.lineHeight, this.fontFamily, this.fontWeight, this.textAlignment, this.paragraphSpacing, this.letterSpacing * density,
       this.chapterHeadingVisible ? this.chapterTitle(chapterIndex) : '', this.getUIContext().fp2px(this.chapterHeadingSize), this.chapterHeadingStyle,
@@ -1665,6 +1668,7 @@ export struct ReaderPage {
       this.tapBottomPercent = settings.tapBottomPercent;
       this.showChapterBar = settings.showChapterBar;
       this.showBrightnessBar = settings.showBrightnessBar;
+      this.showParagraphComments = settings.showParagraphComments;
       this.readingBrightness = settings.brightness;
       this.brightnessControl.configure(this.readingBrightness);
       this.showHeader = settings.showHeader;
@@ -1743,6 +1747,7 @@ export struct ReaderPage {
     this.tapBottomPercent = 33;
     this.showChapterBar = true;
     this.showBrightnessBar = true;
+    this.showParagraphComments = true;
     this.readingBrightness = -1;
     this.brightnessControl.configure(-1);
     this.showHeader = true;
@@ -1822,6 +1827,7 @@ export struct ReaderPage {
     settings.tapBottomPercent = this.tapBottomPercent;
     settings.showChapterBar = this.showChapterBar;
     settings.showBrightnessBar = this.showBrightnessBar;
+    settings.showParagraphComments = this.showParagraphComments;
     settings.brightness = this.readingBrightness;
     settings.showHeader = this.showHeader;
     settings.cornerLayout = this.cornerLayout;
@@ -2479,7 +2485,7 @@ export struct ReaderPage {
 
   private onlineTextTurnRevision(): string {
     return `${JSON.stringify(this.headingLayout)}:${JSON.stringify(this.headerStyle)}:${JSON.stringify(this.footerStyle)}:${this.chapterHeadingVisible}:${this.chapterHeadingSize}:${this.chapterHeadingStyle}:` +
-      `${this.currentResourceIndex}:${this.onlineTextPageIndex}:${this.fontSize}:${this.lineHeight}:${this.paragraphSpacing}:${this.letterSpacing}:` +
+      `${this.currentResourceIndex}:${this.onlineTextPageIndex}:${this.fontSize}:${this.lineHeight}:${this.paragraphSpacing}:${this.letterSpacing}:${this.showParagraphComments}:` +
       `${this.cornerLayout}:${this.showChapterTitle}:${this.showPageNumber}:${this.showChapterNumber}:${this.showBookName}:${this.showReadingStatus}:${this.showPageRules}:` +
       `${this.textAlignment}:${this.fontFamily}:${this.systemTypographyRevision}:${this.fontWeight}:${this.fontColor}:${this.themeId}:${this.customBackground}:${this.readingBackgroundPattern}:${this.readingBackgroundImage}:${this.readingBackgroundMode}:${this.overlayAlpha}:` +
       `${this.readerHeaderHeight()}:${this.readerFooterHeight()}:${this.readerTopInsetVp()}:${this.leftSafeVp}:${this.rightSafeVp}:${this.topSafeVp}:${this.readerBottomInsetVp()}:${this.marginLeft}:${this.marginRight}:${this.marginTop}:${this.marginBottom}:${this.palette.background}:${this.palette.primary}`;
@@ -2529,7 +2535,7 @@ export struct ReaderPage {
     return `${this.onlineTextSnapshotRevision}:${this.currentOnlineTextPageContent()}:${this.cornerText(0)}:${this.cornerText(1)}:` +
       `${this.cornerText(2)}:${this.cornerText(3)}:${this.dialogueHighlight}:${this.dialogueHighlightColor}:` +
       `${this.speechMark}:${this.speechMarkColor}:${this.palette.accent}:${this.palette.secondary}:${this.systemNightOverride}:` +
-      JSON.stringify(this.displayComments.get(this.onlineTextChapterIndex()) ?? []);
+      JSON.stringify(this.visibleParagraphComments(this.onlineTextChapterIndex()));
   }
 
   private showToast(message: ResourceStr): void {
@@ -3284,6 +3290,10 @@ export struct ReaderPage {
     }
   }
 
+  private visibleParagraphComments(chapter: number): ReaderParagraphComment[] {
+    return this.showParagraphComments ? (this.displayComments.get(chapter) ?? []) : [];
+  }
+
   private openParagraphComment(chapter: number, comment: ReaderParagraphComment): void {
     if (this.leaving || !this.book || this.onlineTextTurnPreview !== null || this.showCommentSheet) return;
     this.stopAutoPage();
@@ -3411,12 +3421,6 @@ export struct ReaderPage {
       }
       if (this.book !== null && (this.readerBarVisible || this.readerError.length > 0)) {
         this.buildSourceActions()
-      }
-      if (this.speechState.active && this.speechState.bookId === this.bookId) {
-        Text($r('app.string.ai_synthesized_audio_notice')).fontSize(12).fontColor(this.palette.primary)
-          .padding({ left: 8, right: 8, top: 4, bottom: 4 }).backgroundColor(this.palette.background).borderRadius(8)
-          .position({ top: this.readerTopInsetVp() + (this.readerBarVisible ? 48 : 4), right: this.readerRightPadding() })
-          .hitTestBehavior(HitTestMode.None).id('reader-speech-active-ai-content-label')
       }
       if (this.autoPageRunning || this.autoPagePaused) {
         // 仅按钮区域参与命中测试，避免全屏 Transparent 宿主把点击透传给正文。
@@ -3640,7 +3644,7 @@ export struct ReaderPage {
   private buildReaderColumn(column: number): void {
     Column() {
       ReaderSpeechText({
-        comments: this.displayComments.get(this.onlineTextChapterIndex()) ?? [],
+        comments: this.visibleParagraphComments(this.onlineTextChapterIndex()),
         onComment: (comment: ReaderParagraphComment): void => this.openParagraphComment(this.onlineTextChapterIndex(), comment),
         epubStyle: this.epubStyle(this.onlineTextChapterIndex(), this.currentOnlineTextColumn(column).startOffset),
         onReadFrom: (offset: number): void => { this.readFromParagraph(this.onlineTextChapterIndex(), offset); },
@@ -3752,7 +3756,7 @@ export struct ReaderPage {
         Column() {
           if (this.pageTurnMode === PageTurnMode.Vertical) {
             ReaderContinuousComponent({
-              getComments: (index: number): ReaderParagraphComment[] => this.displayComments.get(index) ?? [],
+              getComments: (index: number): ReaderParagraphComment[] => this.visibleParagraphComments(index),
               onComment: (index: number, comment: ReaderParagraphComment): void => this.openParagraphComment(index, comment),
               getEpubStyle: (index: number, offset: number): EpubPageStyle => this.epubStyle(index, offset),
               onReadFrom: (chapter: number, offset: number): void => { this.readFromParagraph(chapter, offset); },
@@ -4212,6 +4216,7 @@ export struct ReaderPage {
 
       showChapterBar: this.showChapterBar,
       showBrightnessBar: this.showBrightnessBar,
+      showParagraphComments: this.showParagraphComments,
       showHeader: this.showHeader,
       cornerLayout: this.cornerLayout,
       onCornerChange: (corner: number, content: number): void => {
@@ -4238,6 +4243,12 @@ export struct ReaderPage {
         this.tapRegions = ReaderTapPolicy.DEFAULT; this.saveReadingSettings();
       },
       onChromeChange: (field: string, enabled: boolean): void => {
+        if (field === 'showParagraphComments') {
+          this.showParagraphComments = enabled;
+          this.repaginateOnlineText();
+          this.saveReadingSettings();
+          return;
+        }
         if (field === 'showPageRules') {
           this.showPageRules = enabled;
           this.saveReadingSettings();

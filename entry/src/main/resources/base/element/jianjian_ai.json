@@ -13,7 +13,7 @@
     { "name": "jianjian_ai_preset_custom", "value": "自定义" },
     {
       "name": "jianjian_settings_title",
-      "value": "简简AI配置"
+      "value": "简简配置"
     },
     {
       "name": "jianjian_settings_desc",
@@ -29,7 +29,7 @@
     },
     {
       "name": "jianjian_ai_settings",
-      "value": "AI 配置"
+      "value": "词元配置"
     },
     {
       "name": "jianjian_ai_service",
@@ -41,7 +41,7 @@
     },
     {
       "name": "jianjian_ai_configs_empty",
-      "value": "添加第一套 AI 配置"
+      "value": "添加第一套词元配置"
     },
     {
       "name": "jianjian_ai_add",
@@ -85,7 +85,7 @@
     },
     {
       "name": "jianjian_ai_deleted",
-      "value": "AI 配置已删除"
+      "value": "词元配置已删除"
     },
     {
       "name": "jianjian_ai_address",
@@ -137,7 +137,7 @@
     },
     {
       "name": "jianjian_ai_saved",
-      "value": "AI 配置已保存"
+      "value": "词元配置已保存"
     },
     {
       "name": "jianjian_ai_clear",
@@ -149,7 +149,7 @@
     },
     {
       "name": "jianjian_ai_cleared",
-      "value": "AI 配置已清除"
+      "value": "词元配置已清除"
     },
     {
       "name": "jianjian_ai_privacy",
@@ -337,7 +337,7 @@
     },
     {
       "name": "jianjian_chat_clear_confirm",
-      "value": "清除当前会话在本机保存的聊天记录？其他书籍的会话和 AI 配置会保留。"
+      "value": "清除当前会话在本机保存的聊天记录？其他书籍的会话和词元配置会保留。"
     },
     {
       "name": "jianjian_chat_save_failed",

@@ -151,7 +151,7 @@ struct JianjianSettingToggle {
           Text(this.title).fontSize(AppFont.BodyL).fontColor(AppTheme.TextPrimary).flexShrink(1)
           SettingsHintButton({ title: this.title, message: this.hint })
         }.width('100%')
-        Text($r('app.string.settings_limited_trial')).fontSize(AppFont.Caption).fontColor(AppColor.Brand)
+        Text($r('app.string.membership_icon_exclusive')).fontSize(AppFont.Caption).fontColor(AppColor.Brand)
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
       Toggle({ type: ToggleType.Switch, isOn: this.value }).selectedColor(AppColor.Brand)
         .enabled(this.interactive).onChange((value: boolean): void => this.onToggle(value))

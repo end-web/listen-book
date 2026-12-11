@@ -14,11 +14,13 @@ export struct LocalBookCover {
   @Param radius: number = AppRadius.Md;
   @Param themedDecoration: boolean = true;
   @Param themeBundleId: string = '';
+  @Param eagerLoad: boolean = false;
   @Local measuredWidth: number = 100;
 
   build() {
     Stack({ alignContent: Alignment.Top }) {
       Image(CoverTheme.localPlaceholder(this.themeBundleId))
+        .syncLoad(this.eagerLoad)
         .width('100%').height('100%').objectFit(ImageFit.Fill).draggable(false)
         .borderRadius(this.radius).clip(true)
       Column() {

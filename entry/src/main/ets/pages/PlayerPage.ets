@@ -2092,10 +2092,6 @@ export struct PlayerPage {
           .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis }).id('player-chapter-title')
         Text(this.speechHeaderSubtitle()).fontSize(AppFont.Caption).fontColor('#CCFFFFFF')
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-        if (this.isSpeechBook()) {
-          Text($r('app.string.ai_synthesized_audio_notice')).fontSize(AppFont.Caption).fontColor('#FFFFFF')
-            .id('player-speech-ai-content-label')
-        }
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
       this.buildFavoriteButton()
     }.width('100%').alignItems(VerticalAlign.Center)

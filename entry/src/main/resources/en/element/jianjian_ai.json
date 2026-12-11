@@ -13,7 +13,7 @@
     { "name": "jianjian_ai_preset_custom", "value": "Custom" },
     {
       "name": "jianjian_settings_title",
-      "value": "Jianjian AI configuration"
+      "value": "Jianjian settings"
     },
     {
       "name": "jianjian_settings_desc",
@@ -29,7 +29,7 @@
     },
     {
       "name": "jianjian_ai_settings",
-      "value": "AI configuration"
+      "value": "token configuration"
     },
     {
       "name": "jianjian_ai_service",
@@ -41,7 +41,7 @@
     },
     {
       "name": "jianjian_ai_configs_empty",
-      "value": "Add your first AI configuration"
+      "value": "Add your first token configuration"
     },
     {
       "name": "jianjian_ai_add",
@@ -85,7 +85,7 @@
     },
     {
       "name": "jianjian_ai_deleted",
-      "value": "AI configuration deleted"
+      "value": "token configuration deleted"
     },
     {
       "name": "jianjian_ai_address",
@@ -137,7 +137,7 @@
     },
     {
       "name": "jianjian_ai_saved",
-      "value": "AI configuration saved"
+      "value": "token configuration saved"
     },
     {
       "name": "jianjian_ai_clear",
@@ -149,7 +149,7 @@
     },
     {
       "name": "jianjian_ai_cleared",
-      "value": "AI configuration cleared"
+      "value": "token configuration cleared"
     },
     {
       "name": "jianjian_ai_privacy",
@@ -337,7 +337,7 @@
     },
     {
       "name": "jianjian_chat_clear_confirm",
-      "value": "Clear the chat history saved locally for the current session? Sessions and AI configurations from other books are retained."
+      "value": "Clear the chat history saved locally for the current session? Sessions and token configurations from other books are retained."
     },
     {
       "name": "jianjian_chat_save_failed",

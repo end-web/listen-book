@@ -18,7 +18,7 @@ export struct ReaderNativeSelectionMenu {
       onPrepareMenu: (items: TextMenuItem[]): TextMenuItem[] => ReaderSelectionMenu.items(true, items),
       onMenuItemClick: (item: TextMenuItem): boolean => {
         if (item.id.equals(TextMenuItemId.SELECT_ALL) || ReaderSelectionMenu.isReaderAction(item.id)) {
-          // 全选交给正文，不能选中菜单锚点用于隔离系统手柄的前置换行。
+          // 全选交给正文，菜单锚点仅承载当前所选原文。
           this.onAction(item.id);
           return true;
         }
@@ -30,16 +30,17 @@ export struct ReaderNativeSelectionMenu {
   }
 
   build() {
-    Text('\n' + this.text)
+    Scroll() {
+    Text(this.text)
       // 透明的菜单锚点只承载所选原文，正文仍由测量后的 Paragraph 绘制。
-      // 选区手柄由正文绘制；裁剪锚点使系统手柄的完整高度落在可见区域外。
-      // caretColor 只能隐藏外圈，不能隐藏系统固定的白色内圈。
-      .width('100%').height(1).fontSize(16).lineHeight(16).clip(true).fontColor(Color.Transparent)
-      // 禁止默认垂直居中把第二行的系统手柄移回这 1vp 的可见区域。
+      // 视口保留选区内部的 1vp 区域，两端系统手柄落在裁剪区域外。
+      .width(32)
+      .fontSize(16).lineHeight(16).clip(true).fontColor(Color.Transparent)
       .align(Alignment.TopStart)
+      .translate({ x: -2 })
       .caretColor(Color.Transparent).selectedBackgroundColor(Color.Transparent)
       .copyOption(CopyOptions.LocalDevice).textSelectable(TextSelectableMode.SELECTABLE_FOCUSABLE)
-      .selection(this.selectionEnd > 0 ? 1 : -1, this.selectionEnd > 0 ? this.selectionEnd + 1 : -1)
+      .selection(this.selectionEnd > 0 ? 0 : -1, this.selectionEnd)
       .editMenuOptions(this.menuOptions()).draggable(false)
       .hitTestBehavior(HitTestMode.None).accessibilityLevel('no')
       .onAreaChange((): void => {
@@ -50,5 +51,9 @@ export struct ReaderNativeSelectionMenu {
           this.selectionEnd = this.text.length;
         }, 0);
       })
+    }
+    .width(1).height(1).clip(true)
+    .scrollable(ScrollDirection.None).scrollBar(BarState.Off)
+    .hitTestBehavior(HitTestMode.None).accessibilityLevel('no')
   }
 }

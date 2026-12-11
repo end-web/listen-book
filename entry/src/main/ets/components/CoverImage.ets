@@ -306,7 +306,7 @@ export struct CoverImage {
           LocalBookCover({ title: this.title, author: this.author, imgWidth: this.displayWidth(),
             imgHeight: this.imgHeight, useFixedHeight: this.useFixedHeight,
             aspectRatioValue: this.displayRatio(), radius: this.radius,
-            themedDecoration: false, themeBundleId: this.themeBundleId })
+            themedDecoration: false, themeBundleId: this.themeBundleId, eagerLoad: this.eagerLoad })
         } else {
           this.placeholderImage()
         }

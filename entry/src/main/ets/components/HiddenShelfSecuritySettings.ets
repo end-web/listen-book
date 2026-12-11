@@ -192,9 +192,10 @@ export struct HiddenShelfSecuritySettings {
               selected: this.selectedMode,
               onSelect: (index: number): void => this.selectMode(index)
             }).enabled(!this.passwordForm.busy && !this.editing).id('settings-hidden-shelf-mode')
-          }.width('100%').constraintSize({ minHeight: 44 })
+          }.width('100%').constraintSize({ minHeight: 48 })
         }
-      }.width('100%').padding(AppSpace.Md).alignItems(HorizontalAlign.Start)
+      }.width('100%').padding({ left: AppSpace.Md, right: AppSpace.Xs, top: AppSpace.Xs, bottom: AppSpace.Xs })
+        .constraintSize({ minHeight: 56 }).alignItems(HorizontalAlign.Start)
         .backgroundColor(SecondaryPageTheme.surface()).borderRadius(AppRadius.Lg)
     }.width('100%').alignItems(HorizontalAlign.Start).id('settings-hidden-shelf-security')
   }

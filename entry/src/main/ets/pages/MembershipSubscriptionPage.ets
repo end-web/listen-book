@@ -243,6 +243,8 @@ export struct MembershipSubscriptionPage {
           $r('app.string.membership_comparison_unavailable'), $r('app.string.membership_comparison_available'))
         this.benefitRow($r('app.string.membership_feature_subtitles'),
           $r('app.string.membership_comparison_unavailable'), $r('app.string.membership_comparison_available'))
+        this.benefitRow($r('app.string.jianjian_settings_title'),
+          $r('app.string.membership_comparison_unavailable'), $r('app.string.membership_comparison_available'))
         this.benefitRow($r('app.string.desktop_lyric_title'),
           $r('app.string.membership_comparison_unavailable'), $r('app.string.membership_comparison_available'))
         this.benefitRow($r('app.string.membership_feature_icon'),

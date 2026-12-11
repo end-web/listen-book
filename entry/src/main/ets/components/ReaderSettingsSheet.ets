@@ -341,6 +341,7 @@ export struct ReaderSettingsSheet {
   @Param tapBottomPercent: number = 33;
   @Param showChapterBar: boolean = true;
   @Param showBrightnessBar: boolean = true;
+  @Param showParagraphComments: boolean = true;
   @Param showHeader: boolean = true;
   @Param cornerLayout: string = ReaderCornerLayout.DEFAULT;
   @Event onCornerChange: (corner: number, content: number) => void = () => {};
@@ -674,6 +675,12 @@ export struct ReaderSettingsSheet {
 
   @Builder
   buildHeaderSection() {
+    ReaderSettingCard({ compact: true, title: $r('app.string.reader_paragraph_comment_icons'), inline: true }) {
+      Toggle({ type: ToggleType.Switch, isOn: this.showParagraphComments }).selectedColor(AppColor.Brand)
+        .accessibilityText($r('app.string.reader_paragraph_comment_icons'))
+        .id('reader-paragraph-comment-icons')
+        .onChange((enabled: boolean): void => this.onChromeChange('showParagraphComments', enabled))
+    }
     ReaderSettingCard({ compact: true, title: $r('app.string.reader_show_brightness_bar'), inline: true }) {
       Toggle({ type: ToggleType.Switch, isOn: this.showBrightnessBar }).selectedColor(AppColor.Brand)
         .onChange((enabled: boolean): void => this.onChromeChange('showBrightnessBar', enabled))

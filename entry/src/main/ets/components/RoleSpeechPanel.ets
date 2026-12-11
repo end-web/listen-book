@@ -550,7 +550,7 @@ export struct RoleSpeechPanel {
       }
     }.layoutWeight(1).width('100%').scrollBar(BarState.Off)
       // 安全区留白随列表滚动，保持视口延伸到底部。
-      .contentStartOffset(this.embedded ? 0 : this.topInset + AppSpace.Xs)
+      .contentStartOffset(0)
       .contentEndOffset(this.bottomInset + AppSpace.Sm)
   }
 
@@ -650,7 +650,7 @@ export struct RoleSpeechPanel {
       }
     }.width('100%').height('100%').constraintSize({ maxWidth: 760 })
       .padding({ left: AppSpace.Md, right: AppSpace.Md,
-        top: this.embedded || this.editing || !this.ready ? this.topInset + AppSpace.Xs : 0 })
+        top: this.topInset + AppSpace.Xs })
       .backgroundColor(Color.Transparent).id('role-speech-panel')
   }
 }

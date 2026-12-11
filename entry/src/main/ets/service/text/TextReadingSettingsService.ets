@@ -106,6 +106,7 @@ export class TextReadingSettingsService {
     result.tapBottomPercent = ReaderTapPolicy.percent(typeof tapBottomPercent === 'number' ? tapBottomPercent : 33, result.tapTopPercent);
     result.showChapterBar = store.getSync('showChapterBar', true) !== false;
     result.showBrightnessBar = store.getSync('showBrightnessBar', true) !== false;
+    result.showParagraphComments = store.getSync('showParagraphComments', true) !== false;
     const brightness = store.getSync('reader_brightness', -1);
     result.brightness = TextReadingSettings.normalizeBrightness(typeof brightness === 'number' ? brightness : -1);
     result.showHeader = store.getSync('showHeader', true) !== false;
@@ -220,6 +221,7 @@ export class TextReadingSettingsService {
     store.putSync('tapBottomPercent', settings.tapBottomPercent);
     store.putSync('showChapterBar', settings.showChapterBar);
     store.putSync('showBrightnessBar', settings.showBrightnessBar);
+    store.putSync('showParagraphComments', settings.showParagraphComments);
     store.putSync('reader_brightness', TextReadingSettings.normalizeBrightness(settings.brightness));
     store.putSync('bodyColor', TextReadingSettings.normalizeDialogueHighlightColor(settings.bodyColor));
     store.putSync('headerStyle', JSON.stringify(ReaderRegionStyle.normalize(settings.headerStyle)));

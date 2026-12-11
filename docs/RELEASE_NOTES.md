@@ -1,3 +1,24 @@
+# 1.1.41 更新日志（2026-12-11）
+
+本次更新聚焦阅读设置、会员入口、界面文案与主题书封转场。
+
+1. 阅读页面的设置新增“段评图标”开关，支持显示或隐藏段尾图标，保存本机偏好。
+2. 简简配置纳入会员权益，词元配置入口与会员开通跳转统一整理。
+3. 模型管理更名为“本地模型管理”，字幕、多角色朗读、多章预识别及会员能力统一采用“智能”文案，桌面文字统一称为“桌面字幕”。
+4. 优化隐藏书架“解锁方式”的紧凑布局，完善阅读文字选区与角色面板交互。
+5. 修复主题默认书封打开书籍时的浅色闪帧，保留现有翻书动画。
+6. 移除朗读与音色试听的音频合成提示，保留角色智能分析的文本生成说明。
+
+## 发布配置
+
+- 版本代码：1051001，构建号：1；采用 Release SDK 26.0.0.105、现有发布签名及会员购买配置。
+- 邀测与正式版共用发布签名 APP；邀测绑定全部现有测试组，开启平台发布通知，关闭上架自检及自检报告通知，即刻生效，测试期为 7 天。
+- 当前应用代码、资源与文档一并提交，设计素材与历史截图继续保留本地。
+- 发布归档目录：`artifacts/releases/1.1.41-1051001/`。
+- 发布流程参考本轮已读取的在线 [发布技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/SKILL.md)、[邀测流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/scene/inviteTest.md)、[正式发布流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/scene/launch.md)与对应版本接口说明。
+
+---
+
 # 1.1.40 更新日志（2026-12-10）
 
 本次更新聚焦书单迁移、封面主题、失效书源换源及生成合成内容标识。

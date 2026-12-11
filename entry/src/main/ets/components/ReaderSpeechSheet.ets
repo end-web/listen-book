@@ -98,10 +98,6 @@ export struct ReaderSpeechSheet {
     Scroll() {
       Column({ space: 18 }) {
         this.extraContent()
-        if (!this.readingOnly) {
-          Text($r('app.string.ai_synthesized_audio_notice')).fontSize(13).fontColor($r('sys.color.font_primary'))
-            .width('100%').id('reader-speech-ai-content-label')
-        }
         if (!this.embedded) {
         Row() {
           Text(this.readingOnly ? $r('app.string.reader_speech_display') :

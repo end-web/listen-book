@@ -250,7 +250,7 @@
     },
     {
       "name": "desktop_lyric_title",
-      "value": "Desktop lyrics"
+      "value": "desktop subtitles"
     },
     {
       "name": "desktop_lyric_show",
@@ -258,7 +258,7 @@
     },
     {
       "name": "desktop_lyric_hide",
-      "value": "Hide desktop lyrics"
+      "value": "Hide desktop subtitles"
     },
     {
       "name": "desktop_lyric_lock",
@@ -270,15 +270,15 @@
     },
     {
       "name": "desktop_lyric_unsupported",
-      "value": "The current device does not support desktop lyrics"
+      "value": "The current device does not support desktop subtitles"
     },
     {
       "name": "desktop_lyric_failed",
-      "value": "Desktop lyrics setting failed, please try again"
+      "value": "desktop subtitles setting failed, please try again"
     },
     {
       "name": "desktop_lyric_needs_model",
-      "value": "Please import the AI subtitle model package in the model management of settings"
+      "value": "Please import the Smart subtitle model package in the local model management of settings"
     },
     {
       "name": "reader_auto_page_title",
@@ -5082,7 +5082,7 @@
     },
     {
       "name": "tts_custom_hint",
-      "value": "Import up to 50 web TTS JSON files at a time. For offline sounds, please first go to \"My → Model Management\" to import the local TTS model package. After importing, you can select it here, and it can also be used for multi-character reading."
+      "value": "Import up to 50 web TTS JSON files at a time. For offline sounds, please first go to \"My → Local Model Management\" to import the local TTS model package. After importing, you can select it here, and it can also be used for multi-character reading."
     },
     {
       "name": "tts_custom_import_success",
@@ -5930,15 +5930,15 @@
     },
     {
       "name": "membership_feature_color",
-      "value": "AI coloring"
+      "value": "Smart coloring"
     },
     {
       "name": "membership_feature_translate",
-      "value": "AI translation"
+      "value": "Smart translation"
     },
     {
       "name": "membership_feature_upscale",
-      "value": "AI super score"
+      "value": "Smart super score"
     },
     {
       "name": "membership_feature_icon",
@@ -5978,7 +5978,7 @@
     },
     {
       "name": "membership_benefit_short",
-      "value": "AI coloring / translation / super score / subtitles · Desktop lyrics · Icons and themes · Automatic cloud backup · Early adopter features · Dedicated customer service"
+      "value": "Smart coloring / translation / super score / subtitles · desktop subtitles · Icons and themes · Automatic cloud backup · Early adopter features · Dedicated customer service"
     },
     {
       "name": "membership_details",
@@ -6046,7 +6046,7 @@
     },
     {
       "name": "membership_benefit",
-      "value": "Members enjoy AI coloring, AI translation, AI super score, audiobook AI subtitles, desktop lyrics, all member icons, exclusive themes, automatic cloud backup, early adopter features and dedicated customer service. \n Non-members can use default icons, basic themes and manual cloud backup. All users can set 1–12 search concurrency, default is 3. The original interface color scheme, reader themes, reading and listening to books, and unlimited import of custom sources remain free. \n icon switching and AI capabilities require system and device support; automatic cloud backup requires logging in to a Huawei account and opening available cloud space, and is performed during application use."
+      "value": "Members enjoy Smart coloring, Smart translation, Smart super score, audiobook Smart subtitles, desktop subtitles, all member icons, exclusive themes, automatic cloud backup, early adopter features and dedicated customer service. \n Non-members can use default icons, basic themes and manual cloud backup. All users can set 1–12 search concurrency, default is 3. The original interface color scheme, reader themes, reading and listening to books, and unlimited import of custom sources remain free. \n icon switching and Smart capabilities require system and device support; automatic cloud backup requires logging in to a Huawei account and opening available cloud space, and is performed during application use."
     },
     {
       "name": "membership_month",
@@ -6110,7 +6110,7 @@
     },
     {
       "name": "membership_terms",
-      "value": "Member purchase and automatic renewal instructions \n Lifetime membership is a one-time purchase of non-consumable goods. The rights are valid for a long time and will not be automatically renewed; the rights will be terminated after refund or cancellation. Purchasing a lifetime membership will not automatically cancel existing monthly or annual subscriptions. Please go to \"Manage Subscriptions\" to close the original subscription renewal. \n Monthly and annual membership: The subscription fee is paid by Huawei and is automatically renewed according to the selected monthly or annual cycle. Please cancel through \"Manage Subscription\" before the end of the current period. The cancellation deadline and deduction rules displayed on Huawei's page shall prevail. After cancellation, the rights and interests within the paid period will continue to be valid. Monthly members can choose annual package upgrades, and Huawei will handle subscription changes for the same group. The actual deductions, remaining rights processing, and effective time are subject to Huawei's confirmation page. If it takes effect in the next period, the current monthly benefits will continue to be valid, and annual reservation reminders will be displayed, so there is no need to make repeated purchases. \n membership benefits include automatic cloud backup and cycle settings, all member desktop icons and subsequent official skins, AI covers and comic super scores, audiobook AI subtitles, desktop lyrics, comic AI coloring and exclusive customer service support. Icon switching requires a system that supports this function; automatic backup requires logging in to a Huawei account and opening available cloud space. It is executed while the application is in use and does not provide real-time two-way synchronization. All users can import an unlimited number of custom sources and set 1–12 search concurrency, and non-members can also perform manual cloud backup. The default icons, original interface colors, reader themes and reading and listening functions remain free. After the \n membership expires or the rights are invalidated due to refund, automatic backup, AI super score, AI coloring, AI subtitles and desktop lyrics will be stopped, and the default icon will be restored during online verification. Members can restore their Huawei account with the system at the time of purchase. After reinstalling or switching accounts, please connect to the Internet to resume purchases. The existing icon will be retained when the Internet is temporarily unavailable. New members need to verify their valid rights and interests."
+      "value": "Member purchase and automatic renewal instructions \n Lifetime membership is a one-time purchase of non-consumable goods. The rights are valid for a long time and will not be automatically renewed; the rights will be terminated after refund or cancellation. Purchasing a lifetime membership will not automatically cancel existing monthly or annual subscriptions. Please go to \"Manage Subscriptions\" to close the original subscription renewal. \n Monthly and annual membership: The subscription fee is paid by Huawei and is automatically renewed according to the selected monthly or annual cycle. Please cancel through \"Manage Subscription\" before the end of the current period. The cancellation deadline and deduction rules displayed on Huawei's page shall prevail. After cancellation, the rights and interests within the paid period will continue to be valid. Monthly members can choose annual package upgrades, and Huawei will handle subscription changes for the same group. The actual deductions, remaining rights processing, and effective time are subject to Huawei's confirmation page. If it takes effect in the next period, the current monthly benefits will continue to be valid, and annual reservation reminders will be displayed, so there is no need to make repeated purchases. \n membership benefits include automatic cloud backup and cycle settings, all member desktop icons and subsequent official skins, Smart covers and comic super scores, audiobook Smart subtitles, desktop subtitles, comic Smart coloring and exclusive customer service support. Icon switching requires a system that supports this function; automatic backup requires logging in to a Huawei account and opening available cloud space. It is executed while the application is in use and does not provide real-time two-way synchronization. All users can import an unlimited number of custom sources and set 1–12 search concurrency, and non-members can also perform manual cloud backup. The default icons, original interface colors, reader themes and reading and listening functions remain free. After the \n membership expires or the rights are invalidated due to refund, automatic backup, Smart super score, Smart coloring, Smart subtitles and desktop subtitles will be stopped, and the default icon will be restored during online verification. Members can restore their Huawei account with the system at the time of purchase. After reinstalling or switching accounts, please connect to the Internet to resume purchases. The existing icon will be retained when the Internet is temporarily unavailable. New members need to verify their valid rights and interests."
     },
     {
       "name": "membership_consent",
@@ -7674,7 +7674,7 @@
     },
     {
       "name": "subtitle_switch_text",
-      "value": "AI subtitles · VIP"
+      "value": "Smart subtitles · VIP"
     },
     {
       "name": "subtitle_mode_save_failed",
@@ -7682,7 +7682,7 @@
     },
     {
       "name": "subtitle_model_prompt",
-      "value": "Please import the AI subtitle model package first, which includes speech recognition and punctuation recovery models. The audio will not be uploaded."
+      "value": "Please import the Smart subtitle model package first, which includes speech recognition and punctuation recovery models. The audio will not be uploaded."
     },
     {
       "name": "subtitle_download_model",
@@ -7858,15 +7858,15 @@
     },
     {
       "name": "membership_feature_subtitles",
-      "value": "AI subtitles"
+      "value": "Smart subtitles"
     },
     {
       "name": "subtitle_vip_required",
-      "value": "AI subtitles are a membership function, please activate membership first"
+      "value": "Smart subtitles are a membership function, please activate membership first"
     },
     {
       "name": "desktop_lyric_vip_required",
-      "value": "Desktop lyrics are a member function, please activate the membership first"
+      "value": "desktop subtitles are a member function, please activate the membership first"
     },
     {
       "name": "ranking_board_order_title",
@@ -8462,7 +8462,7 @@
     },
     {
       "name": "tts_role_preload_title",
-      "value": "AI multi-chapter pre-recognition"
+      "value": "Smart multi-chapter pre-recognition"
     },
     {
       "name": "tts_role_preload_chapters",
@@ -8470,7 +8470,7 @@
     },
     {
       "name": "tts_role_preload_hint",
-      "value": "Used for AI multi-character reading, it is enabled by default and recognizes 3 chapters in advance, and can be adjusted to 1–10 chapters. During playback, subsequent characters and dialogues are identified in chapter order. Existing characters reuse their voices, new characters are dubbed in advance, and they can be completed after changing chapters. After closing, only the current chapter will be recognized. The more chapters there are, the more text is sent to the configured AI service in advance. Audio continues to be prepared as is, with local sounds targeting a playable duration of around 15 seconds."
+      "value": "Used for Smart multi-character reading, it is enabled by default and recognizes 3 chapters in advance, and can be adjusted to 1–10 chapters. During playback, subsequent characters and dialogues are identified in chapter order. Existing characters reuse their voices, new characters are dubbed in advance, and they can be completed after changing chapters. After closing, only the current chapter will be recognized. The more chapters there are, the more text is sent to the configured AI service in advance. Audio continues to be prepared as is, with local sounds targeting a playable duration of around 15 seconds."
     },
     {
       "name": "tts_synthesis_length_group",
@@ -8658,7 +8658,7 @@
     },
     {
       "name": "role_speech_title",
-      "value": "AI multi-character reading"
+      "value": "Smart multi-character reading"
     },
     {
       "name": "role_speech_experimental",
@@ -8670,7 +8670,7 @@
     },
     {
       "name": "role_speech_enable",
-      "value": "Enable AI multi-character reading"
+      "value": "Enable Smart multi-character reading"
     },
     {
       "name": "role_speech_hint",
@@ -8682,7 +8682,7 @@
     },
     {
       "name": "role_speech_description",
-      "value": "Applicable to all text books when enabled. Before broadcasting, identify the dialogue of the characters in the current chapter and prepare the voices of the confirmed segments simultaneously. The first preparation requires waiting, and the next entire chapter will be recognized in advance during playback. \n\n character recognition reuses the saved AI configuration, and the chapter dialogue, context and voice selection data will be sent to the AI ​​service; the voice production continues to use the existing reading settings. \n\n characters and voice assignments are saved by book. Existing characters inherit valid voices, and new characters match the enabled voices based on gender, hearing age, and voice. Click on the recognized book to adjust the narration, default dialogue and character voice. After listening, confirm and save. Dialogue whose identity is yet to be confirmed uses the default dialogue voice."
+      "value": "Applicable to all text books when enabled. Before broadcasting, identify the dialogue of the characters in the current chapter and prepare the voices of the confirmed segments simultaneously. The first preparation requires waiting, and the next entire chapter will be recognized in advance during playback. \n\n character recognition reuses the saved token configuration, and the chapter dialogue, context and voice selection data will be sent to the AI ​​service; the voice production continues to use the existing reading settings. \n\n characters and voice assignments are saved by book. Existing characters inherit valid voices, and new characters match the enabled voices based on gender, hearing age, and voice. Click on the recognized book to adjust the narration, default dialogue and character voice. After listening, confirm and save. Dialogue whose identity is yet to be confirmed uses the default dialogue voice."
     },
     {
       "name": "role_saved_books",
@@ -8722,7 +8722,7 @@
     },
     {
       "name": "role_book_hint",
-      "value": "AI recognizes characters as they are read aloud, and matches voices based on character characteristics and voice information. You can also manually select or re-dub. Character voices are saved by book. Recognition uses a saved AI configuration and sends the current dialogue, context, and voice selection data to the service; voicing inherits existing reading settings."
+      "value": "AI recognizes characters as they are read aloud, and matches voices based on character characteristics and voice information. You can also manually select or re-dub. Character voices are saved by book. Recognition uses a saved token configuration and sends the current dialogue, context, and voice selection data to the service; voicing inherits existing reading settings."
     },
     {
       "name": "role_narrator",
@@ -8790,7 +8790,7 @@
     },
     {
       "name": "role_prepare_hint",
-      "value": "Please complete your existing AI configuration first. The character recognition uses the selected model, and the voice inherits the voice you have added."
+      "value": "Please complete your existing token configuration first. The character recognition uses the selected model, and the voice inherits the voice you have added."
     },
     {
       "name": "role_prepare_action",
@@ -9134,7 +9134,7 @@
     },
     {
       "name": "model_pack_manage",
-      "value": "Model management"
+      "value": "Local model management"
     },
     {
       "name": "model_pack_color",
@@ -9142,7 +9142,7 @@
     },
     {
       "name": "model_pack_subtitle",
-      "value": "AI subtitles"
+      "value": "Smart subtitles"
     },
     {
       "name": "model_pack_color_hint",
@@ -9158,7 +9158,7 @@
     },
     {
       "name": "model_pack_color_required",
-      "value": "The comic model has not been completely installed or is being managed. Please import the matching encrypted model package in model management before starting coloring."
+      "value": "The comic model has not been completely installed or is being managed. Please import the matching encrypted model package in local model management before starting coloring."
     },
     {
       "name": "model_pack_missing",
@@ -9198,7 +9198,7 @@
     },
     {
       "name": "model_pack_help",
-      "value": "For comic coloring, please choose the matching .jtmodel, and for AI subtitles, please choose the matching ZIP; local TTS can directly import the corresponding official .tar.bz2, and Kokoro is also compatible with existing supporting ZIPs. The comic picture plug-in imports the corresponding .jtplugin here and turns on the switch. AI multi-character reading reuses existing AI configurations. Models are imported individually by users and can be used independently for normal reading and playback. Comic translation language packs are downloaded on demand upon first use."
+      "value": "For comic coloring, please choose the matching .jtmodel, and for Smart subtitles, please choose the matching ZIP; local TTS can directly import the corresponding official .tar.bz2, and Kokoro is also compatible with existing supporting ZIPs. The comic picture plug-in imports the corresponding .jtplugin here and turns on the switch. Smart multi-character reading reuses existing token configurations. Models are imported individually by users and can be used independently for normal reading and playback. Comic translation language packs are downloaded on demand upon first use."
     },
     {
       "name": "model_pack_space",
@@ -9866,7 +9866,7 @@
     },
     {
       "name": "role_ai_configure",
-      "value": "Go to AI configuration"
+      "value": "Go to token configuration"
     },
     {
       "name": "role_ai_model",
@@ -9874,11 +9874,11 @@
     },
     {
       "name": "role_ai_config_error",
-      "value": "Please enable role recognition after completing the AI configuration"
+      "value": "Please enable role recognition after completing the token configuration"
     },
     {
       "name": "plugin_management",
-      "value": "Model management"
+      "value": "Local model management"
     },
     {
       "name": "comic_plugin_description",
@@ -10110,7 +10110,7 @@
     },
     {
       "name": "shengqiao_enable_required",
-      "value": "Please enable sound bridge in model management"
+      "value": "Please enable sound bridge in local model management"
     },
     {
       "name": "shengqiao_audio_error",
@@ -10247,6 +10247,10 @@
     {
       "name": "shelf_security_face_unlock",
       "value": "Face unlock"
+    },
+    {
+      "name": "reader_paragraph_comment_icons",
+      "value": "Paragraph comment icons"
     }
   ]
 }
