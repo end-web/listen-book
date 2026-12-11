@@ -65,6 +65,7 @@ export struct CoverImage {
   @Param highPriority: boolean = true;
   /** 固定播放栏不依赖滚动可见性回调，挂载和回前台即可加载。 */
   @Param eagerLoad: boolean = false;
+  @Param placeholderTextWidth: number | undefined = undefined;
   @Event onImageSize: (url: string, width: number, height: number) => void = () => {};
   @Event onImageReady: (url: string) => void = () => {};
 
@@ -306,7 +307,8 @@ export struct CoverImage {
           LocalBookCover({ title: this.title, author: this.author, imgWidth: this.displayWidth(),
             imgHeight: this.imgHeight, useFixedHeight: this.useFixedHeight,
             aspectRatioValue: this.displayRatio(), radius: this.radius,
-            themedDecoration: false, themeBundleId: this.themeBundleId, eagerLoad: this.eagerLoad })
+            themedDecoration: false, themeBundleId: this.themeBundleId, eagerLoad: this.eagerLoad,
+            textLayoutWidth: this.placeholderTextWidth })
         } else {
           this.placeholderImage()
         }

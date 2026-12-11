@@ -4,6 +4,7 @@ import { ThemePageBackdrop } from '../model/ThemeDocument';
 export struct ThemeBackdropComponent {
   @Param backdrop: ThemePageBackdrop = new ThemePageBackdrop();
   @Param night: boolean = false;
+  @Param eagerLoad: boolean = false;
   @Local viewportWidth: number = 1;
   @Local viewportHeight: number = 1;
   @Local sourceWidth: number = 1;
@@ -23,6 +24,7 @@ export struct ThemeBackdropComponent {
     Stack({ alignContent: Alignment.TopStart }) {
       if (this.backdrop.mode === 'image' && this.backdrop.image.length > 0) {
         Image(this.backdrop.image).width(this.imageWidth()).height(this.imageHeight()).objectFit(ImageFit.Fill)
+          .syncLoad(this.eagerLoad)
           .position({ x: (this.viewportWidth - this.imageWidth()) * this.backdrop.positionX / 100,
             y: (this.viewportHeight - this.imageHeight()) * this.backdrop.positionY / 100 })
           .blur(this.backdrop.blur)

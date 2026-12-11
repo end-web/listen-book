@@ -15,6 +15,7 @@ export struct PhysicalBookCover {
   @Param imgHeight: Length = 0;
   @Param useFixedHeight: boolean = false;
   @Param eagerLoad: boolean = false;
+  @Param fixedPlaceholderTextLayout: boolean = false;
   @Param antialiasEdges: boolean = false;
   @Param interpolationQuality: ImageInterpolation = ImageInterpolation.Medium;
   @Param showImage: boolean = true;
@@ -38,6 +39,8 @@ export struct PhysicalBookCover {
         localPlaceholder: this.localPlaceholder || this.url.length === 0,
         imgWidth: '100%', imgHeight: '100%', useFixedHeight: true,
         radius: 0, themedDecoration: false, imageFit: ImageFit.Cover,
+        placeholderTextWidth: this.fixedPlaceholderTextLayout && typeof this.imgWidth === 'number' ?
+          this.imgWidth - PAPER_EDGE_WIDTH : undefined,
         eagerLoad: this.eagerLoad, antialiasEdges: this.antialiasEdges,
         interpolationQuality: this.interpolationQuality })
     }

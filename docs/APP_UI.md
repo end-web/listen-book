@@ -1,5 +1,11 @@
 # 简听当前交互说明
 
+2026-12-11：书架搜索后的分组弹层直接复用入口筛选书单，并携带当前搜索条件；弹层刷新继续使用该条件，分组名匹配时沿用入口的整组展示语义。返回书架保留搜索词。搜索字段按实际检索需要转换大小写，空关键词直接通过，减少冷启动和分组打开时的同步处理。
+
+三个搜索传递相关文件 ArkTS 检查零错误，保留既有警告；Release SDK Debug 构建通过，耗时 1 分 3.273 秒，已覆盖安装并启动到 Mate 80。搜索分组交互核验等待设备前台回到简听。
+
+分组面板入场完成后挂载内容，首行布局提交后隐藏加载层，再逐行补齐前四行，其余沿用批量追加；进度整理随后执行。∞ 加载使用 Animator 驱动，颜色沿用 AppColor.Brand，主题背景持续显示。Mate 80 冷启动进入书架、打开全部书籍的连续画面已观察到加载衔接书卡、主题背景保留；截图采样覆盖约 270～300ms 间隔，动画逐帧流畅度仍以实机观感为准。
+
 2026-12-11：主题默认书封在开书转场中沿用现有 `eagerLoad` 参数，同步加载本地主题底图，首帧直接显示主题封面与书名作者，保留现有翻书动画。朗读播放页、阅读页活动朗读、朗读设置、音色管理试听和声桥调试试听移除音频合成提示；多角色面板保留角色智能分析生成提示，中英文资源同步调整。
 
 实现依据本轮已读取的在线 [ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)、[导航转场技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-navigation-transition/SKILL.md)及 [Image.syncLoad 文档](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/ts-basic-components-image)。本机 Release SDK 声明确认该接口始于 API 8，适用于项目 API 20 起的范围。
@@ -233,6 +239,14 @@ API 21 及以上的普通有声书播放页顶部提供喇叭图标，与右侧�
 最近阅听最多三张卡片的封面使用主动加载：挂载及回前台即进入共用封面队列，右侧预览不依赖 Swiper 的可见性回调。冷启动优先复用 source_covers 磁盘缓存，命中时不重新下载；普通长列表仍按可见性懒加载。2026-11-17 真机结束进程后冷启动，未滑动轮播时已确认右侧下一张真实封面显示；主动加载生命周期与磁盘缓存重启回归通过。
 
 ## 书架、播放器与阅读设置动效
+
+2026-12-11：本轮五个 ArkTS 文件静态检查为零错误，语法扫描为零项；Release SDK 26.0.0.105 的 Debug HAP 增量构建通过，耗时 1 分 9.412 秒。已覆盖安装并启动到 HUAWEI Mate 80，实机界面树确认两本书的分组、书名与章节数量正常展示。主题背景首帧和 ∞ 循环动画的动态效果待实机画面确认。Context7 连接失败，接口依据为已读在线指南、项目既有实现及本机 SDK 声明。
+
+分组点击优先创建弹框外壳、书架主题背景和共用主题色加载图标，380ms 入场动画完成后挂载列表；首屏搜索数据仅整理当前组书籍。弹框为主题套装、页面自选图片及通用自选图片透传 `eagerLoad`，同步加载本地背景；背景节点贯穿加载与书籍展示。完整收藏元数据供点击“＋”时选书，普通关闭沿用父书架已有数据，实际收藏与分组变化通过既有事件刷新。共用 ∞ 图标在首帧后显式启动两秒线性循环，沿用 `AppColor.Brand` 动态主题色。进入时序参考已读取的 [ArkUI 生命周期性能指导](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-performance-analysis/references/startup/lifecycle-work.md)、[分阶段展示指导](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-performance-analysis/references/startup/staged-display.md)与 [动画时序指导](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-performance-analysis/references/animation/animateTo-patterns.md)。本机 Release SDK 声明确认 `Image.syncLoad` 始于 API 8，覆盖项目 API 20 起的范围。
+
+2026-12-11：分组弹层直接接收书房已准备的书单、来源名称与当前组进度，首屏直接将当前组书籍交给懒加载列表后结束加载状态；后续章节整理、音频进度和文字／漫画进度读取限定在当前组。列表数据源通过 `@Monitor('filteredShelfBooks')` 跟随实际筛选结果更新，衔接 `@Computed` 的下一帧缓存刷新。完整收藏元数据继续供分组加书与批量操作使用。首次准备数据期间，在内容区居中显示共用 `InfinityLoadingIndicator`，沿用 `AppColor.Brand` 跟随当前主题或自选强调色。状态同步参考已读取的 [OpenHarmony 计算属性文档](https://raw.gitcode.com/openharmony/docs/raw/master/zh-cn/application-dev/ui/state-management/arkts-new-computed.md)，静态检查与构建流程参考在线 [ArkTS 语法检查技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)。
+
+2026-12-11：书架搜索输入即时显示，连续输入停顿 150ms 后统一检索；清空输入和点击搜索立即生效。书名、作者、朗读者、隐藏状态与分组随书单更新时集中整理，书房与列表共用检索数据；列表、空结果提示及批量操作数量复用缓存的筛选结果。原有类型、连载状态、分组与书籍顺序继续沿用，书房保留分组名检索。实现参考在线 [ArkUI 性能分析](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-performance-analysis/SKILL.md)、[ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)及其 [编译规范](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/references/core-traps.md)。
 
 2026-12-04：新增书房概览显隐按钮及 -5～10 的电子书字距设置。实现参考在线 [ArkUI 开发技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/SKILL.md)及其 [ArkTS 语法指导](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/references/quick-rules/00-arkts-syntax.md)、[V2 状态指导](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkui/hmos-arkui-develop-skill/references/quick-rules/05-state.md)。Release SDK 26.0.0.105 的 Debug HAP 构建通过；独立 ArkTS 检查服务待初始化，完整构建完成语法与资源编译。实机显隐切换、重启保留及负数字距阅读排版待验证。
 

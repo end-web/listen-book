@@ -5,7 +5,8 @@ import { ShelfCollectionView } from '../components/ShelfCollectionView';
 import { ReadingJourneyService, ReadingJourneySummary } from '../service/ReadingJourneyService';
 import { FrostedPageHeader } from '../components/FrostedPageHeader';
 import { ShelfCollectionBookPicker } from '../components/ShelfCollectionBookPicker';
-import { ShelfCollectionData, ShelfCollectionGroup, ShelfCollectionRoute, ShelfRecentBook } from '../model/ShelfCollection';
+import { ShelfCollectionData, ShelfCollectionGroup, ShelfCollectionInitialData, ShelfCollectionRoute, ShelfRecentBook } from '../model/ShelfCollection';
+import { ShelfSearchEntry } from '../model/ShelfSearchEntry';
 import { GeneralSettings } from '../model/GeneralSettings';
 import { HiddenShelfLockMode, HiddenShelfSecurityService, HiddenShelfSecurityState } from '../service/HiddenShelfSecurityService';
 import { HiddenShelfPasswordDialog, HiddenShelfPasswordFormState, hiddenShelfPasswordDialogOptions } from '../components/HiddenShelfPasswordDialog';
@@ -77,6 +78,10 @@ const MINI_TITLE_BAR_HEIGHT: number = 56;
 const SHELF_FILTER_TOP_OFFSET: number = MINI_TITLE_BAR_HEIGHT;
 const SHELF_FILTER_ROW_HEIGHT: number = 48;
 const SHELF_SEARCH_ROW_HEIGHT: number = 50;
+const SHELF_SEARCH_DELAY_MS: number = 150;
+const SHELF_PROGRESS_BATCH_SIZE: number = 16;
+const COLLECTION_FIRST_ROWS: number = 1;
+const COLLECTION_BOOK_BATCH_SIZE: number = 24;
 const SHELF_CONTENT_GAP: number = 12;
 const SHELF_SEARCH_GEOMETRY_ID: string = 'shelf-search-morph';
 const SHELF_BATCH_ACTIONS_GAP: number = 8;
@@ -168,6 +173,7 @@ export struct FavoritePage {
   @Local historyMap: Record<string, PlayHistoryItem> = {};
   @Local chapterIdxMap: Record<string, number> = {};
   @Local loading: boolean = true;
+  @Local shelfResultCount: number = 0;
   @Local resolvingTocId: string = '';
   @Local checkingUpdates: boolean = false;
   @Local showUpdates: boolean = false;
@@ -186,6 +192,8 @@ export struct FavoritePage {
   @Local missingFavoriteCount: number = 0;
   @Local viewMode: number = 3; // 0=网格，1=列表，3=书房
   @Param collectionGroup: string | undefined = undefined;
+  @Param collectionQuery: string = '';
+  @Param collectionInitialData: ShelfCollectionInitialData | undefined = undefined;
   @Param hiddenShelf: boolean = false;
   @Local hiddenShelfUnlocked: boolean = false;
   @Local hiddenShelfSecurity: HiddenShelfSecurityState = HiddenShelfSecurityService.instance.state;
@@ -201,10 +209,12 @@ export struct FavoritePage {
   @Param historyEnabled: boolean = true;
   @Event onRecords: () => void = () => {};
   @Event onRecentTouch: (active: boolean) => void = () => {};
+  @Event onCollectionContentReady: () => void = () => {};
   @Event onCollectionClose: () => void = () => {};
   @Event onCollectionExpand: () => void = () => {};
   @Event onCollectionDragEnd: (offsetY: number) => void = (_offsetY: number): void => {};
   @Local collectionRecent: ShelfRecentBook[] = [];
+  @Local collectionRecentReady: boolean = false;
   @Local readingJourney: ReadingJourneySummary = new ReadingJourneySummary();
   @Local collectionHeaderHeight: number = 122;
   @Local showCollectionPicker: boolean = false;
@@ -223,6 +233,8 @@ export struct FavoritePage {
   @Local shelfStatusFilter: number = 0; // 0=全部, 1=连载中, 2=已完结
   @Local statusFilterMenuVisible: boolean = false;
   @Local shelfKeyword: string = '';
+  @Local shelfQuery: string = '';
+  private shelfSearchTimer: number = -1;
   @Local showShelfSearch: boolean = false;
   @Local shelfSearchAnimating: boolean = false;
   private shelfSearchController: SearchController = new SearchController();
@@ -298,6 +310,9 @@ export struct FavoritePage {
   private context: common.UIAbilityContext | null = null;
   private listScroller: Scroller = new Scroller();
   private bookDataSource: BookDataSource = new BookDataSource();
+  private collectionBooksToPublish: Book[] | undefined = undefined;
+  private collectionPublishTimer: number = -1;
+  private collectionContentReported: boolean = false;
   private readonly shelfTitleBarBuilder: CustomBuilder = (): void => this.buildShelfTitleBar();
   private readonly shelfFilterBuilder: CustomBuilder = (): void => this.buildShelfFilter();
   private historyUpdatedHandler: (e: emitter.EventData) => void = (e) => this.onHistoryUpdated(e);
@@ -312,12 +327,26 @@ export struct FavoritePage {
     (topVp: number, _bottomVp: number): void => { if (this.collectionGroup === undefined) this.topSafeVp = topVp; };
 
   @Computed
-  get shelfBooks(): Book[] {
-    return this.favoriteBooks.filter((book: Book): boolean => this.matchesShelfVisibility(book));
+  get shelfSearchEntries(): ShelfSearchEntry[] {
+    return ShelfSearchEntry.fromBooks(this.favoriteBooks, BookPresentation.edits);
   }
 
-  private matchesShelfVisibility(book: Book): boolean {
-    return BookPresentation.isHidden(book.id) === this.hiddenShelf && (!this.hiddenShelf || this.hiddenShelfUnlocked);
+  @Computed
+  get visibleShelfEntries(): ShelfSearchEntry[] {
+    return this.entriesForShelf(this.shelfSearchEntries);
+  }
+
+  private entriesForShelf(entries: ShelfSearchEntry[]): ShelfSearchEntry[] {
+    return entries.filter((entry: ShelfSearchEntry): boolean =>
+      entry.hidden === this.hiddenShelf && (!this.hiddenShelf || this.hiddenShelfUnlocked) &&
+      (this.collectionGroup === undefined || this.collectionQuery.length === 0 ||
+        this.collectionGroup.toLowerCase().includes(this.collectionQuery) ||
+        entry.matchesKeyword(this.collectionQuery)));
+  }
+
+  @Computed
+  get shelfBooks(): Book[] {
+    return this.visibleShelfEntries.map((entry: ShelfSearchEntry): Book => entry.book);
   }
 
   private lockHiddenShelf(): void {
@@ -348,7 +377,7 @@ export struct FavoritePage {
     this.closeHiddenShelfPasswordDialog();
     this.hiddenShelfAuthError = '';
     this.hiddenShelfUnlocked = true;
-    this.updateShelfData(this.filteredBooks(this.favoriteBooks));
+    this.updateShelfData(this.filteredShelfBooks);
   }
 
   private async prepareHiddenShelf(): Promise<void> {
@@ -474,7 +503,7 @@ export struct FavoritePage {
       }
       await PreferenceService.setBookHidden(Array.from(ids), !this.hiddenShelf);
       this.favoriteBooks = this.favoriteBooks.slice();
-      this.updateShelfData(this.filteredBooks(this.favoriteBooks));
+      this.updateShelfData(this.filteredShelfBooks);
       this.collectionRecent = this.collectionRecent.filter((item: ShelfRecentBook): boolean => !BookPresentation.isHidden(item.book.id));
       this.applyUpdateReport(this.updateReport);
       this.exitManagement();
@@ -487,8 +516,9 @@ export struct FavoritePage {
 
   @Computed
   get shelfGroupBooks(): Book[] {
-    return this.shelfBooks.filter((book: Book): boolean => !this.pendingShelfRemovalIds.has(book.id) &&
-      BookPresentation.matchesGroup(book.id, this.shelfGroup));
+    return this.visibleShelfEntries.filter((entry: ShelfSearchEntry): boolean =>
+      !this.pendingShelfRemovalIds.has(entry.book.id) && entry.matchesGroup(this.shelfGroup))
+      .map((entry: ShelfSearchEntry): Book => entry.book);
   }
 
   @Computed
@@ -526,8 +556,8 @@ export struct FavoritePage {
     const order = BookPresentation.shelfGroupOrder(this.shelfGroups,
       this.pendingShelfOrder ?? this.shelfDisplaySettings.shelfCollectionOrder);
     const visibleGroups = this.pendingVisibleGroups ?? this.visibleGroupOptions(order);
-    const groups = ShelfCollectionData.groups(this.shelfBooks, this.shelfGroups,
-      this.pendingShelfRemovalIds, this.shelfKeyword, visibleGroups.includes('')).filter((group: ShelfCollectionGroup): boolean =>
+    const groups = ShelfCollectionData.groups(this.visibleShelfEntries, this.shelfGroups,
+      this.pendingShelfRemovalIds, this.shelfQuery, visibleGroups.includes('')).filter((group: ShelfCollectionGroup): boolean =>
         visibleGroups.includes(group.id));
     return ShelfCollectionData.ordered(groups, JSON.stringify(visibleGroups));
   }
@@ -557,19 +587,51 @@ export struct FavoritePage {
 
   private openCollectionGroup(group: string): void {
     if (this.loading || this.navStack.size() > 0) return;
-    this.navStack.pushPathByName('shelfCollection', new ShelfCollectionRoute(group), (): void => {
-      if (this.alive) this.loadFavorites();
-    }, false);
+    const initial = new ShelfCollectionInitialData();
+    initial.pickerBooks = this.shelfBooks;
+    initial.aliases = new Map<string, string[]>(this.favoriteIdsByBookId);
+    initial.pinnedIds = new Set<string>(this.pinnedBookIds);
+    initial.history = this.historyMap;
+    initial.sourceNames = new Map<string, string>(this.sourceNames);
+    initial.books = this.collectionGroups.find((item: ShelfCollectionGroup): boolean => item.id === group)?.books ?? [];
+    for (const book of initial.books) {
+      const bookId = book.id;
+      const chapterIndex = this.chapterIdxMap[bookId];
+      if (chapterIndex !== undefined) initial.chapterIndexes[bookId] = chapterIndex;
+      const position = this.textProgressMap.get(bookId);
+      if (position) initial.textProgress.set(bookId, position);
+    }
+    this.navStack.pushPathByName('shelfCollection', new ShelfCollectionRoute(group, false, initial, this.shelfQuery), false);
+  }
+
+  private applyCollectionInitialData(initial: ShelfCollectionInitialData): void {
+    this.favoriteBooks = initial.books;
+    this.collectionBooks = initial.pickerBooks;
+    this.favoriteIdsByBookId = initial.aliases;
+    this.pinnedBookIds = initial.pinnedIds;
+    this.historyMap = initial.history;
+    this.chapterIdxMap = initial.chapterIndexes;
+    this.textProgressMap = initial.textProgress;
+    this.sourceNames = initial.sourceNames;
+    this.shelfGroups = BookPresentation.groups.slice();
+    this.missingFavoriteCount = initial.books.filter((book: Book): boolean => this.isMissingCachedBook(book)).length;
+    this.updateShelfData(initial.books);
+    this.loading = false;
+    this.historyRefreshPending = true;
+    this.textRefreshPending = true;
   }
 
   @Monitor('historyEnabled')
   private onCollectionHistoryChanged(): void {
-    if (!this.historyEnabled) this.collectionRecent = [];
+    if (!this.historyEnabled) {
+      this.collectionRecent = [];
+      this.collectionRecentReady = false;
+    }
     else this.refreshCollectionRecent();
   }
 
   private async refreshCollectionRecent(history?: PlayHistoryItem[]): Promise<void> {
-    if (!this.context || !this.historyEnabled || this.collectionGroup !== undefined || this.hiddenShelf) return;
+    if (!this.context || this.loading || !this.historyEnabled || this.collectionGroup !== undefined || this.hiddenShelf) return;
     if (this.shelfScrolling || !this.shelfActive) { this.recentRefreshPending = true; return; }
     this.recentRefreshPending = false;
     const serial = ++this.collectionRecentSerial;
@@ -586,6 +648,11 @@ export struct FavoritePage {
       const stats = StatsService.getCachedStatsBundle(7, ReadingJourneyService.hiddenBooks());
       if (stats) this.readingJourney = ReadingJourneyService.summarize(stats);
     } catch (_error) { /* 临时读取失败保留上次卡片。 */ }
+    finally {
+      if (this.alive && serial === this.collectionRecentSerial && this.historyEnabled && !this.recentRefreshPending) {
+        this.collectionRecentReady = true;
+      }
+    }
   }
 
   @LocalBuilder
@@ -610,8 +677,6 @@ export struct FavoritePage {
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
           .id('shelf-hidden-title')
           .gesture(LongPressGesture({ repeat: false, duration: 800 }).onAction((): void => { this.unlockHiddenShelf(); }))
-        Text($r('app.string.collection_book_count', this.shelfGroupBooks.length))
-          .fontSize(11).fontColor(AppTheme.TextSecondary)
       }.layoutWeight(1).alignItems(HorizontalAlign.Start)
       if (this.canAddCollectionBooks()) {
         ImmersiveCircleButton({ icon: $r('sys.symbol.plus'), label: $r('app.string.collection_add_books'),
@@ -641,8 +706,9 @@ export struct FavoritePage {
 
   private openCollectionPicker(): void {
     if (!this.canAddCollectionBooks() || this.loading || this.removingBook || this.isManaging || this.addingCollectionBooks) return;
-    this.collectionPickerBooks = this.shelfBooks.filter((book: Book): boolean =>
-      !this.pendingShelfRemovalIds.has(book.id) && BookPresentation.matchesGroup(book.id, BookPresentation.UNGROUPED));
+    this.collectionPickerBooks = this.collectionBooks.filter((book: Book): boolean =>
+      !BookPresentation.isHidden(book.id) && !this.pendingShelfRemovalIds.has(book.id) &&
+      BookPresentation.matchesGroup(book.id, BookPresentation.UNGROUPED));
     this.showCollectionPicker = true;
   }
 
@@ -656,7 +722,7 @@ export struct FavoritePage {
         throw new Error('Collection group is no longer available');
       }
       const selected = new Set(bookIds);
-      const ids = this.shelfBooks.filter((book: Book): boolean => selected.has(book.id) &&
+      const ids = this.collectionBooks.filter((book: Book): boolean => selected.has(book.id) && !BookPresentation.isHidden(book.id) &&
         !this.pendingShelfRemovalIds.has(book.id) && BookPresentation.matchesGroup(book.id, BookPresentation.UNGROUPED) &&
         (this.favoriteIdsByBookId.get(book.id) ?? [book.id]).some((id: string): boolean => favorites.has(id)))
         .map((book: Book): string => book.id);
@@ -711,30 +777,29 @@ export struct FavoritePage {
     Promise<Record<string, number>> {
     const idxMap: Record<string, number> = {};
     for (const book of books) {
-      const chapterCount = this.getChapterCount(book);
-      if (chapterCount <= 0) continue;
-
-      const progress = await PreferenceService.getProgress(book.id);
-      const history = historyMap[book.id];
-      let idx = -1;
-      if (progress && book.chapters && book.chapters.length > 0) {
-        idx = DataService.resolveChapterIndex(book, progress.chapterId, progress.chapterTitle);
-      }
-      if (idx < 0 && progress && progress.chapterIndex >= 0 && progress.chapterIndex < chapterCount) {
-        idx = progress.chapterIndex;
-      }
-      if (idx < 0 && history && book.chapters && book.chapters.length > 0) {
-        idx = DataService.resolveChapterIndex(book, history.chapterId, history.chapterTitle);
-      }
-      if (idx >= 0 && idx < chapterCount) idxMap[book.id] = idx;
+      if (book.contentType === 'text' || book.contentType === 'comic') continue;
+      const idx = await this.readShelfChapterIndex(book, historyMap[book.id]);
+      if (idx >= 0) idxMap[book.id] = idx;
     }
     return idxMap;
+  }
+
+  private async readShelfChapterIndex(book: Book, history: PlayHistoryItem | undefined): Promise<number> {
+    const chapterCount = this.getChapterCount(book);
+    if (chapterCount <= 0) return -1;
+    const progress = await PreferenceService.getProgress(book.id);
+    let idx = progress ? DataService.resolveChapterIndex(book, progress.chapterId, progress.chapterTitle) : -1;
+    if (idx < 0 && progress && progress.chapterIndex >= 0 && progress.chapterIndex < chapterCount) {
+      idx = progress.chapterIndex;
+    }
+    if (idx < 0 && history) idx = DataService.resolveChapterIndex(book, history.chapterId, history.chapterTitle);
+    return idx >= 0 && idx < chapterCount ? idx : -1;
   }
 
   private syncFavoriteBook(updatedBook: Book): void {
     const books = this.favoriteBooks.map((book: Book): Book => book.id === updatedBook.id ? updatedBook : book);
     this.favoriteBooks = books;
-    this.updateShelfData(this.filteredBooks(books));
+    this.updateShelfData(this.filteredShelfBooks);
   }
 
   aboutToAppear(): void {
@@ -747,11 +812,11 @@ export struct FavoritePage {
     ShelfUpdateService.lastReport(this.context).then((report: ShelfUpdateReport): void => {
       if (this.alive && this.updateReport.checkedAt < report.checkedAt) this.applyUpdateReport(report);
     });
-    this.scheduleInitialLoad();
     if (this.collectionGroup !== undefined) {
       this.topSafeVp = 0;
       this.viewMode = 0;
       this.shelfGroup = this.collectionGroup;
+      if (this.collectionInitialData !== undefined) this.applyCollectionInitialData(this.collectionInitialData);
     } else {
       const viewRevision: number = this.viewModeRevision;
       PreferenceService.getShelfViewMode().then((mode: number): void => {
@@ -768,13 +833,13 @@ export struct FavoritePage {
         this.shelfGroup = group === BookPresentation.UNGROUPED || this.shelfGroups.includes(group) ? group : '';
         const visibleGroups = this.visibleGroupOptions();
         if (!visibleGroups.includes(this.shelfGroup)) this.shelfGroup = visibleGroups[0] ?? '';
-        this.updateShelfData(this.filteredBooks(this.favoriteBooks));
+        this.updateShelfData(this.filteredShelfBooks);
       }).catch((): void => {});
       const revision = this.statusFilterRevision;
       PreferenceService.getShelfStatusFilter().then((value: number): void => {
         if (!this.alive || revision !== this.statusFilterRevision) return;
         this.shelfStatusFilter = value;
-        this.updateShelfData(this.filteredBooks(this.favoriteBooks));
+        this.updateShelfData(this.filteredShelfBooks);
       }).catch((): void => {});
     }
     emitter.on(EVT_HISTORY_UPDATED, this.historyUpdatedHandler);
@@ -783,10 +848,14 @@ export struct FavoritePage {
     this.syncShelfSourceVisibility();
     emitter.on(EVT_TEXT_READING_PROGRESS_CHANGED, this.textProgressChangedHandler);
     this.onScrollerReady(this.listScroller);
+    if (this.loading) this.scheduleInitialLoad();
+    else this.finishShelfScroll();
   }
 
   aboutToDisappear(): void {
     this.alive = false;
+    this.cancelShelfSearch();
+    this.cancelCollectionBookBatch();
     if (this.hiddenShelf) this.lockHiddenShelf();
     this.stopBatchLayoutObserver();
     this.cancelShelfDissolve();
@@ -818,6 +887,7 @@ export struct FavoritePage {
     if (this.shelfActive) {
       if (this.hiddenShelf) this.unlockHiddenShelf();
       this.syncShelfSourceVisibility();
+      this.scheduleCollectionBookBatch();
       if (this.loading || this.favoritesRefreshPending) this.scheduleInitialLoad();
       else { this.scheduleAutoUpdate(); this.finishShelfScroll(); }
     } else if (!this.visible && !this.removingBook) {
@@ -825,6 +895,7 @@ export struct FavoritePage {
     }
     if (!this.shelfActive) {
       this.cancelAutoUpdate();
+      this.cancelCollectionBookBatch();
       if (this.initialLoadTimer !== -1) clearTimeout(this.initialLoadTimer);
       this.initialLoadTimer = -1;
     }
@@ -922,7 +993,7 @@ export struct FavoritePage {
     const enabled: boolean = GeneralSettings.current.showShelfSource;
     if (this.showShelfSource === enabled) return;
     this.showShelfSource = enabled;
-    this.updateShelfData(this.filteredBooks(this.favoriteBooks));
+    this.updateShelfData(this.filteredShelfBooks, true);
   }
 
   private handleShelfScroll(offset: number, state: ScrollState): void {
@@ -933,6 +1004,7 @@ export struct FavoritePage {
   private finishShelfScroll(): void {
     this.shelfScrolling = false;
     if (!this.alive || !this.shelfActive) return;
+    if (this.collectionGroup !== undefined && !this.collectionContentReported) return;
     if (this.textRefreshPending) this.refreshTextProgress();
     if (this.historyRefreshPending) this.onHistoryUpdated({});
     else if (this.recentRefreshPending) this.refreshCollectionRecent();
@@ -958,7 +1030,9 @@ export struct FavoritePage {
       await this.refreshCollectionRecent(history);
       return;
     }
-    const idxMap = await this.buildChapterIndexMap(this.favoriteBooks, map);
+    const progressBooks = this.collectionGroup === undefined ? this.favoriteBooks : this.shelfGroupBooks;
+    if (this.collectionGroup !== undefined) this.loadSourceNames(progressBooks, this.favoritesLoadSerial);
+    const idxMap = await this.buildChapterIndexMap(progressBooks, map);
     if (!this.alive) return;
     if (this.shelfScrolling || !this.shelfActive) { this.historyRefreshPending = true; return; }
     this.historyMap = map;
@@ -998,7 +1072,7 @@ export struct FavoritePage {
       }
     }
 
-    const lastPlayed = await PreferenceService.getLastPlayed();
+    const lastPlayed = ids.some((id: string): boolean => !byId.has(id)) ? await PreferenceService.getLastPlayed() : null;
     if (!this.canContinueFavoritesLoad(serial)) return;
     const books: Book[] = [];
     const aliases: Map<string, string[]> = new Map();
@@ -1027,29 +1101,98 @@ export struct FavoritePage {
       aliases.set(id, [id]);
       missingCount++;
     }
-    // 切 Tab 只解析书架实际引用的来源，避免为名称标签重读全部导入规则。
-    // 禁用源仍可解析，删除源也不影响收藏保留与显示。
-    this.loadSourceNames(books, serial);
+    const entries = ShelfSearchEntry.fromBooks(books, BookPresentation.edits);
+    const groupEntries = this.collectionGroup === undefined ? entries :
+      this.entriesForShelf(entries).filter((entry: ShelfSearchEntry): boolean =>
+        entry.hidden === this.hiddenShelf && entry.matchesGroup(this.shelfGroup));
+    const workBooks = this.collectionGroup === undefined ? books :
+      groupEntries.map((entry: ShelfSearchEntry): Book => entry.book);
+    this.missingFavoriteCount = this.collectionGroup === undefined ? missingCount :
+      workBooks.filter((book: Book): boolean => this.isMissingCachedBook(book)).length;
+    this.pinnedBookIds = new Set(books.filter((book: Book): boolean =>
+      (aliases.get(book.id) ?? [book.id]).some((id: string): boolean => pinnedIds.has(id)))
+      .map((book: Book): string => book.id));
+    this.favoriteIdsByBookId = aliases;
+    if (this.collectionGroup !== undefined) this.collectionBooks = books;
+    this.favoriteBooks = workBooks;
+    this.historyMap = map;
+    const filtered = this.filterShelfBooks(this.entriesForShelf(groupEntries));
+    this.updateShelfData(filtered);
+    const visibleIds = new Set(filtered.map((book: Book): string => book.id));
+    this.selectedBookIds = new Set(Array.from(this.selectedBookIds).filter((id: string): boolean => visibleIds.has(id)));
+    this.loading = false;
+    // 书卡完成布局后再安排进度和目录整理。
+    this.getUIContext().postFrameCallback(new OneShotLayoutCallback((): void => {
+      if (!this.canContinueFavoritesLoad(serial)) return;
+      this.getUIContext().postFrameCallback(new OneShotLayoutCallback((): void => {
+        if (this.canContinueFavoritesLoad(serial)) {
+          this.completeFavoritesLoad(workBooks, history, serial).catch((): void => {});
+        }
+      }));
+    }));
+  }
 
-    // 修复历史缓存中的双倍章节:按 title + index 去重(title 稳定,不会被播放覆盖)
+  private prioritizeShelfBooks(books: Book[]): Book[] {
+    const visible: Book[] = [];
+    const remaining: Book[] = [];
+    for (const book of books) {
+      if (this.visibleShelfBookIds.has(book.id)) visible.push(book);
+      else remaining.push(book);
+    }
+    return visible.concat(remaining);
+  }
+
+  private async completeFavoritesLoad(books: Book[], history: PlayHistoryItem[], serial: number): Promise<void> {
+    const ordered = this.prioritizeShelfBooks(books);
+    this.loadSourceNames(ordered, serial);
+    this.refreshTextProgress(ordered);
+    this.refreshCollectionRecent(history);
+    this.scheduleAutoUpdate();
+    const chapterIndexes: Record<string, number> = {};
+    for (let offset = 0; offset < ordered.length; offset += SHELF_PROGRESS_BATCH_SIZE) {
+      const batch = ordered.slice(offset, offset + SHELF_PROGRESS_BATCH_SIZE);
+      const changed = await this.repairShelfChapters(batch, serial);
+      if (!this.canContinueFavoritesLoad(serial)) return;
+      if (changed) this.updateShelfData(this.filteredShelfBooks, true);
+      const indexes = await this.buildChapterIndexMap(batch, this.historyMap);
+      if (!this.canContinueFavoritesLoad(serial)) return;
+      for (const id of Object.keys(indexes)) chapterIndexes[id] = indexes[id];
+      if (offset === 0 && ordered.length > SHELF_PROGRESS_BATCH_SIZE) {
+        const first: Record<string, number> = {};
+        for (const id of Object.keys(this.chapterIdxMap)) first[id] = this.chapterIdxMap[id];
+        for (const id of Object.keys(indexes)) first[id] = indexes[id];
+        this.chapterIdxMap = first;
+      }
+      if (offset + SHELF_PROGRESS_BATCH_SIZE < ordered.length) {
+        await this.waitForShelfBatch();
+        if (!this.canContinueFavoritesLoad(serial)) return;
+      }
+    }
+    this.chapterIdxMap = chapterIndexes;
+  }
+
+  private waitForShelfBatch(): Promise<void> {
+    return new Promise<void>((resolve): void => { setTimeout(resolve, 16); });
+  }
+
+  private async repairShelfChapters(books: Book[], serial: number): Promise<boolean> {
     let scanStartedAt: number = Date.now();
     let scannedChapters: number = 0;
+    let changed = false;
     for (const b of books) {
-      if (!this.canContinueFavoritesLoad(serial)) return;
+      if (!this.canContinueFavoritesLoad(serial)) return changed;
       if (this.isMissingCachedBook(b)) continue;
       if (b.chapters && b.chapters.length > 0) {
         const seen = new Set<string>();
         const unique: Chapter[] = [];
         for (const ch of b.chapters) {
-          // await 已完成的 Promise 不会让出 UI 帧；大目录按时间预算分段扫描。
+          // 大目录按时间预算分段扫描，每段之间留出绘制时间。
           if (++scannedChapters % 256 === 0 && Date.now() - scanStartedAt >= 8) {
-            await new Promise<void>((resolve): void => { setTimeout(resolve, 0); });
-            if (!this.canContinueFavoritesLoad(serial)) return;
+            await this.waitForShelfBatch();
+            if (!this.canContinueFavoritesLoad(serial)) return changed;
             scanStartedAt = Date.now();
           }
-          // 去重键用章节页 URL(唯一且稳定):originSourceValue 不会被播放期解析覆盖。
-          // 旧实现用 title 去重会误删"同名不同章"(网文源极常见,如多章都叫"正文"),
-          // 导致刷新拿到的新章节数(如 758)被吞回旧值(472)。
+          // 优先用原始章节页 URL 去重，保留同名章节。
           const key = ch.originSourceValue || ch.source.value || ch.title;
           if (seen.has(key)) continue;
           seen.add(key);
@@ -1058,6 +1201,7 @@ export struct FavoritePage {
         if (unique.length !== b.chapters.length) {
           b.chapters = unique;
           b.chapterCount = unique.length;
+          changed = true;
           // 持久化修正后的数据
           await DataService.upsertCachedBook(b);
         } else if (b.chapterCount !== b.chapters.length) {
@@ -1067,25 +1211,7 @@ export struct FavoritePage {
       }
     }
 
-    // 预算每本书的最新章节序号，避免 build / click 反复解析，也兼容章节 ID 已变化的旧进度。
-    const idxMap = await this.buildChapterIndexMap(books, map);
-    if (!this.canContinueFavoritesLoad(serial)) return;
-    this.missingFavoriteCount = missingCount;
-    this.pinnedBookIds = new Set(books.filter((book: Book): boolean =>
-      (aliases.get(book.id) ?? [book.id]).some((id: string): boolean => pinnedIds.has(id)))
-      .map((book: Book): string => book.id));
-    this.favoriteIdsByBookId = aliases;
-    this.favoriteBooks = books;
-    await this.refreshTextProgress();
-    if (!this.canContinueFavoritesLoad(serial)) return;
-    this.updateShelfData(this.filteredBooks(books));
-    const visibleIds = new Set(this.filteredBooks(books).map((book: Book): string => book.id));
-    this.selectedBookIds = new Set(Array.from(this.selectedBookIds).filter((id: string): boolean => visibleIds.has(id)));
-    this.historyMap = map;
-    this.chapterIdxMap = idxMap;
-    this.loading = false;
-    await this.refreshCollectionRecent(history);
-    this.scheduleAutoUpdate();
+    return changed;
   }
 
   private canContinueFavoritesLoad(serial: number): boolean {
@@ -1117,7 +1243,7 @@ export struct FavoritePage {
     }
   }
 
-  private async refreshTextProgress(): Promise<void> {
+  private async refreshTextProgress(ordered?: Book[]): Promise<void> {
     const context = this.context;
     if (context === null) return;
     if (!this.loading && (this.shelfScrolling || !this.shelfActive)) {
@@ -1127,16 +1253,28 @@ export struct FavoritePage {
     const serial = ++this.textProgressLoadSerial;
     const textProgress = new Map<string, TextReadingPosition>();
     try {
-      for (const book of this.favoriteBooks) {
-        if (book.contentType !== 'text' && book.contentType !== 'comic') continue;
-        const position = await TextReadingProgressService.get(context, book.id);
-        if (position) textProgress.set(book.id, position);
+      const books = ordered ?? this.prioritizeShelfBooks(
+        this.collectionGroup === undefined ? this.favoriteBooks : this.shelfGroupBooks);
+      const progressBooks = books.filter((book: Book): boolean => book.contentType === 'text' || book.contentType === 'comic');
+      for (let offset = 0; offset < progressBooks.length; offset += SHELF_PROGRESS_BATCH_SIZE) {
+        for (const book of progressBooks.slice(offset, offset + SHELF_PROGRESS_BATCH_SIZE)) {
+          const position = await TextReadingProgressService.get(context, book.id);
+          if (position) textProgress.set(book.id, position);
+        }
+        if (!this.alive || serial !== this.textProgressLoadSerial) return;
+        if (this.shelfScrolling || !this.shelfActive) { this.textRefreshPending = true; return; }
+        if (offset === 0 && progressBooks.length > SHELF_PROGRESS_BATCH_SIZE) {
+          const first = new Map<string, TextReadingPosition>(this.textProgressMap);
+          textProgress.forEach((position: TextReadingPosition, id: string): void => { first.set(id, position); });
+          this.textProgressMap = first;
+        }
+        if (offset + SHELF_PROGRESS_BATCH_SIZE < progressBooks.length) await this.waitForShelfBatch();
       }
       if (!this.alive) return;
       if (this.shelfScrolling || !this.shelfActive) { this.textRefreshPending = true; return; }
       if (serial === this.textProgressLoadSerial) {
         this.textProgressMap = textProgress;
-        if (!this.loading) await this.refreshCollectionRecent();
+        if (!this.loading && ordered === undefined) await this.refreshCollectionRecent();
       }
     } catch (_e) {
       // 读取失败保留已有展示，后续保存或刷新时重试。
@@ -1547,20 +1685,59 @@ export struct FavoritePage {
     }));
   }
 
-  private filteredBooks(books: Book[]): Book[] {
-    const keyword = this.shelfKeyword.trim().toLocaleLowerCase();
-    return books.filter((book: Book): boolean => {
-      if (this.pendingShelfRemovalIds.has(book.id) || !this.matchesShelfVisibility(book)) return false;
-      if (!BookPresentation.matchesGroup(book.id, this.shelfGroup)) return false;
+  private cancelShelfSearch(): void {
+    if (this.shelfSearchTimer !== -1) clearTimeout(this.shelfSearchTimer);
+    this.shelfSearchTimer = -1;
+  }
+
+  private scheduleShelfSearch(value: string): void {
+    this.shelfKeyword = value;
+    this.cancelShelfSearch();
+    const query = value.trim().toLowerCase();
+    if (query.length === 0) {
+      this.applyShelfSearch(value);
+      return;
+    }
+    if (query === this.shelfQuery) return;
+    this.shelfSearchTimer = setTimeout((): void => {
+      this.applyShelfSearch(this.shelfKeyword);
+    }, SHELF_SEARCH_DELAY_MS);
+  }
+
+  private applyShelfSearch(value: string): void {
+    this.cancelShelfSearch();
+    this.shelfKeyword = value;
+    const query = value.trim().toLowerCase();
+    if (query === this.shelfQuery) return;
+    this.shelfQuery = query;
+    this.selectedBookIds = new Set<string>();
+    this.updateShelfData(this.filteredShelfBooks);
+    this.listScroller.scrollTo({ xOffset: 0, yOffset: 0 });
+  }
+
+  @Computed
+  get filteredShelfBooks(): Book[] {
+    return this.filterShelfBooks(this.visibleShelfEntries);
+  }
+
+  private filterShelfBooks(entries: ShelfSearchEntry[]): Book[] {
+    const keyword = this.shelfQuery;
+    return entries.filter((entry: ShelfSearchEntry): boolean => {
+      const book = entry.book;
+      if (this.pendingShelfRemovalIds.has(book.id) || !entry.matchesGroup(this.shelfGroup)) return false;
       if (this.shelfFilter === 1 && (book.contentType === 'text' || book.contentType === 'comic')) return false;
       if (this.shelfFilter === 2 && book.contentType !== 'text') return false;
       if (this.shelfFilter === 3 && book.contentType !== 'comic') return false;
       // 与详情页一致：只有明确的 false 表示连载，缺失状态默认完结。
       if (this.shelfStatusFilter === 1 && book.completed !== false) return false;
       if (this.shelfStatusFilter === 2 && book.completed === false) return false;
-      return keyword.length === 0 || [book.title, book.author, book.narrator]
-        .some((value: string): boolean => (value || '').toLocaleLowerCase().includes(keyword));
-    });
+      return entry.matchesKeyword(keyword);
+    }).map((entry: ShelfSearchEntry): Book => entry.book);
+  }
+
+  @Monitor('filteredShelfBooks')
+  private onFilteredShelfBooksChanged(): void {
+    this.updateShelfData(this.filteredShelfBooks);
   }
 
   private statusFilterLabel(index: number): Resource {
@@ -1623,7 +1800,7 @@ export struct FavoritePage {
     this.groupSelectionRevision++;
     this.shelfGroup = group;
     this.selectedBookIds = new Set();
-    this.updateShelfData(this.filteredBooks(this.favoriteBooks));
+    this.updateShelfData(this.filteredShelfBooks);
     this.listScroller.scrollToIndex(0);
     if (persist && this.collectionGroup === undefined) this.persistShelfGroup(group);
   }
@@ -1740,7 +1917,7 @@ export struct FavoritePage {
     this.statusFilterRevision++;
     this.shelfStatusFilter = value;
     this.selectedBookIds = new Set();
-    this.updateShelfData(this.filteredBooks(this.favoriteBooks));
+    this.updateShelfData(this.filteredShelfBooks);
     this.listScroller.scrollToIndex(0);
     this.statusSaveTask = this.statusSaveTask.then((): Promise<void> =>
       PreferenceService.setShelfStatusFilter(value)).catch((): void => {
@@ -1784,7 +1961,7 @@ export struct FavoritePage {
     if (index < 0 || index > 3 || this.shelfFilter === index) return;
     this.shelfFilter = index;
     this.selectedBookIds = new Set();
-    this.updateShelfData(this.filteredBooks(this.favoriteBooks));
+    this.updateShelfData(this.filteredShelfBooks);
   }
 
   private shelfCoverId(book: Book, list: boolean): string {
@@ -1792,8 +1969,67 @@ export struct FavoritePage {
     return (list ? 'shelf-list-' : 'shelf-grid-') + OneShotTransitionIds.sourceCover(book.id);
   }
 
-  private updateShelfData(books: Book[]): void {
-    this.bookDataSource.setBooks(books);
+  private updateShelfData(books: Book[], refreshVisible: boolean = false): void {
+    this.shelfResultCount = books.length;
+    const publishedCount = this.bookDataSource.totalCount();
+    const pending = this.collectionBooksToPublish;
+    if (pending !== undefined && pending.length === books.length &&
+      pending.every((book: Book, index: number): boolean => book === books[index])) {
+      if (refreshVisible) this.bookDataSource.setBooks(books.slice(0, publishedCount));
+      return;
+    }
+
+    this.cancelCollectionBookBatch();
+    const firstCount = this.bookColumns * COLLECTION_FIRST_ROWS;
+    if (this.collectionGroup !== undefined && books.length > firstCount &&
+      (publishedCount === 0 || pending !== undefined)) {
+      this.collectionBooksToPublish = books;
+      this.bookDataSource.setBooks(books.slice(0, firstCount));
+      this.scheduleCollectionBookBatch();
+    } else {
+      this.collectionBooksToPublish = undefined;
+      this.bookDataSource.setBooks(books);
+    }
+  }
+
+  private cancelCollectionBookBatch(): void {
+    if (this.collectionPublishTimer !== -1) clearTimeout(this.collectionPublishTimer);
+    this.collectionPublishTimer = -1;
+  }
+
+  private scheduleCollectionBookBatch(): void {
+    if (!this.alive || !this.shelfActive || this.collectionBooksToPublish === undefined ||
+      !this.collectionContentReported || this.collectionPublishTimer !== -1) return;
+    this.collectionPublishTimer = setTimeout((): void => {
+      this.collectionPublishTimer = -1;
+      const books = this.collectionBooksToPublish;
+      if (books === undefined || !this.shelfActive) return;
+      const start = this.bookDataSource.totalCount();
+      const visibleCount = this.bookColumns * 4;
+      const end = start + (start < visibleCount ? this.bookColumns : COLLECTION_BOOK_BATCH_SIZE);
+      this.bookDataSource.appendBooks(books.slice(start, end));
+      if (end >= books.length) this.collectionBooksToPublish = undefined;
+      else this.scheduleCollectionBookBatch();
+      if (start < visibleCount && (end >= visibleCount || end >= books.length)) {
+        this.getUIContext().postFrameCallback(new OneShotLayoutCallback((): void => this.finishShelfScroll()));
+      }
+    }, 32);
+  }
+
+  private reportCollectionContentLayout(size: SizeOptions): void {
+    if (this.collectionGroup === undefined || this.collectionContentReported ||
+      typeof size.height !== 'number' || size.height <= 0) return;
+    this.collectionContentReported = true;
+    // 首批布局完成后交接可见内容，追加与进度刷新留给后续帧。
+    this.getUIContext().postFrameCallback(new OneShotLayoutCallback((): void => {
+      if (!this.alive) return;
+      this.onCollectionContentReady();
+      this.getUIContext().postFrameCallback(new OneShotLayoutCallback((): void => {
+        if (!this.alive) return;
+        if (this.collectionBooksToPublish !== undefined) this.scheduleCollectionBookBatch();
+        else this.finishShelfScroll();
+      }));
+    }));
   }
 
   private handleShelfTouch(bookId: string, event: TouchEvent): void {
@@ -1824,9 +2060,7 @@ export struct FavoritePage {
 
   private openShelfPlayer(bookId: string, coverNodeId: string, onPop: () => void,
     chapterId: string = '', progressMs: number = 0): void {
-    const paths = this.navStack.getAllPathName();
-    if (!this.visible || (this.collectionGroup === undefined ? paths.length > 0 :
-      paths[paths.length - 1] !== 'shelfCollection')) return;
+    if (!this.isShelfBookRouteVisible()) return;
     const transition = PlayerDragTransition.getInstance();
     if (transition.state.active) return;
     // 在真正跳转时测量，异步目录加载期间封面可能已滚动或重排。
@@ -1837,6 +2071,12 @@ export struct FavoritePage {
     params.chapterId = chapterId;
     params.progressMs = progressMs;
     this.navStack.pushPathByName('player', params, onPop);
+  }
+
+  private isShelfBookRouteVisible(): boolean {
+    const paths = this.navStack.getAllPathName();
+    return this.visible && (this.collectionGroup === undefined ? paths.length === 0 :
+      paths[paths.length - 1] === 'shelfCollection');
   }
 
   private handleBookTap(book: Book, coverNodeId: string): void {
@@ -1860,17 +2100,22 @@ export struct FavoritePage {
       this.navStack.pushPathByName(book.contentType === 'comic' ? 'comicReader' : 'reader', params, onPop);
       return;
     }
-    if (book.sourceUrl && !this.sourceNames.has(book.sourceUrl)) {
-      // 旧来源已删除时仍能进入播放器，通过现有换源入口继续收听。
-      this.openShelfPlayer(book.id, coverNodeId, onPop);
-      return;
-    }
-    // 当前正在播这本书:不重新解析 URL,不带 chapter 参数,直接进 player 复用 live state。
+    this.openShelfAudioBook(book, coverNodeId, onPop);
+  }
+
+  private async openShelfAudioBook(book: Book, coverNodeId: string, onPop: () => void): Promise<void> {
     if (PlaybackStore.getInstance().isCurrentBook(book.id)) {
       this.openShelfPlayer(book.id, coverNodeId, onPop);
       return;
     }
-    // 直接用已缓存的 historyMap,避免每次点击都 IO
+    if (book.sourceUrl && !this.sourceNames.has(book.sourceUrl)) {
+      const source = await SourceDataService.getSourceByUrl(book.sourceUrl);
+      if (!this.isShelfBookRouteVisible()) return;
+      if (!source) {
+        this.openShelfPlayer(book.id, coverNodeId, onPop);
+        return;
+      }
+    }
     const history = this.historyMap[book.id];
     // 没有进度 → 详情页让用户选章节
     if (!history) {
@@ -1886,9 +2131,10 @@ export struct FavoritePage {
       }
       return;
     }
-    // 最近阅听也包含未收藏书籍，其章节不一定在收藏进度映射中。
-    const idx = this.chapterIdxMap[book.id] ?? DataService.resolveChapterIndex(book, history.chapterId, history.chapterTitle);
-    if (idx === undefined || idx < 0) {
+    // 首屏补齐进度前，单独读取点中书籍的进度。
+    const idx = this.chapterIdxMap[book.id] ?? await this.readShelfChapterIndex(book, history);
+    if (!this.isShelfBookRouteVisible()) return;
+    if (idx < 0) {
       this.navStack.pushPathByName('detail', book.id, onPop);
       return;
     }
@@ -2086,7 +2332,7 @@ export struct FavoritePage {
 
   private enterManagement(bookId: string = ''): void {
     if (this.removingBook || this.resolvingTocId.length > 0 ||
-      this.filteredBooks(this.favoriteBooks).length === 0) return;
+      this.filteredShelfBooks.length === 0) return;
     if (this.showBookActions) {
       this.pendingSelection = bookId;
       return;
@@ -2133,14 +2379,14 @@ export struct FavoritePage {
   }
 
   private allVisibleBooksSelected(): boolean {
-    const books = this.filteredBooks(this.favoriteBooks);
+    const books = this.filteredShelfBooks;
     return books.length > 0 && books.every((book: Book): boolean => this.selectedBookIds.has(book.id));
   }
 
   private toggleSelectAllBooks(): void {
     if (this.removingBook || this.showBatchDelete) return;
     this.selectedBookIds = this.allVisibleBooksSelected() ? new Set() :
-      new Set(this.filteredBooks(this.favoriteBooks).map((book: Book): string => book.id));
+      new Set(this.filteredShelfBooks.map((book: Book): string => book.id));
   }
 
   private confirmBatchDelete(): void {
@@ -2167,7 +2413,7 @@ export struct FavoritePage {
   @Builder
   buildBatchGroupSheet() {
     BookGroupSheet({ onConfirm: async (group: string, groups: string[]): Promise<void> => {
-      const ids = this.filteredBooks(this.favoriteBooks).filter((book: Book): boolean =>
+      const ids = this.filteredShelfBooks.filter((book: Book): boolean =>
         this.selectedBookIds.has(book.id)).map((book: Book): string => book.id);
       if (ids.length === 0 || this.removingBook) return;
       this.removingBook = true;
@@ -2184,7 +2430,7 @@ export struct FavoritePage {
   private updatePendingShelfRemoval(bookIds: string[]): void {
     // 仅影响展示，持久化成功前保留原书单及别名，失败时可原位恢复。
     this.pendingShelfRemovalIds = new Set([...Array.from(this.pendingShelfRemovalIds), ...bookIds]);
-    if (this.alive) this.updateShelfData(this.filteredBooks(this.favoriteBooks));
+    if (this.alive) this.updateShelfData(this.filteredShelfBooks);
   }
 
   private async refreshShelfAfterRemoval(bookIds: string[], finishedIds: string[]): Promise<void> {
@@ -2199,7 +2445,7 @@ export struct FavoritePage {
     this.pinnedBookIds = new Set(Array.from(this.pinnedBookIds).filter((id: string): boolean => !removed.has(id)));
     for (const id of removed) this.favoriteIdsByBookId.delete(id);
     this.missingFavoriteCount = this.favoriteBooks.filter((book: Book): boolean => this.isMissingCachedBook(book)).length;
-    this.updateShelfData(this.filteredBooks(this.favoriteBooks));
+    this.updateShelfData(this.filteredShelfBooks);
     if (this.removingBook || this.pendingShelfRemovalIds.size > 0) return;
     // 删除期间云同步/其他页面可能增删收藏，仅在集合确实变化时补充加载。
     const expected = new Set<string>();
@@ -2214,7 +2460,7 @@ export struct FavoritePage {
 
   private async deleteSelectedBooks(): Promise<void> {
     if (this.removingBook || !this.showBatchDelete || !this.context) return;
-    const books = this.filteredBooks(this.favoriteBooks).filter((book: Book): boolean =>
+    const books = this.filteredShelfBooks.filter((book: Book): boolean =>
       this.selectedBookIds.has(book.id));
     if (books.length === 0) { this.showBatchDelete = false; return; }
     if (this.deleteGroupOnly && this.shelfGroup && this.shelfGroup !== BookPresentation.UNGROUPED) {
@@ -2434,6 +2680,7 @@ export struct FavoritePage {
       }.width('100%').constraintSize({ maxWidth: 440 }).padding({ left: AppSpace.Lg, right: AppSpace.Lg,
         top: MINI_TITLE_BAR_HEIGHT + this.shelfHeaderHeight() + AppSpace.Xl, bottom: this.shelfContentEndOffset() })
     }.width('100%').height('100%').scrollBar(BarState.Off).id('hidden-shelf-locked')
+      .onSizeChange((_oldSize: SizeOptions, size: SizeOptions): void => this.reportCollectionContentLayout(size))
   }
 
   @LocalBuilder
@@ -2441,12 +2688,21 @@ export struct FavoritePage {
     Column() {
       if (this.hiddenShelf && !this.hiddenShelfUnlocked) {
         this.buildHiddenShelfUnlock()
+      } else if (this.loading && (this.collectionGroup === undefined || this.collectionContentReported)) {
+        Column() {
+          InfinityLoadingIndicator({ indicatorSize: 28 })
+        }.width('100%').height('100%').justifyContent(FlexAlign.Center)
+          .padding({ top: this.collectionGroup !== undefined ? this.collectionHeaderHeight + 8 :
+            this.topSafeVp + MINI_TITLE_BAR_HEIGHT + this.shelfHeaderHeight(), bottom: this.shelfContentEndOffset() })
+          .id(this.collectionGroup !== undefined ? 'shelf-collection-loading' : 'shelf-loading')
+      } else if (this.loading) {
+        Blank().width('100%').height('100%')
       } else if (this.viewMode === 3) {
         ShelfCollectionView({ groups: this.collectionGroups, recent: this.collectionRecent,
-          journey: this.readingJourney,
-          loading: this.loading, historyEnabled: this.historyEnabled, visible: this.shelfActive,
+          recentReady: this.collectionRecentReady, journey: this.readingJourney,
+          historyEnabled: this.historyEnabled, visible: this.shelfActive,
           overviewVisible: this.shelfDisplaySettings.shelfCollectionOverviewVisible,
-          reorderEnabled: !this.shelfKeyword.trim(),
+          reorderEnabled: this.shelfQuery.length === 0,
           onReorder: async (groups: string[]): Promise<void> => {
             await this.saveCollectionOrder(groups);
           },
@@ -2458,7 +2714,7 @@ export struct FavoritePage {
           onRecentTouch: (active: boolean): void => this.onRecentTouch(active),
           onContentScroll: (offset: number, state: ScrollState): void => this.handleShelfScroll(offset, state),
           onScrollStopped: (): void => this.finishShelfScroll() })
-      } else if (!this.loading && this.filteredBooks(this.favoriteBooks).length === 0) {
+      } else if (this.shelfResultCount === 0) {
         List({ scroller: this.listScroller }) {
           ListItemGroup({ header: this.buildShelfContentInset() }) {
             ListItem() {
@@ -2475,7 +2731,7 @@ export struct FavoritePage {
                     .fontColor($r('sys.color.font_tertiary'))
                 }
               }.width('100%').padding(AppSpace.Lg)
-            }
+            }.onSizeChange((_oldSize: SizeOptions, size: SizeOptions): void => this.reportCollectionContentLayout(size))
           }
         }.width('100%').height('100%').scrollBar(BarState.Off)
         .contentEndOffset(this.shelfContentEndOffset())
@@ -2496,6 +2752,7 @@ export struct FavoritePage {
                   onFinished: (): void => this.completeShelfDissolve(book.id) })
               }
               .clip(false)
+              .onSizeChange((_oldSize: SizeOptions, size: SizeOptions): void => this.reportCollectionContentLayout(size))
               .onVisibleAreaChange([0], (_visible: boolean, ratio: number): void =>
                 this.markShelfBookVisible(book.id, ratio))
               // 元数据变化时更新书卡；阅读进度由 @Local 映射驱动文本，不能重建封面。
@@ -2505,7 +2762,7 @@ export struct FavoritePage {
         }
         .lanes(this.bookColumns, AppSpace.Sm)
         .enableScrollInteraction(!this.removingBook)
-        .cachedCount(6)
+        .cachedCount(this.collectionGroup === undefined ? 6 : 2)
         .width('100%')
         .height('100%')
         .padding({
@@ -2826,7 +3083,7 @@ export struct FavoritePage {
   buildBatchActions() {
     ShelfBatchActions({
       selectedCount: this.selectedBookIds.size,
-      totalCount: this.filteredBooks(this.favoriteBooks).length,
+      totalCount: this.filteredShelfBooks.length,
       allSelected: this.allVisibleBooksSelected(),
       busy: this.removingBook || this.savingHidden,
       hiddenShelf: this.hiddenShelf,
@@ -3036,12 +3293,8 @@ export struct FavoritePage {
           .geometryTransition(SHELF_SEARCH_GEOMETRY_ID)
           .transition(TransitionEffect.OPACITY)
           .zIndex(2)
-          .onChange((value: string): void => {
-            this.shelfKeyword = value;
-            this.selectedBookIds = new Set();
-            this.updateShelfData(this.filteredBooks(this.favoriteBooks));
-            this.listScroller.scrollTo({ xOffset: 0, yOffset: 0 });
-          })
+          .onChange((value: string): void => this.scheduleShelfSearch(value))
+          .onSubmit((value: string): void => this.applyShelfSearch(value))
       }
       if (this.viewMode !== 3) {
       Stack({ alignContent: Alignment.Center }) {

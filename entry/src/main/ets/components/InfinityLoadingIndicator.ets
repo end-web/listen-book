@@ -1,3 +1,4 @@
+import { AnimatorResult } from '@kit.ArkUI';
 import { AppColor } from '../theme/Theme';
 
 // Loading UI Infinity，MIT，Copyright (c) 2026 Bartosz Zagrodzki。
@@ -7,16 +8,27 @@ const INFINITY_LOADING_PATH: string =
   'C88.6 30 95 43.3 95 50s-6.4 20-19.3 20C56.4 70 43.6 30 24.3 30z';
 const INFINITY_LOADING_LENGTH: number = 256.58892822265625;
 
-@AnimatableExtend(Path)
-function infinityLoadingDashOffset(offset: number) {
-  .strokeDashOffset(`${offset}px`)
-}
-
-/** 主题色 Infinity 加载动画，路径插值由 ArkUI 动画系统驱动。 */
+/** 主题色 Infinity 加载动画，以 Animator 帧值驱动路径流动。 */
 @ComponentV2
 export struct InfinityLoadingIndicator {
   @Param indicatorSize: number = 24;
   @Local dashOffset: number = 0;
+  private animator: AnimatorResult | undefined = undefined;
+
+  aboutToDisappear(): void {
+    this.animator?.cancel();
+    this.animator = undefined;
+  }
+
+  private startAnimation(): void {
+    const animation = this.getUIContext().createAnimator({
+      duration: 2000, easing: 'linear', delay: 0, fill: 'forwards',
+      direction: 'normal', iterations: -1, begin: 0, end: INFINITY_LOADING_LENGTH
+    });
+    this.animator = animation;
+    animation.onFrame = (offset: number): void => { this.dashOffset = offset; };
+    animation.play();
+  }
 
   build() {
     Shape() {
@@ -28,13 +40,7 @@ export struct InfinityLoadingIndicator {
         .strokeWidth('10px')
         .strokeLineCap(LineCapStyle.Round)
         .strokeDashArray(['205.271142578125px', '51.317785644531256px'])
-        .infinityLoadingDashOffset(this.dashOffset)
-        .animation({
-          duration: 2000,
-          curve: Curve.Linear,
-          iterations: -1,
-          expectedFrameRateRange: { min: 30, max: 120, expected: 60 }
-        })
+        .strokeDashOffset(`${this.dashOffset}px`)
         .stroke(AppColor.Brand)
     }
     // 125px 视口还原原版以中心缩放至 80% 的比例。
@@ -42,6 +48,6 @@ export struct InfinityLoadingIndicator {
     .width(this.indicatorSize)
     .height(this.indicatorSize)
     .hitTestBehavior(HitTestMode.None)
-    .onAppear((): void => { this.dashOffset = INFINITY_LOADING_LENGTH; })
+    .onAppear((): void => this.startAnimation())
   }
 }

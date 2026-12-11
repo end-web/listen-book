@@ -1,4 +1,3 @@
-import { InfinityLoadingIndicator } from './InfinityLoadingIndicator';
 import { Book } from '../model/Book';
 import { ShelfCollectionData, ShelfCollectionGroup, ShelfRecentBook } from '../model/ShelfCollection';
 import { AppColor, AppTheme } from '../theme/Theme';
@@ -12,8 +11,8 @@ import { ReadingJourneyService, ReadingJourneySummary } from '../service/Reading
 export struct ShelfCollectionView {
   @Param groups: ShelfCollectionGroup[] = [];
   @Param recent: ShelfRecentBook[] = [];
+  @Param recentReady: boolean = false;
   @Param journey: ReadingJourneySummary = new ReadingJourneySummary();
-  @Param loading: boolean = false;
   @Param historyEnabled: boolean = true;
   @Param overviewVisible: boolean = true;
   @Param reorderEnabled: boolean = true;
@@ -178,6 +177,10 @@ export struct ShelfCollectionView {
       onBook: (book: Book, coverId: string): void => this.onBook(book, coverId) })
   }
 
+  private showRecentSlot(): boolean {
+    return this.historyEnabled && (!this.recentReady || this.recent.length > 0);
+  }
+
   @LocalBuilder
   private overview() {
     Column() {
@@ -187,6 +190,7 @@ export struct ShelfCollectionView {
           Text(this.historyEnabled && this.recent.length > 0 ? ReadingJourneyService.greeting(this.journey) :
             $r('app.string.collection_greeting_hint')).fontSize(20).lineHeight(30)
             .fontWeight(FontWeight.Medium).fontColor(AppTheme.TextPrimary)
+            .constraintSize({ minHeight: this.showRecentSlot() ? 60 : 0 }).align(Alignment.TopStart)
         }.alignItems(HorizontalAlign.Start).layoutWeight(1)
         Stack({ alignContent: Alignment.Center }) {
           Row().width(56).height(56).borderRadius(28)
@@ -197,17 +201,22 @@ export struct ShelfCollectionView {
             .fontSize(38).fontWeight(FontWeight.Lighter).fontColor([$r('app.color.collection_sun')])
         }.width(56).height(56).hitTestBehavior(HitTestMode.None)
       }.width('100%').margin({ bottom: 12 })
-      if (this.historyEnabled && this.recent.length > 0) {
+      if (this.showRecentSlot()) {
         Row() {
           Text($r('app.string.collection_recent')).fontSize(16).fontWeight(FontWeight.Medium)
             .fontColor(AppTheme.TextPrimary).layoutWeight(1)
-          Row({ space: 4 }) {
-            Text($r('app.string.collection_all_records')).fontSize(11).fontColor(AppTheme.TextSecondary)
-            SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(11).fontColor([AppTheme.TextSecondary])
-          }.height(30).onClick((): void => this.onRecords()).id('shelf-collection-all-records')
-            .accessibilityGroup(true).accessibilityRole(AccessibilityRoleType.BUTTON)
-        }.width('100%').margin({ bottom: 8 })
-        if (this.wideRecent) {
+          if (this.recent.length > 0) {
+            Row({ space: 4 }) {
+              Text($r('app.string.collection_all_records')).fontSize(11).fontColor(AppTheme.TextSecondary)
+              SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(11).fontColor([AppTheme.TextSecondary])
+            }.height(30).onClick((): void => this.onRecords()).id('shelf-collection-all-records')
+              .accessibilityGroup(true).accessibilityRole(AccessibilityRoleType.BUTTON)
+          }
+        }.width('100%').height(30).margin({ bottom: 8 })
+        if (this.recent.length === 0) {
+          Row().width('100%').height(SHELF_RECENT_CARD_HEIGHT).borderRadius(16)
+            .backgroundColor($r('app.color.collection_recent_glass')).accessibilityLevel('no')
+        } else if (this.wideRecent) {
           Row({ space: 12 }) {
             ForEach(this.recent.slice(0, 3), (item: ShelfRecentBook) => {
               ShelfCollectionRecentCard({ item: item,
@@ -230,14 +239,16 @@ export struct ShelfCollectionView {
               if (event.type === TouchType.Down) this.onRecentTouch(true);
               else if (event.type === TouchType.Up || event.type === TouchType.Cancel) this.onRecentTouch(false);
             }).id('shelf-collection-recent-swiper')
-          if (this.recent.length > 1) {
-            Row({ space: 5 }) {
+        }
+        if (!this.wideRecent) {
+          Row({ space: 5 }) {
+            if (this.recent.length > 1) {
               ForEach([0, 1, 2].slice(0, this.recent.length), (index: number) => {
                 Row().width(index === this.recentIndex ? 14 : 5).height(5).borderRadius(3)
                   .backgroundColor(index === this.recentIndex ? AppColor.Brand : AppColor.Divider)
               }, (index: number): string => index.toString())
-            }.width('100%').justifyContent(FlexAlign.Center).margin({ top: 8 }).accessibilityLevel('no')
-          }
+            }
+          }.width('100%').height(5).justifyContent(FlexAlign.Center).margin({ top: 8 }).accessibilityLevel('no')
         }
       }
     }.width('100%').alignItems(HorizontalAlign.Start)
@@ -259,9 +270,7 @@ export struct ShelfCollectionView {
           .fontColor(AppTheme.TextPrimary)
         Text(this.groups.length.toString()).fontSize(11).fontColor(AppTheme.TextTertiary)
       }.width('100%').margin({ top: 12 })
-      if (this.loading) {
-        InfinityLoadingIndicator({ indicatorSize: 28 }).margin(24)
-      } else if (this.groups.length === 0) {
+      if (this.groups.length === 0) {
         Text($r('app.string.shelf_filter_empty')).fontSize(13).fontColor(AppTheme.TextSecondary).padding(24)
       }
     }.width('100%').alignItems(HorizontalAlign.Start)

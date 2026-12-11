@@ -8,6 +8,7 @@ import { PreferenceService } from '../service/PreferenceService';
 import { AppTheme } from '../theme/Theme';
 import { OneShotLayoutCallback } from '../utils/OneShotTransition';
 import { WindowUtils } from '../utils/WindowUtils';
+import { InfinityLoadingIndicator } from '../components/InfinityLoadingIndicator';
 
 /** 导航栈中的分组弹层：读听页覆盖它，返回直接恢复原来的列表与封面位置。 */
 @ComponentV2
@@ -18,6 +19,8 @@ export struct ShelfCollectionPage {
   @Event onBackHandlerChange: (handler: (() => boolean) | undefined) => void = () => {};
   @Local expanded: boolean = GeneralSettings.current.shelfCollectionExpanded;
   @Local shown: boolean = false;
+  @Local contentMounted: boolean = false;
+  @Local contentReady: boolean = false;
   @Local widthVp: number = 400;
   @Local heightVp: number = 800;
   @Local topSafe: number = WindowUtils.getStatusBarHeightVp();
@@ -34,7 +37,9 @@ export struct ShelfCollectionPage {
     this.onBackHandlerChange((): boolean => { this.close(); return true; });
     this.getUIContext().postFrameCallback(new OneShotLayoutCallback((): void => {
       if (!this.alive) return;
-      this.getUIContext().animateTo({ duration: 380, curve: Curve.FastOutSlowIn }, (): void => { this.shown = true; });
+      this.getUIContext().animateTo({ duration: 380, curve: Curve.FastOutSlowIn, onFinish: (): void => {
+        if (this.alive && !this.closing) this.contentMounted = true;
+      } }, (): void => { this.shown = true; });
     }));
   }
 
@@ -72,17 +77,31 @@ export struct ShelfCollectionPage {
         .opacity(this.shown ? 1 : 0).onClick((): void => this.close())
         .accessibilityLevel('no')
       Stack({ alignContent: Alignment.Top }) {
-        ThemeBackgroundComponent({ scene: ThemeBackgroundScene.Shelf, appScene: AppBackgroundScene.Shelf })
-        FavoritePage({ collectionGroup: this.route.group, hiddenShelf: this.route.hidden, collectionExpanded: this.expanded,
-          visible: this.active, historyEnabled: GeneralSettings.current.historyEnabled,
-          navStack: this.navStack, bottomTabInset: 16,
-          onCollectionClose: (): void => this.close(), onCollectionExpand: (): void => this.expand(),
-          onCollectionDragEnd: (offsetY: number): void => {
-            if (offsetY < -28 && !this.expanded) this.expand();
-            else if (offsetY > 40) { if (this.expanded) this.expand(); else this.close(); }
-          },
-          onBookTap: (id: string): void => { this.navStack.pushPathByName('detail', id); },
-          onBackHandlerChange: (handler: (() => boolean) | undefined): void => { this.contentBack = handler; } })
+        ThemeBackgroundComponent({ scene: ThemeBackgroundScene.Shelf, appScene: AppBackgroundScene.Shelf,
+          eagerLoad: true })
+        if (this.contentMounted) {
+          FavoritePage({ collectionGroup: this.route.group, collectionQuery: this.route.query,
+            hiddenShelf: this.route.hidden, collectionExpanded: this.expanded,
+            collectionInitialData: this.route.initialData,
+            visible: this.active, historyEnabled: GeneralSettings.current.historyEnabled,
+            navStack: this.navStack, bottomTabInset: 16,
+            onCollectionContentReady: (): void => { this.contentReady = true; },
+            onCollectionClose: (): void => this.close(), onCollectionExpand: (): void => this.expand(),
+            onCollectionDragEnd: (offsetY: number): void => {
+              if (offsetY < -28 && !this.expanded) this.expand();
+              else if (offsetY > 40) { if (this.expanded) this.expand(); else this.close(); }
+            },
+            onBookTap: (id: string): void => { this.navStack.pushPathByName('detail', id); },
+            onBackHandlerChange: (handler: (() => boolean) | undefined): void => { this.contentBack = handler; } })
+            .opacity(this.contentReady ? 1 : 0)
+        }
+        if (!this.contentReady) {
+          Column() {
+            InfinityLoadingIndicator({ indicatorSize: 28 })
+          }.width('100%').height('100%').justifyContent(FlexAlign.Center)
+            .hitTestBehavior(HitTestMode.Block)
+            .id('shelf-collection-opening')
+        }
       }.width(this.expanded ? this.widthVp : Math.min(720, this.widthVp))
         .height(this.expanded ? Math.max(160, this.heightVp - this.topSafe) : this.heightVp * 0.8)
         .backgroundColor(AppTheme.Background).borderRadius({ topLeft: this.expanded ? 20 : 32, topRight: this.expanded ? 20 : 32 })

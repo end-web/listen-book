@@ -11,6 +11,7 @@ export struct ThemeBackgroundComponent {
   @Param warmMid: number = 0.35;
   @Param themeBundleId: string = '';
   @Param preview: boolean = false;
+  @Param eagerLoad: boolean = false;
   @Param scene: ThemeBackgroundScene = ThemeBackgroundScene.Home;
   /** 仅主页面显式启用自选背景；套装候选预览仍使用其自身资源。 */
   @Param appScene: AppBackgroundScene | undefined = undefined;
@@ -27,6 +28,7 @@ export struct ThemeBackgroundComponent {
       if (AppTheme.resolve(this.themeBundleId).visual.background.kind === ThemeBackgroundKind.Image) {
         Image(AppTheme.resolve(this.themeBundleId).visual.background.resolveImage(this.scene) ?? '')
           .width('100%').height('100%').objectFit(ImageFit.Cover)
+          .syncLoad(this.eagerLoad)
           .opacity(AppTheme.resolve(this.themeBundleId).visual.background.imageOpacity)
       } else if (!this.preview &&
         AppTheme.resolve(this.themeBundleId).visual.background.kind === ThemeBackgroundKind.Gradient) {
@@ -39,10 +41,10 @@ export struct ThemeBackgroundComponent {
       }
       if (AppTheme.pageBackground(this.sceneName(), this.themeBundleId).mode !== 'theme') {
         ThemeBackdropComponent({ backdrop: AppTheme.pageBackground(this.sceneName(), this.themeBundleId),
-          night: AppAppearance.current.darkMode })
+          night: AppAppearance.current.darkMode, eagerLoad: this.eagerLoad })
       } else if (AppAppearance.current.useLegacyThemeOverrides && !AppTheme.resolve(this.themeBundleId).custom &&
         !this.preview && this.themeBundleId.length === 0 && this.appScene !== undefined) {
-        AppBackgroundLayerComponent({ scene: this.appScene })
+        AppBackgroundLayerComponent({ scene: this.appScene, eagerLoad: this.eagerLoad })
       }
     }.width('100%').height('100%')
       .backgroundColor(AppTheme.resolve(this.themeBundleId).visual.colors.background)

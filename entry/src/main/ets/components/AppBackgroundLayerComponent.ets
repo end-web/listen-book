@@ -8,6 +8,7 @@ export struct AppBackgroundLayerComponent {
   @Param scene: AppBackgroundScene = AppBackgroundScene.Home;
   @Param config: AppBackgroundConfig | undefined = undefined;
   @Param preview: boolean = false;
+  @Param eagerLoad: boolean = false;
   @Local backgrounds: AppBackgroundService = AppBackgroundService.instance;
   @Local viewportWidth: number = 1;
   @Local viewportHeight: number = 1;
@@ -60,6 +61,7 @@ export struct AppBackgroundLayerComponent {
             ForEach([this.imageSource], (source: string) => {
               Image(source).width(this.imageWidth()).height(this.imageHeight())
                 .objectFit(ImageFit.Fill).autoResize(true)
+                .syncLoad(this.eagerLoad)
                 .position({ x: this.imageX(), y: this.imageY() })
                 .blur(this.selectedConfig.blur)
                 .onComplete((event) => {

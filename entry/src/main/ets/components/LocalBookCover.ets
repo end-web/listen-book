@@ -15,6 +15,7 @@ export struct LocalBookCover {
   @Param themedDecoration: boolean = true;
   @Param themeBundleId: string = '';
   @Param eagerLoad: boolean = false;
+  @Param textLayoutWidth: number | undefined = undefined;
   @Local measuredWidth: number = 100;
 
   build() {
@@ -26,14 +27,14 @@ export struct LocalBookCover {
       Column() {
         Blank().height('22%')
         Text(this.title)
-          .fontSize(Math.min(28, this.measuredWidth * 0.125))
+          .fontSize(Math.min(28, (this.textLayoutWidth ?? this.measuredWidth) * 0.125))
           .fontWeight(FontWeight.Bold).fontColor(CoverTheme.titleColor(true, this.themeBundleId))
           .maxLines(3).textOverflow({ overflow: TextOverflow.Ellipsis })
           .textAlign(TextAlign.Center).width('72%').height('32%')
           .copyOption(CopyOptions.None).draggable(false)
         Blank().height('12%')
         Text(this.author)
-          .fontSize(Math.min(18, this.measuredWidth * 0.085))
+          .fontSize(Math.min(18, (this.textLayoutWidth ?? this.measuredWidth) * 0.085))
           .fontColor(CoverTheme.authorColor(this.themeBundleId)).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
           .textAlign(TextAlign.Center).width('68%').height('14%')
           .backgroundColor(this.author.length > 0 ? CoverTheme.authorBackground(this.themeBundleId) : Color.Transparent)
@@ -49,7 +50,7 @@ export struct LocalBookCover {
     .aspectRatio(this.useFixedHeight ? undefined : this.aspectRatioValue)
     .borderRadius(this.radius).clip(true)
     .onSizeChange((_oldValue: SizeOptions, newValue: SizeOptions): void => {
-      this.measuredWidth = Number(newValue.width);
+      if (this.textLayoutWidth === undefined) this.measuredWidth = Number(newValue.width);
     })
     .accessibilityText(`${this.title} ${this.author}`)
   }

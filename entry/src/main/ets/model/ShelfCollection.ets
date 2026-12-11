@@ -1,12 +1,33 @@
 import { Book } from './Book';
 import { BookPresentation } from './BookPresentation';
+import { ShelfSearchEntry } from './ShelfSearchEntry';
 import { TextReadingPosition } from './TextReading';
 import { PlayHistoryItem } from '../service/PreferenceService';
+
+/** 分组弹层复用书房已准备的书单与展示进度。 */
+export class ShelfCollectionInitialData {
+  books: Book[] = [];
+  pickerBooks: Book[] = [];
+  aliases: Map<string, string[]> = new Map<string, string[]>();
+  pinnedIds: Set<string> = new Set<string>();
+  history: Record<string, PlayHistoryItem> = {};
+  chapterIndexes: Record<string, number> = {};
+  textProgress: Map<string, TextReadingPosition> = new Map<string, TextReadingPosition>();
+  sourceNames: Map<string, string> = new Map<string, string>();
+}
 
 export class ShelfCollectionRoute {
   group: string;
   hidden: boolean;
-  constructor(group: string, hidden: boolean = false) { this.group = group; this.hidden = hidden; }
+  query: string;
+  initialData: ShelfCollectionInitialData | undefined;
+  constructor(group: string, hidden: boolean = false, initialData: ShelfCollectionInitialData | undefined = undefined,
+    query: string = '') {
+    this.group = group;
+    this.hidden = hidden;
+    this.query = query;
+    this.initialData = initialData;
+  }
 }
 
 export class ShelfCollectionGroup {
@@ -30,28 +51,29 @@ export class ShelfRecentBook {
 
 /** 只派生展示数据，不改写分组、筛选或历史。 */
 export class ShelfCollectionData {
-  static groups(books: Book[], groups: string[], excluded: Set<string>, keyword: string,
+  static groups(entries: ShelfSearchEntry[], groups: string[], excluded: Set<string>, keyword: string,
     includeAll: boolean = false): ShelfCollectionGroup[] {
     const result: ShelfCollectionGroup[] = groups.map((group: string, index: number): ShelfCollectionGroup =>
       new ShelfCollectionGroup(group, index % ShelfCollectionGroup.CUSTOM_TINT_COUNT));
     result.push(new ShelfCollectionGroup(BookPresentation.UNGROUPED, ShelfCollectionGroup.UNGROUPED_TINT));
     const byGroup = new Map<string, ShelfCollectionGroup>();
     for (const group of result) byGroup.set(group.id, group);
-    const query = keyword.trim().toLocaleLowerCase();
+    const query = keyword.trim().toLowerCase();
+    const matchingGroups = new Set<string>(result.filter((group: ShelfCollectionGroup): boolean =>
+      query.length === 0 || group.id.toLowerCase().includes(query)).map((group: ShelfCollectionGroup): string => group.id));
     const all = new ShelfCollectionGroup('', ShelfCollectionGroup.ALL_TINT);
-    for (const book of books) {
+    for (const entry of entries) {
+      const book = entry.book;
       if (excluded.has(book.id)) continue;
-      const assigned = BookPresentation.get(book.id)?.group ?? '';
-      const group = byGroup.get(assigned) ?? byGroup.get(BookPresentation.UNGROUPED);
+      const group = byGroup.get(entry.group) ?? byGroup.get(BookPresentation.UNGROUPED);
       if (!group) continue;
-      const matchesBook = !query || [book.title, book.author, book.narrator].some((text: string): boolean =>
-        (text || '').toLocaleLowerCase().includes(query));
+      const matchesBook = entry.matchesKeyword(query);
       if (includeAll && matchesBook) all.books.push(book);
-      if (!matchesBook && !group.id.toLocaleLowerCase().includes(query)) continue;
+      if (!matchesBook && !matchingGroups.has(group.id)) continue;
       group.books.push(book);
     }
     const filtered = query ? result.filter((group: ShelfCollectionGroup): boolean =>
-      group.books.length > 0 || group.id.toLocaleLowerCase().includes(query)) : result;
+      group.books.length > 0 || matchingGroups.has(group.id)) : result;
     return includeAll ? [all].concat(filtered) : filtered;
   }
 

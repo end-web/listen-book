@@ -21,7 +21,7 @@ export struct ShelfCollectionRecentCard {
       PhysicalBookCover({ url: this.item.book.cover, title: this.item.book.title, author: this.item.book.author,
         localPlaceholder: this.item.book.id.startsWith('import_'),
         // 最近阅听最多三张，侧边预览也主动恢复磁盘缓存，不等待 Swiper 可见性回调。
-        eagerLoad: true, imgWidth: 44 })
+        eagerLoad: true, imgWidth: 44, fixedPlaceholderTextLayout: true })
         .id(this.recentCoverId(this.item.book))
         .opacity(this.sourceCoverState.hiddenSourceId === this.recentCoverId(this.item.book) ||
           (this.playerTransition.active && this.playerTransition.sourceNodeId === this.recentCoverId(this.item.book)) ? 0 : 1)

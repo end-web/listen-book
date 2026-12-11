@@ -1,3 +1,35 @@
+# 1.1.42 更新日志（2026-12-11）
+
+本次更新聚焦书架搜索、分组打开速度及主题加载体验。
+
+1. 优化书架搜索，集中整理书名、作者、朗读者及分组检索数据，连续输入停顿后统一筛选，清空和点击搜索立即生效。
+2. 搜索结果打开分组时携带当前搜索条件，分组刷新与返回书架继续保留搜索词，分组名称匹配时展示整组书籍。
+3. 分组面板优先展示主题背景与加载动画，入场完成后逐行补齐首屏书籍，后续进度整理聚焦当前分组。
+4. 完善主题套装及自选图片的首帧加载，加载层与书单展示共用背景，优化打开分组时的视觉衔接。
+5. 共用 ∞ 加载动画沿用主题强调色，优化最近阅听与书房预览的默认封面文字布局。
+
+## 发布配置
+
+- 版本代码：1052001，构建号：1；使用 Release SDK 26.0.0.105、现有发布签名及会员购买配置。
+- 邀测绑定全部现有测试组，开启平台发布通知，关闭上架自检及自检报告通知，即刻生效，测试期为 7 天。
+- 当前应用代码、资源及文档一并提交，设计素材继续保留本地。
+- 发布归档目录：`artifacts/releases/1.1.42-1052001/`。
+- 发布参考在线 [发布技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/SKILL.md)、[邀测流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/scene/inviteTest.md)、[版本接口说明](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/commands/test.md)、[构建技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/04-tools/deveco/deveco-studio-hvigor/SKILL.md)与 [ArkTS 检查技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/02-development/arkts/hmos-arkts-syntax-checker/SKILL.md)。
+
+## 构建与邀测记录
+
+- 13 个变更 ArkTS 文件静态检查完成，错误数为 0，保留现有警告。
+- Release APP 构建通过，耗时 2 分 37.018 秒，采用 `product=release`、`buildMode=release`。
+- 包内版本为 1.1.42 / 1052001 / 1，`debug=false`、`apiReleaseType=Release`、SDK 为 26.0.0.105；兼容 API 20、目标 API 26，设备声明为 phone、tablet、2in1、wearable。
+- 软件包解析完成，`successStatus=0`；邀测提交返回 `ret.code=0`，版本 ID：`2103035538897414912`，软件包 ID：`2103037594911683200`。提交后回读为 1.1.42 / 1052001，状态码为 7，平台继续处理发布。
+- 全部两组已绑定：简听外部体验 398 人、内测组 2 人，共 400 人；两组均为 `bind=1`。版本与测试任务均保存 `needNotify=1`，通知随平台发布流程发送，实际开放与送达以平台结果为准。
+- 邀测创建与更新均设置 `onshelfSelfDetect=0`，更新同时设置 `onshelfSelfDetectNotice=0`；自检查询显示该版本暂无自检任务。测试期为北京时间 2026-12-11 15:20:53 至 2026-12-18 15:20:53，即刻生效配置已保存。
+- 发布签名 APP、混淆映射、包元数据、五项更新说明及脱敏发布回执已保存于本版本归档目录，回执为 `release-receipt.json`。执行复用支持当前服务账号的本机发布 CLI。
+- 在线索引、根目录及发布、工具、ArkTS 分支已读取；构建与检查技能子目录查询返回 HTTP 429，技能正文已通过原始文档地址读取。Context7 连接失败，发布参数依据已读技能、CLI 帮助与平台回读资料。
+- [打开本版邀测](https://appgallery.huawei.com/apptest/join/681405400c3ad0049eccdb7b139ac2cc)。
+
+---
+
 # 1.1.41 更新日志（2026-12-11）
 
 本次更新聚焦阅读设置、会员入口、界面文案与主题书封转场。
