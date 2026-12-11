@@ -17,6 +17,18 @@
 - 发布归档目录：`artifacts/releases/1.1.41-1051001/`。
 - 发布流程参考本轮已读取的在线 [发布技能](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/SKILL.md)、[邀测流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/scene/inviteTest.md)、[正式发布流程](https://raw.gitcode.com/HarmonyOS_Skills/harmonyos-agent-skills/raw/main/05-launch-and-distribute/hmos-connect-api-cli-skill/scene/launch.md)与对应版本接口说明。
 
+## 构建与发布记录
+
+- Release APP 构建通过，耗时 2 分 42.310 秒，采用 `product=release`、`buildMode=release`。
+- 包内版本为 1.1.41 / 1051001 / 1，`debug=false`、`apiReleaseType=Release`，SDK 为 26.0.0.105；兼容 API 20、目标 API 26，设备声明为 phone、tablet、2in1、wearable。
+- 软件包解析完成，`successStatus=0`。正式版与邀测共用软件包 ID：`2102894855960177408`。
+- 正式版提交返回 `ret.code=0`，版本 ID：`2095756618560970496`。提交后回读为 1.1.41 / 1051001，状态码为 12，全网发布，平台继续处理审核。正式版更新说明包含 1.1.40 与本次的累计更新。
+- 邀测提交返回 `ret.code=0`，版本 ID：`2102893914615742016`。提交后回读为 1.1.41 / 1051001，状态码为 7，平台继续处理发布。
+- 全部两组已绑定：简听外部体验 397 人、内测组 2 人，共 399 人；两组均为 `bind=1`。版本与测试任务均保存 `needNotify=1`，通知随平台发布流程发送，实际开放与送达以平台结果为准。
+- 邀测创建与更新已设置 `onshelfSelfDetect=0`，更新同时设置 `onshelfSelfDetectNotice=0`；自检查询显示该版本暂无自检任务。测试期为北京时间 2026-12-11 10:36:55 至 2026-12-18 10:36:55。
+- 发布签名 APP、混淆映射、正式版与邀测更新说明及脱敏发布回执已保存于本版本归档目录。继续复用支持当前服务账号的本机发布 CLI，正式提交按接口规范补齐 `appId` Query 参数。
+- [打开本版邀测](https://appgallery.huawei.com/apptest/join/45d468758c7164d756ff10c69ebb4d6e)。
+
 ---
 
 # 1.1.40 更新日志（2026-12-10）
